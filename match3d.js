@@ -741,6 +741,10 @@ if (rl) {
   rl.loadPolicy('rl/whiskers.bin')
     .then(() => { rlStatus = 'ready'; })
     .catch(error => { rlStatus = 'failed'; console.error(error); notify('BOT FAILED TO LOAD', error.message, 'neutral'); });
+  // Optional learned air-dribble policy (see training/README.md). Absent by default: the scripted controller plays.
+  rl.loadAirNet('assets/airdribble.json')
+    .then(() => console.info('Learned air-dribble policy loaded.'))
+    .catch(() => {});
   // Nexto drives the Pro tier. It is optional: if it fails to load, Whiskers plays instead.
   rl.loadNexto('rl/nexto.bin')
     .then(() => console.info('Nexto loaded for the Pro tier.'))
