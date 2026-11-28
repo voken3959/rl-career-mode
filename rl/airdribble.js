@@ -67,6 +67,28 @@ export function canStart(engine, i) {
   return facing > 0.3;
 }
 
+/** Start test for the learned policy, which was trained from the floor against lofted, bouncing and rolling balls. */
+export function canStartNet(engine, i) {
+  const car = engine.cars[i];
+  const ball = engine.ball;
+  if (car.isDemoed || car.boost < 30 || !car.onGround || car.up[2] < 0.8) return false;
+  const dx = ball.pos[0] - car.pos[0];
+  const dy = ball.pos[1] - car.pos[1];
+  const dist = Math.hypot(dx, dy);
+  const flatSpeed = Math.hypot(ball.vel[0], ball.vel[1]);
+  const up = ball.pos[2] > 180 && ball.pos[2] < 1300 && ball.vel[2] > -600;
+  const rolling = ball.pos[2] <= 180 && flatSpeed < 900 && dist < 1600;
+  if (!(up || rolling) || dist < 250 || dist > 2800 || len(ball.vel) > 2400) return false;
+  for (let j = 0; j < engine.cars.length; j++) {
+    if (j === i) continue;
+    const other = engine.cars[j];
+    if (other.team !== car.team) continue;
+    if (Math.hypot(ball.pos[0] - other.pos[0], ball.pos[1] - other.pos[1]) < dist - 100) return false;
+  }
+  const flat = Math.hypot(car.fwd[0], car.fwd[1]) || 1;
+  return (dx * car.fwd[0] + dy * car.fwd[1]) / (dist * flat) > 0.2;
+}
+
 /**
  * Controls for car i for this tick, or null when the dribble is over (the network then takes back over).
  * error is the car's current misjudgement of the ball position, so weaker players aim worse.

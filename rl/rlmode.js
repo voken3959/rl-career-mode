@@ -5,7 +5,9 @@ import { RLEngine } from './engine.js';
 import { WhiskersPolicy, ACTION_TABLE } from './whiskers.js';
 import { NextoPolicy } from './nexto.js';
 import { FIELD_Y, DT } from './constants.js';
-import { AirDribble, canStart, airControls } from './airdribble.js';
+import { AirDribble, canStart, canStartNet, airControls } from './airdribble.js';
+import { AirNet } from './airnet.js';
+import { buildAirObs, airActionToControls } from './airobs.js';
 import { Rotation } from './rotation.js';
 import { CircleGuard } from './circleguard.js';
 import { GroundDribble, canStartGround, groundControls } from './dribble.js';
@@ -65,6 +67,8 @@ export class RLMatch {
     this.lapseLeft = this.engine.cars.map(() => 0);
     this.lapseAction = this.engine.cars.map(() => 0);
     this.air = this.engine.cars.map(() => new AirDribble());
+    this.airPrev = this.engine.cars.map(() => new Float32Array(6));
+    this.airIdx = this.engine.cars.map(() => new Array(6).fill(1));
     this.ground = this.engine.cars.map(() => new GroundDribble());
     this.rotation = new Rotation(this.engine.cars.length);
     this.guard = new CircleGuard(this.engine.cars.length);
@@ -166,8 +170,10 @@ export class RLMatch {
         if (dribble.active || carry.active) continue;
         if ((this.tickCount + i * spread) % period === 0) {
           // Maybe start an air dribble or a ground dribble instead of asking the network.
-          if (dribble.cooldown <= 0 && Math.random() < Math.min(1, this.settings.air * 1.2) && canStart(this.engine, i)) {
+          if (dribble.cooldown <= 0 && Math.random() < Math.min(1, this.settings.air * 1.2) && (this.airNet ? canStartNet(this.engine, i) : canStart(this.engine, i))) {
             dribble.begin();
+            dribble.net = !!this.airNet;
+            if (dribble.net) { dribble.sawAir = false; this.airPrev[i].fill(0); this.airIdx[i].fill(1); this.airIdx[i][4] = 0; this.airIdx[i][5] = 0; }
           } else if (carry.cooldown <= 0 && Math.random() < this.settings.carry * 0.6 && canStartGround(this.engine, i)) {
             carry.begin();
           } else {
@@ -187,7 +193,7 @@ export class RLMatch {
       for (let i = 0; i < cars.length; i++) {
         const dribble = this.air[i];
         if (!dribble.active) continue;
-        const ctl = airControls(this.engine, i, dribble, this.error[i]);
+        const ctl = dribble.net ? this.airNetControls(i, dribble) : airControls(this.engine, i, dribble, this.error[i]);
         if (ctl) this.controls[i] = ctl;
         else this.decideCar(i);
       }
@@ -260,6 +266,31 @@ export class RLMatch {
       }
     }
     return this.final;
+  }
+
+  /** Optional learned air-dribble policy (trained with training/train.mjs). Without it the scripted controller is used. */
+  async loadAirNet(url) {
+    this.airNet = await AirNet.load(url);
+  }
+
+  /** The learned policy picks an action every 8 ticks (15 Hz, as in training) and it is held in between. */
+  airNetControls(i, state) {
+    const engine = this.engine, car = engine.cars[i], ball = engine.ball;
+    state.timer += DT;
+    if (!car.onGround) { state.sawAir = true; state.airTime += DT; }
+    const ballDown = state.sawAir && ball.pos[2] < 115 && state.timer > 1;
+    const landed = state.sawAir && car.onGround && state.airTime > 0.4 && state.timer > 1.5;
+    if (car.isDemoed || state.timer > 9 || ballDown || landed) {
+      state.end(2.5, car.isDemoed ? 'demoed' : state.timer > 9 ? 'timeout' : ballDown ? 'ball fell' : 'landed');
+      return null;
+    }
+    const idx = this.airIdx[i];
+    if (Math.round(state.timer / DT) % 8 === 1 || state.timer <= DT * 1.5) {
+      const obs = buildAirObs(car, ball, car.team === 0 ? 1 : -1, this.airPrev[i]);
+      this.airNet.decide(obs, 0, idx);
+    }
+    // Mirrored for the orange team in the observation only: the controls are in the car's own frame, so they apply as is.
+    return airActionToControls(idx, this.airPrev[i]);
   }
 
   /** One line per car describing the scripted dribbles, for the ?debug overlay. */
