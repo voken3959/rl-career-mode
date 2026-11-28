@@ -22,11 +22,11 @@ Start the main run with `--listen`, then lend the other computers' cores with th
 of the repo (same version) and Node 20+, on the same network.
 
 ```
-node training/train.mjs --listen 7777 --remote 1      # main computer; starts once 1 remote helper has joined
+node training/train.mjs --listen 7777                 # main computer; press Enter to start once the helper has joined
 node training/helper.mjs 192.168.1.20:7777            # other computer (the main one prints this line with its address)
 ```
 
-Without `--remote N` the main computer waits until you press Enter. Optional `--key secret` on both sides keeps strangers
+With `--remote N` it starts by itself once N remote workers (cores, not computers) have joined. Optional `--key secret` on both sides keeps strangers
 out, and `--workers N` on the helper sets how many cores it lends. All computers must be on the same fast local network
 (wifi works, ethernet is better). Training runs in lock-step, so a much slower computer holds the others back: give it fewer
 workers. If a helper drops out, the main run saves and stops; restart it with `--resume`. Only the main computer writes

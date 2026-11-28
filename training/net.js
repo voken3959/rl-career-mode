@@ -72,7 +72,7 @@ export function listenForHelpers({ port, key, init, expect, pool, onLost }) {
         joined++;
         socket.write(frame({ type: 'init', data: init }));
         console.log(`helper joined (${who}), ${joined} remote workers connected`);
-        if (expect > 0 && joined >= expect) go();
+        if (expect > 0 && joined >= expect) setTimeout(go, 3000); // grace period: a helper opens all its workers at once
       };
       socket.on('data', onHello);
       socket.on('error', () => {});
