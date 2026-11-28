@@ -2,6 +2,7 @@
 //   node training/train.mjs                      (uses all but one CPU core, runs until stopped with Ctrl+C)
 //   node training/train.mjs --minutes 60 --workers 8 --hidden 128
 //   node training/train.mjs --resume             (continue from training/out/state.json)
+//   node training/train.mjs --listen 7777        (also use other computers running training/helper.mjs)
 // Checkpoints: training/out/airdribble.json is the policy the game loads (copy it to assets/airdribble.json).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,6 +11,7 @@ import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { Agent, Adam, exportPolicy } from './ppo.js';
 import { DEFAULT_MIX } from './airenv.js';
+import { listenForHelpers } from './net.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -41,6 +43,15 @@ const optPolicy = new Adam(agent.policy.params(), lr);
 const optValue = new Adam(agent.value.params(), lr);
 
 const pool = Array.from({ length: workers }, () => new Worker(new URL('./worker.js', import.meta.url), { workerData: { hidden, mix, cfg } }));
+let closing = false;
+if (has('listen')) {
+  await listenForHelpers({
+    port: Number(arg('listen', 7777)), key: arg('key', ''), expect: Number(arg('remote', 0)), pool,
+    init: { hidden, mix, cfg },
+    onLost: w => { if (closing) return; console.log(`\nhelper ${w.name} disconnected. Saving; restart with --resume`); save('after helper loss'); process.exit(1); }
+  });
+  console.log(`${pool.length} workers in total (${pool.length - workers} remote)`);
+}
 const ask = (w, msg) => new Promise(resolve => { w.once('message', resolve); w.postMessage(msg); });
 const askAll = msg => Promise.all(pool.map(w => ask(w, msg)));
 
@@ -51,8 +62,8 @@ const tmpP = agent.policy.zeroGrads(), tmpV = agent.value.zeroGrads();
 
 // Each worker computes the gradient for its own slice of every minibatch; the results are summed and applied here.
 async function learn(n) {
-  const perWorker = n / workers;
-  const mb = Math.max(64, Math.floor(cfg.minibatch / workers));
+  const perWorker = n / pool.length;
+  const mb = Math.max(64, Math.floor(cfg.minibatch / pool.length));
   const stats = { policyLoss: 0, valueLoss: 0, entropy: 0, clipFrac: 0, kl: 0, n: 0 };
   for (let epoch = 0; epoch < cfg.epochs; epoch++) {
     await askAll({ type: 'epoch' });
@@ -85,7 +96,7 @@ function save(tag = '') {
 let stop = false;
 process.on('SIGINT', () => { stop = true; console.log('\nstopping after this iteration...'); });
 const startedAt = Date.now();
-console.log(`training with ${workers} workers, hidden ${hidden}, ${stepsPerWorker} steps per worker per iteration, mix ${JSON.stringify(mix)}`);
+console.log(`training with ${pool.length} workers, hidden ${hidden}, ${stepsPerWorker} steps per worker per iteration, mix ${JSON.stringify(mix)}`);
 
 while (!stop) {
   const t0 = Date.now();
@@ -112,5 +123,6 @@ while (!stop) {
   if (minutes && (Date.now() - startedAt) / 60000 >= minutes) stop = true;
 }
 save('final');
+closing = true;
 for (const w of pool) w.terminate();
 console.log(`done: ${totalSteps} steps. Policy: ${path.join(outDir, 'airdribble.json')}`);

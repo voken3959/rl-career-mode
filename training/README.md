@@ -16,6 +16,22 @@ Reaching useful skill takes on the order of 100M-1B steps: leave it running for 
 
 Options: `--steps` (per worker per iteration, default 4096), `--lr`, `--entropy`, `--mix '{"fly":0.2,"loft":0.35,"bounce":0.2,"roll":0.25}'`.
 
+## Using two or more computers
+
+Start the main run with `--listen`, then lend the other computers' cores with the helper. Each computer needs its own copy
+of the repo (same version) and Node 20+, on the same network.
+
+```
+node training/train.mjs --listen 7777 --remote 1      # main computer; starts once 1 remote helper has joined
+node training/helper.mjs 192.168.1.20:7777            # other computer (the main one prints this line with its address)
+```
+
+Without `--remote N` the main computer waits until you press Enter. Optional `--key secret` on both sides keeps strangers
+out, and `--workers N` on the helper sets how many cores it lends. All computers must be on the same fast local network
+(wifi works, ethernet is better). Training runs in lock-step, so a much slower computer holds the others back: give it fewer
+workers. If a helper drops out, the main run saves and stops; restart it with `--resume`. Only the main computer writes
+`training/out/`. Stopping the main run stops the helpers.
+
 ## Watching progress
 
 One line per iteration: mean return, **air touches per episode**, **streak>=3** (share of episodes with 3+ air touches
