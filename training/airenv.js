@@ -162,8 +162,15 @@ export class AirEnv {
     if (this.touchedInAir) reward += 0.8 * (this.goalPot - gd) / 1000;
     this.goalPot = gd;
     const rel = [ball.pos[0] - c.pos[0], ball.pos[1] - c.pos[1], ball.pos[2] - c.pos[2]];
-    if (!c.onGround && d < 330 && rel[2] > 0) { reward += 0.03; this.stats.carry++; }
-    reward += 0.00004 * Math.max(-1500, Math.min(1500, ball.vel[1]));
+    if (!c.onGround && d < 330 && rel[2] > 0) {
+      // Carrying pays most with the ball out on the nose (well ahead of the car's centre) and little on the roof or back,
+      // which forces the car to drive the ball forward instead of balancing it slowly.
+      const ahead = rel[0] * c.fwd[0] + rel[1] * c.fwd[1] + rel[2] * c.fwd[2];
+      reward += 0.03 * Math.max(0.1, Math.min(1, ahead / 120));
+      this.stats.carry++;
+    }
+    // Faster toward the goal pays more (was 0.00004).
+    reward += 0.00012 * Math.max(-1500, Math.min(1500, ball.vel[1]));
     if (ctl.boost) reward -= 0.002;
     reward -= 0.003;
     this.stats.maxHeight = Math.max(this.stats.maxHeight, ball.pos[2]);
