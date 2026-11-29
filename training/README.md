@@ -36,7 +36,7 @@ workers. If a helper drops out, the main run saves and stops; restart it with `-
 
 One line per iteration: mean return, **air touches per episode**, **streak>=3** (share of episodes with 3+ air touches
 in a row, the real air-dribble signal), carry seconds, goals, and mean touches per scenario (fly = already carrying,
-loft = ball popped up, bounce = ball dropped, roll = ball on the ground: the hardest one). Checkpoints are written
+loft = ball popped up, bounce = ball dropped, roll = ball on the ground, wall = driving up a side wall toward a ball on the wall: the hardest ones). Checkpoints are written
 every 5 iterations to `training/out/airdribble.json`.
 
 If it plateaus on `roll`/`loft`, raise their share with `--mix`, or raise `--entropy` (0.02) if the policy collapses early.

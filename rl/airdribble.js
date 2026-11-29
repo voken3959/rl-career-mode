@@ -71,7 +71,9 @@ export function canStart(engine, i) {
 export function canStartNet(engine, i) {
   const car = engine.cars[i];
   const ball = engine.ball;
-  if (car.isDemoed || car.boost < 30 || !car.onGround || car.up[2] < 0.8) return false;
+  // Driving up a side wall toward a ball that is also up on the wall counts as a start too.
+  const wall = Math.abs(car.pos[0]) > 3900 && Math.abs(car.up[0]) > 0.8 && car.vel[2] > 150 && Math.abs(ball.pos[0]) > 3000 && ball.pos[2] > car.pos[2];
+  if (car.isDemoed || car.boost < 30 || !car.onGround || (car.up[2] < 0.8 && !wall)) return false;
   const dx = ball.pos[0] - car.pos[0];
   const dy = ball.pos[1] - car.pos[1];
   const dist = Math.hypot(dx, dy);

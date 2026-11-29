@@ -116,7 +116,7 @@ while (!stop) {
   console.log(
     `it ${iteration}  steps ${(totalSteps / 1e6).toFixed(2)}M  return ${avg(e => e.ret).toFixed(2)}  air touches/ep ${avg(e => e.touches).toFixed(2)}` +
     `  streak>=3 ${(100 * avg(e => (e.streak >= 3 ? 1 : 0))).toFixed(0)}%  carry ${avg(e => e.carry / 15).toFixed(2)}s  goals ${(100 * avg(e => (e.goal ? 1 : 0))).toFixed(1)}%` +
-    `  [fly ${byKind('fly')} loft ${byKind('loft')} bounce ${byKind('bounce')} roll ${byKind('roll')}]` +
+    `  [fly ${byKind('fly')} loft ${byKind('loft')} bounce ${byKind('bounce')} roll ${byKind('roll')} wall ${byKind('wall')}]` +
     `  ent ${st.entropy.toFixed(2)} kl ${st.kl.toFixed(3)}  ${Math.round(n / ((Date.now() - t0) / 1000))} steps/s (collect ${(tCollect / 1000).toFixed(1)}s, learn ${((Date.now() - t0 - tCollect) / 1000).toFixed(1)}s)`
   );
   if (iteration % 5 === 0) save();
