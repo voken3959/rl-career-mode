@@ -4,6 +4,9 @@
 import { RLEngine } from '../rl/engine.js';
 import { buildAirObs, airActionToControls, AIR_OBS_SIZE } from '../rl/airobs.js';
 
+const GOAL = [0, 5120, 321];
+const MAX_PAID_TOUCHES = 8; // touches beyond this earn no touch reward, so tapping can't be farmed
+
 export const TICKS_PER_STEP = 8;
 export const MAX_STEPS = 135; // 9 s
 
@@ -90,11 +93,18 @@ export class AirEnv {
     this.prev.fill(0);
     this.steps = 0;
     this.touchedInAir = false;
+    this.paidTouches = 0;
+    this.goalPot = this.goalDist();
     this.lastAirTouch = -99;
     this.airborneEver = !c.onGround;
     this.potential = this.dist();
     this.stats = { touches: 0, streak: 0, bestStreak: 0, carry: 0, scenario: kind, goal: false, airTouchFirst: -1, maxHeight: 0 };
     return buildAirObs(c, e.ball, 1, this.prev, this.obs);
+  }
+
+  goalDist() {
+    const b = this.engine.ball;
+    return Math.hypot(GOAL[0] - b.pos[0], GOAL[1] - b.pos[1], GOAL[2] - b.pos[2]);
   }
 
   dist() {
@@ -121,7 +131,14 @@ export class AirEnv {
           if (this.stats.airTouchFirst < 0) this.stats.airTouchFirst = time;
           this.lastAirTouch = time;
           this.touchedInAir = true;
-          reward += 1 + 1.0 * Math.min(this.stats.streak - 1, 6);
+          // Touches pay little by themselves; the streak bonus is only for touches that send the ball toward the goal.
+          if (this.paidTouches < MAX_PAID_TOUCHES) {
+            this.paidTouches++;
+            const g = [GOAL[0] - ball.pos[0], GOAL[1] - ball.pos[1], GOAL[2] - ball.pos[2]];
+            const gl = Math.hypot(g[0], g[1], g[2]) || 1;
+            const toward = (ball.vel[0] * g[0] + ball.vel[1] * g[1] + ball.vel[2] * g[2]) / gl;
+            reward += 0.3 + (toward > 300 ? 1.0 * Math.min(this.stats.streak, 6) : 0);
+          }
         }
       }
       if (ev.goal === 'blue') {
@@ -140,6 +157,10 @@ export class AirEnv {
     const d = this.dist();
     reward += 0.6 * (this.potential - d) / 1000;
     this.potential = d;
+    // Moving the ball toward the goal after it has been played in the air pays; moving it back costs the same.
+    const gd = this.goalDist();
+    if (this.touchedInAir) reward += 0.8 * (this.goalPot - gd) / 1000;
+    this.goalPot = gd;
     const rel = [ball.pos[0] - c.pos[0], ball.pos[1] - c.pos[1], ball.pos[2] - c.pos[2]];
     if (!c.onGround && d < 330 && rel[2] > 0) { reward += 0.03; this.stats.carry++; }
     reward += 0.00004 * Math.max(-1500, Math.min(1500, ball.vel[1]));
