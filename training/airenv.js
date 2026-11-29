@@ -10,7 +10,7 @@ const MAX_PAID_TOUCHES = 8; // touches beyond this earn no touch reward, so tapp
 export const TICKS_PER_STEP = 8;
 export const MAX_STEPS = 135; // 9 s
 
-export const DEFAULT_MIX = { fly: 0.2, loft: 0.35, bounce: 0.2, roll: 0.25 };
+export const DEFAULT_MIX = { fly: 0.15, loft: 0.3, bounce: 0.15, roll: 0.25, wall: 0.15 };
 
 const rnd = (a, b) => a + (b - a) * Math.random();
 const pick = mix => {
@@ -80,6 +80,17 @@ export class AirEnv {
       const b = ahead(rnd(700, 2000));
       e.ball.pos = [b[0], b[1], rnd(400, 1000)];
       e.ball.vel = [rnd(-200, 200), rnd(0, 500), rnd(-300, 200)];
+    } else if (kind === 'wall') {
+      // Driving up a side wall with the ball ahead and above on the wall: the policy has to leave the wall and meet it.
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const climb = rnd(0.25, 0.9);
+      const sp = rnd(900, 1700);
+      c.pos = [side * (4096 - 17), rnd(-3200, 800), rnd(250, 500)];
+      c.fwd = [0, Math.cos(climb), Math.sin(climb)];
+      c.up = [-side, 0, 0];
+      c.vel = [0, c.fwd[1] * sp, c.fwd[2] * sp];
+      e.ball.pos = [side * (4096 - 93 - rnd(0, 80)), c.pos[1] + rnd(500, 1600), rnd(550, 1200)];
+      e.ball.vel = [-side * rnd(0, 120), rnd(200, 900), rnd(-100, 450)];
     } else {
       const b = ahead(rnd(500, 1600));
       const bs = rnd(0, 800);
@@ -87,7 +98,7 @@ export class AirEnv {
       e.ball.vel = [fwd[0] * bs + rnd(-100, 100), fwd[1] * bs, 0];
       c.vel = [fwd[0] * rnd(500, 1400), fwd[1] * rnd(500, 1400), 0];
     }
-    e.ball.pos[0] = Math.max(-3500, Math.min(3500, e.ball.pos[0]));
+    if (kind !== 'wall') e.ball.pos[0] = Math.max(-3500, Math.min(3500, e.ball.pos[0]));
     e.ball.pos[1] = Math.max(-4600, Math.min(4600, e.ball.pos[1]));
 
     this.prev.fill(0);
