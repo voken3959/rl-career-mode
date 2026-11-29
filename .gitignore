@@ -4,3 +4,7 @@ Thumbs.db
 .vscode/
 .idea/
 training/out/
+
+training/fast/target/
+training/fast/Cargo.lock
+__pycache__/

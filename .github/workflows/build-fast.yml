@@ -1,0 +1,38 @@
+# Builds the Rust training library for Windows and commits it as training/fast/airfast.dll, so downloading the repo gives
+# a ready-to-use library (no compiler needed). Runs when the Rust sources change on main, or by hand (Actions tab).
+name: build-fast
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'training/fast/src/**'
+      - 'training/fast/Cargo.toml'
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        working-directory: training/fast
+        env:
+          RUSTFLAGS: '-C target-feature=+crt-static'
+        run: |
+          cargo build --release
+          cp target/release/airfast.dll airfast.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airfast-windows
+          path: training/fast/airfast.dll
+      - name: Commit the built library
+        shell: bash
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f training/fast/airfast.dll
+          git commit -m "Build airfast.dll" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
