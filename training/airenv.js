@@ -121,10 +121,16 @@ export class AirEnv {
           if (this.stats.airTouchFirst < 0) this.stats.airTouchFirst = time;
           this.lastAirTouch = time;
           this.touchedInAir = true;
-          reward += 1 + 0.5 * Math.min(this.stats.streak - 1, 6);
+          reward += 1 + 1.0 * Math.min(this.stats.streak - 1, 6);
         }
       }
-      if (ev.goal === 'blue') { reward += 10; this.stats.goal = true; done = true; }
+      if (ev.goal === 'blue') {
+        // A goal pays little for a single hit and a lot after a real air dribble (longer streak = more).
+        const run = this.stats.bestStreak;
+        reward += run >= 2 ? 6 + 3 * Math.min(run, 5) : 2;
+        this.stats.goal = true;
+        done = true;
+      }
       else if (ev.goal === 'orange') { done = true; }
       if (!c.onGround) this.airborneEver = true;
     }
