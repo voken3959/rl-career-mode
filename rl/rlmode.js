@@ -183,7 +183,7 @@ export class RLMatch {
   /** One 1/120 s physics tick. With no policy loaded yet the cars sit still. */
   tick() {
     const cars = this.engine.cars;
-    if (this.settings.bot === 'own' && this.ownNet) {
+    if (this.settings.bot === 'own' && this.ownNet && cars.length === 2) {
       if (this.tickCount % 8 === 0) for (let i = 0; i < cars.length; i++) this.ownControls(i);
       this.final = this.controls;
       this.engine.tick(this.controls);
