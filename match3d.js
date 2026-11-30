@@ -745,6 +745,10 @@ if (rl) {
   rl.loadAirNet('assets/airdribble.json')
     .then(() => console.info('Learned air-dribble policy loaded.'))
     .catch(() => {});
+  // Optional self-play bot trained with training/fast/train_match.py, played with ?tier=own.
+  rl.loadOwn('assets/ownbot.json')
+    .then(() => console.info('Own self-play bot loaded (use ?tier=own).'))
+    .catch(() => {});
   // Nexto drives the Pro tier. It is optional: if it fails to load, Whiskers plays instead.
   rl.loadNexto('rl/nexto.bin')
     .then(() => console.info('Nexto loaded for the Pro tier.'))

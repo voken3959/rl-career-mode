@@ -67,3 +67,55 @@ class FastEnv:
             self.close()
         except Exception:
             pass
+
+
+MOBS = 95
+MACT = 7
+MINFO = 12
+MATCH_HEADS = [3, 3, 3, 3, 2, 2, 2]
+
+
+class FastMatch:
+    """Batch of 1v1 self-play matches. Observations/rewards are per agent: row 2*i is match i's blue car, row 2*i+1 its orange car."""
+
+    def __init__(self, n, seed=1, p_kickoff=0.35, threads=None):
+        self.lib = ctypes.CDLL(find_library())
+        P = ctypes.c_void_p
+        self.lib.matchfast_new.restype = P
+        self.lib.matchfast_new.argtypes = [ctypes.c_int, ctypes.c_uint64, ctypes.c_double]
+        for name, args in {
+            "matchfast_free": [P],
+            "matchfast_set_kickoff": [P, ctypes.c_double],
+            "matchfast_reset": [P, P],
+            "matchfast_step": [P, ctypes.c_int, P, P, P, P, P],
+        }.items():
+            fn = getattr(self.lib, name)
+            fn.restype = None
+            fn.argtypes = args
+        self.n = n
+        self.threads = threads or os.cpu_count() or 1
+        self.h = ctypes.c_void_p(self.lib.matchfast_new(n, seed, p_kickoff))
+        self.obs = np.zeros((2 * n, MOBS), dtype=np.float32)
+        self.rew = np.zeros(2 * n, dtype=np.float32)
+        self.done = np.zeros(n, dtype=np.uint8)
+        self.info = np.zeros((n, MINFO), dtype=np.float32)
+        self.lib.matchfast_reset(self.h, self.obs.ctypes.data)
+
+    def set_kickoff(self, p):
+        self.lib.matchfast_set_kickoff(self.h, p)
+
+    def step(self, actions):
+        a = np.ascontiguousarray(actions, dtype=np.int32)
+        self.lib.matchfast_step(self.h, self.threads, a.ctypes.data, self.obs.ctypes.data, self.rew.ctypes.data, self.done.ctypes.data, self.info.ctypes.data)
+        return self.obs, self.rew, self.done, self.info
+
+    def close(self):
+        if self.h:
+            self.lib.matchfast_free(self.h)
+            self.h = None
+
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass

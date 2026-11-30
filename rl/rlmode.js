@@ -7,6 +7,7 @@ import { NextoPolicy } from './nexto.js';
 import { FIELD_Y, DT } from './constants.js';
 import { AirDribble, canStart, canStartNet, airControls } from './airdribble.js';
 import { AirNet } from './airnet.js';
+import { buildMatchObs, MATCH_OBS_SIZE, MATCH_HEADS } from './matchobs.js';
 import { buildAirObs, airActionToControls } from './airobs.js';
 import { Rotation } from './rotation.js';
 import { CircleGuard } from './circleguard.js';
@@ -44,6 +45,8 @@ export const TIER_SETTINGS = {
   // Pro is the Nexto network playing as it was trained: full speed, low sampling temperature and none of the scripted
   // ground-dribble / rotation takeovers, which were replacing its touches with cruder ones. Only a light air-dribble
   // helper and the landing assist remain.
+  // Own: the self-play network trained with training/fast/train_match.py (assets/ownbot.json), nothing scripted on top.
+  own:           { carry: 0, recovery: 0, temperature: 0.3, period: 8,  lapse: 0, misread: 0, speedCap: 2300, air: 0, bot: 'own', rotation: 0 },
   pro:           { carry: 0, recovery: 1, temperature: 0.15, period: 8,  lapse: 0.003, misread: 6,   speedCap: 2300, air: 0.4, bot: 'nexto', rotation: 0 }
 };
 
@@ -99,11 +102,33 @@ export class RLMatch {
     this.nexto = await NextoPolicy.load(url);
   }
 
+  /** The full-match self-play bot (tier 'own'). Optional. */
+  async loadOwn(url) {
+    this.ownNet = await AirNet.load(url, { obsSize: MATCH_OBS_SIZE, heads: MATCH_HEADS });
+    this.ownPrev = this.engine.cars.map(() => new Float32Array(7));
+    this.ownObs = new Float32Array(MATCH_OBS_SIZE);
+    this.ownIdx = new Array(MATCH_HEADS.length);
+  }
+
+  /** Controls straight from the network, every 8 ticks (15 Hz, as in training). Only meaningful in 1v1. */
+  ownControls(i) {
+    if (!this.ownPrev || this.ownPrev.length !== this.engine.cars.length) this.ownPrev = this.engine.cars.map(() => new Float32Array(7));
+    const prev = this.ownPrev[i];
+    buildMatchObs(this.engine, i, prev, this.ownObs);
+    const a = this.ownNet.decide(this.ownObs, this.settings.temperature, this.ownIdx);
+    prev[0] = a[0] - 1; prev[1] = a[1] - 1; prev[2] = a[2] - 1; prev[3] = a[3] - 1; prev[4] = a[4]; prev[5] = a[5]; prev[6] = a[6];
+    this.controls[i] = {
+      throttle: prev[0], steer: prev[1], pitch: prev[2], yaw: prev[1], roll: prev[3],
+      jump: a[4] === 1, boost: a[5] === 1, handbrake: a[6] === 1
+    };
+  }
+
   /** Reset to a fresh kickoff. */
   reset() {
     this.engine.resetKickoff();
     this.tickCount = 0;
     this.prev.forEach(p => p.fill(0));
+    if (this.ownPrev) this.ownPrev.forEach(p => p.fill(0));
     this.error.forEach(e => { e[0] = e[1] = e[2] = 0; });
     this.lapseLeft.fill(0);
     this.air.forEach(a => a.end(2));
@@ -158,6 +183,13 @@ export class RLMatch {
   /** One 1/120 s physics tick. With no policy loaded yet the cars sit still. */
   tick() {
     const cars = this.engine.cars;
+    if (this.settings.bot === 'own' && this.ownNet) {
+      if (this.tickCount % 8 === 0) for (let i = 0; i < cars.length; i++) this.ownControls(i);
+      this.final = this.controls;
+      this.engine.tick(this.controls);
+      this.tickCount++;
+      return;
+    }
     if (this.policy) {
       // Each car decides on its own tick so only about one network pass runs per frame.
       const period = this.settings.period;
