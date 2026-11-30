@@ -15,7 +15,8 @@ const SKILLS = {
   champion:      { label: 'CHAMPION',      color: '#b06bff', speed: 35, turn: 3.2, whiff: 0.07, accuracy: 0.76, reaction: 0.20, boost: 0.7,  desc: 'Fast, clinical and rarely gives the ball away.' },
   grandchampion: { label: 'GRAND CHAMPION',color: '#ff5fa2', speed: 37, turn: 3.4, whiff: 0.04, accuracy: 0.85, reaction: 0.16, boost: 0.8,  desc: 'Elite mechanics and near-perfect decision making.' },
   ssl:           { label: 'SUPERSONIC',    color: '#ff8a3d', speed: 39, turn: 3.6, whiff: 0.02, accuracy: 0.92, reaction: 0.12, boost: 0.9,  desc: 'Flip resets, ceiling shots and laser-guided passing.' },
-  pro:           { label: 'PRO LEAGUE',    color: '#ffd700', speed: 41, turn: 3.8, whiff: 0.01, accuracy: 0.97, reaction: 0.09, boost: 1.0,  desc: 'RLCS-level play. Every touch has a purpose.' }
+  pro:           { label: 'PRO LEAGUE',    color: '#ffd700', speed: 41, turn: 3.8, whiff: 0.01, accuracy: 0.97, reaction: 0.09, boost: 1.0,  desc: 'RLCS-level play. Every touch has a purpose.' },
+  own:           { label: 'OWN BOT',       color: '#3dffb0', speed: 41, turn: 3.8, whiff: 0.01, accuracy: 0.97, reaction: 0.09, boost: 1.0,  desc: 'Your self-trained bot. Needs assets/ownbot.json (see training/fast/README.md). 1v1 only, other modes use Whiskers.' }
 };
 
 const params = new URLSearchParams(location.search);
@@ -747,7 +748,11 @@ if (rl) {
     .catch(() => {});
   // Optional self-play bot trained with training/fast/train_match.py, played with ?tier=own.
   rl.loadOwn('assets/ownbot.json')
-    .then(() => console.info('Own self-play bot loaded (use ?tier=own).'))
+    .then(() => {
+      console.info('Own self-play bot loaded (use ?tier=own).');
+      SKILLS.own.desc = 'Your self-trained bot, playing on its own with nothing scripted. 1v1 only, other modes use Whiskers.';
+      if (skillKey === 'own') { applySkillUI(); setMode(1); }
+    })
     .catch(() => {});
   // Nexto drives the Pro tier. It is optional: if it fails to load, Whiskers plays instead.
   rl.loadNexto('rl/nexto.bin')
@@ -2507,7 +2512,7 @@ function updateUI() {
 
 // Compact rank switcher for phones (the side panel with the full selector is hidden on small screens).
 const rankSelect = document.getElementById('rankSelect');
-const SHORT_RANKS = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Plat', diamond: 'Diamond', champion: 'Champ', grandchampion: 'GC', ssl: 'SSL', pro: 'Pro' };
+const SHORT_RANKS = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Plat', diamond: 'Diamond', champion: 'Champ', grandchampion: 'GC', ssl: 'SSL', pro: 'Pro', own: 'Own' };
 if (rankSelect) {
   Object.keys(SKILLS).forEach(key => {
     const option = document.createElement('option');
@@ -2586,6 +2591,7 @@ dom.skillSelect.addEventListener('change', () => {
   skillKey = dom.skillSelect.value;
   skill = SKILLS[skillKey];
   if (rl) rl.setTier(skillKey);
+  if (skillKey === 'own') setMode(1); // the own bot only plays 1v1
   applySkillUI();
   scoreBlue = 0;
   scoreOrange = 0;
