@@ -2507,6 +2507,7 @@ function updateUI() {
   if (dom.boostFill && uiShown.boostFill !== boost) {
     uiShown.boostFill = boost;
     dom.boostFill.style.width = boost + '%';
+    dom.boostFill.parentElement.parentElement.style.setProperty('--p', boost);
   }
 }
 
