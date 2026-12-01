@@ -1,9 +1,8 @@
 /* Road To Pro skin: the page is the pitch at night.
-   Mown-grass stripes and chalk line markings behind everything; numbers sit on stadium LED boards (dot-matrix);
+   Mown-grass stripes and chalk line markings behind everything; numbers sit on dark scoreboard panels;
    headings are set like a printed matchday programme (serif, italic labels); the rank and boost are segmented
    gauge rings like the in-game boost meter. Loaded after styles.css / match3d.css and only re-skins them. */
 
-@font-face { font-family: "Doto"; src: url("assets/fonts/doto.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("assets/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -15,7 +14,7 @@
   --chalk-dim: rgba(234, 242, 227, 0.66);
   --chalk-line: rgba(234, 242, 227, 0.24);
   --boost: #ff7a1a;
-  --led: #ffb627;
+  --led: #eaf2e3;
   --led-bg: #060a07;
   --team-blue: #4a95ff;
   --arc: 3px 3px 3px 26px;
@@ -43,9 +42,9 @@
   --ink: #0a1a10;
   --font-sans: "Hanken Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Hanken Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --font-num: "Doto", "Cascadia Mono", monospace;
+  --font-num: "Hanken Grotesk", system-ui, sans-serif;
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-led: "Doto", "Cascadia Mono", monospace;
+  --font-led: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
 
   /* match3d.css tokens */
   --panel: rgba(4, 22, 14, 0.86);
@@ -98,19 +97,20 @@ body::before {
 }
 .card .card-title, .card-head .card-title, .card-title { color: var(--chalk); font-size: 20px; text-transform: none; letter-spacing: 0; }
 .app .notice strong { font-size: 18px; }
-.attr-value { font-size: 20px; }
+.attr-value { font-size: 17px; font-weight: 700; }
 .reward-label { font-size: 13px; }
 
-/* ---------- LED boards: numbers ---------- */
+/* ---------- scoreboard panels: numbers ---------- */
 .hstat-value, .stat-value, .result-score, .reward-value, .attr-value {
   font-family: var(--font-led);
   font-weight: 800;
   color: var(--led);
-  text-shadow: 0 0 10px rgba(255, 182, 39, 0.35);
+  text-shadow: none;
   font-variant-numeric: tabular-nums;
 }
-.stat-value { font-size: 40px; line-height: 1.05; }
-.hstat-value { font-size: 20px; }
+.stat-value { font-family: var(--font-serif); font-weight: 400; font-size: 46px; line-height: 1; }
+.result-score { font-family: var(--font-serif); font-weight: 400; }
+.hstat-value { font-size: 17px; font-weight: 700; }
 
 .topbar { background: rgba(8, 36, 22, 0.96); border-bottom: 1.5px solid var(--chalk-line); backdrop-filter: none; }
 .header-stats {
@@ -198,7 +198,7 @@ body::before {
   border: 1.5px solid var(--chalk-line);
 }
 .gauge > * { position: relative; z-index: 1; }
-.gauge strong { font-family: var(--font-led); font-weight: 800; font-size: 38px; line-height: 1; color: var(--led); text-shadow: 0 0 12px rgba(255, 182, 39, 0.4); }
+.gauge strong { font-family: var(--font-serif); font-weight: 400; font-size: 56px; line-height: 1; color: var(--led); text-shadow: none; }
 .gauge span { margin-top: 4px; font-family: var(--font-serif); font-style: italic; font-size: 16px; color: var(--chalk-dim); }
 
 /* painted-line progress */
@@ -231,9 +231,9 @@ body::before {
 
 /* ============ match view (match3d.html) ============ */
 .scoreboard { background: var(--led-bg); border: 1.5px solid var(--chalk-line); border-radius: var(--arc-sm); }
-.score, .clock { font-family: var(--font-led); font-weight: 800; color: var(--led); text-shadow: 0 0 12px rgba(255, 182, 39, 0.4); }
-.score { font-size: 44px; }
-.clock { font-size: 32px; }
+.score, .clock { font-family: var(--font-led); font-weight: 800; color: var(--led); text-shadow: none; }
+.score { font-size: 42px; }
+.clock { font-size: 30px; }
 .team-name { font-family: var(--font-serif); font-style: italic; font-size: 17px; font-weight: 400; text-transform: none; letter-spacing: 0; }
 .clock-label { font-family: var(--font-serif); font-style: italic; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--chalk-dim); }
 .panel, .panel-left { background: var(--panel); border: 1.5px solid var(--chalk-line); border-radius: var(--arc); }
@@ -243,7 +243,7 @@ body::before {
 .cam-btn.active { border-color: var(--boost); }
 .skill-meter { background: repeating-linear-gradient(90deg, rgba(234, 242, 227, 0.16) 0 6px, transparent 6px 8px); border-radius: 0; }
 .skill-meter-fill { background: repeating-linear-gradient(90deg, var(--boost) 0 6px, transparent 6px 8px); border-radius: 0; }
-.countdown, .goal-flash div { font-family: var(--font-led); font-weight: 900; color: var(--led); text-shadow: 0 0 40px rgba(255, 182, 39, 0.5); }
+.countdown, .goal-flash div { font-family: var(--font-led); font-weight: 900; color: var(--chalk); text-shadow: none; }
 
 /* boost: a segmented ring, bottom right like the in-game meter */
 .boost-hud {
@@ -264,7 +264,7 @@ body::before {
 .boost-hud::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: var(--led-bg); border: 1.5px solid var(--chalk-line); }
 .boost-hud > * { position: relative; z-index: 1; }
 .boost-hud-top { flex-direction: column-reverse; align-items: center; gap: 0; }
-.boost-hud-top strong { font-family: var(--font-led); font-weight: 800; font-size: 34px; color: var(--led); text-shadow: 0 0 10px rgba(255, 182, 39, 0.4); }
+.boost-hud-top strong { font-family: var(--font-led); font-weight: 800; font-size: 34px; color: var(--led); text-shadow: none; }
 .boost-hud-top span { font-family: var(--font-serif); font-style: italic; font-size: 14px; font-weight: 400; color: var(--chalk-dim); }
 .boost-hud-track { display: none; }
 @media (max-width: 760px) { .boost-hud { left: 50%; right: auto; width: 96px; height: 96px; } .boost-hud-top strong { font-size: 26px; } .boost-hud::after { inset: 9px; } }
