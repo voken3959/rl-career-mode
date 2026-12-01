@@ -790,6 +790,7 @@ function renderDashboard() {
       '<div class="progress"><div class="progress-fill" style="width:' + progress + '%"></div></div>' +
       '<div class="progress-labels"><span>' + esc(rank.name) + '</span><span>' + (next ? esc(next.name) : 'MAX') + '</span></div>' +
       '</div>' +
+      '<div class="gauge" style="--p:' + Math.round(progress) + '"><strong>' + formatNum(state.mmr) + '</strong><span>' + (next ? 'to ' + esc(next.name) : 'top rank') + '</span></div>' +
       '<div class="hero-side">' +
         '<div class="hero-chip"><div class="hero-chip-label">Club</div><div class="hero-chip-value">' + esc(state.team) + '</div></div>' +
         '<div class="hero-chip"><div class="hero-chip-label">Chemistry</div><div class="hero-chip-value">' + state.chemistry + '%</div></div>' +
