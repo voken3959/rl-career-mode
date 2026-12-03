@@ -1056,7 +1056,7 @@ function rosterHtml(club) {
   if (!club.real) return '';
   const extra = [club.coach ? 'Coach ' + esc(club.coach) : '', club.sub ? 'Sub ' + esc(club.sub) : ''].filter(Boolean).join(' · ');
   return '<div class="roster">' +
-    (club.players.length ? '<div class="roster-line">' + club.players.map(esc).join(' · ') + '</div>' : '<div class="card-note">' + (club.kind === 'partner' ? 'Roster not announced yet' : 'No roster listed') + '</div>') +
+    (club.players.length ? '<div class="roster-line">' + club.players.map(esc).join(' · ') + '</div>' : '<div class="card-note">No roster listed</div>') +
     (extra ? '<div class="card-note">' + extra + '</div>' : '') + '</div>';
 }
 
@@ -1125,7 +1125,7 @@ function renderClubs() {
       '<span class="card-note" id="clubCount"></span>' +
     '</div>' +
     (clubView.tier === 'real'
-      ? '<div class="card-note" style="margin:-6px 0 14px">Rosters as of ' + ROSTERS_AS_OF + '. Only the 2027 Club Championship teams have rosters; the rest are former RLCS orgs and 2026 regional contenders.</div>'
+      ? '<div class="card-note" style="margin:-6px 0 14px">Rosters as of ' + ROSTERS_AS_OF + '. Every team competing in RLCS 2027; former teams are not included.</div>'
       : '') +
     '<div class="three-col" id="clubList"></div>' +
     '<div class="pager" id="clubPager"></div>';
