@@ -1,75 +1,61 @@
 /* Road To Pro skin: the page is the pitch at night.
-   Mown-grass stripes and chalk line markings behind everything; numbers sit on dark scoreboard panels;
+   Plain dark background; numbers sit on dark scoreboard panels;
    headings are set like a printed matchday programme (serif, italic labels); the rank and boost are segmented
    gauge rings like the in-game boost meter. Loaded after styles.css / match3d.css and only re-skins them. */
 
-@font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Hanken Grotesk"; src: url("assets/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+@font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --turf: #0a2a1a;
-  --turf-lift: #0f3a26;
-  --chalk: #eaf2e3;
-  --chalk-dim: rgba(234, 242, 227, 0.66);
-  --chalk-line: rgba(234, 242, 227, 0.24);
+  --turf: #111315;
+  --turf-lift: #1a1d21;
+  --chalk: #eceef0;
+  --chalk-dim: rgba(236, 238, 240, 0.66);
+  --chalk-line: rgba(236, 238, 240, 0.24);
   --boost: #ff7a1a;
-  --led: #eaf2e3;
-  --led-bg: #060a07;
+  --led: #eceef0;
+  --led-bg: #0b0c0e;
   --team-blue: #4a95ff;
   --arc: 3px 3px 3px 26px;
   --arc-sm: 2px 2px 2px 14px;
 
   /* styles.css tokens */
   --bg: var(--turf);
-  --surface: rgba(4, 24, 15, 0.7);
-  --surface-raised: #0f3a26;
-  --surface-soft: #0f3a26;
-  --card: rgba(4, 24, 15, 0.7);
-  --card-solid: #0c3021;
+  --surface: rgba(20, 22, 25, 0.8);
+  --surface-raised: #1a1d21;
+  --surface-soft: #1a1d21;
+  --card: rgba(20, 22, 25, 0.8);
+  --card-solid: #16191c;
   --line: var(--chalk-line);
-  --line-strong: rgba(234, 242, 227, 0.4);
+  --line-strong: rgba(236, 238, 240, 0.4);
   --border: var(--chalk-line);
   --border-bright: var(--boost);
   --text: var(--chalk);
   --muted: var(--chalk-dim);
-  --dim: rgba(234, 242, 227, 0.56);
+  --dim: rgba(236, 238, 240, 0.56);
   --accent: var(--boost);
   --accent-deep: #e0640a;
   --accent-soft: rgba(255, 122, 26, 0.14);
   --accent-gradient: var(--boost);
   --cyan: var(--team-blue);
-  --ink: #0a1a10;
-  --font-sans: "Hanken Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Hanken Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --font-num: "Hanken Grotesk", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-led: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --ink: #111315;
+  --font-sans: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-num: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-led: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
   /* match3d.css tokens */
-  --panel: rgba(4, 22, 14, 0.86);
-  --panel-solid: #06180f;
-  --raised: #0f3a26;
+  --panel: rgba(16, 18, 20, 0.9);
+  --panel-solid: #0b0c0e;
+  --raised: #1a1d21;
   --signal: var(--boost);
   --blue: var(--team-blue);
 }
 
 /* ---------- the pitch ---------- */
-html {
-  background-color: var(--turf);
-  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.032) 0 120px, rgba(0, 0, 0, 0.05) 120px 240px);
-  background-attachment: fixed;
-}
+html { background: var(--turf); }
 body { background: transparent; }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.08;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' fill='none' stroke='%23eaf2e3' stroke-width='3'%3E%3Crect x='40' y='40' width='1520' height='920'/%3E%3Cpath d='M800 40V960'/%3E%3Ccircle cx='800' cy='500' r='150'/%3E%3Ccircle cx='800' cy='500' r='6' fill='%23eaf2e3'/%3E%3Crect x='40' y='260' width='250' height='480'/%3E%3Crect x='40' y='380' width='90' height='240'/%3E%3Crect x='1310' y='260' width='250' height='480'/%3E%3Crect x='1470' y='380' width='90' height='240'/%3E%3Cpath d='M290 410A120 120 0 0 1 290 590M1310 410A120 120 0 0 0 1310 590'/%3E%3C/svg%3E") center / cover no-repeat;
-}
 
 /* ---------- headings: matchday programme ---------- */
 .page-title, .hero-rank, .card-title-lg, .viewer-title, .modal-title, .result-title, .rankup-title, .contract-name,
@@ -78,8 +64,8 @@ body::before {
   font-weight: 400;
   letter-spacing: -0.01em;
 }
-.page-title { font-size: 46px; line-height: 1; font-style: italic; }
-.hero-rank { font-size: 112px; line-height: 0.92; letter-spacing: -0.02em; }
+.page-title { font-size: 46px; line-height: 1; font-style: normal; }
+.hero-rank { font-size: 76px; line-height: 1; letter-spacing: -0.03em; font-weight: 600; }
 .card-title-lg, .viewer-title, .modal-title, .contract-name { font-size: 27px; line-height: 1.1; }
 .result-title { font-size: 48px; }
 .rankup-title { font-size: 40px; }
@@ -88,7 +74,7 @@ body::before {
 .hero-label, .hero-chip-label, .stat-label, .hstat-label, .reward-label, .viewer-kicker, .ach-status, .brand-tag, th,
 .field label, .card-title, .panel-heading, .skill-label {
   font-family: var(--font-serif);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: 15px;
   letter-spacing: 0;
@@ -112,7 +98,7 @@ body::before {
 .result-score { font-family: var(--font-serif); font-weight: 400; }
 .hstat-value { font-size: 17px; font-weight: 700; }
 
-.topbar { background: rgba(8, 36, 22, 0.96); border-bottom: 1.5px solid var(--chalk-line); backdrop-filter: none; }
+.topbar { background: rgba(17, 19, 21, 0.97); border-bottom: 1.5px solid var(--chalk-line); backdrop-filter: none; }
 .header-stats {
   flex: 0 1 auto;
   margin-left: 28px;
@@ -123,14 +109,14 @@ body::before {
   border: 1.5px solid var(--chalk-line);
   border-radius: var(--arc-sm);
 }
-.hstat-label { font-size: 13px; line-height: 1; color: rgba(234, 242, 227, 0.5); }
+.hstat-label { font-size: 13px; line-height: 1; color: rgba(236, 238, 240, 0.5); }
 .hstat-value { line-height: 1; }
 
 /* tabs: serif, with a centre spot under the active one */
-.tabs { border-bottom: 1.5px solid var(--chalk-line); background: rgba(8, 36, 22, 0.96); }
+.tabs { border-bottom: 1.5px solid var(--chalk-line); background: rgba(17, 19, 21, 0.97); }
 .tab { font-family: var(--font-serif); font-size: 21px; font-weight: 400; color: var(--chalk-dim); border-bottom: 0; position: relative; padding-bottom: 18px; }
 .tab:hover { color: var(--chalk); }
-.tab.active { color: var(--chalk); font-style: italic; border-bottom: 0; }
+.tab.active { color: var(--chalk); font-style: normal; border-bottom: 0; }
 .tab.active::after {
   content: "";
   position: absolute;
@@ -153,14 +139,14 @@ body::before {
   box-shadow: none;
 }
 .stat, .quick, .reward, .rank-chip {
-  background: rgba(4, 24, 15, 0.55);
+  background: rgba(20, 22, 25, 0.6);
   border: 1.5px solid var(--chalk-line);
   border-radius: var(--arc-sm);
 }
 .quick:hover, .playlist-card:hover, .club-card:hover, .attr-card:hover { border-color: var(--boost); }
 
 .hero-side { border: 1.5px solid var(--chalk-line); border-radius: var(--arc-sm); }
-.hero-chip { border: 0; border-radius: 0; background: rgba(4, 22, 14, 0.9); }
+.hero-chip { border: 0; border-radius: 0; background: rgba(16, 18, 20, 0.9); }
 .hero-mmr strong { font-family: var(--font-sans); font-weight: 800; color: var(--chalk); text-shadow: none; font-size: 15px; }
 
 /* the rank: segmented gauge ring, like the in-game boost meter */
@@ -180,14 +166,14 @@ body::before {
   width: 200px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: conic-gradient(var(--boost) calc(var(--p) * 1%), rgba(234, 242, 227, 0.14) 0);
+  background: conic-gradient(var(--boost) calc(var(--p) * 1%), rgba(236, 238, 240, 0.14) 0);
 }
 .gauge::before { /* segments */
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, transparent 0 4.2deg, #06180f 4.2deg 6deg);
+  background: repeating-conic-gradient(from 0deg, transparent 0 4.2deg, #0b0c0e 4.2deg 6deg);
 }
 .gauge::after { /* inner face */
   content: "";
@@ -199,28 +185,28 @@ body::before {
 }
 .gauge > * { position: relative; z-index: 1; }
 .gauge strong { font-family: var(--font-serif); font-weight: 400; font-size: 56px; line-height: 1; color: var(--led); text-shadow: none; }
-.gauge span { margin-top: 4px; font-family: var(--font-serif); font-style: italic; font-size: 16px; color: var(--chalk-dim); }
+.gauge span { margin-top: 4px; font-family: var(--font-serif); font-style: normal; font-size: 16px; color: var(--chalk-dim); }
 
 /* painted-line progress */
-.progress { height: 8px; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(234, 242, 227, 0.16) 0 6px, transparent 6px 8px); }
+.progress { height: 8px; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(236, 238, 240, 0.16) 0 6px, transparent 6px 8px); }
 .progress-fill { border-radius: 0; background: repeating-linear-gradient(90deg, var(--boost) 0 6px, transparent 6px 8px); }
 
 /* ---------- buttons ---------- */
 .btn { border-radius: 3px; border: 1.5px solid var(--chalk-line); background: transparent; color: var(--chalk); font-weight: 700; }
-.btn:hover { border-color: var(--chalk); background: rgba(234, 242, 227, 0.06); }
+.btn:hover { border-color: var(--chalk); background: rgba(236, 238, 240, 0.06); }
 .btn-primary { background: var(--boost); border-color: var(--boost); color: var(--ink); box-shadow: 0 0 0 3px var(--turf), 0 0 0 4.5px var(--boost); }
 .btn-primary:hover { background: #ff8c3a; border-color: #ff8c3a; }
 .btn-orange { background: var(--chalk); border-color: var(--chalk); color: var(--ink); box-shadow: 0 0 0 3px var(--turf), 0 0 0 4.5px var(--chalk); }
 .btn-orange:hover { background: #fff; }
 .icon-btn { border-radius: var(--arc-sm); border: 1.5px solid var(--chalk-line); background: transparent; }
-.input, .select, select, textarea { background: rgba(4, 24, 15, 0.8); border: 1.5px solid var(--chalk-line); border-radius: 3px; color: var(--chalk); }
+.input, .select, select, textarea { background: rgba(20, 22, 25, 0.85); border: 1.5px solid var(--chalk-line); border-radius: 3px; color: var(--chalk); }
 .tag { border-radius: 2px; }
 .toast { background: var(--led-bg); border: 1.5px solid var(--chalk-line); border-radius: var(--arc-sm); }
 .modal-backdrop { background: rgba(2, 12, 7, 0.78); }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); justify-items: start; }
-  .hero-rank { font-size: 80px; }
+  .hero-rank { font-size: 52px; }
   .gauge { width: 168px; }
   .page-title { font-size: 38px; }
   .header-stats { margin-left: 12px; flex: 1 1 0; }
@@ -234,14 +220,14 @@ body::before {
 .score, .clock { font-family: var(--font-led); font-weight: 800; color: var(--led); text-shadow: none; }
 .score { font-size: 42px; }
 .clock { font-size: 30px; }
-.team-name { font-family: var(--font-serif); font-style: italic; font-size: 17px; font-weight: 400; text-transform: none; letter-spacing: 0; }
-.clock-label { font-family: var(--font-serif); font-style: italic; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--chalk-dim); }
+.team-name { font-family: var(--font-serif); font-style: normal; font-size: 17px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.clock-label { font-family: var(--font-serif); font-style: normal; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--chalk-dim); }
 .panel, .panel-left { background: var(--panel); border: 1.5px solid var(--chalk-line); border-radius: var(--arc); }
 .hud-right .icon-btn, .rank-chip { border-radius: var(--arc-sm); border: 1.5px solid var(--chalk-line); }
 .controls { background: var(--panel); border: 1.5px solid var(--chalk-line); border-radius: var(--arc-sm); }
 .control-btn { border-radius: 2px; }
 .cam-btn.active { border-color: var(--boost); }
-.skill-meter { background: repeating-linear-gradient(90deg, rgba(234, 242, 227, 0.16) 0 6px, transparent 6px 8px); border-radius: 0; }
+.skill-meter { background: repeating-linear-gradient(90deg, rgba(236, 238, 240, 0.16) 0 6px, transparent 6px 8px); border-radius: 0; }
 .skill-meter-fill { background: repeating-linear-gradient(90deg, var(--boost) 0 6px, transparent 6px 8px); border-radius: 0; }
 .countdown, .goal-flash div { font-family: var(--font-led); font-weight: 900; color: var(--chalk); text-shadow: none; }
 
@@ -255,17 +241,17 @@ body::before {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: conic-gradient(var(--boost) calc(var(--p) * 1%), rgba(234, 242, 227, 0.14) 0);
+  background: conic-gradient(var(--boost) calc(var(--p) * 1%), rgba(236, 238, 240, 0.14) 0);
   display: grid;
   place-content: center;
   justify-items: center;
 }
-.boost-hud::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, transparent 0 5.2deg, #06180f 5.2deg 7.2deg); }
+.boost-hud::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, transparent 0 5.2deg, #0b0c0e 5.2deg 7.2deg); }
 .boost-hud::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: var(--led-bg); border: 1.5px solid var(--chalk-line); }
 .boost-hud > * { position: relative; z-index: 1; }
 .boost-hud-top { flex-direction: column-reverse; align-items: center; gap: 0; }
 .boost-hud-top strong { font-family: var(--font-led); font-weight: 800; font-size: 34px; color: var(--led); text-shadow: none; }
-.boost-hud-top span { font-family: var(--font-serif); font-style: italic; font-size: 14px; font-weight: 400; color: var(--chalk-dim); }
+.boost-hud-top span { font-family: var(--font-serif); font-style: normal; font-size: 14px; font-weight: 400; color: var(--chalk-dim); }
 .boost-hud-track { display: none; }
 @media (max-width: 760px) { .boost-hud { left: 50%; right: auto; width: 96px; height: 96px; } .boost-hud-top strong { font-size: 26px; } .boost-hud::after { inset: 9px; } }
 
