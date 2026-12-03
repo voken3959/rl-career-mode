@@ -268,3 +268,11 @@ body::before {
 .boost-hud-top span { font-family: var(--font-serif); font-style: italic; font-size: 14px; font-weight: 400; color: var(--chalk-dim); }
 .boost-hud-track { display: none; }
 @media (max-width: 760px) { .boost-hud { left: 50%; right: auto; width: 96px; height: 96px; } .boost-hud-top strong { font-size: 26px; } .boost-hud::after { inset: 9px; } }
+
+/* ---------- teams and friends ---------- */
+.club-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; }
+.club-controls .select { width: 210px; flex: 0 0 auto; }
+.club-controls .input { width: auto; flex: 1 1 260px; max-width: 420px; }
+.btn:disabled { box-shadow: none; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 22px 0 8px; }
+.card > .table-wrap { border: 0; border-radius: 0; background: none; }
