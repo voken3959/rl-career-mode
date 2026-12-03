@@ -1009,11 +1009,47 @@ function clubMatches() {
   let list = TEAMS.filter(team => {
     if (clubView.tier === 'available') { if (team.req > state.mmr) return false; }
     else if (clubView.tier === 'funny') { if (!team.funny) return false; }
+    else if (clubView.tier === 'real') { if (!team.real) return false; }
     else if (clubView.tier && clubView.tier !== 'all' && team.tier !== clubView.tier) return false;
-    return !q || team.name.toLowerCase().includes(q) || team.short.toLowerCase() === q || team.region.toLowerCase() === q;
+    return !q || team.name.toLowerCase().includes(q) || team.short.toLowerCase() === q || team.region.toLowerCase() === q ||
+      (team.players && team.players.some(p => p.toLowerCase().includes(q)));
   });
-  if (clubView.tier === 'available') list = list.slice().reverse(); // best team you can reach first
+  if (clubView.tier === 'available' || clubView.tier === 'real') list = list.slice().reverse(); // strongest team first
   return list;
+}
+
+const logoCache = {};
+
+function applyLogos() {
+  document.querySelectorAll('.crest[data-slug]').forEach(el => {
+    const slug = el.dataset.slug;
+    if (!slug) return;
+    const known = logoCache[slug];
+    if (known && known !== 'pending') { if (known !== 'none') el.innerHTML = '<img src="' + known + '" alt="">'; return; }
+    if (known === 'pending') return;
+    logoCache[slug] = 'pending';
+    const exts = ['png', 'svg', 'webp'];
+    const next = i => {
+      if (i >= exts.length) { logoCache[slug] = 'none'; return; }
+      const url = 'assets/logos/' + slug + '.' + exts[i];
+      const img = new Image();
+      img.onload = () => {
+        logoCache[slug] = url;
+        document.querySelectorAll('.crest[data-slug="' + slug + '"]').forEach(e => { e.innerHTML = '<img src="' + url + '" alt="">'; });
+      };
+      img.onerror = () => next(i + 1);
+      img.src = url;
+    };
+    next(0);
+  });
+}
+
+function rosterHtml(club) {
+  if (!club.real) return '';
+  const extra = [club.coach ? 'Coach ' + esc(club.coach) : '', club.sub ? 'Sub ' + esc(club.sub) : ''].filter(Boolean).join(' · ');
+  return '<div class="roster">' +
+    (club.players.length ? '<div class="roster-line">' + club.players.map(esc).join(' · ') + '</div>' : '<div class="card-note">Roster not announced yet</div>') +
+    (extra ? '<div class="card-note">' + extra + '</div>' : '') + '</div>';
 }
 
 function clubCard(club) {
@@ -1021,10 +1057,10 @@ function clubCard(club) {
   const current = state.team === club.name;
   return '<div class="club-card' + (current ? ' current' : '') + '">' +
     '<div class="club-row">' +
-      '<div class="club-mark" style="background:' + club.color + '">' + esc(club.short) + '</div>' +
+      '<span class="crest" data-slug="' + (club.real ? club.slug : '') + '">' + crestSvg(club, 56) + '</span>' +
       '<div style="flex:1"><div class="card-title-lg" style="margin-top:0">' + esc(club.name) + '</div>' +
       '<div class="card-note">' + esc(club.desc) + '</div></div>' +
-    '</div>' +
+    '</div>' + rosterHtml(club) +
     '<div class="card-meta" style="margin-top:14px">' +
       '<span class="tag ' + (eligible ? 'green' : 'red') + '">' + formatNum(club.req) + ' MMR required</span>' +
       '<span class="tag">' + esc(club.region) + '</span>' +
@@ -1048,6 +1084,7 @@ function refreshClubList() {
   target.innerHTML = slice.length
     ? slice.map(clubCard).join('')
     : '<div class="empty" style="grid-column:1/-1">' + (clubView.tier === 'available' ? 'No team will sign you yet. Teams recruit from Diamond I (' + formatNum(DIAMOND_MIN) + ' MMR).' : 'No team matches that search.') + '</div>';
+  applyLogos();
   $('#clubCount').textContent = formatNum(list.length) + ' team' + (list.length === 1 ? '' : 's');
   $('#clubPager').innerHTML =
     '<button class="btn btn-sm" data-action="clubPage" data-dir="-1"' + (clubView.page === 0 ? ' disabled' : '') + '>Previous</button>' +
@@ -1058,7 +1095,7 @@ function refreshClubList() {
 function renderClubs() {
   if (!clubView.tier) clubView.tier = state.mmr >= DIAMOND_MIN ? 'available' : 'diamond';
   const currentClub = clubByName(state.team);
-  const options = [['available', 'Teams I can join'], ['all', 'All teams']]
+  const options = [['available', 'Teams I can join'], ['real', 'Real pro teams'], ['all', 'All teams']]
     .concat(TEAM_TIERS.map(t => [t.id, t.label]), [['funny', 'Funny names']])
     .map(o => '<option value="' + o[0] + '"' + (clubView.tier === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('');
 
@@ -1076,9 +1113,12 @@ function renderClubs() {
       : '') +
     '<div class="club-controls">' +
       '<select class="select" id="clubTier" aria-label="Rank tier">' + options + '</select>' +
-      '<input class="input" id="clubSearch" type="search" placeholder="Search name, tag or region (EU, NA...)" value="' + esc(clubView.q) + '" aria-label="Search teams">' +
+      '<input class="input" id="clubSearch" type="search" placeholder="Search team, player, tag or region (EU, NA...)" value="' + esc(clubView.q) + '" aria-label="Search teams">' +
       '<span class="card-note" id="clubCount"></span>' +
     '</div>' +
+    (clubView.tier === 'real'
+      ? '<div class="card-note" style="margin:-6px 0 14px">Rosters as of ' + ROSTERS_AS_OF + '. Teams that say "not announced" will be filled in once the organisations confirm them.</div>'
+      : '') +
     '<div class="three-col" id="clubList"></div>' +
     '<div class="pager" id="clubPager"></div>';
 
