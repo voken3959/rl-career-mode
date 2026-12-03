@@ -75,19 +75,13 @@ const PLAYLISTS = [
   }
 ];
 
-const CLUBS = [
-  { name: 'Free Agent', short: 'FA', req: 0, roster: 0, salary: 0, color: '#5d6b85', desc: 'You are currently unsigned.' },
-  { name: 'Bronze Bulldogs', short: 'BB', req: 0, roster: 30, salary: 25, signBonus: 100, color: '#cd7f32', desc: 'A scrappy amateur squad with heart.' },
-  { name: 'Silver Streak', short: 'SS', req: 360, roster: 42, salary: 45, signBonus: 200, color: '#c8d2de', desc: 'Fast starters looking for a striker.' },
-  { name: 'Gold Miners', short: 'GM', req: 720, roster: 55, salary: 70, signBonus: 350, color: '#ffd54a', desc: 'Well-organized club with solid fundamentals.' },
-  { name: 'Platinum Panthers', short: 'PP', req: 1080, roster: 68, salary: 100, signBonus: 500, color: '#7fe3ff', desc: 'Semi-pro academy with serious coaching.' },
-  { name: 'Diamond Dynamics', short: 'DD', req: 1440, roster: 80, salary: 140, signBonus: 750, color: '#5aa9ff', desc: 'A dominant ranked squad chasing pro status.' },
-  { name: 'Champion Crew', short: 'CC', req: 1800, roster: 90, salary: 190, signBonus: 1000, color: '#b06bff', desc: 'One step from the professional circuit.' },
-  { name: 'GC Galaxy', short: 'GG', req: 2160, roster: 98, salary: 250, signBonus: 1400, color: '#ff5fa2', desc: 'Elite players, elite expectations.' },
-  { name: 'SSL Syndicate', short: 'SL', req: 2520, roster: 106, salary: 320, signBonus: 1900, color: '#ff8a3d', desc: 'The best of the best in ranked play.' },
-  { name: 'RLCS Academy', short: 'RA', req: 2760, roster: 114, salary: 420, signBonus: 2600, color: '#ff4b4b', desc: 'Official pro-league development team.' },
-  { name: 'World Elite', short: 'WE', req: 3300, roster: 125, salary: 600, signBonus: 4000, color: '#fff36b', desc: 'A genuine championship contender.' }
-];
+// Teams live in teams.js (about 6,000 of them, Diamond and up).
+const FREE_AGENT = { name: 'Free Agent', short: 'FA', req: 0, roster: 0, salary: 0, color: '#5d6b85', desc: 'You are currently unsigned.' };
+const MAX_FRIENDS = 12;
+
+function clubByName(name) {
+  return name === 'Free Agent' ? FREE_AGENT : TEAM_BY_NAME.get(name);
+}
 
 const ACHIEVEMENTS = [
   { id: 'first_win', name: 'First Blood', icon: '🥅', desc: 'Win your first match.', check: s => s.wins >= 1 },
@@ -197,14 +191,69 @@ function roleBonus(state, key) {
   return (ROLE_BONUSES[state.role] || {})[key] || 0;
 }
 
+/* ---- team and squad rules ----
+   Teams recruit from Diamond I. Below that you can play 1v1 and tournaments, or queue 2v2 / 3v3 with friends you have added. */
+function clubRelease(target) {
+  if (target.team === 'Free Agent') return '';
+  const club = clubByName(target.team);
+  if (!club) {
+    target.team = 'Free Agent';
+    target.chemistry = 0;
+    return 'The old amateur clubs have closed. You are a free agent again.';
+  }
+  if (target.mmr < DIAMOND_MIN) {
+    const name = target.team;
+    target.team = 'Free Agent';
+    target.chemistry = 0;
+    return name + ' released you after you dropped below Diamond.';
+  }
+  return '';
+}
+
+function friendsNeeded(playlist) {
+  return playlist.id === 'doubles' ? 1 : playlist.id === 'standard' ? 2 : 0;
+}
+
+function botOffset(index) {
+  return (index - 11) * 95;
+}
+
+function botMmr(name, offset) {
+  const noise = ((name.charCodeAt(0) * 7 + name.length * 13) % 190) - 95;
+  return clamp(Math.round(state.mmr + offset + noise), 0, 3800);
+}
+
+function friendMmr(friend) {
+  return botMmr(friend.name, friend.offset);
+}
+
+function squadFriends(playlist) {
+  return state.friends.slice().sort((a, b) => friendMmr(b) - friendMmr(a)).slice(0, friendsNeeded(playlist));
+}
+
+/** Empty string when the playlist can be queued, otherwise why not. */
+function squadGate(playlist) {
+  const need = friendsNeeded(playlist);
+  if (!need || state.mmr >= DIAMOND_MIN || state.friends.length >= need) return '';
+  const missing = need - state.friends.length;
+  return 'Below Diamond you can only queue ' + playlist.name + ' with friends you have added. Add ' + missing + ' more friend' + (missing === 1 ? '' : 's') + '.';
+}
+
+function playsWithFriends(playlist) {
+  return state.team === 'Free Agent' && state.mmr < DIAMOND_MIN && friendsNeeded(playlist) > 0;
+}
+
 function playlistPower(state, playlist) {
   let power = 0;
   ATTRS.forEach(attr => {
     power += (state.attributes[attr.key] + roleBonus(state, attr.key)) * (playlist.weights[attr.key] || 0);
   });
   if (state.team !== 'Free Agent') {
-    const club = CLUBS.find(c => c.name === state.team);
+    const club = clubByName(state.team);
     if (club) power += club.roster * 0.22 + state.chemistry * 0.12;
+  } else if (playsWithFriends(playlist)) {
+    const squad = squadFriends(playlist);
+    if (squad.length) power += squad.reduce((sum, f) => sum + friendMmr(f), 0) / squad.length * 0.012 + state.chemistry * 0.12;
   }
   power += (state.morale - 50) * 0.06;
   return power;
@@ -242,6 +291,7 @@ function defaultState() {
     trainingCount: 0,
     achievements: [],
     history: [],
+    friends: [],
     contract: null
   };
   state.contract = generateContract(state);
@@ -254,14 +304,17 @@ function loadState() {
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const base = defaultState();
-    return {
+    const loaded = {
       ...base,
       ...parsed,
       attributes: { ...base.attributes, ...(parsed.attributes || {}) },
       achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
       history: Array.isArray(parsed.history) ? parsed.history : [],
+      friends: Array.isArray(parsed.friends) ? parsed.friends.filter(f => f && typeof f.name === 'string').slice(0, MAX_FRIENDS) : [],
       contract: parsed.contract || base.contract
     };
+    window.bootNotice = clubRelease(loaded); // shown once the page is up
+    return loaded;
   } catch (error) {
     return defaultState();
   }
@@ -297,7 +350,7 @@ function addXp(target, amount) {
 function advanceWeek() {
   state.week++;
   if (state.team !== 'Free Agent') {
-    const club = CLUBS.find(c => c.name === state.team);
+    const club = clubByName(state.team);
     if (club) {
       state.credits += club.salary;
     }
@@ -398,6 +451,11 @@ function simulateMatch(playlistId) {
     showToast('Not enough energy. Use Rest to recover.', 'warn');
     return;
   }
+  const gate = squadGate(playlist);
+  if (gate) {
+    showToast(gate, 'warn');
+    return;
+  }
 
   const myPower = playlistPower(state, playlist);
   const theirPower = opponentPower(state, playlist);
@@ -430,6 +488,8 @@ function simulateMatch(playlistId) {
   const oldRank = rankIndex(state.mmr);
   state.mmr = Math.max(0, state.mmr + mmrDelta);
   const newRank = rankIndex(state.mmr);
+  const released = clubRelease(state);
+  if (released) showToast(released, 'warn');
 
   const xpGain = 35 + (won ? 45 : 15) + goals * 12 + (playlist.tournament ? 55 : 0);
   const creditGain = 18 + (won ? 38 : 8) + goals * 6 + (playlist.tournament ? 60 : 0);
@@ -443,7 +503,7 @@ function simulateMatch(playlistId) {
   state.saves += saves;
   if (won && goals >= 2 && Math.random() < 0.6) state.mvp++;
   if (playlist.tournament && won) state.tournamentWins++;
-  if (state.team !== 'Free Agent') {
+  if (state.team !== 'Free Agent' || playsWithFriends(playlist)) {
     state.chemistry = clamp(state.chemistry + (won ? 3 : -2), 0, 100);
   }
 
@@ -559,7 +619,7 @@ function rest() {
 }
 
 function joinClub(clubName) {
-  const club = CLUBS.find(c => c.name === clubName);
+  const club = clubByName(clubName);
   if (!club || club.name === 'Free Agent') return;
   if (state.mmr < club.req) {
     showToast('Requires ' + club.req + ' MMR to sign.', 'warn');
@@ -576,15 +636,28 @@ function joinClub(clubName) {
   showToast('Signed with ' + club.name + '! Signing bonus: ' + (club.signBonus || 0) + ' credits.', 'success');
 }
 
+function addFriend(name) {
+  const index = BOT_NAMES.indexOf(name);
+  if (index < 0 || state.friends.some(f => f.name === name)) return;
+  if (state.friends.length >= MAX_FRIENDS) {
+    showToast('Your friends list is full (' + MAX_FRIENDS + ').', 'warn');
+    return;
+  }
+  state.friends.push({ name, offset: botOffset(index) });
+  saveState();
+  render();
+  showToast(name + ' is now your friend.', 'success');
+}
+
+function removeFriend(name) {
+  state.friends = state.friends.filter(f => f.name !== name);
+  saveState();
+  render();
+  showToast(name + ' removed from your friends.', 'info');
+}
+
 function leaderboardRows() {
-  const rows = BOT_NAMES.map((name, index) => {
-    const noise = ((name.charCodeAt(0) * 7 + name.length * 13) % 190) - 95;
-    return {
-      name,
-      mmr: clamp(Math.round(state.mmr + (index - 11) * 95 + noise), 0, 3800),
-      you: false
-    };
-  });
+  const rows = BOT_NAMES.map((name, index) => ({ name, mmr: botMmr(name, botOffset(index)), you: false }));
   rows.push({ name: state.name + ' (You)', mmr: state.mmr, you: true });
   rows.sort((a, b) => b.mmr - a.mmr);
   return rows;
@@ -736,7 +809,7 @@ function renderDashboard() {
   const progress = next ? clamp((state.mmr - rank.min) / (next.min - rank.min) * 100, 0, 100) : 100;
   const played = state.wins + state.losses;
   const winRate = played ? Math.round(state.wins / played * 100) : 0;
-  const club = CLUBS.find(c => c.name === state.team);
+  const club = clubByName(state.team);
   const goal = state.contract;
   const goalProgress = goal ? clamp(goal.progress / goal.target * 100, 0, 100) : 0;
 
@@ -880,6 +953,8 @@ function renderTraining() {
 function renderMatches() {
   const cards = PLAYLISTS.map(playlist => {
     const tired = state.energy < playlist.energy;
+    const gate = squadGate(playlist);
+    const need = friendsNeeded(playlist);
     return '<div class="playlist-card">' +
       '<div class="card-title-lg">' + esc(playlist.name) + '</div>' +
       '<div class="card-desc">' + esc(playlist.desc) + '</div>' +
@@ -887,9 +962,12 @@ function renderMatches() {
         '<span class="tag cyan">±' + playlist.mmrBase + ' base MMR</span>' +
         '<span class="tag">- ' + playlist.energy + ' energy</span>' +
         (playlist.tournament ? '<span class="tag gold">1.35× rewards</span>' : '') +
+        (need && state.mmr < DIAMOND_MIN ? '<span class="tag ' + (gate ? 'red' : 'green') + '">' + need + ' friend' + (need === 1 ? '' : 's') + ' needed</span>' : '') +
       '</div>' +
-      '<button class="btn ' + (playlist.tournament ? 'btn-orange' : 'btn-primary') + ' btn-block" data-action="' + (tired ? 'rest' : 'play') + '" data-id="' + playlist.id + '"' + '>' +
-      (tired ? 'Rest, +40 energy' : 'Queue up') + '</button>' +
+      (gate
+        ? '<button class="btn btn-block" data-action="goto" data-tab="friends">Add friends to queue</button>'
+        : '<button class="btn ' + (playlist.tournament ? 'btn-orange' : 'btn-primary') + ' btn-block" data-action="' + (tired ? 'rest' : 'play') + '" data-id="' + playlist.id + '"' + '>' +
+          (tired ? 'Rest, +40 energy' : 'Queue up') + '</button>') +
     '</div>';
   }).join('');
 
@@ -907,6 +985,9 @@ function renderMatches() {
     '<div class="page-head"><div><h1 class="page-title">Matchmaking</h1>' +
     '<div class="page-sub">Every result moves your MMR. Win to climb, lose to slide.</div></div>' +
     '<div class="card-note">Win rate: ' + (state.wins + state.losses ? Math.round(state.wins / (state.wins + state.losses) * 100) : 0) + '%</div></div>' +
+    (state.mmr < DIAMOND_MIN
+      ? '<div class="notice"><div><strong>Teams recruit from Diamond I</strong><div class="notice-sub">Until then you can play 1v1, enter tournaments, or queue doubles and standard with friends you have added.</div></div></div>'
+      : '') +
     '<div class="viewer-card">' +
       '<div class="viewer-copy">' +
         '<div class="viewer-kicker">Match center</div>' +
@@ -920,40 +1001,118 @@ function renderMatches() {
     '<div class="card-note">Last 10 results</div></div>' + historyHtml + '</div>';
 }
 
-function renderClubs() {
-  const cards = CLUBS.filter(club => club.name !== 'Free Agent').map(club => {
-    const eligible = state.mmr >= club.req;
-    const current = state.team === club.name;
-    return '<div class="club-card' + (current ? ' current' : '') + '">' +
-      '<div class="club-row">' +
-        '<div class="club-mark" style="background:' + club.color + '">' + esc(club.short) + '</div>' +
-        '<div style="flex:1"><div class="card-title-lg" style="margin-top:0">' + esc(club.name) + '</div>' +
-        '<div class="card-note">' + esc(club.desc) + '</div></div>' +
-      '</div>' +
-      '<div class="card-meta" style="margin-top:14px">' +
-        '<span class="tag ' + (eligible ? 'green' : 'red') + '">' + formatNum(club.req) + ' MMR required</span>' +
-        '<span class="tag cyan">Roster ' + club.roster + '</span>' +
-        '<span class="tag">' + club.salary + ' ¢/week</span>' +
-        '<span class="tag gold">' + formatNum(club.signBonus || 0) + ' ¢ signing</span>' +
-      '</div>' +
-      '<button class="btn ' + (current ? '' : 'btn-primary') + ' btn-block" data-action="join" data-team="' + esc(club.name) + '"' +
-      (!eligible || current ? ' disabled' : '') + '>' +
-      (current ? 'Your club' : (eligible ? 'Sign with club' : 'Locked')) + '</button>' +
-    '</div>';
-  }).join('');
+const CLUB_PAGE = 24;
+let clubView = { tier: '', q: '', page: 0 };
 
-  const currentClub = CLUBS.find(c => c.name === state.team);
+function clubMatches() {
+  const q = clubView.q.trim().toLowerCase();
+  let list = TEAMS.filter(team => {
+    if (clubView.tier === 'available') { if (team.req > state.mmr) return false; }
+    else if (clubView.tier === 'funny') { if (!team.funny) return false; }
+    else if (clubView.tier && clubView.tier !== 'all' && team.tier !== clubView.tier) return false;
+    return !q || team.name.toLowerCase().includes(q) || team.short.toLowerCase() === q || team.region.toLowerCase() === q;
+  });
+  if (clubView.tier === 'available') list = list.slice().reverse(); // best team you can reach first
+  return list;
+}
+
+function clubCard(club) {
+  const eligible = state.mmr >= club.req;
+  const current = state.team === club.name;
+  return '<div class="club-card' + (current ? ' current' : '') + '">' +
+    '<div class="club-row">' +
+      '<div class="club-mark" style="background:' + club.color + '">' + esc(club.short) + '</div>' +
+      '<div style="flex:1"><div class="card-title-lg" style="margin-top:0">' + esc(club.name) + '</div>' +
+      '<div class="card-note">' + esc(club.desc) + '</div></div>' +
+    '</div>' +
+    '<div class="card-meta" style="margin-top:14px">' +
+      '<span class="tag ' + (eligible ? 'green' : 'red') + '">' + formatNum(club.req) + ' MMR required</span>' +
+      '<span class="tag">' + esc(club.region) + '</span>' +
+      '<span class="tag cyan">Roster ' + club.roster + '</span>' +
+      '<span class="tag">' + club.salary + ' ¢/week</span>' +
+      '<span class="tag gold">' + formatNum(club.signBonus || 0) + ' ¢ signing</span>' +
+    '</div>' +
+    '<button class="btn ' + (current ? '' : 'btn-primary') + ' btn-block" data-action="join" data-team="' + esc(club.name) + '"' +
+    (!eligible || current ? ' disabled' : '') + '>' +
+    (current ? 'Your club' : (eligible ? 'Sign with club' : 'Locked')) + '</button>' +
+  '</div>';
+}
+
+function refreshClubList() {
+  const list = clubMatches();
+  const pages = Math.max(1, Math.ceil(list.length / CLUB_PAGE));
+  clubView.page = clamp(clubView.page, 0, pages - 1);
+  const slice = list.slice(clubView.page * CLUB_PAGE, (clubView.page + 1) * CLUB_PAGE);
+  const target = $('#clubList');
+  if (!target) return;
+  target.innerHTML = slice.length
+    ? slice.map(clubCard).join('')
+    : '<div class="empty" style="grid-column:1/-1">' + (clubView.tier === 'available' ? 'No team will sign you yet. Teams recruit from Diamond I (' + formatNum(DIAMOND_MIN) + ' MMR).' : 'No team matches that search.') + '</div>';
+  $('#clubCount').textContent = formatNum(list.length) + ' team' + (list.length === 1 ? '' : 's');
+  $('#clubPager').innerHTML =
+    '<button class="btn btn-sm" data-action="clubPage" data-dir="-1"' + (clubView.page === 0 ? ' disabled' : '') + '>Previous</button>' +
+    '<span class="card-note">Page ' + (clubView.page + 1) + ' of ' + pages + '</span>' +
+    '<button class="btn btn-sm" data-action="clubPage" data-dir="1"' + (clubView.page >= pages - 1 ? ' disabled' : '') + '>Next</button>';
+}
+
+function renderClubs() {
+  if (!clubView.tier) clubView.tier = state.mmr >= DIAMOND_MIN ? 'available' : 'diamond';
+  const currentClub = clubByName(state.team);
+  const options = [['available', 'Teams I can join'], ['all', 'All teams']]
+    .concat(TEAM_TIERS.map(t => [t.id, t.label]), [['funny', 'Funny names']])
+    .map(o => '<option value="' + o[0] + '"' + (clubView.tier === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('');
 
   $('#app').innerHTML =
     '<div class="page-head"><div><h1 class="page-title">Clubs &amp; contracts</h1>' +
-    '<div class="page-sub">Signing with a club boosts your team power and pays a weekly salary.</div></div>' +
+    '<div class="page-sub">' + formatNum(TEAMS.length) + ' teams recruit from Diamond I upward. Signing boosts your team power and pays a weekly salary.</div></div>' +
     '<div class="card-note">Current MMR <strong style="color:var(--cyan);font-size:18px">' + formatNum(state.mmr) + '</strong></div></div>' +
+    (state.mmr < DIAMOND_MIN
+      ? '<div class="notice"><div><strong>No team will sign you yet</strong><div class="notice-sub">You need ' + formatNum(DIAMOND_MIN - state.mmr) + ' more MMR to reach Diamond I. Until then, play 1v1 and tournaments, or add friends to queue doubles and standard.</div></div></div>'
+      : '') +
     (currentClub && currentClub.name !== 'Free Agent'
       ? '<div class="notice club-notice" style="--notice-accent:' + currentClub.color + '">' +
         '<div><strong>Playing for ' + esc(currentClub.name) + '</strong>' +
         '<div class="notice-sub">Chemistry ' + state.chemistry + '% · Weekly salary ' + currentClub.salary + ' credits · Roster rating ' + currentClub.roster + '</div></div></div>'
       : '') +
-    '<div class="three-col">' + cards + '</div>';
+    '<div class="club-controls">' +
+      '<select class="select" id="clubTier" aria-label="Rank tier">' + options + '</select>' +
+      '<input class="input" id="clubSearch" type="search" placeholder="Search name, tag or region (EU, NA...)" value="' + esc(clubView.q) + '" aria-label="Search teams">' +
+      '<span class="card-note" id="clubCount"></span>' +
+    '</div>' +
+    '<div class="three-col" id="clubList"></div>' +
+    '<div class="pager" id="clubPager"></div>';
+
+  $('#clubTier').addEventListener('change', event => { clubView.tier = event.target.value; clubView.page = 0; refreshClubList(); });
+  $('#clubSearch').addEventListener('input', event => { clubView.q = event.target.value; clubView.page = 0; refreshClubList(); });
+  refreshClubList();
+}
+
+function renderFriends() {
+  const mine = state.friends.map(f => ({ ...f, mmr: friendMmr(f) })).sort((a, b) => b.mmr - a.mmr);
+  const names = new Set(state.friends.map(f => f.name));
+  const suggestions = BOT_NAMES.map((name, index) => ({ name, offset: botOffset(index), mmr: botMmr(name, botOffset(index)) }))
+    .filter(p => !names.has(p.name))
+    .sort((a, b) => Math.abs(a.mmr - state.mmr) - Math.abs(b.mmr - state.mmr));
+  const row = (p, mine) =>
+    '<tr><td>' + esc(p.name) + '</td>' +
+    '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(p.mmr) + '"></span>' + esc(rankInfo(p.mmr).name) + '</div></td>' +
+    '<td class="num">' + formatNum(p.mmr) + '</td>' +
+    '<td class="num"><button class="btn btn-sm" data-action="' + (mine ? 'removeFriend' : 'addFriend') + '" data-name="' + esc(p.name) + '">' + (mine ? 'Remove' : 'Add friend') + '</button></td></tr>';
+  const table = (rows, empty, mineList) => rows.length
+    ? '<div class="table-wrap"><table><thead><tr><th>Player</th><th>Rank</th><th>MMR</th><th></th></tr></thead><tbody>' + rows.map(r => row(r, mineList)).join('') + '</tbody></table></div>'
+    : '<div class="empty">' + empty + '</div>';
+  const below = state.mmr < DIAMOND_MIN;
+
+  $('#app').innerHTML =
+    '<div class="page-head"><div><h1 class="page-title">Friends</h1>' +
+    '<div class="page-sub">' + (below
+      ? 'Below Diamond you cannot sign for a team. Queue doubles with 1 friend and standard with 2, or enter tournaments.'
+      : 'Teams are open to you now. Friends still work as a squad if you are between clubs.') + '</div></div>' +
+    '<div class="card-note">' + state.friends.length + ' of ' + MAX_FRIENDS + ' friends</div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">Your friends</div><div class="card-note">Your best friends make up your squad</div></div>' +
+      table(mine, 'You have not added anyone yet. Pick a few from the list below.', true) + '</div>' +
+    '<div class="card" style="margin-top:18px"><div class="card-head"><div class="card-title">Players near your rank</div><div class="card-note">Closest first</div></div>' +
+      table(suggestions, 'Everyone is already your friend.', false) + '</div>';
 }
 
 function renderLeaderboard() {
@@ -966,6 +1125,9 @@ function renderLeaderboard() {
       '<td>' + esc(row.name) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + '</td>' +
       '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
       '<td class="num">' + formatNum(row.mmr) + '</td>' +
+      '<td class="num">' + (row.you ? '' : (state.friends.some(f => f.name === row.name)
+        ? '<span class="card-note">Friends</span>'
+        : '<button class="btn btn-sm" data-action="addFriend" data-name="' + esc(row.name) + '">Add friend</button>')) + '</td>' +
     '</tr>'
   ).join('');
 
@@ -974,7 +1136,7 @@ function renderLeaderboard() {
     '<div class="page-sub">Simulated ladder around your current MMR.</div></div>' +
     '<div class="card-note">Your position: <strong style="color:var(--cyan);font-size:18px">#' + yourPosition + '</strong> of ' + rows.length + '</div></div>' +
     '<div class="card"><div class="table-wrap"><table><thead><tr>' +
-      '<th>#</th><th>Player</th><th>Rank</th><th>MMR</th>' +
+      '<th>#</th><th>Player</th><th>Rank</th><th>MMR</th><th></th>' +
     '</tr></thead><tbody>' + tableRows + '</tbody></table></div></div>';
 }
 
@@ -1029,6 +1191,7 @@ function render() {
     case 'training': renderTraining(); break;
     case 'matches': renderMatches(); break;
     case 'clubs': renderClubs(); break;
+    case 'friends': renderFriends(); break;
     case 'leaderboard': renderLeaderboard(); break;
     case 'achievements': renderAchievements(); break;
     case 'settings': renderSettings(); break;
@@ -1047,6 +1210,10 @@ function handleAction(action, element) {
     case 'spend': spendPoint(element.dataset.key); break;
     case 'play': simulateMatch(element.dataset.id); break;
     case 'join': joinClub(element.dataset.team); break;
+    case 'goto': currentTab = element.dataset.tab; render(); break;
+    case 'addFriend': addFriend(element.dataset.name); break;
+    case 'removeFriend': removeFriend(element.dataset.name); break;
+    case 'clubPage': clubView.page = Math.max(0, clubView.page + Number(element.dataset.dir)); refreshClubList(); break;
     case 'claim': claimContract(); break;
     case 'rest': rest(); break;
     case 'watch3d': window.location.href = 'match3d.html?tier=' + careerTier(state.mmr); break;
@@ -1177,3 +1344,4 @@ const hasSavedGame = (() => {
 })();
 
 if (!hasSavedGame) showOnboarding();
+if (window.bootNotice) { saveState(); showToast(window.bootNotice, 'warn'); }
