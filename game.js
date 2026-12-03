@@ -292,6 +292,7 @@ function defaultState() {
     achievements: [],
     history: [],
     friends: [],
+    league: null,
     contract: null
   };
   state.contract = generateContract(state);
@@ -311,7 +312,8 @@ function loadState() {
       achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
       history: Array.isArray(parsed.history) ? parsed.history : [],
       friends: Array.isArray(parsed.friends) ? parsed.friends.filter(f => f && typeof f.name === 'string').slice(0, MAX_FRIENDS) : [],
-      contract: parsed.contract || base.contract
+      contract: parsed.contract || base.contract,
+      league: parsed.league && Array.isArray(parsed.league.teams) ? parsed.league : null
     };
     window.bootNotice = clubRelease(loaded); // shown once the page is up
     return loaded;
@@ -507,6 +509,7 @@ function simulateMatch(playlistId) {
     state.chemistry = clamp(state.chemistry + (won ? 3 : -2), 0, 100);
   }
 
+  recordLeague(won, yourScore, theirScore);
   advanceWeek();
   addXp(state, xpGain);
   state.credits += creditGain;
@@ -803,6 +806,166 @@ function renderHeader() {
   });
 }
 
+/* ---------- season league: the competition you are in, its calendar, standings and news ---------- */
+const LEAGUE_SIZE = 8;
+const LEAGUE_DAYS = (LEAGUE_SIZE - 1) * 2; // double round robin
+let dashTab = 'calendar';
+let newsIdx = 0;
+
+function ensureLeague() {
+  if (state.league && state.league.season === state.season) return state.league;
+  const teams = (window.TEAMS || [])
+    .filter(t => t.name !== state.team)
+    .map(t => ({ name: t.name, d: Math.abs(t.req - state.mmr) }))
+    .sort((a, b) => a.d - b.d || (a.name < b.name ? -1 : 1))
+    .slice(0, LEAGUE_SIZE - 1)
+    .map(t => t.name);
+  state.league = { season: state.season, teams, w: 0, l: 0, gf: 0, ga: 0 };
+  return state.league;
+}
+
+function recordLeague(won, mine, theirs) {
+  const league = ensureLeague();
+  if (league.w + league.l >= LEAGUE_DAYS) return; // league finished: later matches are friendlies
+  if (won) league.w++; else league.l++;
+  league.gf += mine;
+  league.ga += theirs;
+}
+
+function leagueDay() { const l = ensureLeague(); return l.w + l.l; }
+function fixtureOpponent(day) { const l = ensureLeague(); return l.teams[day % l.teams.length]; }
+
+function leagueRows() {
+  const league = ensureLeague();
+  const day = leagueDay();
+  const reqOf = name => { const t = TEAM_BY_NAME.get(name); return t ? t.req : 1500; };
+  const mean = league.teams.reduce((sum, n) => sum + reqOf(n), 0) / league.teams.length;
+  const rows = league.teams.map(name => {
+    let w = 0;
+    const strength = 1 / (1 + Math.exp(-(reqOf(name) - mean) / 350));
+    for (let d = 0; d < day; d++) {
+      const roll = (hashStr(state.season + '|' + name + '|' + d) % 1000) / 1000;
+      if (roll < 0.15 + strength * 0.7) w++;
+    }
+    return { name, w, l: day - w, pld: day, you: false };
+  });
+  rows.push({ name: state.team !== 'Free Agent' ? state.team : state.name, w: league.w, l: league.l, pld: day, you: true });
+  rows.forEach(r => { r.pts = r.w * 3; });
+  rows.sort((a, b) => b.pts - a.pts || (a.you ? -1 : b.you ? 1 : (a.name < b.name ? -1 : 1)));
+  return rows;
+}
+
+function hashStr(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function smallCrest(name, size) {
+  const team = TEAM_BY_NAME.get(name);
+  return team ? '<span class="mini-crest" style="width:' + size + 'px;height:' + size + 'px">' + crestSvg(team, size) + '</span>' : '<span class="mini-crest" style="width:' + size + 'px;height:' + size + 'px"></span>';
+}
+
+function calendarHtml() {
+  const league = ensureLeague();
+  const day = leagueDay();
+  const cols = [];
+  for (let i = 0; i < 5; i++) {
+    const d = day + i;
+    if (d >= LEAGUE_DAYS) { cols.push('<div class="cal-col"><div class="cal-day">Season</div><div class="cal-num">–</div><div class="cal-note">' + (i === 0 ? 'League complete' : 'No match') + '</div></div>'); continue; }
+    const opp = fixtureOpponent(d);
+    cols.push('<div class="cal-col' + (i === 0 ? ' now' : '') + '"><div class="cal-day">' + (i === 0 ? 'Next' : 'Match') + '</div><div class="cal-num">' + (d + 1) + '</div>' +
+      '<div class="cal-opp">' + smallCrest(opp, 28) + '</div><div class="cal-note">' + esc(opp) + '</div></div>');
+  }
+  return '<div class="cal-head"><div class="cal-title">Season ' + state.season + ' League</div>' +
+    '<div class="cal-sub">Matchday ' + Math.min(day + 1, LEAGUE_DAYS) + ' of ' + LEAGUE_DAYS + ' · Week ' + state.week + ' of 40</div></div>' +
+    '<div class="cal-grid">' + cols.join('') + '</div>' +
+    (day < LEAGUE_DAYS ? '<div class="cal-actions"><button class="btn btn-primary" data-action="play" data-id="standard">Play next match</button></div>' : '');
+}
+
+function standingsHtml() {
+  const rows = leagueRows();
+  return '<div class="cal-head"><div class="cal-title">Standings</div><div class="cal-sub">Season ' + state.season + ' League</div></div>' +
+    '<table class="stand"><thead><tr><th></th><th></th><th>Team</th><th>PLD</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>' +
+    rows.map((r, i) => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + (i + 1) + '</td><td>' + smallCrest(r.name, 22) + '</td><td>' + esc(r.name) + '</td><td>' + r.pld + '</td><td>' + r.w + '</td><td>' + r.l + '</td><td>' + r.pts + '</td></tr>').join('') +
+    '</tbody></table>';
+}
+
+function newsItems() {
+  const items = [];
+  const league = ensureLeague();
+  const rows = leagueRows();
+  const day = leagueDay();
+  const last = state.history[0];
+  if (last) {
+    items.push({
+      tag: last.won ? 'Result' : 'Result',
+      title: (last.won ? 'You win ' : 'You lose ') + last.score + ' in ' + last.playlist,
+      body: (last.mmrDelta >= 0 ? '+' : '') + last.mmrDelta + ' MMR. ' + (last.won ? 'The momentum is with you.' : 'Back to training.'),
+      team: null
+    });
+  }
+  const leader = rows[0];
+  const yourPos = rows.findIndex(r => r.you) + 1;
+  items.push({
+    tag: 'League',
+    title: leader.you ? 'You top the Season ' + state.season + ' League' : leader.name + ' lead the Season ' + state.season + ' League',
+    body: day === 0 ? 'No matches played yet. Win the first one to get off the mark.' : 'You are ' + yourPos + (yourPos === 1 ? 'st' : yourPos === 2 ? 'nd' : yourPos === 3 ? 'rd' : 'th') + ' with ' + league.w + ' win' + (league.w === 1 ? '' : 's') + ' from ' + day + '.',
+    team: leader.you ? null : leader.name
+  });
+  if (day < LEAGUE_DAYS) {
+    const opp = fixtureOpponent(day);
+    const t = TEAM_BY_NAME.get(opp);
+    items.push({
+      tag: 'Next match',
+      title: 'Up next: ' + opp,
+      body: t ? 'Rated ' + t.roster + ' and based in ' + t.region + '.' : '',
+      team: opp
+    });
+  } else {
+    const pos = yourPos;
+    items.push({ tag: 'League', title: pos === 1 ? 'You win the league!' : 'League over: you finish ' + pos + (pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th'), body: 'A new league starts with the next season.', team: null });
+  }
+  const pros = (window.TEAMS || []).filter(t => t.real && t.players && t.players.length);
+  if (pros.length) {
+    const pick = pros[hashStr(state.season + '|' + state.week) % pros.length];
+    items.push({
+      tag: 'RLCS',
+      title: pick.name + ' line up with ' + pick.players.join(', '),
+      body: pick.region + (pick.coach ? ' · coach ' + pick.coach : '') + (pick.sub ? ' · sub ' + pick.sub : '') + '.',
+      team: pick.name
+    });
+  }
+  const rank = rankInfo(state.mmr);
+  if (rank.next) {
+    items.push({ tag: 'Career', title: formatNum(rank.next.min - state.mmr) + ' MMR to ' + rank.next.name, body: 'You are currently ' + rank.name + '.', team: null });
+  }
+  return items;
+}
+
+function newsHtml() {
+  const items = newsItems();
+  newsIdx = ((newsIdx % items.length) + items.length) % items.length;
+  const it = items[newsIdx];
+  const team = it.team ? TEAM_BY_NAME.get(it.team) : null;
+  return '<section class="news">' +
+    '<div class="news-art">' + (team ? '<span class="news-crest">' + crestSvg(team, 150) + '</span>' : '<span class="news-mark">' + esc(it.tag) + '</span>') + '</div>' +
+    '<div class="news-bar"><span class="news-tag">' + esc(it.tag) + '</span> ' + esc(it.title) + '</div>' +
+    '<div class="news-body">' + esc(it.body) + '</div>' +
+    '<div class="news-dots">' + items.map((_, i) => '<button class="news-dot' + (i === newsIdx ? ' on' : '') + '" data-action="news" data-i="' + i + '" aria-label="Story ' + (i + 1) + '"></button>').join('') + '</div>' +
+  '</section>';
+}
+
+function centralHtml() {
+  return '<div class="central">' +
+    '<section class="cal-panel"><div class="cal-tabs">' +
+      '<button class="cal-tab' + (dashTab === 'calendar' ? ' on' : '') + '" data-action="dashTab" data-view="calendar">Calendar</button>' +
+      '<button class="cal-tab' + (dashTab === 'standings' ? ' on' : '') + '" data-action="dashTab" data-view="standings">Standings</button>' +
+    '</div>' + (dashTab === 'standings' ? standingsHtml() : calendarHtml()) + '</section>' +
+    newsHtml() +
+  '</div>';
+}
+
 function renderDashboard() {
   const rank = rankInfo(state.mmr);
   const next = rank.next;
@@ -870,6 +1033,8 @@ function renderDashboard() {
         '<div class="hero-chip"><div class="hero-chip-label">Skill Points</div><div class="hero-chip-value">' + state.skillPoints + '</div></div>' +
       '</div>' +
     '</section>' +
+
+    centralHtml() +
 
     '<div class="stat-grid">' +
       '<div class="stat"><div class="stat-label">Record</div><div class="stat-value">' + state.wins + ' – ' + state.losses + '</div><div class="stat-foot">' + winRate + '% win rate</div></div>' +
@@ -1257,6 +1422,8 @@ function handleAction(action, element) {
     case 'spend': spendPoint(element.dataset.key); break;
     case 'play': simulateMatch(element.dataset.id); break;
     case 'join': joinClub(element.dataset.team); break;
+    case 'dashTab': dashTab = element.dataset.view; render(); break;
+    case 'news': newsIdx = Number(element.dataset.i) || 0; render(); break;
     case 'goto': currentTab = element.dataset.tab; render(); break;
     case 'addFriend': addFriend(element.dataset.name); break;
     case 'removeFriend': removeFriend(element.dataset.name); break;
