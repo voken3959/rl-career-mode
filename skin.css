@@ -276,3 +276,9 @@ body::before {
 .btn:disabled { box-shadow: none; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 22px 0 8px; }
 .card > .table-wrap { border: 0; border-radius: 0; background: none; }
+
+.crest { display: block; flex: 0 0 auto; width: 56px; height: 56px; }
+.crest svg, .crest img { display: block; width: 56px; height: 56px; object-fit: contain; }
+.roster { margin: 12px 0 0; }
+.roster-line { font-family: var(--font-serif); font-size: 20px; line-height: 1.25; color: var(--chalk); }
+.roster .card-note { margin-top: 2px; }

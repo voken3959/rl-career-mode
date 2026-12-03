@@ -22,6 +22,38 @@
     { name: 'World Elite', short: 'WE', req: 3300, roster: 125, salary: 600, signBonus: 4000, color: '#fff36b', desc: 'A genuine championship contender.', tier: 'pro', region: 'NA' }
   ];
 
+
+  // The real pro organisations of the RLCS 2027 Club Championship (Kick-Off, London, 9-13 Dec 2026). Order is roughly how strong
+  // they are; req is the MMR a player needs to sign. Rosters are only filled in where they were announced or reported by
+  // several outlets (pro-gamer.gg 28 Nov 2026, Sheep Esports, esports.gg). Everything else says "not announced" instead of guessing.
+  const ROSTERS_AS_OF = '28 Nov 2026';
+  const REAL = [
+    { name: 'Team Falcons', slug: 'team-falcons', region: 'MENA', req: 3500, players: ['Rw9', 'Kiileerrz', 'dralii'] },
+    { name: 'Spacestation Gaming', slug: 'spacestation-gaming', region: 'NA', req: 3470, players: ['zach', 'reveal', 'solar'] },
+    { name: 'Karmine Corp', slug: 'karmine-corp', region: 'EU', req: 3440, players: ['M0nkey M00n', 'bibbaba', 'reyyn'], coach: 'Extra' },
+    { name: 'FUT Esports', slug: 'fut-esports', region: 'NA', req: 3410, players: ['CHEESE.', 'justin.', 'Lj'], sub: 'gear' },
+    { name: 'Gentle Mates', slug: 'gentle-mates', region: 'EU', req: 3380, players: ['Atow', 'Vatira', 'zen'], coach: 'Ferra' },
+    { name: 'Team Vitality', slug: 'team-vitality', region: 'EU', req: 3350, players: ['diaz', 'nass', 'Oski'] },
+    { name: 'NRG', slug: 'nrg', region: 'NA', req: 3320, players: [] },
+    { name: 'Gen.G Mobil1 Racing', slug: 'gen-g-mobil1-racing', region: 'NA', req: 3290, players: ['BeastMode', 'Chronic', 'Tawk'] },
+    { name: 'Shopify Rebellion', slug: 'shopify-rebellion', region: 'NA', req: 3260, players: ['Firstkiller', 'Atomic', 'Daniel'] },
+    { name: 'Twisted Minds', slug: 'twisted-minds', region: 'MENA', req: 3230, players: ['Ghaazi', 'trk511', 'Nwpo'] },
+    { name: 'Ninjas in Pyjamas', slug: 'ninjas-in-pyjamas', region: 'EU', req: 3200, players: ['crr', 'prozy', 'stizzy'] },
+    { name: 'All Gamers Global', slug: 'all-gamers-global', region: 'EU', req: 3170, players: ['Archie', 'Joyo', 'oaly'] },
+    { name: 'Manchester City Esports', slug: 'manchester-city-esports', region: 'EU', req: 3140, players: ['rise', 'accro', 'TempoH'], coach: 'n0ah' },
+    { name: 'FURIA', slug: 'furia', region: 'SAM', req: 3110, players: [] },
+    { name: 'FaZe Clan', slug: 'faze-clan', region: 'SAM', req: 3080, players: [] },
+    { name: 'Wildcard', slug: 'wildcard', region: 'OCE', req: 3040, players: [] },
+    { name: 'PWR', slug: 'pwr', region: 'OCE', req: 3010, players: ['gus', 'Fiberr', 'Fever'] },
+    { name: 'Geekay Esports', slug: 'geekay-esports', region: 'EU', req: 2980, players: ['Seikoo', 'juicy', 'mtzr'] },
+    { name: 'Team Heretics', slug: 'team-heretics', region: 'EU', req: 2950, players: [] },
+    { name: 'Wolves Esports', slug: 'wolves-esports', region: 'ASIA', req: 2920, players: [] },
+    { name: 'Pioneers', slug: 'pioneers', region: 'SSA', req: 2890, players: [] },
+    { name: 'M80', slug: 'm80', region: 'NA', req: 2860, players: [] },
+    { name: 'NOT', slug: 'not', region: 'MENA', req: 2830, players: [] },
+    { name: 'PCS Stride', slug: 'pcs-stride', region: 'SAM', req: 2800, players: [] }
+  ];
+
   // Hand-written. Deadpan, specific, mostly things people actually say, put up with or get wrong. Roughly in the order they are used.
   const FUNNY = [
     'Centering Continues', 'Calculated.', 'No Problem.', 'Whoops...', 'Wow! Nice Shot! Wow!', 'I Got It! I Got It!',
@@ -131,7 +163,7 @@
     return list;
   };
 
-  const used = new Set(LEGACY.map(t => t.name.toLowerCase()));
+  const used = new Set(LEGACY.map(t => t.name.toLowerCase()).concat(REAL.map(t => t.name.toLowerCase())));
   const ROMAN = ['II', 'III', 'IV', 'V', 'VI'];
   function unique(name) {
     let candidate = name;
@@ -171,9 +203,25 @@
   }
 
   const REGIONS = ['NA', 'EU', 'ASIA', 'OCE', 'SAM', 'MENA'];
+  function statsFor(req, wobble) {
+    const overall = (req - 1440) / (3500 - 1440); // 0 at Diamond I, 1 at the top
+    return {
+      roster: Math.round(80 + overall * 48 + (wobble || 0)),
+      salary: Math.round(140 + Math.pow(overall, 1.4) * 480),
+      signBonus: Math.round((750 + Math.pow(overall, 1.6) * 3400) / 50) * 50
+    };
+  }
   const funnyPool = shuffle(FUNNY.slice());
   let funnyAt = 0;
   const teams = LEGACY.map(t => ({ ...t }));
+  REAL.forEach((r, i) => {
+    teams.push({
+      name: r.name, slug: r.slug, short: shortOf(r.name), req: r.req, ...statsFor(r.req, 0),
+      color: 'hsl(' + Math.floor(hash(r.name) % 360) + ' 70% 58%)',
+      desc: 'Official RLCS 2027 Club Championship team.', tier: 'pro', region: r.region,
+      real: true, players: r.players, coach: r.coach || '', sub: r.sub || ''
+    });
+  });
 
   TIERS.forEach((tier, tierIndex) => {
     const entries = [];
@@ -194,16 +242,13 @@
     entries.forEach((entry, i) => {
       const t = tier.count > 1 ? i / (tier.count - 1) : 0;
       const req = Math.round((tier.min + (tier.max - tier.min) * t) / 5) * 5;
-      const overall = (req - 1440) / (3500 - 1440); // 0 at Diamond I, 1 at the top
       const wobble = (rand() - 0.5) * 6;
       const color = 'hsl(' + Math.floor(rand() * 360) + ' ' + (55 + Math.floor(rand() * 30)) + '% ' + (52 + Math.floor(rand() * 14)) + '%)';
       teams.push({
         name: entry.name,
         short: shortOf(entry.name),
         req,
-        roster: Math.round(80 + overall * 48 + wobble),
-        salary: Math.round(140 + Math.pow(overall, 1.4) * 480),
-        signBonus: Math.round((750 + Math.pow(overall, 1.6) * 3400) / 50) * 50,
+        ...statsFor(req, wobble),
         color,
         desc: pick(DESC[tier.id]),
         tier: tier.id,
@@ -216,6 +261,50 @@
   // Highest requirement last inside a tier keeps the browser list sorted by what you can reach.
   teams.sort((a, b) => a.req - b.req || a.name.localeCompare(b.name));
 
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  // An original crest for every team, built from the team's name so it never changes: a shield, circle, hexagon, roundel or
+  // diamond, split by a stripe, chevron, hoops or a cross, with the team tag on it. Real organisations can swap in their own
+  // logo by dropping assets/logos/<slug>.png (or .svg) into the project.
+  function crestSvg(team, size) {
+    const h = hash(team.name);
+    const hue = parseInt((/hsl\((\d+)/.exec(team.color) || [0, h % 360])[1], 10);
+    const a = team.tier && /^#/.test(team.color) ? team.color : 'hsl(' + hue + ' 62% 48%)';
+    const b = 'hsl(' + ((hue + 150 + (h >> 3) % 60) % 360) + ' 70% 62%)';
+    const ink = 'hsl(' + hue + ' 40% 12%)';
+    const shapes = [
+      'M32 3 L58 12 V32 C58 46 46 57 32 61 C18 57 6 46 6 32 V12 Z',
+      'M32 4 A28 28 0 1 1 31.9 4 Z',
+      'M32 3 L57 17.5 V46.5 L32 61 L7 46.5 V17.5 Z',
+      'M12 5 H52 Q59 5 59 12 V52 Q59 59 52 59 H12 Q5 59 5 52 V12 Q5 5 12 5 Z',
+      'M32 2 L60 32 L32 62 L4 32 Z'
+    ];
+    const shape = shapes[h % shapes.length];
+    const id = 'c' + h.toString(36);
+    const marks = [
+      '<rect x="0" y="22" width="64" height="12" fill="' + b + '"/>',
+      '<path d="M0 40 L32 18 L64 40 V52 L32 30 L0 52 Z" fill="' + b + '"/>',
+      '<rect x="0" y="0" width="32" height="64" fill="' + b + '"/>',
+      '<rect x="0" y="14" width="64" height="8" fill="' + b + '"/><rect x="0" y="42" width="64" height="8" fill="' + b + '"/>',
+      '<path d="M0 0 L64 64 V44 L20 0 Z" fill="' + b + '"/>',
+      '<rect x="27" y="0" width="10" height="64" fill="' + b + '"/><rect x="0" y="27" width="64" height="10" fill="' + b + '"/>'
+    ];
+    const mark = marks[(h >> 5) % marks.length];
+    const tag = String(team.short || '').slice(0, 3);
+    const fs = tag.length > 2 ? 17 : 21;
+    return '<svg viewBox="0 0 64 64" width="' + (size || 56) + '" height="' + (size || 56) + '" role="img" aria-label="' + team.name.replace(/"/g, '') + ' crest">' +
+      '<defs><clipPath id="' + id + '"><path d="' + shape + '"/></clipPath></defs>' +
+      '<path d="' + shape + '" fill="' + a + '"/><g clip-path="url(#' + id + ')">' + mark + '</g>' +
+      '<path d="' + shape + '" fill="none" stroke="' + ink + '" stroke-width="3"/>' +
+      '<text x="32" y="' + (32 + fs * 0.36) + '" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-size="' + fs + '" fill="' + ink + '" stroke="#fff" stroke-opacity=".85" stroke-width="3" paint-order="stroke">' + tag.replace(/[<&>]/g, '') + '</text></svg>';
+  }
+
+  window.crestSvg = crestSvg;
+  window.ROSTERS_AS_OF = ROSTERS_AS_OF;
   window.TEAM_TIERS = TIERS;
   window.TEAMS = teams;
   window.TEAM_BY_NAME = new Map(teams.map(t => [t.name, t]));
