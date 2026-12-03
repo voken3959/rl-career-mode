@@ -1020,25 +1020,33 @@ function clubMatches() {
 
 const logoCache = {};
 
+// Real logo sources, in order: a file you drop into assets/logos/, then the club's own site icon, then the generated crest.
+function logoCandidates(slug, domains) {
+  const list = ['png', 'svg', 'webp'].map(ext => 'assets/logos/' + slug + '.' + ext);
+  domains.forEach(d => list.push('https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&size=128&url=' + encodeURIComponent('https://' + d)));
+  return list;
+}
+
 function applyLogos() {
   document.querySelectorAll('.crest[data-slug]').forEach(el => {
     const slug = el.dataset.slug;
     if (!slug) return;
     const known = logoCache[slug];
-    if (known && known !== 'pending') { if (known !== 'none') el.innerHTML = '<img src="' + known + '" alt="">'; return; }
     if (known === 'pending') return;
+    if (known) { if (known !== 'none') el.innerHTML = '<img src="' + known + '" alt="">'; return; }
     logoCache[slug] = 'pending';
-    const exts = ['png', 'svg', 'webp'];
+    const urls = logoCandidates(slug, (el.dataset.domains || '').split(',').filter(Boolean));
     const next = i => {
-      if (i >= exts.length) { logoCache[slug] = 'none'; return; }
-      const url = 'assets/logos/' + slug + '.' + exts[i];
+      if (i >= urls.length) { logoCache[slug] = 'none'; return; }
       const img = new Image();
       img.onload = () => {
-        logoCache[slug] = url;
-        document.querySelectorAll('.crest[data-slug="' + slug + '"]').forEach(e => { e.innerHTML = '<img src="' + url + '" alt="">'; });
+        // site icons are tiny when a site has none; ignore anything under 32px
+        if (i >= 3 && img.naturalWidth < 32) { next(i + 1); return; }
+        logoCache[slug] = urls[i];
+        document.querySelectorAll('.crest[data-slug="' + slug + '"]').forEach(e => { e.innerHTML = '<img src="' + urls[i] + '" alt="">'; });
       };
       img.onerror = () => next(i + 1);
-      img.src = url;
+      img.src = urls[i];
     };
     next(0);
   });
@@ -1048,7 +1056,7 @@ function rosterHtml(club) {
   if (!club.real) return '';
   const extra = [club.coach ? 'Coach ' + esc(club.coach) : '', club.sub ? 'Sub ' + esc(club.sub) : ''].filter(Boolean).join(' · ');
   return '<div class="roster">' +
-    (club.players.length ? '<div class="roster-line">' + club.players.map(esc).join(' · ') + '</div>' : '<div class="card-note">Roster not announced yet</div>') +
+    (club.players.length ? '<div class="roster-line">' + club.players.map(esc).join(' · ') + '</div>' : '<div class="card-note">' + (club.kind === 'partner' ? 'Roster not announced yet' : 'No roster listed') + '</div>') +
     (extra ? '<div class="card-note">' + extra + '</div>' : '') + '</div>';
 }
 
@@ -1057,7 +1065,7 @@ function clubCard(club) {
   const current = state.team === club.name;
   return '<div class="club-card' + (current ? ' current' : '') + '">' +
     '<div class="club-row">' +
-      '<span class="crest" data-slug="' + (club.real ? club.slug : '') + '">' + crestSvg(club, 56) + '</span>' +
+      '<span class="crest" data-slug="' + (club.real ? club.slug : '') + '" data-domains="' + (club.domains || []).join(',') + '">' + crestSvg(club, 56) + '</span>' +
       '<div style="flex:1"><div class="card-title-lg" style="margin-top:0">' + esc(club.name) + '</div>' +
       '<div class="card-note">' + esc(club.desc) + '</div></div>' +
     '</div>' + rosterHtml(club) +
@@ -1117,7 +1125,7 @@ function renderClubs() {
       '<span class="card-note" id="clubCount"></span>' +
     '</div>' +
     (clubView.tier === 'real'
-      ? '<div class="card-note" style="margin:-6px 0 14px">Rosters as of ' + ROSTERS_AS_OF + '. Teams that say "not announced" will be filled in once the organisations confirm them.</div>'
+      ? '<div class="card-note" style="margin:-6px 0 14px">Rosters as of ' + ROSTERS_AS_OF + '. Only the 2027 Club Championship teams have rosters; the rest are former RLCS orgs and 2026 regional contenders.</div>'
       : '') +
     '<div class="three-col" id="clubList"></div>' +
     '<div class="pager" id="clubPager"></div>';

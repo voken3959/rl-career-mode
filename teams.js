@@ -27,6 +27,122 @@
   // they are; req is the MMR a player needs to sign. Rosters are only filled in where they were announced or reported by
   // several outlets (pro-gamer.gg 28 Nov 2026, Sheep Esports, esports.gg). Everything else says "not announced" instead of guessing.
   const ROSTERS_AS_OF = '28 Nov 2026';
+  const DOMAINS = {'team-falcons': ['falcons.gg'], 'spacestation-gaming': ['spacestation.gg', 'spacestationgaming.com'], 'karmine-corp': ['karminecorp.fr'], 'fut-esports': ['futesports.com', 'fut.gg'], 'gentle-mates': ['gentlemates.com', 'gentlemates.gg'], 'team-vitality': ['vitality.gg'], 'nrg': ['nrg.gg'], 'gen-g-mobil1-racing': ['geng.gg'], 'shopify-rebellion': ['shopifyrebellion.gg', 'rebellion.gg'], 'twisted-minds': ['twistedminds.gg', 'twistedminds.sa'], 'ninjas-in-pyjamas': ['nip.gg'], 'all-gamers-global': ['allgamers.gg'], 'manchester-city-esports': ['mancity.com'], 'furia': ['furia.gg'], 'faze-clan': ['fazeclan.com'], 'wildcard': ['wildcard.gg'], 'pwr': ['pwr.gg', 'pwrgg.com'], 'geekay-esports': ['geekay.com'], 'team-heretics': ['heretics.gg'], 'wolves-esports': ['wolves.gg'], 'pioneers': ['pioneers.gg'], 'm80': ['m80.gg'], 'not': ['notesports.gg'], 'pcs-stride': ['g2esports.com']};
+  // Extra real teams: former RLCS organisations and the teams on the RLCS 2026 regional leaderboards (no rosters listed).
+  const EXTRA = [
+    { name: 'Cloud9', region: 'NA', req: 2790, kind: 'legend', domains: ['cloud9.gg'] },
+    { name: 'G2 Esports', region: 'EU', req: 2776, kind: 'legend', domains: ['g2esports.com'] },
+    { name: 'Dignitas', region: 'NA', req: 2762, kind: 'legend', domains: ['dignitas.gg'] },
+    { name: 'Complexity Gaming', region: 'NA', req: 2748, kind: 'legend', domains: ['complexity.gg'] },
+    { name: 'Team BDS', region: 'EU', req: 2734, kind: 'legend', domains: ['teambds.com'] },
+    { name: 'Moist Esports', region: 'NA', req: 2720, kind: 'legend', domains: ['moistesports.com'] },
+    { name: 'Evil Geniuses', region: 'NA', req: 2706, kind: 'legend', domains: ['evilgeniuses.gg'] },
+    { name: 'Version1', region: 'NA', req: 2692, kind: 'legend', domains: ['version1.gg'] },
+    { name: 'Method', region: 'NA', req: 2678, kind: 'legend', domains: ['method.gg'] },
+    { name: 'Rogue', region: 'NA', req: 2664, kind: 'legend', domains: ['rogue.gg'] },
+    { name: 'Endpoint', region: 'EU', req: 2650, kind: 'legend', domains: ['endpoint.gg'] },
+    { name: 'OpTic Gaming', region: 'NA', req: 2636, kind: 'legend', domains: ['optic.gg'] },
+    { name: 'Guild Esports', region: 'EU', req: 2622, kind: 'legend', domains: ['guildesports.com'] },
+    { name: 'Renegades', region: 'OCE', req: 2608, kind: 'legend', domains: ['renegades.gg'] },
+    { name: 'Ground Zero Gaming', region: 'OCE', req: 2594, kind: 'legend', domains: ['groundzero.gg'] },
+    { name: 'Chiefs Esports Club', region: 'OCE', req: 2580, kind: 'legend', domains: ['chiefs.gg'] },
+    { name: 'Gale Force Esports', region: 'NA', req: 2566, kind: 'legend', domains: ['galeforce.gg'] },
+    { name: 'Mock-It Esports', region: 'EU', req: 2552, kind: 'legend', domains: ['mockit.gg'] },
+    { name: 'Northern Gaming', region: 'EU', req: 2538, kind: 'legend', domains: ['northerngaming.gg'] },
+    { name: 'FlipSid3 Tactics', region: 'EU', req: 2524, kind: 'legend', domains: ['flipsid3.com'] },
+    { name: 'Renault Vitality', region: 'EU', req: 2510, kind: 'legend', domains: ['vitality.gg'] },
+    { name: 'iBUYPOWER Cosmic', region: 'NA', req: 2496, kind: 'legend', domains: ['ibuypower.com'] },
+    { name: 'Team Queso', region: 'EU', req: 2482, kind: 'legend', domains: ['teamqueso.gg'] },
+    { name: 'The General NRG', region: 'EU', req: 2468, kind: 'legend', domains: ['nrg.gg'] },
+    { name: 'The Ultimates', region: 'EU', req: 2454, kind: 'legend', domains: ['theultimates.gg'] },
+    { name: 'Singularity', region: 'NA', req: 2440, kind: 'legend', domains: ['singularity.gg'] },
+    { name: 'Veloce Esports', region: 'EU', req: 2426, kind: 'legend', domains: ['veloce.gg'] },
+    { name: 'Team Envy', region: 'NA', req: 2412, kind: 'legend', domains: ['teamenvy.gg'] },
+    { name: 'Ghost Gaming', region: 'NA', req: 2398, kind: 'legend', domains: ['ghostgaming.gg'] },
+    { name: 'Williamsburg Whalers', region: 'NA', req: 2384, kind: 'legend', domains: [] },
+    { name: 'Orlando Pirates Exdee', region: 'SSA', req: 2370, kind: 'legend', domains: ['orlandopirates.co.za'] },
+    { name: 'Team Reciprocity', region: 'NA', req: 2356, kind: 'legend', domains: [] },
+    { name: 'Sandrock Gaming', region: 'EU', req: 2342, kind: 'legend', domains: ['sandrock.gg'] },
+    { name: 'Oxygen Esports', region: 'NA', req: 2328, kind: 'legend', domains: ['oxygen.gg'] },
+    { name: 'FC Barcelona Esports', region: 'EU', req: 2314, kind: 'legend', domains: ['fcbarcelona.com'] },
+    { name: 'mousesports', region: 'EU', req: 2300, kind: 'legend', domains: ['mousesports.com'] },
+    { name: 'Cosmic Divide', region: 'NA', req: 2286, kind: 'legend', domains: [] },
+    { name: 'Virtus.pro', region: 'NA', req: 2272, kind: 'legend', domains: ['virtus.pro'] },
+    { name: 'Team Secret', region: 'SAM', req: 2258, kind: 'legend', domains: ['teamsecret.gg'] },
+    { name: 'MIBR', region: 'SAM', req: 2244, kind: 'legend', domains: ['mibr.gg'] },
+    { name: 'TSM', region: 'APAC', req: 2230, kind: 'legend', domains: ['tsm.gg'] },
+    { name: 'Dire Wolves', region: 'OCE', req: 2216, kind: 'legend', domains: ['direwolves.com'] },
+    { name: 'ORDER', region: 'OCE', req: 2202, kind: 'legend', domains: ['order.gg'] },
+    { name: 'Bravado Gaming', region: 'OCE', req: 2188, kind: 'legend', domains: [] },
+    { name: 'Lazer Esports', region: 'OCE', req: 2174, kind: 'legend', domains: [] },
+    { name: '00 Nation', region: 'NA', req: 2160, kind: 'legend', domains: [] },
+    { name: 'Pittsburgh Knights', region: 'NA', req: 2146, kind: 'legend', domains: ['pittsburghknights.com'] },
+    { name: 'Novo Esports', region: 'EU', req: 2330, kind: 'regional', domains: [] },
+    { name: 'Magnifico', region: 'EU', req: 2308, kind: 'regional', domains: [] },
+    { name: 'Kaydop Corp', region: 'EU', req: 2286, kind: 'regional', domains: [] },
+    { name: 'WIP Esports', region: 'EU', req: 2264, kind: 'regional', domains: [] },
+    { name: 'GriddyGoose', region: 'EU', req: 2242, kind: 'regional', domains: [] },
+    { name: 'Synergy', region: 'EU', req: 2220, kind: 'regional', domains: [] },
+    { name: 'GHT', region: 'EU', req: 2198, kind: 'regional', domains: [] },
+    { name: 'Team BSK', region: 'EU', req: 2176, kind: 'regional', domains: [] },
+    { name: 'Cloud eSport', region: 'EU', req: 2154, kind: 'regional', domains: [] },
+    { name: 'Inner Sircle', region: 'EU', req: 2132, kind: 'regional', domains: [] },
+    { name: 'Kalogeras', region: 'EU', req: 2110, kind: 'regional', domains: [] },
+    { name: 'GentleBench', region: 'EU', req: 2088, kind: 'regional', domains: [] },
+    { name: 'Dreifach Reset', region: 'EU', req: 2066, kind: 'regional', domains: [] },
+    { name: 'Seleção', region: 'EU', req: 2044, kind: 'regional', domains: [] },
+    { name: 'CALIENTE', region: 'EU', req: 2022, kind: 'regional', domains: [] },
+    { name: 'GameWard', region: 'EU', req: 2000, kind: 'regional', domains: [] },
+    { name: 'Erah Esport', region: 'EU', req: 1978, kind: 'regional', domains: [] },
+    { name: 'WYLDE', region: 'EU', req: 1956, kind: 'regional', domains: [] },
+    { name: 'Canterbury-Bankstown Bulldogs', region: 'OCE', req: 2330, kind: 'regional', domains: [] },
+    { name: 'Take Flyte', region: 'OCE', req: 2308, kind: 'regional', domains: [] },
+    { name: 'Nokar Esports', region: 'OCE', req: 2286, kind: 'regional', domains: [] },
+    { name: 'Miami Metro', region: 'OCE', req: 2264, kind: 'regional', domains: [] },
+    { name: 'Team Abyssal', region: 'OCE', req: 2242, kind: 'regional', domains: [] },
+    { name: 'GG Gaming Game', region: 'OCE', req: 2220, kind: 'regional', domains: [] },
+    { name: 'Batman on Wheels', region: 'OCE', req: 2198, kind: 'regional', domains: [] },
+    { name: 'Heartless Esports', region: 'OCE', req: 2176, kind: 'regional', domains: [] },
+    { name: 'Team FreeZ', region: 'OCE', req: 2154, kind: 'regional', domains: [] },
+    { name: 'KINOTROPE gaming', region: 'APAC', req: 2330, kind: 'regional', domains: [] },
+    { name: 'Northstar Gaming', region: 'APAC', req: 2308, kind: 'regional', domains: [] },
+    { name: 'Jungle Juicers!', region: 'APAC', req: 2286, kind: 'regional', domains: [] },
+    { name: 'God Speed', region: 'APAC', req: 2264, kind: 'regional', domains: [] },
+    { name: '3CATS', region: 'APAC', req: 2242, kind: 'regional', domains: [] },
+    { name: 'Dreamstation', region: 'APAC', req: 2220, kind: 'regional', domains: [] },
+    { name: 'Nagatomo Ninjas', region: 'APAC', req: 2198, kind: 'regional', domains: [] },
+    { name: 'Strictly Business', region: 'NA', req: 2330, kind: 'regional', domains: [] },
+    { name: 'Next2Nu Esports', region: 'NA', req: 2308, kind: 'regional', domains: [] },
+    { name: '100X35 Esports', region: 'NA', req: 2286, kind: 'regional', domains: [] },
+    { name: 'Lotus 8 Esports', region: 'NA', req: 2264, kind: 'regional', domains: [] },
+    { name: 'Team Silenced', region: 'NA', req: 2242, kind: 'regional', domains: [] },
+    { name: 'BS+COMPETITION', region: 'SAM', req: 2330, kind: 'regional', domains: [] },
+    { name: 'Novadrift', region: 'SAM', req: 2308, kind: 'regional', domains: [] },
+    { name: 'NuTorious', region: 'SAM', req: 2286, kind: 'regional', domains: [] },
+    { name: 'Bigodes', region: 'SAM', req: 2264, kind: 'regional', domains: [] },
+    { name: 'Dream Esports', region: 'SAM', req: 2242, kind: 'regional', domains: [] },
+    { name: 'Enosis Esports', region: 'SAM', req: 2220, kind: 'regional', domains: [] },
+    { name: 'Emerald', region: 'SAM', req: 2198, kind: 'regional', domains: [] },
+    { name: 'Sanificados', region: 'SAM', req: 2176, kind: 'regional', domains: [] },
+    { name: 'Chromax', region: 'SAM', req: 2154, kind: 'regional', domains: [] },
+    { name: 'R8 Esports', region: 'MENA', req: 2330, kind: 'regional', domains: [] },
+    { name: 'DOS', region: 'MENA', req: 2308, kind: 'regional', domains: [] },
+    { name: 'Rafha Esports', region: 'MENA', req: 2286, kind: 'regional', domains: [] },
+    { name: 'Team Stallions', region: 'MENA', req: 2264, kind: 'regional', domains: [] },
+    { name: 'Everything', region: 'MENA', req: 2242, kind: 'regional', domains: [] },
+    { name: 'Sleeping', region: 'MENA', req: 2220, kind: 'regional', domains: [] },
+    { name: 'Nothing', region: 'MENA', req: 2198, kind: 'regional', domains: [] },
+    { name: 'MMT', region: 'MENA', req: 2176, kind: 'regional', domains: [] },
+    { name: 'Five Fears', region: 'SSA', req: 2330, kind: 'regional', domains: [] },
+    { name: 'Brocrocros', region: 'SSA', req: 2308, kind: 'regional', domains: [] },
+    { name: 'Synthesis', region: 'SSA', req: 2286, kind: 'regional', domains: [] },
+    { name: 'Death Cloud Esports', region: 'SSA', req: 2264, kind: 'regional', domains: [] },
+    { name: 'Astronic Esports', region: 'SSA', req: 2242, kind: 'regional', domains: [] },
+    { name: 'ROUNDS', region: 'SSA', req: 2220, kind: 'regional', domains: [] },
+    { name: 'Amapiano', region: 'SSA', req: 2198, kind: 'regional', domains: [] },
+    { name: 'BTF Esports', region: 'SSA', req: 2176, kind: 'regional', domains: [] },
+    { name: 'White Rabbit Gaming', region: 'SSA', req: 2154, kind: 'regional', domains: [] }
+  ];
   const REAL = [
     { name: 'Team Falcons', slug: 'team-falcons', region: 'MENA', req: 3500, players: ['Rw9', 'Kiileerrz', 'dralii'] },
     { name: 'Spacestation Gaming', slug: 'spacestation-gaming', region: 'NA', req: 3470, players: ['zach', 'reveal', 'solar'] },
@@ -163,7 +279,7 @@
     return list;
   };
 
-  const used = new Set(LEGACY.map(t => t.name.toLowerCase()).concat(REAL.map(t => t.name.toLowerCase())));
+  const used = new Set(LEGACY.map(t => t.name.toLowerCase()).concat(REAL.map(t => t.name.toLowerCase()), EXTRA.map(t => t.name.toLowerCase())));
   const ROMAN = ['II', 'III', 'IV', 'V', 'VI'];
   function unique(name) {
     let candidate = name;
@@ -211,6 +327,7 @@
       signBonus: Math.round((750 + Math.pow(overall, 1.6) * 3400) / 50) * 50
     };
   }
+  const slugOf = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const funnyPool = shuffle(FUNNY.slice());
   let funnyAt = 0;
   const teams = LEGACY.map(t => ({ ...t }));
@@ -219,7 +336,15 @@
       name: r.name, slug: r.slug, short: shortOf(r.name), req: r.req, ...statsFor(r.req, 0),
       color: 'hsl(' + Math.floor(hash(r.name) % 360) + ' 70% 58%)',
       desc: 'Official RLCS 2027 Club Championship team.', tier: 'pro', region: r.region,
-      real: true, players: r.players, coach: r.coach || '', sub: r.sub || ''
+      real: true, players: r.players, coach: r.coach || '', sub: r.sub || '', domains: DOMAINS[r.slug] || [], kind: 'partner'
+    });
+  });
+  EXTRA.forEach(r => {
+    teams.push({
+      name: r.name, slug: slugOf(r.name), short: shortOf(r.name), req: r.req, ...statsFor(r.req, 0),
+      color: 'hsl(' + Math.floor(hash(r.name) % 360) + ' 70% 58%)',
+      desc: r.kind === 'legend' ? 'Former RLCS organisation.' : 'RLCS 2026 ' + r.region + ' contender.',
+      tier: 'pro', region: r.region, real: true, players: [], coach: '', sub: '', domains: r.domains, kind: r.kind
     });
   });
 
