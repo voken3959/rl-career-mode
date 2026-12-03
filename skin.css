@@ -1,9 +1,11 @@
-/* Road To Pro skin: the page is the pitch at night.
+/* Road To Pro skin (FIFA 22 menu style on top, see the last section).
    Plain dark background; numbers sit on dark scoreboard panels;
    headings are set like a printed matchday programme (serif, italic labels); the rank and boost are segmented
    gauge rings like the in-game boost meter. Loaded after styles.css / match3d.css and only re-skins them. */
 
 
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-cond-800i.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-cond-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
@@ -268,3 +270,123 @@ body { background: transparent; }
 .roster { margin: 12px 0 0; }
 .roster-line { font-family: var(--font-serif); font-size: 20px; line-height: 1.25; color: var(--chalk); }
 .roster .card-note { margin-top: 2px; }
+
+/* ============ FIFA 22 menu style ============
+   Navy stadium glow, flat grey-blue square panels, lime highlight, condensed italic capitals for headings and numbers,
+   chevron tabs with a blue active tab. Overrides everything above. */
+:root {
+  --turf: #0b0e1a;
+  --turf-lift: #1a1f30;
+  --led-bg: #12162a;
+  --chalk: #f2f4fa;
+  --chalk-dim: rgba(242, 244, 250, 0.62);
+  --chalk-line: rgba(242, 244, 250, 0.14);
+  --boost: #d5f43c;
+  --accent-soft: rgba(213, 244, 60, 0.14);
+  --accent-deep: #b8d92a;
+  --team-blue: #2f9bff;
+  --ink: #0b0e1a;
+  --surface: rgba(34, 39, 58, 0.94);
+  --card: rgba(34, 39, 58, 0.94);
+  --panel: rgba(22, 26, 42, 0.92);
+  --font-serif: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --arc: 0;
+  --arc-sm: 0;
+  --lime: #d5f43c;
+}
+html {
+  background:
+    radial-gradient(ellipse 60% 55% at 92% -5%, rgba(58, 96, 255, 0.34), transparent 70%),
+    radial-gradient(ellipse 55% 50% at -5% 105%, rgba(44, 70, 220, 0.26), transparent 70%),
+    #0b0e1a;
+  background-attachment: fixed;
+}
+
+/* headings and numbers: condensed italic capitals */
+.page-title, .hero-rank, .card-title-lg, .viewer-title, .modal-title, .result-title, .rankup-title, .contract-name, .loading-title,
+.notice strong, .stat-value, .result-score, .gauge strong, .score, .clock, .countdown, .goal-flash div, .boost-hud-top strong,
+.tab, .btn, .team-name, .hstat-value, .roster-line, .card-title, .card .card-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.page-title { color: var(--lime); font-size: 64px; letter-spacing: 0; }
+.hero-rank { font-size: 104px; line-height: 0.92; font-weight: 800; letter-spacing: 0; }
+.card-title-lg, .viewer-title, .modal-title, .contract-name { font-size: 30px; }
+.card .card-title, .card-head .card-title, .card-title { font-size: 26px; color: var(--chalk); }
+.stat-value { font-size: 54px; }
+.hstat-value { font-size: 21px; }
+.gauge strong { font-size: 64px; }
+.roster-line { font-size: 22px; font-weight: 600; font-style: normal; text-transform: none; }
+.team-name { font-size: 22px; }
+.score { font-size: 52px; }
+.clock { font-size: 36px; }
+.boost-hud-top strong { font-size: 40px; }
+
+/* small labels: clean sentence-case sans */
+.hero-label, .hero-chip-label, .stat-label, .hstat-label, .reward-label, .viewer-kicker, .ach-status, .brand-tag, th,
+.field label, .panel-heading, .skill-label, .clock-label, .boost-hud-top span, .gauge span {
+  font-family: "Geist", system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--chalk-dim);
+}
+.hstat-label { font-size: 12px; }
+
+/* panels: flat, square, no outline */
+.card, .hero, .viewer-card, .playlist-card, .attr-card, .club-card, .ach-card, .modal, .table-wrap, .contract-body, .result-banner, .notice,
+.panel, .panel-left {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+.panel, .panel-left { background: var(--panel); }
+.stat, .quick, .reward, .rank-chip, .hero-side { border: 0; border-radius: 0; background: rgba(18, 22, 40, 0.7); }
+.hero-chip { background: transparent; }
+.header-stats, .scoreboard, .controls, .toast { border: 0; border-radius: 0; background: var(--led-bg); }
+.topbar { background: rgba(11, 14, 26, 0.92); border-bottom: 0; }
+
+/* hover / selected = lime bar like the highlighted row */
+.quick, .playlist-card, .club-card, .attr-card { border-left: 4px solid transparent; transition: border-color 0.12s, background 0.12s; }
+.quick:hover, .playlist-card:hover, .club-card:hover, .attr-card:hover { border-color: transparent; border-left-color: var(--lime); background: rgba(48, 56, 84, 0.95); }
+
+/* tabs: dark chevron segments, blue when active */
+.tabs { background: rgba(11, 14, 26, 0.96); border-bottom: 0; gap: 0; padding: 14px 32px 0; }
+.tab {
+  padding: 10px 34px 10px 30px;
+  margin-right: -10px;
+  font-size: 20px;
+  color: var(--chalk);
+  background: #232840;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 12px 50%);
+  text-align: center;
+}
+.tab:first-child { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+.tab:hover { background: #2d3352; color: #fff; }
+.tab.active { background: var(--team-blue); color: #fff; }
+.tab.active::after { display: none; }
+
+/* buttons: lime primary, square */
+.btn { border: 0; border-radius: 0; background: #2a3050; color: var(--chalk); font-size: 17px; }
+.btn:hover { background: #3a4268; }
+.btn-primary, .btn-orange { background: var(--lime); color: var(--ink); box-shadow: none; border: 0; }
+.btn-primary:hover, .btn-orange:hover { background: #e4ff5c; border: 0; }
+.btn:disabled { background: #232840; color: rgba(242, 244, 250, 0.4); }
+.icon-btn { border: 0; border-radius: 0; background: #2a3050; }
+.input, .select, select, textarea { border: 0; border-radius: 0; background: #12162a; border-bottom: 2px solid var(--chalk-line); }
+.input:focus, .select:focus, select:focus, textarea:focus { border-bottom-color: var(--lime); outline: 0; }
+.tag { border-radius: 0; }
+.modal-backdrop { background: rgba(5, 7, 16, 0.8); }
+.progress, .skill-meter { background: rgba(242, 244, 250, 0.14); }
+.progress-fill, .skill-meter-fill { background: var(--lime); }
+.gauge::before, .boost-hud::before { background: repeating-conic-gradient(from 0deg, transparent 0 4.2deg, #12162a 4.2deg 6deg); }
+
+@media (max-width: 900px) {
+  .page-title { font-size: 46px; }
+  .hero-rank { font-size: 64px; }
+  .tabs { padding: 10px 16px 0; }
+  .tab { padding: 8px 26px 8px 22px; font-size: 17px; }
+}
