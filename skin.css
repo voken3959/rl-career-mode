@@ -390,3 +390,10 @@ html {
   .tabs { padding: 10px 16px 0; }
   .tab { padding: 8px 26px 8px 22px; font-size: 17px; }
 }
+
+/* dashboard: text only, plain lime progress bar */
+.hero { grid-template-columns: minmax(0, 1fr) minmax(220px, 330px); }
+.hero .progress { display: block; height: 6px; margin-top: 18px; max-width: 420px; background: rgba(242, 244, 250, 0.14); }
+.hero .progress-fill { display: block; height: 100%; background: var(--lime); }
+.hero .progress-labels { display: flex; max-width: 420px; justify-content: space-between; margin-top: 6px; font-size: 13px; color: var(--chalk-dim); }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero .progress, .hero .progress-labels { max-width: none; } }
