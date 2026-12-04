@@ -11,7 +11,7 @@ node tools/fetch-pro-data.mjs mmr      # player MMR only
 - **Logos** are saved to `assets/logos/<team-slug>.webp`, which the clubs page already looks for first. They come from rocketdraft.app.
 - **MMR** is saved to `assets/pro-mmr.json`. Each player is looked up by name on tracker.gg and their highest ranked playlist rating is kept. When that file exists, the leaderboard shows a "Real MMR" column next to the game's own MMR.
 
-tracker.gg has bot protection and may refuse automated requests. If it does the script stops and keeps what it already found, so you can run it again later. Names are matched exactly, so a few may match the wrong person; to fix one, add it to `tools/pro-accounts.json`:
+**MMR runs through your own Chrome**, because tracker.gg blocks plain scripts. One-time setup in the project folder: `npm i playwright` (no browser download needed). Then run the mmr command: a Chrome window opens, and if tracker.gg shows a "verify you are human" box, tick it once. Leave the window alone until it closes itself. Add `--node` to skip Chrome and use plain requests. If tracker.gg still refuses, the script stops and keeps what it already found, so you can run it again later. Names are matched exactly, so a few may match the wrong person; to fix one, add it to `tools/pro-accounts.json`:
 
 ```json
 { "zen": { "platform": "epic", "id": "TheirExactEpicName" } }
