@@ -499,3 +499,10 @@ html {
 .p2d-pause { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border: 0; background: rgba(11, 14, 26, 0.85); color: var(--chalk); font: 800 18px/1 var(--font-serif); }
 .p2d-rotate { display: none; position: absolute; inset: 0; background: rgba(5, 7, 16, 0.92); place-items: center; text-align: center; padding: 30px; font: 800 30px/1.1 var(--font-serif); font-style: italic; text-transform: uppercase; color: var(--lime); pointer-events: none; }
 @media (orientation: portrait) { .p2d-rotate { display: grid; } }
+
+/* AI-driven match: speed chips and take-over button; touch controls only when you drive */
+.p2d-top { position: absolute; left: 16px; top: 14px; display: flex; gap: 6px; z-index: 2; }
+.p2d-chip { padding: 8px 12px; border: 0; background: rgba(11, 14, 26, 0.85); color: var(--chalk-dim); font: 800 16px/1 var(--font-serif); font-style: italic; cursor: pointer; }
+.p2d-chip.on { background: var(--lime); color: var(--ink); }
+.p2d-chip.take { margin-left: 10px; color: var(--chalk); }
+.p2d.ai .p2d-stick, .p2d.ai .p2d-btns { display: none; }

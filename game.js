@@ -465,7 +465,8 @@ function playMatch(playlistId) {
   const mode = playlist.id === 'duel' ? 1 : playlist.id === 'doubles' ? 2 : 3;
   const difficulty = clamp(0.12 + state.mmr / 3600 * 0.78 + (playlist.diff - 1) * 0.12, 0.08, 0.97);
   Play2D.start({
-    mode, difficulty, attrs: state.attributes, cosmetics: state.garage.equipped, name: state.name,
+    mode, difficulty, attrs: state.attributes, cosmetics: state.garage.equipped, name: state.name, role: state.role,
+    skill: clamp(0.18 + (Object.values(state.attributes).reduce((a, b) => a + b, 0) / 6) / 100 * 0.8 + Math.min(state.chemistry, 100) / 1000, 0.1, 0.95),
     onFinish: result => simulateMatch(playlistId, result)
   });
 }
