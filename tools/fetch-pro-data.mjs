@@ -86,13 +86,21 @@ async function openBrowser() {
   }
 }
 async function closeBrowser() { if (context) await context.close().catch(() => {}); }
-// same as get(), but from inside the page so it carries Chrome's cookies and fingerprint
+// same as get(), but by opening the URL in Chrome itself (a normal page visit gets past the bot check far more often than a script request)
 async function pageGet(url) {
-  const r = await page.evaluate(async u => {
-    try { const res = await fetch(u, { credentials: 'include' }); return { ok: res.ok, status: res.status, text: await res.text() }; }
-    catch (e) { return { ok: false, status: 0, text: '' }; }
-  }, url);
-  return { ok: r.ok, status: r.status, json: async () => JSON.parse(r.text) };
+  let res = null;
+  try { res = await page.goto(url, { waitUntil: 'domcontentloaded' }); } catch { return { ok: false, status: 0, json: async () => ({}) }; }
+  for (let i = 0; i < 90; i++) { // a human-check may appear: wait for it to be ticked
+    const t = await page.title().catch(() => '');
+    if (!/just a moment|attention required|verify/i.test(t)) break;
+    if (i === 0) console.log('Tick the human-check in the Chrome window...');
+    await sleep(1000);
+    if (i === 89) return { ok: false, status: 403, json: async () => ({}) };
+  }
+  const text = await page.evaluate(() => document.body ? document.body.innerText : '').catch(() => '');
+  let data = null; try { data = JSON.parse(text); } catch {}
+  const status = data ? (data.errors ? 404 : 200) : (res ? res.status() : 0);
+  return { ok: !!data && !data.errors, status: data ? status : (res && res.status() === 200 ? 403 : res ? res.status() : 0), json: async () => data };
 }
 const useNode = process.argv.includes('--node');
 const fetcher = (url, h) => useNode ? get(url, h) : pageGet(url);
@@ -108,20 +116,23 @@ function loadAccounts() {
 
 async function lookup(name, account) {
   let platform = account && account.platform, id = account && account.id;
-  if (!id) {
-    for (const p of ['epic', 'steam']) {
-      const res = await fetcher(TRACKER + '/search?platform=' + p + '&query=' + encodeURIComponent(name) + '&autocomplete=false', headers);
-      if (!res.ok) { if (res.status === 403 || res.status === 429 || res.status === 0) throw new Error('blocked (' + res.status + ')'); continue; }
-      const json = await res.json();
-      const hit = (json.data || []).find(d => norm(d.platformUserHandle || '') === norm(name));
-      if (hit) { platform = hit.platformSlug || p; id = hit.platformUserIdentifier || hit.platformUserHandle; break; }
-      await sleep(600);
+  if (id) { /* pinned in pro-accounts.json */ }
+  else {
+    // pros usually use the same name everywhere, so open the profile with the name as the username
+    for (const p of ['epic', 'steam', 'psn', 'xbl']) {
+      const res = await fetcher(TRACKER + '/profile/' + p + '/' + encodeURIComponent(name), headers);
+      if (res.ok) { const json = await res.json(); return summarize(json, p); }
+      if (res.status === 403 || res.status === 429 || res.status === 0) throw new Error('blocked (' + res.status + ')');
+      await sleep(500);
     }
+    return null;
   }
-  if (!id) return null;
   const res = await fetcher(TRACKER + '/profile/' + platform + '/' + encodeURIComponent(id), headers);
-  if (!res.ok) throw new Error('profile ' + res.status);
-  const json = await res.json();
+  if (!res.ok) { if (res.status === 403 || res.status === 429 || res.status === 0) throw new Error('blocked (' + res.status + ')'); throw new Error('profile ' + res.status); }
+  return summarize(await res.json(), platform);
+}
+
+function summarize(json, platform) {
   const lists = (json.data.segments || []).filter(s => s.type === 'playlist');
   const best = lists
     .map(s => ({ playlist: s.metadata && s.metadata.name, mmr: s.stats && s.stats.rating && s.stats.rating.value, rank: s.stats && s.stats.tier && s.stats.tier.metadata && s.stats.tier.metadata.name }))
