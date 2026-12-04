@@ -75,7 +75,7 @@ async function openBrowser() {
   let chromium;
   try { ({ chromium } = await import('playwright')); }
   catch { console.log('Playwright is not installed. Run:  npm i playwright   then run this again (or add --node).'); process.exit(1); }
-  context = await chromium.launchPersistentContext(path.join(root, 'tools', '.browser-profile'), { channel: 'chrome', headless: false, viewport: { width: 1100, height: 800 } });
+  context = await chromium.launchPersistentContext(path.join(root, 'tools', '.browser-profile'), { channel: 'chrome', headless: false, ignoreDefaultArgs: ['--enable-automation'], args: ['--disable-blink-features=AutomationControlled'], viewport: { width: 1100, height: 800 } });
   page = context.pages()[0] || await context.newPage();
   await page.goto('https://rocketleague.tracker.network/', { waitUntil: 'domcontentloaded' }).catch(() => {});
   for (let i = 0; i < 120; i++) { // wait for any human-check to be passed
