@@ -278,6 +278,7 @@ function defaultState() {
     morale: 70,
     week: 1,
     season: 1,
+    day: 0,
     team: 'Free Agent',
     chemistry: 0,
     attributes: { speed: 30, aerial: 26, shooting: 30, defense: 26, boost: 26, teamwork: 28 },
@@ -314,7 +315,8 @@ function loadState() {
       history: Array.isArray(parsed.history) ? parsed.history : [],
       friends: Array.isArray(parsed.friends) ? parsed.friends.filter(f => f && typeof f.name === 'string').slice(0, MAX_FRIENDS) : [],
       contract: parsed.contract || base.contract,
-      league: parsed.league && Array.isArray(parsed.league.teams) ? parsed.league : null,
+      day: Number.isFinite(parsed.day) ? parsed.day : ((parsed.season || 1) - 1) * 280 + ((parsed.week || 1) - 1) * 7,
+      league: null,
       garage: parsed.garage && Array.isArray(parsed.garage.owned)
         ? { owned: Array.from(new Set(base.garage.owned.concat(parsed.garage.owned))), equipped: { ...base.garage.equipped, ...(parsed.garage.equipped || {}) } }
         : base.garage
@@ -353,18 +355,23 @@ function addXp(target, amount) {
   }
 }
 
-function advanceWeek() {
-  state.week++;
-  if (state.team !== 'Free Agent') {
-    const club = clubByName(state.team);
-    if (club) {
-      state.credits += club.salary;
+function advanceWeek() { advanceDays(1); }
+
+// time moves in days; a season is 40 weeks. Matches, training and rest each take a day.
+function advanceDays(n) {
+  for (let i = 0; i < n; i++) {
+    state.day++;
+    if (state.day % 7 === 0 && state.team !== 'Free Agent') {
+      const club = clubByName(state.team);
+      if (club) state.credits += club.salary;
     }
-  }
-  if (state.week > 40) {
-    state.week = 1;
-    state.season++;
-    showToast('Season ' + state.season + ' has begun!', 'info');
+    state.energy = clamp(state.energy + 6, 0, 100);
+    const season = Math.floor(state.day / 280) + 1;
+    state.week = Math.floor((state.day % 280) / 7) + 1;
+    if (season !== state.season) {
+      state.season = season;
+      showToast('Season ' + season + ' has begun!', 'info');
+    }
   }
 }
 
@@ -529,7 +536,6 @@ function simulateMatch(playlistId, played) {
     state.chemistry = clamp(state.chemistry + (won ? 3 : -2), 0, 100);
   }
 
-  recordLeague(won, yourScore, theirScore);
   advanceWeek();
   addXp(state, xpGain);
   state.credits += creditGain;
@@ -870,140 +876,210 @@ function renderHeader() {
   });
 }
 
-/* ---------- season league: the competition you are in, its calendar, standings and news ---------- */
-const LEAGUE_SIZE = 8;
-const LEAGUE_DAYS = (LEAGUE_SIZE - 1) * 2; // double round robin
+/* ---------- pro calendar: scheduled RLCS matches, standings, news ---------- */
+const SEASON_START = Date.UTC(2027, 0, 4); // a Monday
+const LEAGUES = [
+  { id: 'EU', name: 'Europe', regions: ['EU'], dow: 4 },
+  { id: 'NA', name: 'North America', regions: ['NA'], dow: 5 },
+  { id: 'MENA', name: 'MENA', regions: ['MENA'], dow: 3 },
+  { id: 'SAM', name: 'South America', regions: ['SAM'], dow: 6 },
+  { id: 'INTL', name: 'Oceania, APAC & Africa', regions: ['OCE', 'APAC', 'SSA'], dow: 2 }
+];
 let dashTab = 'calendar';
 let newsIdx = 0;
-
-function ensureLeague() {
-  if (state.league && state.league.season === state.season) return state.league;
-  const teams = (window.TEAMS || [])
-    .filter(t => t.name !== state.team)
-    .map(t => ({ name: t.name, d: Math.abs(t.req - state.mmr) }))
-    .sort((a, b) => a.d - b.d || (a.name < b.name ? -1 : 1))
-    .slice(0, LEAGUE_SIZE - 1)
-    .map(t => t.name);
-  state.league = { season: state.season, teams, w: 0, l: 0, gf: 0, ga: 0 };
-  return state.league;
-}
-
-function recordLeague(won, mine, theirs) {
-  const league = ensureLeague();
-  if (league.w + league.l >= LEAGUE_DAYS) return; // league finished: later matches are friendlies
-  if (won) league.w++; else league.l++;
-  league.gf += mine;
-  league.ga += theirs;
-}
-
-function leagueDay() { const l = ensureLeague(); return l.w + l.l; }
-function fixtureOpponent(day) { const l = ensureLeague(); return l.teams[day % l.teams.length]; }
-
-function leagueRows() {
-  const league = ensureLeague();
-  const day = leagueDay();
-  const reqOf = name => { const t = TEAM_BY_NAME.get(name); return t ? t.req : 1500; };
-  const mean = league.teams.reduce((sum, n) => sum + reqOf(n), 0) / league.teams.length;
-  const rows = league.teams.map(name => {
-    let w = 0;
-    const strength = 1 / (1 + Math.exp(-(reqOf(name) - mean) / 350));
-    for (let d = 0; d < day; d++) {
-      const roll = (hashStr(state.season + '|' + name + '|' + d) % 1000) / 1000;
-      if (roll < 0.15 + strength * 0.7) w++;
-    }
-    return { name, w, l: day - w, pld: day, you: false };
-  });
-  rows.push({ name: state.team !== 'Free Agent' ? state.team : state.name, w: league.w, l: league.l, pld: day, you: true });
-  rows.forEach(r => { r.pts = r.w * 3; });
-  rows.sort((a, b) => b.pts - a.pts || (a.you ? -1 : b.you ? 1 : (a.name < b.name ? -1 : 1)));
-  return rows;
-}
+let calView = { month: null, selected: null, league: 'EU' };
+let simTimer = 0;
 
 function hashStr(text) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
+function dateOf(day) { return new Date(SEASON_START + day * 86400000); }
+function fmtDate(day, long) {
+  return dateOf(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+}
+const leagueTeams = {};
+function teamsOf(league) {
+  if (!leagueTeams[league.id]) {
+    leagueTeams[league.id] = (window.TEAMS || []).filter(t => t.real && league.regions.includes(t.region)).map(t => t.name).sort();
+  }
+  return leagueTeams[league.id];
+}
+function reqOf(name) { const t = TEAM_BY_NAME.get(name); return t ? t.req : 2000; }
+
+// series between two teams: first to 3 wins, decided by team rating with a seeded roll per game
+function seriesResult(a, b, seed) {
+  const p = 1 / (1 + Math.exp(-(reqOf(a) - reqOf(b)) / 380));
+  let sa = 0, sb = 0, g = 0;
+  while (sa < 3 && sb < 3) {
+    const roll = (hashStr(seed + '|' + g++) % 10000) / 10000;
+    if (roll < p) sa++; else sb++;
+  }
+  return [sa, sb];
+}
+
+// the round-robin pairs a league plays on a given matchday (circle method)
+function roundPairs(teams, round) {
+  const list = teams.slice();
+  if (list.length % 2) list.push(null);
+  const n = list.length, rounds = n - 1, r = round % rounds;
+  const rest = list.slice(1);
+  const arr = [list[0]].concat(rest.slice(rest.length - r), rest.slice(0, rest.length - r));
+  const pairs = [];
+  for (let i = 0; i < n / 2; i++) if (arr[i] && arr[n - 1 - i]) pairs.push([arr[i], arr[n - 1 - i]]);
+  return pairs;
+}
+
+function proMatchesOn(day) {
+  if (day < 0) return [];
+  const d = day % 280, week = Math.floor(d / 7), dow = d % 7, season = Math.floor(day / 280) + 1;
+  const out = [];
+  LEAGUES.forEach(league => {
+    if (league.dow !== dow) return;
+    const teams = teamsOf(league);
+    if (teams.length < 2) return;
+    roundPairs(teams, week).forEach(([a, b]) => {
+      const [sa, sb] = seriesResult(a, b, season + '|' + week + '|' + a + '|' + b);
+      out.push({ league: league.id, a, b, sa, sb, played: day <= state.day });
+    });
+  });
+  return out;
+}
+
+function standingsFor(leagueId) {
+  const league = LEAGUES.find(l => l.id === leagueId) || LEAGUES[0];
+  const rows = new Map(teamsOf(league).map(n => [n, { name: n, pld: 0, w: 0, l: 0, gw: 0, gl: 0 }]));
+  const seasonStart = Math.floor(state.day / 280) * 280;
+  for (let day = seasonStart; day <= state.day; day++) {
+    if (day % 7 !== league.dow) continue;
+    proMatchesOn(day).filter(m => m.league === league.id).forEach(m => {
+      const ra = rows.get(m.a), rb = rows.get(m.b);
+      ra.pld++; rb.pld++; ra.gw += m.sa; ra.gl += m.sb; rb.gw += m.sb; rb.gl += m.sa;
+      if (m.sa > m.sb) { ra.w++; rb.l++; } else { rb.w++; ra.l++; }
+    });
+  }
+  return [...rows.values()].sort((x, y) => y.w - x.w || (y.gw - y.gl) - (x.gw - x.gl) || (x.name < y.name ? -1 : 1));
+}
 
 function smallCrest(name, size) {
   const team = TEAM_BY_NAME.get(name);
-  return team ? '<span class="mini-crest" style="width:' + size + 'px;height:' + size + 'px">' + crestSvg(team, size) + '</span>' : '<span class="mini-crest" style="width:' + size + 'px;height:' + size + 'px"></span>';
+  return team ? '<span class="mini-crest" style="width:' + size + 'px;height:' + size + 'px">' + crestSvg(team, size) + '</span>' : '';
+}
+
+function stopSim() { if (simTimer) { clearInterval(simTimer); simTimer = 0; } }
+function jumpDays(n) { advanceDays(n); saveState(); render(); }
+function toggleSim() {
+  if (simTimer) { stopSim(); render(); return; }
+  simTimer = setInterval(() => { advanceDays(1); saveState(); render(); }, 450);
+  render();
+}
+
+function matchRows(list) {
+  if (!list.length) return '<div class="cal-empty">No pro matches on this day.</div>';
+  return '<div class="cal-list">' + list.map(m =>
+    '<div class="cal-match"><span class="cm-tag">' + m.league + '</span>' +
+    '<span class="cm-team">' + smallCrest(m.a, 18) + esc(m.a) + '</span>' +
+    '<span class="cm-score">' + (m.played ? m.sa + ' – ' + m.sb : 'vs') + '</span>' +
+    '<span class="cm-team r">' + esc(m.b) + smallCrest(m.b, 18) + '</span></div>').join('') + '</div>';
 }
 
 function calendarHtml() {
-  const league = ensureLeague();
-  const day = leagueDay();
-  const cols = [];
-  for (let i = 0; i < 5; i++) {
-    const d = day + i;
-    if (d >= LEAGUE_DAYS) { cols.push('<div class="cal-col"><div class="cal-day">Season</div><div class="cal-num">–</div><div class="cal-note">' + (i === 0 ? 'League complete' : 'No match') + '</div></div>'); continue; }
-    const opp = fixtureOpponent(d);
-    cols.push('<div class="cal-col' + (i === 0 ? ' now' : '') + '"><div class="cal-day">' + (i === 0 ? 'Next' : 'Match') + '</div><div class="cal-num">' + (d + 1) + '</div>' +
-      '<div class="cal-opp">' + smallCrest(opp, 28) + '</div><div class="cal-note">' + esc(opp) + '</div></div>');
+  const today = dateOf(state.day);
+  if (calView.month === null) calView.month = today.getUTCFullYear() * 12 + today.getUTCMonth();
+  const year = Math.floor(calView.month / 12), month = calView.month % 12;
+  const first = Date.UTC(year, month, 1);
+  const startDow = (new Date(first).getUTCDay() + 6) % 7; // Monday first
+  const dim = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const monthName = new Date(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const firstDay = Math.round((first - SEASON_START) / 86400000);
+  let cells = '';
+  for (let i = 0; i < startDow; i++) cells += '<div class="mc-cell blank"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const day = firstDay + d - 1;
+    const list = day >= 0 ? proMatchesOn(day) : [];
+    const cls = ['mc-cell'];
+    if (day === state.day) cls.push('today');
+    if (day < state.day) cls.push('past');
+    if (state.day >= 0 && day === calView.selected) cls.push('sel');
+    const leagues = [...new Set(list.map(m => m.league))];
+    cells += '<button class="' + cls.join(' ') + '" data-action="calDay" data-day="' + day + '"' + (day < 0 ? ' disabled' : '') + '>' +
+      '<span class="mc-num">' + d + '</span>' +
+      (list.length ? '<span class="mc-ev">' + leagues.join(' ') + '</span>' : '') + '</button>';
   }
-  return '<div class="cal-head"><div class="cal-title">Season ' + state.season + ' League</div>' +
-    '<div class="cal-sub">Matchday ' + Math.min(day + 1, LEAGUE_DAYS) + ' of ' + LEAGUE_DAYS + ' · Week ' + state.week + ' of 40</div></div>' +
-    '<div class="cal-grid">' + cols.join('') + '</div>' +
-    (day < LEAGUE_DAYS ? '<div class="cal-actions"><button class="btn btn-primary" data-action="play" data-id="standard">Play next match</button></div>' : '');
+  const sel = calView.selected !== null ? calView.selected : state.day;
+  const sim = !!simTimer;
+  return '<div class="cal-head"><div class="cal-title">' + monthName + '</div>' +
+    '<div class="cal-nav"><button class="btn btn-sm" data-action="calMonth" data-dir="-1" aria-label="Previous month">‹</button><button class="btn btn-sm" data-action="calMonth" data-dir="1" aria-label="Next month">›</button></div></div>' +
+    '<button class="cal-today" data-action="simToggle">' + esc(fmtDate(state.day, true)) + ' · Season ' + state.season + ', week ' + state.week + (sim ? ' · simming, click to stop' : ' · click to sim') + '</button>' +
+    '<div class="mc-grid">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => '<div class="mc-dow">' + w + '</div>').join('') + cells + '</div>' +
+    '<div class="cal-day-title">' + esc(fmtDate(sel)) + '</div>' + matchRows(proMatchesOn(sel)) +
+    '<div class="cal-actions">' +
+      [[1, '+1 day'], [3, '+3 days'], [7, '+1 week'], [30, '+1 month']].map(x => '<button class="btn btn-sm" data-action="jump" data-n="' + x[0] + '">' + x[1] + '</button>').join('') +
+      '<button class="btn btn-sm ' + (sim ? '' : 'btn-primary') + '" data-action="simToggle">' + (sim ? 'Stop' : 'Sim') + '</button></div>';
 }
 
 function standingsHtml() {
-  const rows = leagueRows();
-  return '<div class="cal-head"><div class="cal-title">Standings</div><div class="cal-sub">Season ' + state.season + ' League</div></div>' +
-    '<table class="stand"><thead><tr><th></th><th></th><th>Team</th><th>PLD</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>' +
-    rows.map((r, i) => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + (i + 1) + '</td><td>' + smallCrest(r.name, 22) + '</td><td>' + esc(r.name) + '</td><td>' + r.pld + '</td><td>' + r.w + '</td><td>' + r.l + '</td><td>' + r.pts + '</td></tr>').join('') +
-    '</tbody></table>';
+  const rows = standingsFor(calView.league);
+  const opts = LEAGUES.map(l => '<option value="' + l.id + '"' + (calView.league === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
+  return '<div class="cal-head"><div class="cal-title">Standings</div><select class="select" id="stLeague" aria-label="Region">' + opts + '</select></div>' +
+    '<div class="cal-sub" style="padding:0 20px">Season ' + state.season + ' regular season, series won and lost.</div>' +
+    '<div class="stand-scroll"><table class="stand"><thead><tr><th></th><th></th><th>Team</th><th>PLD</th><th>W</th><th>L</th><th>GD</th></tr></thead><tbody>' +
+    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + smallCrest(r.name, 22) + '</td><td>' + esc(r.name) + '</td><td>' + r.pld + '</td><td>' + r.w + '</td><td>' + r.l + '</td><td>' + (r.gw - r.gl > 0 ? '+' : '') + (r.gw - r.gl) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+}
+
+function lastMatchday() {
+  for (let d = state.day; d >= Math.max(0, state.day - 7); d--) { const l = proMatchesOn(d); if (l.length) return { day: d, list: l }; }
+  return null;
+}
+function nextMatchday() {
+  for (let d = state.day + 1; d <= state.day + 8; d++) { const l = proMatchesOn(d); if (l.length) return { day: d, list: l }; }
+  return null;
 }
 
 function newsItems() {
   const items = [];
-  const league = ensureLeague();
-  const rows = leagueRows();
-  const day = leagueDay();
   const last = state.history[0];
   if (last) {
     items.push({
-      tag: last.won ? 'Result' : 'Result',
+      tag: 'You',
       title: (last.won ? 'You win ' : 'You lose ') + last.score + ' in ' + last.playlist,
       body: (last.mmrDelta >= 0 ? '+' : '') + last.mmrDelta + ' MMR. ' + (last.won ? 'The momentum is with you.' : 'Back to training.'),
       team: null
     });
   }
-  const leader = rows[0];
-  const yourPos = rows.findIndex(r => r.you) + 1;
-  items.push({
-    tag: 'League',
-    title: leader.you ? 'You top the Season ' + state.season + ' League' : leader.name + ' lead the Season ' + state.season + ' League',
-    body: day === 0 ? 'No matches played yet. Win the first one to get off the mark.' : 'You are ' + yourPos + (yourPos === 1 ? 'st' : yourPos === 2 ? 'nd' : yourPos === 3 ? 'rd' : 'th') + ' with ' + league.w + ' win' + (league.w === 1 ? '' : 's') + ' from ' + day + '.',
-    team: leader.you ? null : leader.name
-  });
-  if (day < LEAGUE_DAYS) {
-    const opp = fixtureOpponent(day);
-    const t = TEAM_BY_NAME.get(opp);
-    items.push({
-      tag: 'Next match',
-      title: 'Up next: ' + opp,
-      body: t ? 'Rated ' + t.roster + ' and based in ' + t.region + '.' : '',
-      team: opp
-    });
-  } else {
-    const pos = yourPos;
-    items.push({ tag: 'League', title: pos === 1 ? 'You win the league!' : 'League over: you finish ' + pos + (pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th'), body: 'A new league starts with the next season.', team: null });
+  const prev = lastMatchday();
+  if (prev) {
+    const list = prev.list.filter(m => m.played).slice().sort((x, y) => Math.abs(reqOf(y.a) - reqOf(y.b)) - Math.abs(reqOf(x.a) - reqOf(x.b)));
+    const upset = list.find(m => (m.sa > m.sb) === (reqOf(m.a) < reqOf(m.b)));
+    const top = list.slice().sort((x, y) => (reqOf(y.a) + reqOf(y.b)) - (reqOf(x.a) + reqOf(x.b)))[0];
+    const pick = upset || top;
+    if (pick) {
+      const winner = pick.sa > pick.sb ? pick.a : pick.b, loser = winner === pick.a ? pick.b : pick.a;
+      items.push({
+        tag: pick.league,
+        title: winner + (upset ? ' upset ' : ' beat ') + loser + ' ' + Math.max(pick.sa, pick.sb) + '-' + Math.min(pick.sa, pick.sb),
+        body: fmtDate(prev.day) + ' · ' + prev.list.length + ' match' + (prev.list.length === 1 ? '' : 'es') + ' played in ' + LEAGUES.find(l => l.id === pick.league).name + '.',
+        team: winner
+      });
+    }
   }
+  const nxt = nextMatchday();
+  if (nxt) {
+    const big = nxt.list.slice().sort((x, y) => (reqOf(y.a) + reqOf(y.b)) - (reqOf(x.a) + reqOf(x.b)))[0];
+    items.push({ tag: big.league, title: 'Next up: ' + big.a + ' vs ' + big.b, body: fmtDate(nxt.day) + ' · ' + nxt.list.length + ' matches in ' + LEAGUES.find(l => l.id === big.league).name + '.', team: big.a });
+  }
+  const lg = LEAGUES[hashStr(state.season + '|' + state.week) % LEAGUES.length];
+  const st = standingsFor(lg.id);
+  if (st[0] && st[0].pld) items.push({ tag: lg.id, title: st[0].name + ' lead ' + lg.name, body: st[0].w + ' series won, ' + st[0].l + ' lost this season.', team: st[0].name });
   const pros = (window.TEAMS || []).filter(t => t.real && t.players && t.players.length);
   if (pros.length) {
     const pick = pros[hashStr(state.season + '|' + state.week) % pros.length];
-    items.push({
-      tag: 'RLCS',
-      title: pick.name + ' line up with ' + pick.players.join(', '),
-      body: pick.region + (pick.coach ? ' · coach ' + pick.coach : '') + (pick.sub ? ' · sub ' + pick.sub : '') + '.',
-      team: pick.name
-    });
+    items.push({ tag: 'RLCS', title: pick.name + ' line up with ' + pick.players.join(', '), body: pick.region + (pick.coach ? ' · coach ' + pick.coach : '') + (pick.sub ? ' · sub ' + pick.sub : '') + '.', team: pick.name });
   }
   const rank = rankInfo(state.mmr);
-  if (rank.next) {
-    items.push({ tag: 'Career', title: formatNum(rank.next.min - state.mmr) + ' MMR to ' + rank.next.name, body: 'You are currently ' + rank.name + '.', team: null });
-  }
+  if (rank.next) items.push({ tag: 'Career', title: formatNum(rank.next.min - state.mmr) + ' MMR to ' + rank.next.name, body: 'You are currently ' + rank.name + '.', team: null });
   return items;
 }
 
@@ -1080,7 +1156,7 @@ function renderDashboard() {
 
   $('#app').innerHTML =
     '<div class="page-head"><div><h1 class="page-title">Career dashboard</h1>' +
-    '<div class="page-sub">Season ' + state.season + ' · Week ' + state.week + ' of 40 · ' + esc(state.name) + ' · ' + esc((ROLES[state.role] || ROLES.allrounder).name) + '</div></div>' +
+    '<div class="page-sub">' + esc(fmtDate(state.day, true)) + ' · Season ' + state.season + ', week ' + state.week + ' of 40 · ' + esc(state.name) + ' · ' + esc((ROLES[state.role] || ROLES.allrounder).name) + '</div></div>' +
     '<div class="card-note">Overall rating <strong style="color:var(--cyan);font-size:18px">' + overall(state) + '</strong></div></div>' +
 
     '<section class="hero">' +
@@ -1126,6 +1202,8 @@ function renderDashboard() {
     '<div class="card" style="margin-top:16px"><div class="card-pad card-note">Current club: <strong style="color:' + (club ? club.color : 'var(--text)') + '">' + esc(state.team) + '</strong>' +
     (club && club.name !== 'Free Agent' ? ' · Weekly salary: ' + club.salary + ' credits · Roster rating: ' + club.roster : '') +
     ' · Achievements unlocked: ' + state.achievements.length + '/' + ACHIEVEMENTS.length + '</div></div>';
+  const stLeague = $('#stLeague');
+  if (stLeague) stLeague.addEventListener('change', event => { calView.league = event.target.value; render(); });
 }
 
 function renderTraining() {
@@ -1506,6 +1584,7 @@ function renderSettings() {
 }
 
 function render() {
+  if (currentTab !== 'dashboard' && simTimer) stopSim();
   renderHeader();
   switch (currentTab) {
     case 'training': renderTraining(); break;
@@ -1536,6 +1615,15 @@ function handleAction(action, element) {
     case 'join': joinClub(element.dataset.team); break;
     case 'lbPage': lbView.page += Number(element.dataset.dir); refreshLeaderboard(); break;
     case 'dashTab': dashTab = element.dataset.view; render(); break;
+    case 'jump': jumpDays(Number(element.dataset.n) || 1); break;
+    case 'simToggle': toggleSim(); break;
+    case 'calMonth': calView.month += Number(element.dataset.dir); render(); break;
+    case 'calDay': {
+      const day = Number(element.dataset.day);
+      calView.selected = day;
+      if (day > state.day) { jumpDays(day - state.day); } else { render(); }
+      break;
+    }
     case 'news': newsIdx = Number(element.dataset.i) || 0; render(); break;
     case 'goto': currentTab = element.dataset.tab; render(); break;
     case 'addFriend': addFriend(element.dataset.name); break;
