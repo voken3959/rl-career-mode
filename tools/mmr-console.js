@@ -17,13 +17,18 @@
   for (const name of NAMES) {
     const tries = PINS[name] ? [[PINS[name].platform, PINS[name].id]] : ['epic', 'steam', 'psn', 'xbl'].map(p => [p, name]);
     for (const [p, id] of tries) {
-      const res = await fetch(API + p + '/' + encodeURIComponent(id), { credentials: 'include' }).catch(() => null);
+      let res = null;
+      for (let attempt = 0; attempt < 6; attempt++) { // 429 = slow down: wait and retry instead of giving up
+        res = await fetch(API + p + '/' + encodeURIComponent(id), { credentials: 'include' }).catch(() => null);
+        if (res && res.status === 429) { const w = 30 * (attempt + 1); console.log('Rate limited, waiting ' + w + 's...'); await sleep(w * 1000); continue; }
+        break;
+      }
       if (!res || res.status === 403 || res.status === 429) { blocked = true; break; }
       if (res.ok) { const f = pick(await res.json(), p); if (f) { out[name] = f; console.log(name, f.mmr, f.rank); } break; }
-      await sleep(400);
+      await sleep(1500);
     }
     if (blocked) { console.log('Blocked. Saving what was found so far.'); break; }
-    await sleep(1200);
+    await sleep(3500);
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
