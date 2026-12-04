@@ -84,7 +84,13 @@
     // overlay
     const root = document.createElement('div');
     root.className = 'p2d';
-    root.innerHTML = '<canvas class="p2d-canvas"></canvas><div class="p2d-menu" hidden></div>';
+    const touchy = ('ontouchstart' in window) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    root.innerHTML = '<canvas class="p2d-canvas"></canvas><div class="p2d-menu" hidden></div>' + (touchy
+      ? '<div class="p2d-stick" id="p2dStick"><div class="p2d-base"><div class="p2d-knob"></div></div><div class="p2d-stick-hint">Drag to steer</div></div>' +
+        '<div class="p2d-btns"><button class="p2d-btn boost" id="p2dBoost">Boost</button><button class="p2d-btn" id="p2dDrift">Drift</button></div>' +
+        '<button class="p2d-pause" id="p2dPauseBtn" aria-label="Pause">II</button>' +
+        '<div class="p2d-rotate">Turn your phone sideways to play</div>'
+      : '');
     document.body.appendChild(root);
     const canvas = root.querySelector('canvas');
     const menu = root.querySelector('.p2d-menu');
@@ -114,6 +120,38 @@
     const S = { score: [0, 0], time: MATCH_TIME, state: 'countdown', timer: 3, ot: false, touch: [], stats: { goals: 0, assists: 0, saves: 0 }, shotBy: -1, saveCool: 0, flash: '', particles: [], finished: false };
     const keys = {};
     let last = 0, raf = 0;
+    // touch: a floating stick says where you want to go, and the car turns towards it
+    const tc = { active: false, sx: 0, sy: 0, boost: false, hand: false };
+    if (touchy) {
+      const area = root.querySelector('#p2dStick'), base = area.querySelector('.p2d-base'), knob = area.querySelector('.p2d-knob');
+      let pid = null, cx = 0, cy = 0;
+      const R = 58;
+      const move = e => {
+        let dx = e.clientX - cx, dy = e.clientY - cy;
+        const l = Math.hypot(dx, dy);
+        if (l > R) { dx = dx / l * R; dy = dy / l * R; }
+        knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        tc.sx = dx / R; tc.sy = dy / R; tc.active = Math.hypot(tc.sx, tc.sy) > 0.18;
+      };
+      area.addEventListener('pointerdown', e => {
+        if (pid !== null) return;
+        pid = e.pointerId; area.setPointerCapture(pid);
+        cx = e.clientX; cy = e.clientY;
+        base.style.left = cx - 70 + 'px'; base.style.top = cy - 70 + 'px'; base.classList.add('on');
+        move(e); e.preventDefault();
+      });
+      area.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+      const end = e => { if (e.pointerId !== pid) return; pid = null; tc.active = false; base.classList.remove('on'); knob.style.transform = ''; };
+      area.addEventListener('pointerup', end); area.addEventListener('pointercancel', end);
+      const hold = (id, key) => {
+        const b = root.querySelector(id);
+        b.addEventListener('pointerdown', e => { tc[key] = true; b.classList.add('down'); b.setPointerCapture(e.pointerId); e.preventDefault(); });
+        const up = () => { tc[key] = false; b.classList.remove('down'); };
+        b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      };
+      hold('#p2dBoost', 'boost'); hold('#p2dDrift', 'hand');
+      root.querySelector('#p2dPauseBtn').addEventListener('click', () => setPause(!paused));
+    }
 
     function kickoff() {
       cars.forEach(c => {
@@ -129,6 +167,17 @@
       let steer = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
       let throttle = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
       let boost = !!(keys.ShiftLeft || keys.ShiftRight), hand = !!keys.Space;
+      if (tc.active || tc.boost || tc.hand) {
+        if (tc.boost) boost = true;
+        if (tc.hand) hand = true;
+        if (tc.active) {
+          const diffA = wrap(Math.atan2(tc.sy, tc.sx) - player.a);
+          steer = clamp(diffA * 2.4, -1, 1);
+          const mag = Math.hypot(tc.sx, tc.sy);
+          throttle = Math.abs(diffA) > 2.5 && mag > 0.7 ? -0.6 : clamp(mag * 1.6, 0.4, 1);
+          if (Math.abs(diffA) > 2.5 && mag > 0.7) steer = -steer;
+        }
+      }
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       const gp = pads && pads[0];
       if (gp) {
@@ -364,7 +413,7 @@
       canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
       canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      scale = Math.min(innerWidth / (W + GD * 2 + 60), (innerHeight - 90) / (H + 40));
+      scale = Math.min(innerWidth / (W + GD * 2 + 60), (innerHeight - (touchy ? 70 : 90)) / (H + 40));
       ox = innerWidth / 2 - (W / 2) * scale; oy = innerHeight / 2 - (H / 2) * scale + 20;
     }
     function fieldPath() {
@@ -436,7 +485,7 @@
       const t = Math.ceil(S.time), clock = S.ot ? 'OT' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
       ctx.font = 'italic 800 28px "Barlow Condensed", Arial Narrow, sans-serif'; ctx.fillText(clock, cx, 46);
       // boost bar
-      const bx = 24, by = innerHeight - 40, bw = 220;
+      const bw = touchy ? 150 : 220, bx = touchy ? innerWidth / 2 - bw / 2 : 24, by = innerHeight - 40;
       ctx.fillStyle = 'rgba(11,14,26,0.85)'; ctx.fillRect(bx - 8, by - 28, bw + 16, 50);
       ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3c4'; ctx.font = '600 12px Geist, system-ui, sans-serif'; ctx.fillText('BOOST', bx, by - 12);
       ctx.fillStyle = 'rgba(242,244,250,0.14)'; ctx.fillRect(bx, by - 4, bw, 12);
@@ -445,7 +494,7 @@
       ctx.textAlign = 'center';
       if (S.state === 'countdown') { ctx.font = 'italic 800 120px "Barlow Condensed", Arial Narrow, sans-serif'; ctx.fillStyle = '#d5f43c'; ctx.fillText(Math.ceil(S.timer), cx, innerHeight / 2 + 40); }
       if (S.flashT > 0 && S.flash) { ctx.font = 'italic 800 90px "Barlow Condensed", Arial Narrow, sans-serif'; ctx.fillStyle = S.flash === 'Conceded' || S.flash === 'Demolished' ? '#ff8a3c' : '#d5f43c'; ctx.globalAlpha = clamp(S.flashT, 0, 1); ctx.fillText(S.flash.toUpperCase(), cx, innerHeight / 2 - 150); ctx.globalAlpha = 1; }
-      if (!opts.auto) { ctx.textAlign = 'right'; ctx.font = '500 12px Geist, system-ui, sans-serif'; ctx.fillStyle = '#9aa3c4'; ctx.fillText('WASD / arrows drive · Shift boost · Space drift · Esc pause', innerWidth - 20, innerHeight - 16); }
+      if (!opts.auto && !touchy) { ctx.textAlign = 'right'; ctx.font = '500 12px Geist, system-ui, sans-serif'; ctx.fillStyle = '#9aa3c4'; ctx.fillText('WASD / arrows drive · Shift boost · Space drift · Esc pause', innerWidth - 20, innerHeight - 16); }
     }
 
     let paused = false;
