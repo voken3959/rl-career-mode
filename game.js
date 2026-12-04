@@ -661,9 +661,50 @@ function removeFriend(name) {
 
 function leaderboardRows() {
   const rows = BOT_NAMES.map((name, index) => ({ name, mmr: botMmr(name, botOffset(index)), you: false }));
+  // every player on the RLCS 2027 rosters; rating follows their team's strength with a small personal spread
+  (window.TEAMS || []).filter(t => t.real && t.players).forEach(t => {
+    t.players.forEach(p => {
+      const spread = (hashStr(p + '|' + t.name) % 121) - 60;
+      rows.push({ name: p, mmr: clamp(t.req + spread, 0, 3800), you: false, pro: true, team: t.name });
+    });
+  });
   rows.push({ name: state.name + ' (You)', mmr: state.mmr, you: true });
   rows.sort((a, b) => b.mmr - a.mmr);
   return rows;
+}
+
+const lbView = { filter: 'all', q: '', page: 0 };
+const LB_PAGE = 50;
+
+function lbFiltered() {
+  const q = lbView.q.trim().toLowerCase();
+  return leaderboardRows().map((row, i) => ({ ...row, pos: i + 1 })).filter(row => {
+    if (lbView.filter === 'pros' && !row.pro) return false;
+    if (lbView.filter === 'players' && (row.pro || row.you)) return false;
+    return !q || row.name.toLowerCase().includes(q) || (row.team && row.team.toLowerCase().includes(q));
+  });
+}
+
+function refreshLeaderboard() {
+  const list = lbFiltered();
+  const pages = Math.max(1, Math.ceil(list.length / LB_PAGE));
+  lbView.page = clamp(lbView.page, 0, pages - 1);
+  const slice = list.slice(lbView.page * LB_PAGE, (lbView.page + 1) * LB_PAGE);
+  $('#lbBody').innerHTML = slice.map(row =>
+    '<tr class="' + (row.you ? 'you' : '') + '">' +
+      '<td class="pos">' + row.pos + '</td>' +
+      '<td>' + esc(row.name) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + (row.pro ? ' <span class="tag gold">PRO</span>' : '') + '</td>' +
+      '<td>' + (row.team ? esc(row.team) : '') + '</td>' +
+      '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
+      '<td class="num">' + formatNum(row.mmr) + '</td>' +
+      '<td class="num">' + (row.you || row.pro ? '' : (state.friends.some(f => f.name === row.name)
+        ? '<span class="card-note">Friends</span>'
+        : '<button class="btn btn-sm" data-action="addFriend" data-name="' + esc(row.name) + '">Add friend</button>')) + '</td>' +
+    '</tr>').join('') || '<tr><td colspan="6"><div class="empty">No player matches that search.</div></td></tr>';
+  $('#lbCount').textContent = list.length + ' players';
+  $('#lbPager').innerHTML = '<button class="btn btn-sm" data-action="lbPage" data-dir="-1"' + (lbView.page === 0 ? ' disabled' : '') + '>Previous</button>' +
+    '<span class="card-note">Page ' + (lbView.page + 1) + ' of ' + pages + '</span>' +
+    '<button class="btn btn-sm" data-action="lbPage" data-dir="1"' + (lbView.page >= pages - 1 ? ' disabled' : '') + '>Next</button>';
 }
 
 /* ============================== MODALS & TOASTS ============================== */
@@ -1330,26 +1371,23 @@ function renderFriends() {
 function renderLeaderboard() {
   const rows = leaderboardRows();
   const yourPosition = rows.findIndex(row => row.you) + 1;
-
-  const tableRows = rows.map((row, index) =>
-    '<tr class="' + (row.you ? 'you' : '') + '">' +
-      '<td class="pos">' + (index + 1) + '</td>' +
-      '<td>' + esc(row.name) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + '</td>' +
-      '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
-      '<td class="num">' + formatNum(row.mmr) + '</td>' +
-      '<td class="num">' + (row.you ? '' : (state.friends.some(f => f.name === row.name)
-        ? '<span class="card-note">Friends</span>'
-        : '<button class="btn btn-sm" data-action="addFriend" data-name="' + esc(row.name) + '">Add friend</button>')) + '</td>' +
-    '</tr>'
-  ).join('');
+  const opts = [['all', 'Everyone'], ['pros', 'RLCS pros'], ['players', 'Other players']]
+    .map(o => '<option value="' + o[0] + '"' + (lbView.filter === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('');
 
   $('#app').innerHTML =
     '<div class="page-head"><div><h1 class="page-title">Global leaderboard</h1>' +
-    '<div class="page-sub">Simulated ladder around your current MMR.</div></div>' +
+    '<div class="page-sub">Every RLCS 2027 pro plus the simulated ladder around your MMR.</div></div>' +
     '<div class="card-note">Your position: <strong style="color:var(--cyan);font-size:18px">#' + yourPosition + '</strong> of ' + rows.length + '</div></div>' +
+    '<div class="club-controls"><select class="select" id="lbFilter" aria-label="Filter players">' + opts + '</select>' +
+    '<input class="input" id="lbSearch" type="search" placeholder="Search player or team" value="' + esc(lbView.q) + '" />' +
+    '<span class="card-note" id="lbCount"></span></div>' +
     '<div class="card"><div class="table-wrap"><table><thead><tr>' +
-      '<th>#</th><th>Player</th><th>Rank</th><th>MMR</th><th></th>' +
-    '</tr></thead><tbody>' + tableRows + '</tbody></table></div></div>';
+      '<th>#</th><th>Player</th><th>Team</th><th>Rank</th><th>MMR</th><th></th>' +
+    '</tr></thead><tbody id="lbBody"></tbody></table></div></div>' +
+    '<div class="pager" id="lbPager"></div>';
+  $('#lbFilter').addEventListener('change', event => { lbView.filter = event.target.value; lbView.page = 0; refreshLeaderboard(); });
+  $('#lbSearch').addEventListener('input', event => { lbView.q = event.target.value; lbView.page = 0; refreshLeaderboard(); });
+  refreshLeaderboard();
 }
 
 function renderAchievements() {
@@ -1422,6 +1460,7 @@ function handleAction(action, element) {
     case 'spend': spendPoint(element.dataset.key); break;
     case 'play': simulateMatch(element.dataset.id); break;
     case 'join': joinClub(element.dataset.team); break;
+    case 'lbPage': lbView.page += Number(element.dataset.dir); refreshLeaderboard(); break;
     case 'dashTab': dashTab = element.dataset.view; render(); break;
     case 'news': newsIdx = Number(element.dataset.i) || 0; render(); break;
     case 'goto': currentTab = element.dataset.tab; render(); break;
