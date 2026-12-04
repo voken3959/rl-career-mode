@@ -8,3 +8,6 @@ training/out/
 training/fast/target/
 training/fast/Cargo.lock
 __pycache__/
+tools/.browser-profile/
+node_modules/
+package-lock.json

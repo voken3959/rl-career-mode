@@ -8,6 +8,10 @@
 // Logos come from rocketdraft.app (the same site the rosters came from). MMR comes from tracker.gg's public
 // profile endpoint; tracker.gg sits behind bot protection and may refuse, in which case nothing is written for
 // that player and the game keeps its estimate. Needs Node 18 or newer. Requests are spaced out on purpose.
+//
+// MMR runs through your own installed Chrome (a window opens; if tracker.gg shows a "verify you are human" box,
+// tick it once and the script carries on). One-time setup:  npm i playwright   (no browser download needed)
+// Add --node to skip Chrome and use plain requests instead.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -64,6 +68,35 @@ async function logos() {
   if (miss.length) console.log('No logo for:\n  ' + miss.join('\n  '));
 }
 
+
+/* ---------------- browser (your own Chrome) ---------------- */
+let page = null, context = null;
+async function openBrowser() {
+  let chromium;
+  try { ({ chromium } = await import('playwright')); }
+  catch { console.log('Playwright is not installed. Run:  npm i playwright   then run this again (or add --node).'); process.exit(1); }
+  context = await chromium.launchPersistentContext(path.join(root, 'tools', '.browser-profile'), { channel: 'chrome', headless: false, viewport: { width: 1100, height: 800 } });
+  page = context.pages()[0] || await context.newPage();
+  await page.goto('https://rocketleague.tracker.network/', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  for (let i = 0; i < 120; i++) { // wait for any human-check to be passed
+    const t = await page.title().catch(() => '');
+    if (!/just a moment|attention required|verify/i.test(t)) break;
+    if (i === 0) console.log('tracker.gg is checking the browser. Tick the box in the Chrome window if it shows one...');
+    await sleep(1000);
+  }
+}
+async function closeBrowser() { if (context) await context.close().catch(() => {}); }
+// same as get(), but from inside the page so it carries Chrome's cookies and fingerprint
+async function pageGet(url) {
+  const r = await page.evaluate(async u => {
+    try { const res = await fetch(u, { credentials: 'include' }); return { ok: res.ok, status: res.status, text: await res.text() }; }
+    catch (e) { return { ok: false, status: 0, text: '' }; }
+  }, url);
+  return { ok: r.ok, status: r.status, json: async () => JSON.parse(r.text) };
+}
+const useNode = process.argv.includes('--node');
+const fetcher = (url, h) => useNode ? get(url, h) : pageGet(url);
+
 /* ---------------- MMR ---------------- */
 const TRACKER = 'https://api.tracker.gg/api/v2/rocket-league/standard';
 const headers = { origin: 'https://rocketleague.tracker.network', referer: 'https://rocketleague.tracker.network/' };
@@ -77,8 +110,8 @@ async function lookup(name, account) {
   let platform = account && account.platform, id = account && account.id;
   if (!id) {
     for (const p of ['epic', 'steam']) {
-      const res = await get(TRACKER + '/search?platform=' + p + '&query=' + encodeURIComponent(name) + '&autocomplete=false', headers);
-      if (!res.ok) { if (res.status === 403 || res.status === 429) throw new Error('blocked (' + res.status + ')'); continue; }
+      const res = await fetcher(TRACKER + '/search?platform=' + p + '&query=' + encodeURIComponent(name) + '&autocomplete=false', headers);
+      if (!res.ok) { if (res.status === 403 || res.status === 429 || res.status === 0) throw new Error('blocked (' + res.status + ')'); continue; }
       const json = await res.json();
       const hit = (json.data || []).find(d => norm(d.platformUserHandle || '') === norm(name));
       if (hit) { platform = hit.platformSlug || p; id = hit.platformUserIdentifier || hit.platformUserHandle; break; }
@@ -86,7 +119,7 @@ async function lookup(name, account) {
     }
   }
   if (!id) return null;
-  const res = await get(TRACKER + '/profile/' + platform + '/' + encodeURIComponent(id), headers);
+  const res = await fetcher(TRACKER + '/profile/' + platform + '/' + encodeURIComponent(id), headers);
   if (!res.ok) throw new Error('profile ' + res.status);
   const json = await res.json();
   const lists = (json.data.segments || []).filter(s => s.type === 'playlist');
@@ -98,6 +131,7 @@ async function lookup(name, account) {
 }
 
 async function mmr() {
+  if (!useNode) await openBrowser();
   const accounts = loadAccounts();
   const outFile = path.join(root, 'assets', 'pro-mmr.json');
   let result = {};
@@ -112,11 +146,12 @@ async function mmr() {
         else failed.push(name + ' (no profile found)');
       } catch (e) {
         failed.push(name + ' (' + e.message + ')');
-        if (/blocked/.test(e.message)) { console.log('\ntracker.gg is refusing requests, stopping. Try again later or from another connection.'); break outer; }
+        if (/blocked/.test(e.message)) { console.log('\ntracker.gg is refusing requests, stopping. Try again later, or tick the human-check in the Chrome window next time.'); break outer; }
       }
       await sleep(1500);
     }
   }
+  await closeBrowser();
   fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
   console.log('\nMMR found for ' + Object.keys(result).length + ' players (' + ok + ' new) -> assets/pro-mmr.json');
   if (failed.length) console.log('Not found:\n  ' + failed.join('\n  '));
