@@ -293,6 +293,7 @@ function defaultState() {
     history: [],
     friends: [],
     league: null,
+    garage: JSON.parse(JSON.stringify(Play2D.DEFAULT_GARAGE)),
     contract: null
   };
   state.contract = generateContract(state);
@@ -313,7 +314,10 @@ function loadState() {
       history: Array.isArray(parsed.history) ? parsed.history : [],
       friends: Array.isArray(parsed.friends) ? parsed.friends.filter(f => f && typeof f.name === 'string').slice(0, MAX_FRIENDS) : [],
       contract: parsed.contract || base.contract,
-      league: parsed.league && Array.isArray(parsed.league.teams) ? parsed.league : null
+      league: parsed.league && Array.isArray(parsed.league.teams) ? parsed.league : null,
+      garage: parsed.garage && Array.isArray(parsed.garage.owned)
+        ? { owned: Array.from(new Set(base.garage.owned.concat(parsed.garage.owned))), equipped: { ...base.garage.equipped, ...(parsed.garage.equipped || {}) } }
+        : base.garage
     };
     window.bootNotice = clubRelease(loaded); // shown once the page is up
     return loaded;
@@ -445,7 +449,21 @@ function checkAchievements() {
   return unlocked;
 }
 
-function simulateMatch(playlistId) {
+function playMatch(playlistId) {
+  const playlist = PLAYLISTS.find(p => p.id === playlistId);
+  if (!playlist) return;
+  if (state.energy < playlist.energy) { showToast('Not enough energy. Use Rest to recover.', 'warn'); return; }
+  const gate = squadGate(playlist);
+  if (gate) { showToast(gate, 'warn'); return; }
+  const mode = playlist.id === 'duel' ? 1 : playlist.id === 'doubles' ? 2 : 3;
+  const difficulty = clamp(0.12 + state.mmr / 3600 * 0.78 + (playlist.diff - 1) * 0.12, 0.08, 0.97);
+  Play2D.start({
+    mode, difficulty, attrs: state.attributes, cosmetics: state.garage.equipped, name: state.name,
+    onFinish: result => simulateMatch(playlistId, result)
+  });
+}
+
+function simulateMatch(playlistId, played) {
   const playlist = PLAYLISTS.find(p => p.id === playlistId);
   if (!playlist) return;
 
@@ -462,24 +480,26 @@ function simulateMatch(playlistId) {
   const myPower = playlistPower(state, playlist);
   const theirPower = opponentPower(state, playlist);
   const winChance = 1 / (1 + Math.exp(-(myPower - theirPower) / 13));
-  const won = Math.random() < winChance;
-  const powerGap = Math.abs(myPower - theirPower);
-
-  const winnerScore = clamp(1 + Math.floor(powerGap / 11) + randInt(0, 3), 1, 8);
-  const loserScore = randInt(0, Math.max(0, winnerScore - 1));
-  const yourScore = won ? winnerScore : loserScore;
-  const theirScore = won ? loserScore : winnerScore;
-
-  const goalChance = clamp(0.28 + state.attributes.shooting / 220 + (won ? 0.18 : 0), 0.2, 0.9);
-  let goals = 0;
-  for (let i = 0; i < yourScore; i++) {
-    if (Math.random() < goalChance) goals++;
+  let won, yourScore, theirScore, goals, assists, saves;
+  if (played) {
+    ({ won, yourScore, theirScore, goals, assists, saves } = played);
+  } else {
+    won = Math.random() < winChance;
+    const powerGap = Math.abs(myPower - theirPower);
+    const winnerScore = clamp(1 + Math.floor(powerGap / 11) + randInt(0, 3), 1, 8);
+    const loserScore = randInt(0, Math.max(0, winnerScore - 1));
+    yourScore = won ? winnerScore : loserScore;
+    theirScore = won ? loserScore : winnerScore;
+    const goalChance = clamp(0.28 + state.attributes.shooting / 220 + (won ? 0.18 : 0), 0.2, 0.9);
+    goals = 0;
+    for (let i = 0; i < yourScore; i++) {
+      if (Math.random() < goalChance) goals++;
+    }
+    if (!won) goals = Math.min(goals, yourScore);
+    if (won && goals === 0 && Math.random() < 0.55) goals = 1;
+    assists = randInt(0, clamp(winnerScore, 0, 4));
+    saves = clamp(Math.round(state.attributes.defense / 14) + randInt(0, 3) + (won ? 0 : 2), 0, 12);
   }
-  if (!won) goals = Math.min(goals, yourScore);
-  if (won && goals === 0 && Math.random() < 0.55) goals = 1;
-
-  const assists = randInt(0, clamp(winnerScore, 0, 4));
-  const saves = clamp(Math.round(state.attributes.defense / 14) + randInt(0, 3) + (won ? 0 : 2), 0, 12);
 
   let mmrDelta = won
     ? Math.round(playlist.mmrBase * (1 + (1 - winChance) * 0.7))
@@ -1175,7 +1195,8 @@ function renderMatches() {
       (gate
         ? '<button class="btn btn-block" data-action="goto" data-tab="friends">Add friends to queue</button>'
         : '<button class="btn ' + (playlist.tournament ? 'btn-orange' : 'btn-primary') + ' btn-block" data-action="' + (tired ? 'rest' : 'play') + '" data-id="' + playlist.id + '"' + '>' +
-          (tired ? 'Rest, +40 energy' : 'Queue up') + '</button>') +
+          (tired ? 'Rest, +40 energy' : 'Play match') + '</button>' +
+        (tired ? '' : '<button class="btn btn-sm btn-block" style="margin-top:8px" data-action="sim" data-id="' + playlist.id + '">Quick sim</button>')) +
     '</div>';
   }).join('');
 
@@ -1371,6 +1392,52 @@ function renderFriends() {
       table(suggestions, 'Everyone is already your friend.', false) + '</div>';
 }
 
+/* ---------- garage: unlocks and cosmetics ---------- */
+function buyItem(id) {
+  const it = Play2D.item(id);
+  if (!it || state.garage.owned.includes(id)) return;
+  if (state.mmr < it.mmr) { showToast('Reach ' + rankInfo(it.mmr).name + ' to unlock this.', 'warn'); return; }
+  if (state.credits < it.price) { showToast('Not enough credits.', 'warn'); return; }
+  state.credits -= it.price;
+  state.garage.owned.push(id);
+  state.garage.equipped[it.kind] = id;
+  saveState();
+  render();
+  showToast(it.name + ' bought and equipped.', 'success');
+}
+
+function equipItem(id) {
+  const it = Play2D.item(id);
+  if (!it || !state.garage.owned.includes(id)) return;
+  state.garage.equipped[it.kind] = id;
+  saveState();
+  render();
+}
+
+function renderGarage() {
+  const groups = [['body', 'Car body'], ['color', 'Paint'], ['trail', 'Boost trail'], ['goal', 'Goal explosion']];
+  const eq = state.garage.equipped;
+  const card = it => {
+    const owned = state.garage.owned.includes(it.id);
+    const on = eq[it.kind] === it.id;
+    const locked = !owned && state.mmr < it.mmr;
+    const swatch = it.kind === 'color' ? '<span class="gar-swatch" style="background:' + it.value + '"></span>' : '';
+    let action;
+    if (on) action = '<button class="btn btn-sm" disabled>Equipped</button>';
+    else if (owned) action = '<button class="btn btn-sm" data-action="equipItem" data-id="' + it.id + '">Equip</button>';
+    else if (locked) action = '<span class="card-note">Unlocks at ' + esc(rankInfo(it.mmr).name) + '</span>';
+    else action = '<button class="btn btn-sm btn-primary" data-action="buyItem" data-id="' + it.id + '"' + (state.credits < it.price ? ' disabled' : '') + '>Buy · ' + formatNum(it.price) + ' ¢</button>';
+    return '<div class="gar-item' + (on ? ' on' : '') + (locked ? ' locked' : '') + '">' + swatch +
+      '<div class="gar-name">' + esc(it.name) + '</div>' + (it.desc ? '<div class="card-note">' + esc(it.desc) + '</div>' : '') +
+      '<div class="gar-act">' + action + '</div></div>';
+  };
+  $('#app').innerHTML =
+    '<div class="page-head"><div><h1 class="page-title">Garage</h1>' +
+    '<div class="page-sub">Spend credits on cosmetics. Higher ranks unlock more. Your equipped car is used in every match you play.</div></div>' +
+    '<div class="card-note">Credits <strong style="color:var(--lime);font-size:18px">' + formatNum(state.credits) + '</strong></div></div>' +
+    groups.map(g => '<h2 class="gar-head">' + g[1] + '</h2><div class="gar-grid">' + Play2D.COSMETICS.filter(c => c.kind === g[0]).map(card).join('') + '</div>').join('');
+}
+
 function renderLeaderboard() {
   const rows = leaderboardRows();
   const yourPosition = rows.findIndex(row => row.you) + 1;
@@ -1445,6 +1512,7 @@ function render() {
     case 'matches': renderMatches(); break;
     case 'clubs': renderClubs(); break;
     case 'friends': renderFriends(); break;
+    case 'garage': renderGarage(); break;
     case 'leaderboard': renderLeaderboard(); break;
     case 'achievements': renderAchievements(); break;
     case 'settings': renderSettings(); break;
@@ -1461,7 +1529,10 @@ function handleAction(action, element) {
     case 'closeModal': closeModal(); break;
     case 'train': train(element.dataset.id); break;
     case 'spend': spendPoint(element.dataset.key); break;
-    case 'play': simulateMatch(element.dataset.id); break;
+    case 'play': playMatch(element.dataset.id); break;
+    case 'sim': simulateMatch(element.dataset.id); break;
+    case 'buyItem': buyItem(element.dataset.id); break;
+    case 'equipItem': equipItem(element.dataset.id); break;
     case 'join': joinClub(element.dataset.team); break;
     case 'lbPage': lbView.page += Number(element.dataset.dir); refreshLeaderboard(); break;
     case 'dashTab': dashTab = element.dataset.view; render(); break;
