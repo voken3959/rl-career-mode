@@ -673,6 +673,8 @@ function leaderboardRows() {
   return rows;
 }
 
+let proMmr = {}; // optional real MMR from tools/fetch-pro-data.mjs
+fetch('assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; }).catch(() => {});
 const lbView = { filter: 'all', q: '', page: 0 };
 const LB_PAGE = 50;
 
@@ -697,10 +699,11 @@ function refreshLeaderboard() {
       '<td>' + (row.team ? esc(row.team) : '') + '</td>' +
       '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
       '<td class="num">' + formatNum(row.mmr) + '</td>' +
+      (Object.keys(proMmr).length ? '<td class="num">' + (row.pro && proMmr[row.name] ? formatNum(proMmr[row.name].mmr) : '–') + '</td>' : '') +
       '<td class="num">' + (row.you || row.pro ? '' : (state.friends.some(f => f.name === row.name)
         ? '<span class="card-note">Friends</span>'
         : '<button class="btn btn-sm" data-action="addFriend" data-name="' + esc(row.name) + '">Add friend</button>')) + '</td>' +
-    '</tr>').join('') || '<tr><td colspan="6"><div class="empty">No player matches that search.</div></td></tr>';
+    '</tr>').join('') || '<tr><td colspan="7"><div class="empty">No player matches that search.</div></td></tr>';
   $('#lbCount').textContent = list.length + ' players';
   $('#lbPager').innerHTML = '<button class="btn btn-sm" data-action="lbPage" data-dir="-1"' + (lbView.page === 0 ? ' disabled' : '') + '>Previous</button>' +
     '<span class="card-note">Page ' + (lbView.page + 1) + ' of ' + pages + '</span>' +
@@ -1382,7 +1385,7 @@ function renderLeaderboard() {
     '<input class="input" id="lbSearch" type="search" placeholder="Search player or team" value="' + esc(lbView.q) + '" />' +
     '<span class="card-note" id="lbCount"></span></div>' +
     '<div class="card"><div class="table-wrap"><table><thead><tr>' +
-      '<th>#</th><th>Player</th><th>Team</th><th>Rank</th><th>MMR</th><th></th>' +
+      '<th>#</th><th>Player</th><th>Team</th><th>Rank</th><th>MMR</th>' + (Object.keys(proMmr).length ? '<th>Real MMR</th>' : '') + '<th></th>' +
     '</tr></thead><tbody id="lbBody"></tbody></table></div></div>' +
     '<div class="pager" id="lbPager"></div>';
   $('#lbFilter').addEventListener('change', event => { lbView.filter = event.target.value; lbView.page = 0; refreshLeaderboard(); });
