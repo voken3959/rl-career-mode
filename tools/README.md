@@ -18,3 +18,7 @@ node tools/fetch-pro-data.mjs mmr      # player MMR only
 ```
 
 Reload the site afterwards (and commit the new files in `assets/` if you want them on the live site).
+
+## MMR without any script automation
+
+If tracker.gg keeps showing its "verify you are human" loop, use your normal Chrome instead: open https://rocketleague.tracker.network/, press F12, open the Console tab, paste the contents of `tools/mmr-console.js` and press Enter. When it finishes it downloads `pro-mmr.json`; move that file into `assets/`.
