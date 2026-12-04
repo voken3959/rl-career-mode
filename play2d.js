@@ -1,6 +1,7 @@
 /* Road To Pro: playable 2D top-down match.
    Window.Play2D.start({ mode: 1|2|3, difficulty: 0..1, attrs, cosmetics, name, onFinish(result) })
-   You drive the centre car (blue, attacking right). Keys: W/S or Up/Down = throttle/reverse, A/D or Left/Right = steer,
+   Your car (blue, attacking right) is driven by the AI, whose skill comes from your attributes, so a rank is never blocked by
+   thumb skill. Tab (or the Take over button) lets you drive: W/S or Up/Down = throttle/reverse, A/D or Left/Right = steer,
    Shift = boost, Space = handbrake drift, Esc = pause. A gamepad works too (stick, RT/LT, B/X boost, RB handbrake). */
 (function () {
   'use strict';
@@ -76,6 +77,8 @@
     const trailKind = garage.trail || 'trail-none';
     const goalKind = garage.goal || 'goal-burst';
     const timeScale = opts.speed || 1;
+    const playerSkill = clamp(opts.skill == null ? 0.5 : opts.skill, 0.05, 0.98);
+    let userSpeed = 1;
 
     const speedMul = 0.92 + attrs.speed / 330;
     const kickMul = 0.9 + attrs.shooting / 260;
@@ -85,7 +88,9 @@
     const root = document.createElement('div');
     root.className = 'p2d';
     const touchy = ('ontouchstart' in window) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
-    root.innerHTML = '<canvas class="p2d-canvas"></canvas><div class="p2d-menu" hidden></div>' + (touchy
+    root.innerHTML = '<canvas class="p2d-canvas"></canvas><div class="p2d-menu" hidden></div>' +
+      '<div class="p2d-top"><button class="p2d-chip on" data-speed="1">1x</button><button class="p2d-chip" data-speed="2">2x</button><button class="p2d-chip" data-speed="4">4x</button>' +
+      '<button class="p2d-chip take" id="p2dTake">Take over</button></div>' + (touchy
       ? '<div class="p2d-stick" id="p2dStick"><div class="p2d-base"><div class="p2d-knob"></div></div><div class="p2d-stick-hint">Drag to steer</div></div>' +
         '<div class="p2d-btns"><button class="p2d-btn boost" id="p2dBoost">Boost</button><button class="p2d-btn" id="p2dDrift">Drift</button></div>' +
         '<button class="p2d-pause" id="p2dPauseBtn" aria-label="Pause">II</button>' +
@@ -95,6 +100,19 @@
     const canvas = root.querySelector('canvas');
     const menu = root.querySelector('.p2d-menu');
     const ctx = canvas.getContext('2d');
+    root.classList.toggle('ai', !opts.manual);
+
+    root.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+      userSpeed = Number(b.dataset.speed);
+      root.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    function setManual(on) {
+      if (opts.auto) return;
+      player.human = on; root.classList.toggle('ai', !on);
+      const t = root.querySelector('#p2dTake'); t.textContent = on ? 'Let AI drive' : 'Take over'; t.classList.toggle('on', on);
+      if (on) { userSpeed = 1; root.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x.dataset.speed === '1')); }
+    }
+    root.querySelector('#p2dTake').addEventListener('click', () => setManual(!player.human));
 
     const spawns = [[330, 300, 0], [250, 190, 0], [250, 410, 0]];
     const cars = [];
@@ -103,21 +121,22 @@
       const c = {
         team, idx, human, x: team === 0 ? sp[0] : W - sp[0], y: sp[1], a: team === 0 ? 0 : Math.PI, vx: 0, vy: 0, boost: 33, boosting: false, dead: 0,
         color: human ? color : team === 0 ? '#5a8fd6' : '#ff8a3c', len: human ? body.len : 30, wid: human ? body.wid : 18,
-        trail: [], ai: { tx: 0, ty: 0, think: 0, noise: 0 }, mul: human ? speedMul : 0.78 + 0.27 * diff
+        trail: [], ai: { think: 0, tx: 0, ty: 0, role: 'lead', roleT: 0, stuck: 0, unstick: 0, unDir: 1, noise: 0, naive: false, mode: '' },
+        skill: human ? playerSkill : team === 0 ? (playerSkill + diff) / 2 : diff, mul: human ? speedMul : 0.78 + 0.27 * diff
       };
       cars.push(c); return c;
     }
     const player = makeCar(0, 0, true);
     for (let i = 1; i < mode; i++) makeCar(0, i, false);
     for (let i = 0; i < mode; i++) makeCar(1, i, false);
-    if (opts.auto) player.human = false; // test mode: the player's car is driven by the bot AI
+    player.human = !!opts.manual && !opts.auto; // by default the AI drives your car; Tab (or the button) takes over
 
     const ball = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
     const pads = [];
     [[250, 90], [250, 510], [750, 90], [750, 510], [500, 150], [500, 450]].forEach(p => pads.push({ x: p[0], y: p[1], big: false, t: 0 }));
     [[48, 48], [48, 552], [952, 48], [952, 552]].forEach(p => pads.push({ x: p[0], y: p[1], big: true, t: 0 }));
 
-    const S = { score: [0, 0], time: MATCH_TIME, state: 'countdown', timer: 3, ot: false, touch: [], stats: { goals: 0, assists: 0, saves: 0 }, shotBy: -1, saveCool: 0, flash: '', particles: [], finished: false };
+    const S = { score: [0, 0], time: MATCH_TIME, state: 'countdown', timer: 3, ot: false, touch: [], stats: { goals: 0, assists: 0, saves: 0 }, shotBy: -1, saveCool: 0, flash: '', particles: [], finished: false, lead: [null, null], lastShooterTeam: -1, clock: 0 };
     const keys = {};
     let last = 0, raf = 0;
     // touch: a floating stick says where you want to go, and the car turns towards it
@@ -159,7 +178,8 @@
         c.x = c.team === 0 ? sp[0] : W - sp[0]; c.y = sp[1]; c.a = c.team === 0 ? 0 : Math.PI; c.vx = c.vy = 0; c.boost = 33; c.dead = 0; c.trail = [];
       });
       ball.x = W / 2; ball.y = H / 2; ball.vx = ball.vy = 0;
-      S.touch = []; S.shotBy = -1; S.state = 'countdown'; S.timer = 3;
+      S.touch = []; S.shotBy = -1; S.state = 'countdown'; S.timer = 3; S.lead = [null, null]; S.lastShooterTeam = -1;
+      cars.forEach(c => { c.ai.think = 0; c.ai.stuck = 0; c.ai.unstick = 0; });
     }
 
     /* ---------- input ---------- */
@@ -190,43 +210,165 @@
       return { steer, throttle, boost, hand };
     }
 
-    /* ---------- bot AI ---------- */
-    function teamOrder(team) {
-      return cars.filter(c => c.team === team && !c.dead).sort((a, b) => dist(a.x, a.y, ball.x, ball.y) - dist(b.x, b.y, ball.x, ball.y));
+    /* ---------- AI driver (bots, and your own car unless you take over) ---------- */
+    // The ball's path for the next 1.5 s, refreshed a few times a second and shared by every driver.
+    let predAt = -1;
+    const pred = [];
+    function refreshPrediction() {
+      if (S.clock - predAt < 0.07) return;
+      predAt = S.clock; pred.length = 0;
+      const t = { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy };
+      for (let k = 0; k < 30; k++) {
+        for (let i = 0; i < 2; i++) { t.x += t.vx * 0.025; t.y += t.vy * 0.025; t.vx *= 1 - 0.32 * 0.025; t.vy *= 1 - 0.32 * 0.025; wallHit(t, BALL_R, 0.78); }
+        pred.push({ x: t.x, y: t.y });
+      }
     }
+    const goalX = team => (team === 0 ? 0 : W);
+    const dirOf = team => (team === 0 ? 1 : -1);
+    const carSpeed = c => (c.boost > 12 ? 430 : 310) * c.mul * 0.78;
+
+    // when could this car get a touch on the ball, and where
+    function intercept(c) {
+      let best = pred[pred.length - 1], bestT = 1.5;
+      const turnPenalty = Math.abs(wrap(Math.atan2(ball.y - c.y, ball.x - c.x) - c.a)) / 3.2 * 0.5;
+      for (let k = 0; k < pred.length; k++) {
+        const T = (k + 1) * 0.05, P = pred[k];
+        if ((dist(c.x, c.y, P.x, P.y) - 26) / carSpeed(c) + turnPenalty <= T) { best = P; bestT = T; break; }
+      }
+      return { x: best.x, y: best.y, t: bestT, eta: Math.max(0, (dist(c.x, c.y, ball.x, ball.y) - 26) / carSpeed(c)) + turnPenalty };
+    }
+
+    function nearestPad(c, preferBig) {
+      let best = null, bs = 1e9;
+      for (const p of pads) {
+        if (p.t > 0.8) continue;
+        const sc = dist(c.x, c.y, p.x, p.y) - (p.big && preferBig ? 140 : 0) + (Math.abs(p.x - goalX(c.team)) > W / 2 ? 90 : 0);
+        if (sc < bs) { bs = sc; best = p; }
+      }
+      return best;
+    }
+
+    // steer and throttle towards a point; reverses or powerslides when the point is behind or inside the turning circle
+    function driveTo(c, tx, ty, o) {
+      const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy);
+      const err = wrap(Math.atan2(dy, dx) - c.a);
+      const speed = Math.hypot(c.vx, c.vy), fwd = c.vx * Math.cos(c.a) + c.vy * Math.sin(c.a);
+      let steer, throttle = 1, boost = false, hand = false;
+      const ai = c.ai;
+      if (ai.unstick > 0) { return { steer: ai.unDir, throttle: -1, boost: false, hand: false }; }
+      if (o.reverseOk !== false && Math.abs(err) > 2.15 && d < 320) {
+        const e2 = wrap(Math.atan2(dy, dx) - (c.a + Math.PI));
+        return { steer: clamp(-e2 * 2.8, -1, 1), throttle: -1, boost: false, hand: false };
+      }
+      steer = clamp(err * 3.1, -1, 1);
+      if (Math.abs(err) > 1.25 && speed > 190) { throttle = 0; hand = Math.abs(err) > 1.6; }
+      else if (Math.abs(err) > 0.6 && d < 110 && speed > 150) { throttle = 0.2; }
+      if (o.arrive && d < 140) throttle = Math.min(throttle, d < 60 ? 0 : 0.35);
+      if (o.arrive && d < 140 && speed > 160 && d < 90) throttle = -0.5;
+      const skillBoost = c.skill > 0.2 && Math.random() < 0.25 + c.skill * 0.75;
+      if (o.boost !== false && skillBoost && Math.abs(err) < 0.1 && d > 220 && c.boost > 8 && fwd > 140 && throttle > 0) boost = true;
+      return { steer, throttle, boost, hand };
+    }
+
     function aiInput(c, dt) {
       const ai = c.ai;
-      ai.think -= dt;
-      const dir = c.team === 0 ? 1 : -1;
-      const ownX = c.team === 0 ? 0 : W, enemyX = c.team === 0 ? W : 0;
-      if (ai.think <= 0) {
-        ai.think = 0.32 - 0.2 * diff;
-        ai.noise = (Math.random() - 0.5) * 2 * (1 - diff) * 0.35;
-        const order = teamOrder(c.team);
-        const rank = order.indexOf(c);
-        const bx = ball.x + ball.vx * 0.12, by = ball.y + ball.vy * 0.12;
-        if (rank === 0 || order.length === 1) {
-          const ax = enemyX, ay = H / 2 + (Math.random() - 0.5) * GH * 0.9;
-          const ux = ax - bx, uy = ay - by, ul = Math.hypot(ux, uy) || 1;
-          const behind = ((bx - c.x) * ux + (by - c.y) * uy) / ul > 0;
-          if (behind || dist(c.x, c.y, bx, by) < 70) { ai.tx = bx; ai.ty = by; }
-          else { ai.tx = bx - (ux / ul) * 70; ai.ty = by - (uy / ul) * 70; }
-          // own goal in danger and ball between us and it: swing around instead of driving into it
-          if ((c.x - ownX) * dir > (bx - ownX) * dir + 20 && Math.abs(by - H / 2) < 200) { ai.tx = bx - dir * 50; ai.ty = by + (by < H / 2 ? 60 : -60); }
-        } else if (rank === 1) {
-          ai.tx = clamp(bx - dir * 200, 80, W - 80); ai.ty = clamp(H / 2 + (by - H / 2) * 0.5 + (c.idx % 2 ? 60 : -60), 70, H - 70);
-        } else {
-          ai.tx = ownX + dir * 120; ai.ty = clamp(H / 2 + (by - H / 2) * 0.45, H / 2 - 120, H / 2 + 120);
-        }
+      const dir = dirOf(c.team), ownX = goalX(c.team), enemyX = goalX(1 - c.team);
+      const speed = Math.hypot(c.vx, c.vy);
+      // stuck detection: wedged against a wall or another car
+      if (S.state === 'play') {
+        if (speed < 28 && ai.mode !== 'idle') ai.stuck += dt; else ai.stuck = 0;
+        if (ai.stuck > 0.55 && ai.unstick <= 0) { ai.unstick = 0.65; ai.unDir = Math.random() < 0.5 ? -1 : 1; ai.stuck = 0; }
+        if (ai.unstick > 0) ai.unstick -= dt;
       }
-      const want = Math.atan2(ai.ty - c.y, ai.tx - c.x) + ai.noise;
-      const d = wrap(want - c.a);
-      const far = dist(c.x, c.y, ai.tx, ai.ty);
-      const steer = clamp(d * 2.6, -1, 1);
-      let throttle = Math.abs(d) < 1.7 ? 1 : 0.35;
-      if (far < 40 && Math.abs(d) > 1.2) throttle = -0.4;
-      const boost = Math.abs(d) < 0.22 && far > 260 && c.boost > 12 && diff > 0.25 && Math.random() < 0.15 + diff * 0.8;
-      return { steer, throttle, boost, hand: false };
+      ai.think -= dt;
+      if (ai.think <= 0) { ai.think = 0.26 - 0.17 * c.skill; ai.noise = (Math.random() - 0.5) * (1 - c.skill) * 0.5; decide(c); }
+      // drive to whatever decide() picked
+      if (ai.mode === 'idle') return { steer: 0, throttle: 0, boost: false, hand: true };
+      const o = { arrive: ai.mode === 'support' || ai.mode === 'back' || ai.mode === 'pad', boost: ai.mode !== 'back' };
+      const input = driveTo(c, ai.tx, ai.ty, o);
+      input.steer = clamp(input.steer + ai.noise * 0.4, -1, 1);
+      return input;
+    }
+
+    function decide(c) {
+      const ai = c.ai;
+      if (c.dead > 0) { ai.mode = 'idle'; return; }
+      const dir = dirOf(c.team), ownX = goalX(c.team), enemyX = goalX(1 - c.team);
+      refreshPrediction();
+      const mates = cars.filter(m => m.team === c.team && m.dead <= 0);
+      const mine = intercept(c);
+      // kickoff: the nearest car goes for the ball, the others collect boost
+      const ballStill = Math.hypot(ball.vx, ball.vy) < 25 && Math.abs(ball.x - W / 2) < 6 && Math.abs(ball.y - H / 2) < 6;
+      if (S.state === 'countdown' || (ballStill && S.touch.length === 0)) {
+        const first = mates.slice().sort((a, b) => dist(a.x, a.y, ball.x, ball.y) - dist(b.x, b.y, ball.x, ball.y))[0];
+        if (S.state === 'countdown') { ai.mode = 'idle'; return; }
+        if (first === c) { ai.mode = 'lead'; ai.tx = ball.x; ai.ty = ball.y; return; }
+        const p = nearestPad(c, false); ai.mode = 'pad'; ai.tx = p ? p.x : ownX + dir * 200; ai.ty = p ? p.y : H / 2; return;
+      }
+      // who goes for the ball: lowest arrival time, with a margin so roles do not flip back and forth
+      const bias = c === player ? (opts.role === 'striker' ? 0.85 : opts.role === 'defender' ? 1.25 : 1) : 1;
+      const etas = mates.map(m => ({ m, eta: (m === c ? mine.eta : intercept(m).eta) * (m === player ? bias : 1) }));
+      const leadNow = S.lead[c.team] && S.lead[c.team].dead <= 0 ? S.lead[c.team] : null;
+      let lead = leadNow;
+      const best = etas.slice().sort((a, b) => a.eta - b.eta)[0];
+      const leadEta = lead ? (etas.find(e => e.m === lead) || best).eta : 9;
+      if (!lead || best.eta < leadEta - 0.28) lead = best.m;
+      S.lead[c.team] = lead;
+      const rank = etas.slice().sort((a, b) => a.eta - b.eta).findIndex(e => e.m === c);
+      const isLead = lead === c;
+
+      // an incoming shot: the car closest to the goal line gets in the way
+      const toGoal = ball.vx * -dir > 220;
+      let shotY = null;
+      if (toGoal) { const tt = (ownX - ball.x) / ball.vx; if (tt > 0 && tt < 2.2) { const y = ball.y + ball.vy * tt; if (Math.abs(y - H / 2) < GH + 40) shotY = clamp(y, H / 2 - GH + 14, H / 2 + GH - 14); } }
+      if (shotY !== null && S.lastShooterTeam !== c.team) {
+        const keeper = mates.slice().sort((a, b) => dist(a.x, a.y, ownX, shotY) - dist(b.x, b.y, ownX, shotY))[0];
+        if (keeper === c && (c.idx !== 0 || mates.length === 1 || Math.abs(c.x - ownX) < 380)) { ai.mode = 'save'; ai.tx = ownX + dir * 34; ai.ty = shotY; return; }
+      }
+
+      if (isLead) {
+        ai.mode = 'lead';
+        // a low-skill driver sometimes just chases the ball
+        if (!(ai.naiveT > S.clock)) { ai.naive = Math.random() > c.skill * 1.15 + 0.2; ai.naiveT = S.clock + 1.4; }
+        const naive = ai.naive;
+        const P = naive ? { x: ball.x, y: ball.y } : mine;
+        if (naive) { ai.tx = P.x; ai.ty = P.y; return; }
+        // where to hit it: at the far corner of the enemy goal, or clear it away from our own goal
+        let aimX, aimY;
+        const deep = Math.abs(P.x - ownX) < 300;
+        if (deep) { aimX = W / 2 + dir * 160; aimY = P.y < H / 2 ? 30 : H - 30; }
+        else {
+          const keepers = cars.filter(k => k.team !== c.team && k.dead <= 0 && Math.abs(k.x - enemyX) < 260);
+          const ky = keepers.length ? keepers[0].y : H / 2;
+          aimX = enemyX; aimY = H / 2 + (ky > H / 2 ? -1 : 1) * GH * 0.55 + (Math.random() - 0.5) * (1 - c.skill) * GH;
+        }
+        let hx = aimX - P.x, hy = aimY - P.y; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+        const cx = P.x - c.x, cy = P.y - c.y, cl = Math.hypot(cx, cy) || 1;
+        const align = (cx * hx + cy * hy) / cl;          // 1 = already lined up behind the ball
+        const behind = (c.x - P.x) * hx + (c.y - P.y) * hy < 0; // car is on the approach side of the ball
+        if (behind && align > 0.7) { ai.tx = P.x; ai.ty = P.y; return; }
+        if (!behind && cl < 520) {
+          // we are in front of the ball: loop around it instead of driving into it or orbiting
+          if (!(ai.sideT > S.clock)) { ai.side = ((c.x - P.x) * -hy + (c.y - P.y) * hx) >= 0 ? 1 : -1; ai.sideT = S.clock + 1.2; }
+          const side = ai.side;
+          ai.tx = clamp(P.x + -hy * side * 190 - hx * 70, 40, W - 40); ai.ty = clamp(P.y + hx * side * 190 - hy * 70, 40, H - 40);
+          return;
+        }
+        const stage = clamp(cl * 0.7, 90, 230);
+        ai.tx = clamp(P.x - hx * stage, 30, W - 30); ai.ty = clamp(P.y - hy * stage, 30, H - 30);
+        return;
+      }
+      if (c.boost < 28 && Math.abs(ball.x - ownX) > 260) {
+        const p = nearestPad(c, true);
+        if (p && dist(c.x, c.y, p.x, p.y) < 480) { ai.mode = 'pad'; ai.tx = p.x; ai.ty = p.y; return; }
+      }
+      if (rank === 1 || mates.length === 2) {
+        ai.mode = 'support';
+        ai.tx = clamp(ball.x - dir * 230, 90, W - 90); ai.ty = clamp(H / 2 + (ball.y - H / 2) * 0.55 + (c.idx % 2 ? 110 : -110), 80, H - 80);
+        return;
+      }
+      ai.mode = 'back';
+      ai.tx = ownX + dir * 170; ai.ty = clamp(H / 2 + (ball.y - H / 2) * 0.5, H / 2 - 130, H / 2 + 130);
     }
 
     /* ---------- physics ---------- */
@@ -239,7 +381,7 @@
       c.boosting = boosting;
       const max = (boosting ? 520 : 330) * c.mul;
       let acc = inp.throttle * 560 * c.mul;
-      if (boosting) { acc = Math.max(acc, 0) + 900; c.boost = Math.max(0, c.boost - boostDrain * (c.human ? 1 : 1.2) * dt); }
+      if (boosting) { acc = Math.max(acc, 0) + 900; c.boost = Math.max(0, c.boost - boostDrain * (c === player ? 1 : 1.2) * dt); }
       if (acc) { c.vx += fx * acc * dt; c.vy += fy * acc * dt; }
       // grip: kill sideways velocity (less when handbrake is on)
       const side = -c.vx * fy + c.vy * fx;
@@ -274,7 +416,7 @@
           const rvx = ball.vx - c.vx, rvy = ball.vy - c.vy;
           const vn = rvx * nx + rvy * ny;
           if (vn < 0) {
-            const k = c.human ? kickMul : 0.9 + diff * 0.25;
+            const k = c === player ? kickMul : 0.9 + c.skill * 0.25;
             ball.vx += -(1.0 + 0.75) * vn * nx; ball.vy += -(1.0 + 0.75) * vn * ny;
             const sp = Math.hypot(c.vx, c.vy);
             ball.vx += nx * (70 + sp * 0.2 * k); ball.vy += ny * (70 + sp * 0.2 * k);
@@ -292,6 +434,7 @@
       // a save: a fast opposing shot heading for our goal is stopped by the player
       if (c === player && S.shotBy === 1 && S.saveCool <= 0) { S.stats.saves++; S.flash = 'Save!'; S.flashT = 1.2; S.saveCool = 2; }
       S.touch.push({ car: c, t: 0 }); if (S.touch.length > 3) S.touch.shift();
+      S.lastShooterTeam = c.team;
       S.shotBy = -1;
     }
 
@@ -387,6 +530,7 @@
     /* ---------- loop ---------- */
     function update(dt) {
       for (const p of pads) if (p.t > 0) p.t -= dt;
+      S.clock += dt;
       S.saveCool -= dt;
       if (S.flashT > 0) S.flashT -= dt;
       for (const q of S.particles) { q.life -= dt; if (q.ring) q.r += 520 * dt; else { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.97; q.vy *= 0.97; } }
@@ -494,7 +638,7 @@
       ctx.textAlign = 'center';
       if (S.state === 'countdown') { ctx.font = 'italic 800 120px "Barlow Condensed", Arial Narrow, sans-serif'; ctx.fillStyle = '#d5f43c'; ctx.fillText(Math.ceil(S.timer), cx, innerHeight / 2 + 40); }
       if (S.flashT > 0 && S.flash) { ctx.font = 'italic 800 90px "Barlow Condensed", Arial Narrow, sans-serif'; ctx.fillStyle = S.flash === 'Conceded' || S.flash === 'Demolished' ? '#ff8a3c' : '#d5f43c'; ctx.globalAlpha = clamp(S.flashT, 0, 1); ctx.fillText(S.flash.toUpperCase(), cx, innerHeight / 2 - 150); ctx.globalAlpha = 1; }
-      if (!opts.auto && !touchy) { ctx.textAlign = 'right'; ctx.font = '500 12px Geist, system-ui, sans-serif'; ctx.fillStyle = '#9aa3c4'; ctx.fillText('WASD / arrows drive · Shift boost · Space drift · Esc pause', innerWidth - 20, innerHeight - 16); }
+      if (!opts.auto && !touchy) { ctx.textAlign = 'right'; ctx.font = '500 12px Geist, system-ui, sans-serif'; ctx.fillStyle = '#9aa3c4'; ctx.fillText(player.human ? 'WASD / arrows drive · Shift boost · Space drift · Tab AI drives · Esc pause' : 'The AI is driving your car · Tab to take over · Esc pause', innerWidth - 20, innerHeight - 16); }
     }
 
     let paused = false;
@@ -509,13 +653,14 @@
     }
     function onKey(e) {
       if (e.code === 'Escape') { setPause(!paused); e.preventDefault(); return; }
+      if (e.code === 'Tab') { setManual(!player.human); e.preventDefault(); return; }
       keys[e.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     }
     function onKeyUp(e) { keys[e.code] = false; }
     function frame(now) {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - last) / 1000) * timeScale; last = now;
+      const dt = Math.min(0.05, (now - last) / 1000) * timeScale * (player.human ? 1 : userSpeed); last = now;
       if (!paused) { let left = dt; while (left > 0 && !S.finished) { const h = Math.min(left, 1 / 40); update(h); left -= h; } }
       draw();
     }
