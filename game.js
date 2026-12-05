@@ -700,6 +700,14 @@ function leaderboardRows() {
   return rows;
 }
 
+let proCountry = {}; // optional player countries from tools/fetch-pro-data.mjs countries
+fetch('assets/pro-countries.json').then(r => r.ok ? r.json() : {}).then(j => { proCountry = j || {}; if (Object.keys(proCountry).length && ['manager', 'clubs', 'leaderboard'].includes(currentTab)) render(); }).catch(() => {});
+// small flag image (flag emoji do not render on Windows); empty when the country is unknown
+function flagOf(name) {
+  const c = String(proCountry[name] || '').toLowerCase();
+  return /^[a-z]{2}$/.test(c) ? '<img class="flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy" onerror="this.remove()">' : '';
+}
+window.flagOf = flagOf;
 let proMmr = {}; // optional real MMR from tools/fetch-pro-data.mjs
 fetch('assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; }).catch(() => {});
 const lbView = { filter: 'all', q: '', page: 0 };
@@ -722,7 +730,7 @@ function refreshLeaderboard() {
   $('#lbBody').innerHTML = slice.map(row =>
     '<tr class="' + (row.you ? 'you' : '') + '">' +
       '<td class="pos">' + row.pos + '</td>' +
-      '<td>' + esc(row.name) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + (row.pro ? ' <span class="tag gold">PRO</span>' : '') + '</td>' +
+      '<td>' + (row.pro ? flagOf(row.name) : '') + esc(row.name) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + (row.pro ? ' <span class="tag gold">PRO</span>' : '') + '</td>' +
       '<td>' + (row.team ? esc(row.team) : '') + '</td>' +
       '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
       '<td class="num">' + formatNum(row.mmr) + '</td>' +
@@ -1368,7 +1376,7 @@ function rosterHtml(club) {
   if (!club.real) return '';
   const extra = [club.coach ? 'Coach ' + esc(club.coach) : '', club.sub ? 'Sub ' + esc(club.sub) : ''].filter(Boolean).join(' · ');
   return '<div class="roster">' +
-    (club.players.length ? '<div class="roster-line">' + club.players.map(esc).join(' · ') + '</div>' : '<div class="card-note">No roster listed</div>') +
+    (club.players.length ? '<div class="roster-line">' + club.players.map(n => flagOf(n) + esc(n)).join(' · ') + '</div>' : '<div class="card-note">No roster listed</div>') +
     (extra ? '<div class="card-note">' + extra + '</div>' : '') + '</div>';
 }
 
