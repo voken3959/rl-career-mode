@@ -204,9 +204,9 @@ async function countries() {
           const html = await res.text();
           // look at the visible text (tags removed) for "EU · Europe · FR"; fall back to flag icons or country fields in the page data
           const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&middot;|&#183;|&#xb7;|&bull;|\u2022|\|/g, '·').replace(/\s+/g, ' ');
-          const m = text.match(/\b(?:EU|NA|SAM|MENA|OCE|APAC|SSA)\s*·\s*[^·]{2,40}?\s*·\s*([A-Z]{2})\b/)
-            || html.match(/flags?\/(?:[0-9x]+\/)?([a-z]{2})\.(?:svg|png|webp)/i)
-            || html.match(/"(?:country|countryCode|nationality)"\s*:\s*"([A-Za-z]{2})"/);
+          const m = html.match(/\\?"country\\?"\s*:\s*\\?"([A-Za-z]{2})\\?"/)   // page data: "country":"JP"
+            || text.match(/\b(?:EU|NA|SAM|MENA|OCE|APAC|SSA)\s*·\s*([A-Z]{2})\b/)  // visible text: "APAC · JP"
+            || html.match(/flags?\/(?:[0-9x]+\/)?([a-z]{2})\.(?:svg|png|webp)/i);
           if (m) m[1] = m[1].toUpperCase();
           else if (!debugged) { debugged = true; fs.writeFileSync(path.join(root, 'tools', 'debug-player.html'), html); console.log('  (saved this page to tools/debug-player.html to see what it looks like; send me the first 3000 characters of it)'); }
           if (m) { code = m[1]; break; }
