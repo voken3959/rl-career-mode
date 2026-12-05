@@ -1588,6 +1588,7 @@ function render() {
   if (currentTab !== 'dashboard' && simTimer) stopSim();
   renderHeader();
   switch (currentTab) {
+    case 'manager': if (window.Manager) window.Manager.render(); break;
     case 'training': renderTraining(); break;
     case 'matches': renderMatches(); break;
     case 'clubs': renderClubs(); break;
@@ -1606,6 +1607,7 @@ function render() {
 function handleAction(action, element) {
   switch (action) {
     case 'settings': currentTab = 'settings'; render(); break;
+    case 'mgr': if (window.Manager) window.Manager.action(element); break;
     case 'closeModal': closeModal(); break;
     case 'train': train(element.dataset.id); break;
     case 'spend': spendPoint(element.dataset.key); break;

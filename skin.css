@@ -506,3 +506,27 @@ html {
 .p2d-chip.on { background: var(--lime); color: var(--ink); }
 .p2d-chip.take { margin-left: 10px; color: var(--chalk); }
 .p2d.ai .p2d-stick, .p2d.ai .p2d-btns { display: none; }
+
+/* ---------- Manager mode ---------- */
+.mgr-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.mgr-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.mgr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.mgr-conf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.mgr-conf b { font-size: 44px; line-height: 1; color: var(--lime); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; }
+.mgr-obj { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.mgr-next { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.mgr-fin { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.mgr-table { display: grid; gap: 2px; margin-top: 10px; }
+.mgr-row { display: grid; grid-template-columns: 1.4fr 56px 2fr 1fr 1fr; align-items: center; gap: 10px; padding: 10px 8px; background: rgba(255,255,255,.03); }
+.mgr-name { display: flex; flex-direction: column; }
+.mgr-ovr { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 28px; color: var(--lime); text-align: center; }
+.mgr-attrs { display: flex; gap: 6px; }
+.mgr-attrs span { flex: 1; text-align: center; padding: 3px 0; background: rgba(255,255,255,.06); font-size: 12px; }
+.mgr-con { display: flex; flex-direction: column; }
+@media (max-width: 860px) {
+  .mgr-grid { grid-template-columns: 1fr; }
+  .mgr-row { grid-template-columns: 1fr 48px; }
+  .mgr-attrs, .mgr-con, .mgr-mood { grid-column: 1 / -1; }
+}
+.mgr-tabs .chip { font: 600 14px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 9px 14px; color: #cfd6e6; background: rgba(255,255,255,.06); border: 0; cursor: pointer; }
+.mgr-tabs .chip.on { background: #2d8cff; color: #fff; }
