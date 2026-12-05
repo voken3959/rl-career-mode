@@ -33,7 +33,7 @@ const teams = ctx.window.TEAMS.filter(t => t.real);
 console.log(teams.length + ' real teams, ' + teams.reduce((n, t) => n + t.players.length, 0) + ' players');
 
 async function get(url, extra = {}) {
-  const res = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*', ...extra } });
+  const res = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*', ...extra }, signal: AbortSignal.timeout(20000) });
   return res;
 }
 
@@ -176,6 +176,7 @@ async function countries() {
   const outFile = path.join(root, 'assets', 'pro-countries.json');
   let result = {};
   try { result = JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch {}
+  console.log('Reading ' + SITE + '/rlcs/2027 ...');
   const home = await (await get(SITE + '/rlcs/2027')).text();
   const teamLinks = [...home.matchAll(/<a[^>]+href="\/rlcs\/teams\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)]
     .map(m => ({ slug: m[1], text: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }));
@@ -184,6 +185,7 @@ async function countries() {
     const want = norm(team.name);
     const tl = teamLinks.find(l => norm(l.text) === want) || teamLinks.find(l => norm(l.slug) === want);
     let playerLinks = [];
+    console.log('team  ' + team.name + (tl ? '' : ' (not found on rocketdraft, guessing player pages)'));
     if (tl) {
       const html = await (await get(SITE + '/rlcs/teams/' + tl.slug)).text();
       playerLinks = [...html.matchAll(/<a[^>]+href="\/rlcs\/players\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)]
@@ -204,7 +206,7 @@ async function countries() {
         } catch {}
         await sleep(300);
       }
-      if (code) { result[name] = code; ok++; console.log('country ' + name + ' (' + team.name + '): ' + code); } else miss.push(name);
+      if (code) { result[name] = code; ok++; console.log('country ' + name + ' (' + team.name + '): ' + code); } else { miss.push(name); console.log('no country found for ' + name + ' (tried ' + slugs.join(', ') + ')'); }
       await sleep(500);
     }
     fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
