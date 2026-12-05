@@ -517,7 +517,7 @@ html {
 .mgr-next { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .mgr-fin { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
 .mgr-table { display: grid; gap: 2px; margin-top: 10px; }
-.mgr-row { display: grid; grid-template-columns: 1.4fr 56px 2fr 1fr 1fr; align-items: center; gap: 10px; padding: 10px 8px; background: rgba(255,255,255,.03); }
+.mgr-row { display: grid; grid-template-columns: 1.3fr 52px 2fr 1.1fr 1fr 1.7fr; align-items: center; gap: 10px; padding: 10px 8px; background: rgba(255,255,255,.03); }
 .mgr-name { display: flex; flex-direction: column; }
 .mgr-ovr { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 28px; color: var(--lime); text-align: center; }
 .mgr-attrs { display: flex; gap: 6px; }
@@ -530,3 +530,11 @@ html {
 }
 .mgr-tabs .chip { font: 600 14px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 9px 14px; color: #cfd6e6; background: rgba(255,255,255,.06); border: 0; cursor: pointer; }
 .mgr-tabs .chip.on { background: #2d8cff; color: #fff; }
+.mgr-mrow { grid-template-columns: 1.4fr 52px 2fr 1.2fr 1fr; }
+.mgr-acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.btn-sm { padding: 6px 10px; font-size: 13px; min-height: 0; }
+.mgr-warn { color: var(--red); }
+.mgr-sp { flex: 1; }
+.mgr-tabs { align-items: center; }
+#modal .input { display: block; width: 100%; margin: 4px 0 12px; padding: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #fff; font: inherit; }
+@media (max-width: 860px) { .mgr-row, .mgr-mrow { grid-template-columns: 1fr 48px; } .mgr-acts { grid-column: 1 / -1; justify-content: flex-start; } }
