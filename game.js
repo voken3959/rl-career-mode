@@ -907,11 +907,15 @@ function teamsOf(league) {
   }
   return leagueTeams[league.id];
 }
-function reqOf(name) { const t = TEAM_BY_NAME.get(name); return t ? t.req : 2000; }
+// team rating; the managed club's rating follows its roster from the day a signing takes effect (past results never change)
+function reqOf(name, day) {
+  const t = TEAM_BY_NAME.get(name), base = t ? t.req : 2000;
+  return window.Manager && window.Manager.reqAt && day != null ? window.Manager.reqAt(name, day, base) : base;
+}
 
 // series between two teams: first to 3 wins, decided by team rating with a seeded roll per game
-function seriesResult(a, b, seed) {
-  const p = 1 / (1 + Math.exp(-(reqOf(a) - reqOf(b)) / 380));
+function seriesResult(a, b, seed, day) {
+  const p = 1 / (1 + Math.exp(-(reqOf(a, day) - reqOf(b, day)) / 380));
   let sa = 0, sb = 0, g = 0;
   while (sa < 3 && sb < 3) {
     const roll = (hashStr(seed + '|' + g++) % 10000) / 10000;
@@ -941,7 +945,7 @@ function proMatchesOn(day) {
     const teams = teamsOf(league);
     if (teams.length < 2) return;
     roundPairs(teams, week).forEach(([a, b]) => {
-      const [sa, sb] = seriesResult(a, b, season + '|' + week + '|' + a + '|' + b);
+      const [sa, sb] = seriesResult(a, b, season + '|' + week + '|' + a + '|' + b, day);
       out.push({ league: league.id, a, b, sa, sb, played: day <= state.day });
     });
   });
