@@ -180,7 +180,7 @@ async function countries() {
   const home = await (await get(SITE + '/rlcs/2027')).text();
   const teamLinks = [...home.matchAll(/<a[^>]+href="\/rlcs\/teams\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)]
     .map(m => ({ slug: m[1], text: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }));
-  let ok = 0; const miss = [];
+  let ok = 0, debugged = false; const miss = [];
   for (const team of teams) {
     const want = norm(team.name);
     const tl = teamLinks.find(l => norm(l.text) === want) || teamLinks.find(l => norm(l.slug) === want);
@@ -201,7 +201,14 @@ async function countries() {
         try {
           const res = await get(SITE + '/rlcs/players/' + encodeURIComponent(slug));
           if (!res.ok) continue;
-          const m = (await res.text()).match(/(?:EU|NA|SAM|MENA|OCE|APAC|SSA)\s*(?:·|&middot;|&#183;)\s*[^·<]{2,30}?\s*(?:·|&middot;|&#183;)\s*([A-Z]{2})\b/);
+          const html = await res.text();
+          // look at the visible text (tags removed) for "EU · Europe · FR"; fall back to flag icons or country fields in the page data
+          const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&middot;|&#183;|&#xb7;|&bull;|\u2022|\|/g, '·').replace(/\s+/g, ' ');
+          const m = text.match(/\b(?:EU|NA|SAM|MENA|OCE|APAC|SSA)\s*·\s*[^·]{2,40}?\s*·\s*([A-Z]{2})\b/)
+            || html.match(/flags?\/(?:[0-9x]+\/)?([a-z]{2})\.(?:svg|png|webp)/i)
+            || html.match(/"(?:country|countryCode|nationality)"\s*:\s*"([A-Za-z]{2})"/);
+          if (m) m[1] = m[1].toUpperCase();
+          else if (!debugged) { debugged = true; fs.writeFileSync(path.join(root, 'tools', 'debug-player.html'), html); console.log('  (saved this page to tools/debug-player.html to see what it looks like; send me the first 3000 characters of it)'); }
           if (m) { code = m[1]; break; }
         } catch {}
         await sleep(300);
