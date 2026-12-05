@@ -17,6 +17,7 @@
   const ovrOf = req => clamp(Math.round(48 + (req - 2000) * 0.03), 40, 97);
   const salaryFor = ovr => Math.round(((ovr - 40) ** 2 * 180) / 1000) * 1000;
   const valueOf = p => Math.round(p.salary * (p.age <= 21 ? 3.2 : p.age >= 27 ? 1.6 : 2.4) / 1000) * 1000;
+  const flag = n => (window.flagOf ? window.flagOf(n) : '');
   const cur = () => seasonOf(state.day);
   const budgetOf = req => Math.max(300000, (req - 1500) * 1200);
 
@@ -225,7 +226,7 @@
     const row = p => {
       const mood = moodOf(p, form), face = moodFace(mood), left = p.until - now;
       const tag = p.role === 'coach' ? 'Coach' : top3.has(p.name) ? 'Starter' : 'Bench';
-      return '<div class="mgr-row"><div class="mgr-name"><b>' + esc(p.name) + '</b><span class="card-note">' + tag + ' · ' + p.age + 'y</span></div>' +
+      return '<div class="mgr-row"><div class="mgr-name"><b>' + flag(p.name) + esc(p.name) + '</b><span class="card-note">' + tag + ' · ' + p.age + 'y</span></div>' +
         '<div class="mgr-ovr">' + p.ovr + '</div>' + attrCells(p) +
         '<div class="mgr-con">' + money(p.salary) + '<span class="card-note' + (left <= 0 ? ' mgr-warn' : '') + '">' + (left <= 0 ? 'expires this season' : 'to season ' + p.until) + '</span></div>' +
         '<div class="mgr-mood" title="' + face[1] + '">' + face[0] + ' <span class="card-note">' + face[1] + '</span></div>' +
@@ -273,7 +274,7 @@
     const key = { ovr: (a, b) => b.ovr - a.ovr, age: (a, b) => a.age - b.age || b.ovr - a.ovr, price: (a, b) => valueOf(a) - valueOf(b) || b.ovr - a.ovr }[sort];
     const rows = list.slice().sort(key).slice(0, 40).map(p => {
       const fee = mtab === 'fa' ? 0 : valueOf(p), afford = fee <= M.cash;
-      return '<div class="mgr-row mgr-mrow"><div class="mgr-name"><b>' + esc(p.name) + '</b><span class="card-note">' + (p.org ? esc(p.org) : 'Free agent') + ' · ' + p.age + 'y</span></div>' +
+      return '<div class="mgr-row mgr-mrow"><div class="mgr-name"><b>' + flag(p.name) + esc(p.name) + '</b><span class="card-note">' + (p.org ? esc(p.org) : 'Free agent') + ' · ' + p.age + 'y</span></div>' +
         '<div class="mgr-ovr">' + p.ovr + '</div>' + attrCells(p) +
         '<div class="mgr-con">' + (mtab === 'fa' ? 'Free' : money(fee)) + '<span class="card-note">asks ' + money(playerAsk(p)) + '/yr</span></div>' +
         '<div class="mgr-acts">' + btn(mtab === 'fa' ? 'Sign' : 'Bid', 'offer', p.name, afford ? 'btn-primary' : '') + '</div></div>';

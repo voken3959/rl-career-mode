@@ -4,6 +4,7 @@
 //   node tools/fetch-pro-data.mjs            logos + MMR
 //   node tools/fetch-pro-data.mjs logos      only team logos  -> assets/logos/<team-slug>.webp
 //   node tools/fetch-pro-data.mjs mmr        only player MMR  -> assets/pro-mmr.json
+//   node tools/fetch-pro-data.mjs countries  only player countries -> assets/pro-countries.json
 //
 // Logos come from rocketdraft.app (the same site the rosters came from). MMR comes from tracker.gg's public
 // profile endpoint; tracker.gg sits behind bot protection and may refuse, in which case nothing is written for
@@ -169,5 +170,49 @@ async function mmr() {
   console.log('Matches are by name, so check wrong ones and pin them in tools/pro-accounts.json if needed.');
 }
 
+/* ---------------- countries ---------------- */
+// rocketdraft's player pages carry a heading like "EU · Europe · FR"; the last part is the country code
+async function countries() {
+  const outFile = path.join(root, 'assets', 'pro-countries.json');
+  let result = {};
+  try { result = JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch {}
+  const home = await (await get(SITE + '/rlcs/2027')).text();
+  const teamLinks = [...home.matchAll(/<a[^>]+href="\/rlcs\/teams\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+    .map(m => ({ slug: m[1], text: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }));
+  let ok = 0; const miss = [];
+  for (const team of teams) {
+    const want = norm(team.name);
+    const tl = teamLinks.find(l => norm(l.text) === want) || teamLinks.find(l => norm(l.slug) === want);
+    let playerLinks = [];
+    if (tl) {
+      const html = await (await get(SITE + '/rlcs/teams/' + tl.slug)).text();
+      playerLinks = [...html.matchAll(/<a[^>]+href="\/rlcs\/players\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+        .map(m => ({ slug: m[1], text: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }));
+      await sleep(500);
+    }
+    for (const name of team.players.concat(team.coach ? [team.coach] : [], team.sub ? [team.sub] : [])) {
+      if (result[name]) continue;
+      const link = playerLinks.find(l => norm(l.text) === norm(name) || norm(l.slug) === norm(name));
+      const slugs = [link && link.slug, name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')].filter(Boolean);
+      let code = null;
+      for (const slug of slugs) {
+        try {
+          const res = await get(SITE + '/rlcs/players/' + encodeURIComponent(slug));
+          if (!res.ok) continue;
+          const m = (await res.text()).match(/(?:EU|NA|SAM|MENA|OCE|APAC|SSA)\s*(?:·|&middot;|&#183;)\s*[^·<]{2,30}?\s*(?:·|&middot;|&#183;)\s*([A-Z]{2})\b/);
+          if (m) { code = m[1]; break; }
+        } catch {}
+        await sleep(300);
+      }
+      if (code) { result[name] = code; ok++; console.log('country ' + name + ' (' + team.name + '): ' + code); } else miss.push(name);
+      await sleep(500);
+    }
+    fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
+  }
+  console.log('\nCountries saved: ' + Object.keys(result).length + ' (' + ok + ' new) -> assets/pro-countries.json');
+  if (miss.length) console.log('No country for:\n  ' + miss.join('\n  '));
+}
+
 if (mode === 'all' || mode === 'logos') await logos();
 if (mode === 'all' || mode === 'mmr') await mmr();
+if (mode === 'all' || mode === 'countries') await countries();
