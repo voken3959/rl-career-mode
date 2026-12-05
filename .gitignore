@@ -11,3 +11,4 @@ __pycache__/
 tools/.browser-profile/
 node_modules/
 package-lock.json
+tools/debug-player.html
