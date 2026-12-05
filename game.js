@@ -337,7 +337,8 @@ function saveState() {
 }
 
 let state = loadState();
-let currentTab = 'dashboard';
+let currentTab = 'career';
+let playerOnboardShown = false;
 let modalButtons = [];
 let modalClosable = true;
 
@@ -793,6 +794,7 @@ function closeModal() {
 }
 
 function showOnboarding() {
+  playerOnboardShown = true;
   const roleOptions = Object.keys(ROLES).map(key =>
     '<option value="' + key + '"' + (state.role === key ? ' selected' : '') + '>' +
     esc(ROLES[key].name) + ' — ' + esc(ROLES[key].perks) +
@@ -1598,8 +1600,10 @@ function renderSettings() {
 
 function render() {
   if (currentTab !== 'dashboard' && simTimer) stopSim();
+  document.body.classList.toggle('career-mode', currentTab === 'career');
   renderHeader();
   switch (currentTab) {
+    case 'career': if (window.Career) window.Career.render(); break;
     case 'manager': if (window.Manager) window.Manager.render(); break;
     case 'training': renderTraining(); break;
     case 'matches': renderMatches(); break;
@@ -1619,6 +1623,12 @@ function render() {
 function handleAction(action, element) {
   switch (action) {
     case 'settings': currentTab = 'settings'; render(); break;
+    case 'leave-career':
+      currentTab = 'dashboard';
+      render();
+      if (!hasSavedGame && !playerOnboardShown) showOnboarding();
+      break;
+    case 'career': if (window.Career) window.Career.action(element); break;
     case 'mgr': if (window.Manager) window.Manager.action(element); break;
     case 'closeModal': closeModal(); break;
     case 'train': train(element.dataset.id); break;
@@ -1737,6 +1747,7 @@ document.addEventListener('click', event => {
   if (tabButton) {
     currentTab = tabButton.dataset.tab;
     render();
+    if (currentTab === 'dashboard' && !hasSavedGame && !playerOnboardShown) showOnboarding();
     return;
   }
 
@@ -1773,5 +1784,5 @@ const hasSavedGame = (() => {
   }
 })();
 
-if (!hasSavedGame) showOnboarding();
+if (!hasSavedGame && currentTab !== 'career') showOnboarding();
 if (window.bootNotice) { saveState(); showToast(window.bootNotice, 'warn'); }

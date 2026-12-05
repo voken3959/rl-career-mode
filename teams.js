@@ -342,7 +342,7 @@
       '<path d="M0 0 L64 64 V44 L20 0 Z" fill="' + b + '"/>',
       '<rect x="27" y="0" width="10" height="64" fill="' + b + '"/><rect x="0" y="27" width="64" height="10" fill="' + b + '"/>'
     ];
-    const mark = marks[(h >> 5) % marks.length];
+    const mark = marks[(h >>> 5) % marks.length];
     const tag = String(team.short || '').slice(0, 3);
     const fs = tag.length > 2 ? 17 : 21;
     return '<svg viewBox="0 0 64 64" width="' + (size || 56) + '" height="' + (size || 56) + '" role="img" aria-label="' + team.name.replace(/"/g, '') + ' crest">' +

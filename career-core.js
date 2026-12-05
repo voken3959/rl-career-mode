@@ -1,0 +1,1380 @@
+/* Road to Worlds: the club career. State, data, calendar, simulation and actions.
+   The UI lives in career-ui.js. Everything is local: one save per slot in localStorage. */
+(function () {
+  'use strict';
+
+  const VERSION = 1;
+  const KEY = 'rtp-career-v1';
+  const SLOT_KEY = 'rtp-career-slot';
+  const SEASON_DAYS = 224;
+  const START = Date.UTC(2027, 0, 4); // a Monday, the first day of RLCS 2027
+  const ATTRS = ['Offense', 'Defense', 'Mechanics', 'Consistency', 'Experience', 'Clutch'];
+  const MAX_SQUAD = 4;
+  const MIN_START = 3;
+
+  const REGIONS = [
+    { id: 'EU', name: 'Europe' },
+    { id: 'NA', name: 'North America' },
+    { id: 'SAM', name: 'South America' },
+    { id: 'MENA', name: 'Middle East & North Africa' },
+    { id: 'OCE', name: 'Oceania' },
+    { id: 'APAC', name: 'Asia-Pacific' },
+    { id: 'SSA', name: 'Sub-Saharan Africa' }
+  ];
+  const REGION_CITIES = {
+    EU: ['Berlin', 'Paris', 'London', 'Madrid', 'Stockholm', 'Warsaw'],
+    NA: ['Toronto', 'Chicago', 'Dallas', 'Los Angeles', 'New York', 'Seattle'],
+    SAM: ['Sao Paulo', 'Rio', 'Buenos Aires', 'Santiago', 'Lima', 'Bogota'],
+    MENA: ['Riyadh', 'Dubai', 'Cairo', 'Doha', 'Casablanca', 'Amman'],
+    OCE: ['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Auckland'],
+    APAC: ['Seoul', 'Tokyo', 'Sydney', 'Bangkok', 'Manila', 'Singapore', 'Jakarta', 'Auckland'],
+    SSA: ['Cape Town', 'Lagos', 'Nairobi', 'Johannesburg', 'Accra', 'Dakar', 'Kampala', 'Harare']
+  };
+  const REGION_SUFFIXES = ['Surge', 'Vipers', 'Falcons', 'Titans', 'Wolves', 'Storm', 'Dynasty', 'Kings'];
+
+  const DIFFS = {
+    easy: { id: 'easy', name: 'Easy', desc: 'For learning the game', budget: 1.3, tilt: 1.07, loans: 3, hint: true, cups: 'auto' },
+    normal: { id: 'normal', name: 'Normal', desc: 'The intended balance', budget: 1, tilt: 1, loans: 2, hint: true, cups: 'auto' },
+    hard: { id: 'hard', name: 'Hard', desc: 'For experienced managers', budget: 0.78, tilt: 0.94, loans: 1, hint: false, cups: 'manual' }
+  };
+
+  const STYLES = {
+    balanced: { id: 'balanced', name: 'Balanced', desc: 'No weakness, no edge.', vs: {} },
+    aggressive: { id: 'aggressive', name: 'Aggressive', desc: 'Pressure high, risk at the back.', vs: { defensive: -0.8, counter: 0.7 } },
+    defensive: { id: 'defensive', name: 'Defensive', desc: 'Absorb and hit on the break.', vs: { aggressive: 0.8, fast: -0.6 } },
+    fast: { id: 'fast', name: 'Fast', desc: 'Speed the game up and force mistakes.', vs: { defensive: 0.6, possession: -0.5 } },
+    possession: { id: 'possession', name: 'Possession', desc: 'Starve them of the ball.', vs: { fast: 0.5, counter: -0.6 } },
+    counter: { id: 'counter', name: 'Counter', desc: 'Sit deep, strike in transition.', vs: { possession: 0.6, aggressive: -0.7 } }
+  };
+
+  const CUPS = ['Duds Cup', 'Prime Showdown', 'Orbit Open', 'Night Circuit', 'Rooftop Rumble', 'Backboard Bash', 'Neon Invitational', 'Last Light Cup', 'Sunset Series', 'Winter Classic'];
+
+  const NATIONS = [
+    { code: 'us', name: 'United States' }, { code: 'ca', name: 'Canada' }, { code: 'gb', name: 'United Kingdom' },
+    { code: 'fr', name: 'France' }, { code: 'de', name: 'Germany' }, { code: 'es', name: 'Spain' },
+    { code: 'se', name: 'Sweden' }, { code: 'nl', name: 'Netherlands' }, { code: 'br', name: 'Brazil' },
+    { code: 'ar', name: 'Argentina' }, { code: 'au', name: 'Australia' }, { code: 'jp', name: 'Japan' },
+    { code: 'kr', name: 'South Korea' }, { code: 'sa', name: 'Saudi Arabia' }, { code: 'za', name: 'South Africa' }
+  ];
+
+  const FIRST = ['Lena', 'Mateo', 'Nora', 'Kai', 'Iris', 'Hugo', 'Mila', 'Noah', 'Elena', 'Theo', 'Ava', 'Lucas', 'Sofia', 'Eli', 'Maya', 'Owen'];
+  const LAST = ['Vogel', 'Costa', 'Bauer', 'Nakamura', 'Silva', 'Moreau', 'Keller', 'Rios', 'Lind', 'Sato', 'Fischer', 'Duarte', 'Novak', 'Reed', 'Okafor', 'Vance'];
+  const AGENTS = ['hockser', 'LionBlaze', 'Zineel', 'Chicago', 'bora', 'Paarth', 'Retals', 'dorito', 'mtzr', 'solar', 'ivn', 'percy.', 'dreaz', 'ThO.', 'Kiroxsinho', 'plexi', 'Oscillon', 'Gyro.', 'virtuoso', 'Chippy', 'Nuqqet', 'pIGEON', 'Ferraz', 'fAsi', 'Comm', 'AYYJAYY', 'kofyr', 'Scrzbbles', 'Tox', 'BeastMode'];
+  const SYL = ['Zy', 'Kro', 'Vex', 'Nim', 'Tal', 'Rio', 'Dax', 'Ful', 'Mox', 'Qui', 'Sable', 'Orin', 'Juno', 'Kade'];
+  const SUF = ['ro', 'ne', 'lix', 'tt', 'ze', 'ko', 'xo', 'sh', 'vy', 'an', 'ux', 'is'];
+
+  const SPONSORS = ['AeroWave Audio', 'Nova Energy', 'Pulse Grid', 'Orbit Motors', 'Hexa Bank', 'Vertex Cloud', 'Lumen Sport', 'Titan Fuel'];
+
+  let C = null;          // active career
+  let view = 'hq';       // hq | squad | market | training | more | finances | board | calendar | ops | matchday | review
+  let setup = null;      // career creation state
+  let slot = null;       // active save slot
+  let pendingModal = null;
+
+  /* ------------------------------ helpers ------------------------------ */
+
+  const $ = sel => document.querySelector(sel);
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < String(text).length; i++) { h ^= String(text).charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rnd(seed, lo, hi) {
+    if (hi == null) { hi = lo; lo = 0; }
+    const h = hash(String(seed) + '|' + lo + '|' + hi);
+    return lo + (h % (hi - lo + 1));
+  }
+  function pick(seed, list) { return list[rnd(seed, 0, list.length - 1)]; }
+
+  function money(n) {
+    const v = Math.round(Number(n) || 0);
+    const sign = v < 0 ? '−' : '';
+    const a = Math.abs(v);
+    if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.0+$/, '') + 'M';
+    if (a >= 1e3) return sign + '$' + (a / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0+$/, '') + 'k';
+    return sign + '$' + a;
+  }
+  function fullMoney(n) { return (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+  function seasonOffset() { return C ? (C.season - 1) * 364 : 0; }
+  function dateOf(day) { return new Date(START + (seasonOffset() + day) * 86400000); }
+  function fmtDate(day, long) {
+    return dateOf(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+  }
+  function fmtMonth(day) { return dateOf(day).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function dayIndexFromMonthStart(day) {
+    const d = dateOf(day), first = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    return Math.round((first - (START + seasonOffset() * 86400000)) / 86400000);
+  }
+  function monthLength(day) {
+    const d = dateOf(day);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  }
+  function dow(day) { return (dateOf(day).getUTCDay() + 6) % 7; } // 0 = Monday
+
+  function ovrOf(req) { return clamp(Math.round(74 + (req - 2170) * 0.0149), 52, 96); }
+  function wageFor(ovr) { return Math.round(Math.max(1200, (ovr - 55) ** 2 * 28.5) / 100) * 100; }
+  function valueOf(ovr) { return Math.round(wageFor(ovr) * 42 / 1000) * 1000; }
+
+  function attrsFor(seed, ovr) {
+    const attrs = {};
+    ATTRS.forEach(a => { attrs[a] = clamp(ovr + rnd(seed + a, -8, 8), 35, 99); });
+    const avg = ATTRS.reduce((s, a) => s + attrs[a], 0) / ATTRS.length;
+    const shift = Math.round(ovr - avg);
+    ATTRS.forEach(a => { attrs[a] = clamp(attrs[a] + shift, 35, 99); });
+    return attrs;
+  }
+  function meanAttr(p) { return Math.round(ATTRS.reduce((s, a) => s + p.attrs[a], 0) / ATTRS.length); }
+
+  function archetypeOf(p) {
+    let best = 'All-Around', top = -1;
+    ATTRS.forEach(a => { if (p.attrs[a] > top) { top = p.attrs[a]; best = a; } });
+    if (best === 'Offense') return 'Striker';
+    if (best === 'Defense') return 'Anchor';
+    if (best === 'Mechanics') return 'Mechanical';
+    if (best === 'Consistency') return 'Ice Cold';
+    if (best === 'Experience') return 'Veteran Mind';
+    if (best === 'Clutch') return 'Clutch Player';
+    return 'All-Around';
+  }
+
+  function statusOf(p) {
+    if (p.age <= 21 && p.ovr < p.pot) return { id: 'dev', label: 'DEVELOPING' };
+    if (p.age >= 27 && p.ovr >= p.pot) return { id: 'down', label: 'DECLINING' };
+    if (p.ovr >= p.pot - 1 && p.age >= 23) return { id: 'peak', label: 'AT HIS PEAK' };
+    return { id: 'settled', label: 'SETTLED' };
+  }
+
+  function makePlayer(seed, name, ovr, age, origin, extra) {
+    extra = extra || {};
+    const p = {
+      id: seed, name, age, origin,
+      attrs: attrsFor(seed, ovr),
+      pot: extra.pot != null ? extra.pot : clamp(ovr + (age <= 20 ? rnd(seed + 'pot', 7, 17) : age <= 23 ? rnd(seed + 'pot', 3, 10) : age <= 26 ? rnd(seed + 'pot', 0, 4) : 0), ovr, 99),
+      wage: extra.wage != null ? extra.wage : wageFor(ovr),
+      until: extra.until != null ? extra.until : 1 + rnd(seed + 'until', 0, 2),
+      starter: !!extra.starter,
+      form: 0, morale: 70 + rnd(seed + 'morale', -8, 12), prog: rnd(seed + 'prog', 0, 0.55),
+      nat: extra.nat || ['us', 'ca', 'gb', 'fr', 'de', 'es', 'se', 'br', 'ar', 'au', 'jp', 'kr', 'sa', 'za'][rnd(seed + 'nat', 0, 13)],
+      stats: { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 }
+    };
+    p.ovr = meanAttr(p);
+    p.archetype = archetypeOf(p);
+    return p;
+  }
+
+  function makeCoach(seed, name, ovr) {
+    return {
+      id: seed, name, ovr,
+      wage: Math.round(wageFor(ovr) * 0.55 / 100) * 100,
+      bonus: clamp(0.1 + (ovr - 60) * 0.005, 0.08, 0.3),
+      rating: clamp(1 + (ovr - 75) * 0.12, 0.5, 3),
+      until: 3,
+      nat: ['us', 'gb', 'fr', 'de', 'se', 'br', 'au', 'ca'][rnd(seed + 'cnat', 0, 7)]
+    };
+  }
+
+  function teamOf(name) {
+    if (!name) return null;
+    if (C && C.club && C.club.name === name) return C.club;
+    return window.TEAM_BY_NAME ? window.TEAM_BY_NAME.get(name) : null;
+  }
+  function crest(name, size) {
+    const safe = String(name == null ? '?' : name);
+    const t = teamOf(safe) || { name: safe, short: safe.slice(0, 2).toUpperCase(), color: 'hsl(210 70% 55%)' };
+    return window.crestSvg ? window.crestSvg(t, size || 48) : '';
+  }
+  function regionName(id) { const r = REGIONS.find(r => r.id === id); return r ? r.name : id; }
+  function regionTeams(id) {
+    const all = window.TEAMS || [];
+    return all.filter(t => t.real && t.region === id);
+  }
+  function regionPool(id) {
+    const all = window.TEAMS || [];
+    const real = all.filter(t => t.real && t.region === id).map(t => t.name);
+    const gen = all.filter(t => !t.real && t.region === id).sort((a, b) => b.req - a.req).slice(0, 26).map(t => t.name);
+    return real.concat(gen);
+  }
+  function matchPool() {
+    if (C.mode === 'found' && C.reputation < 40) {
+      const lower = (window.TEAMS || []).filter(t => !t.real && t.region === C.region && t.req <= 2280).sort((a, b) => b.req - a.req).slice(0, 32).map(t => t.name);
+      if (lower.length >= 8) return lower;
+    }
+    return regionPool(C.region);
+  }
+  function regionRank(name) {
+    const club = teamOf(name);
+    if (!club) return 99;
+    const list = regionTeams(club.region).slice().sort((a, b) => b.req - a.req);
+    return list.findIndex(t => t.name === name) + 1 || 99;
+  }
+  function aiRating(name) {
+    const t = teamOf(name);
+    if (!t) return 68 + rnd('regional|' + name, 0, 10);
+    return ovrOf(t.req) + rnd(name + 'form', -2, 2);
+  }
+
+  function regionalFallbackNames(region, count, seed, existing) {
+    const cities = REGION_CITIES[region] || REGION_CITIES.NA;
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      let name = pick(seed + 'city' + i, cities) + ' ' + pick(seed + 'suffix' + i, REGION_SUFFIXES);
+      let k = 2;
+      while (existing.includes(name) || out.includes(name)) {
+        name = pick(seed + 'city' + i, cities) + ' ' + pick(seed + 'suffix' + (i + k), REGION_SUFFIXES) + ' ' + k;
+        k++;
+      }
+      out.push(name);
+    }
+    return out;
+  }
+
+  function squadOf(team, seedBase) {
+    if (!team) return [];
+    const base = ovrOf(team.req);
+    const names = (team.players || []).slice(0, 4);
+    if (team.sub && names.length < 4) names.push(team.sub);
+    const out = names.map((n, i) => {
+      const jitter = rnd(seedBase + n, -2, 2);
+      return makePlayer(seedBase + '|' + n, n, clamp(base + jitter, 45, 96), 19 + rnd(seedBase + n + 'age', 0, 5), team.name, { starter: i < 3 });
+    });
+    while (out.length < 3) {
+      const n = pick(seedBase + 'gen' + out.length, AGENTS) + (out.length ? ' ' + out.length : '');
+      out.push(makePlayer(seedBase + '|gen' + out.length, n, clamp(base - 5, 45, 94), 18 + rnd(seedBase + 'a' + out.length, 0, 6), team.name, { starter: true }));
+    }
+    return out;
+  }
+
+  function teamRating(starters) {
+    const picked = (starters && starters.length ? starters : (C.players || []).filter(p => p.starter)).slice(0, 3);
+    if (!picked.length) return 50;
+    const avg = picked.reduce((s, p) => s + p.ovr, 0) / picked.length;
+    const staff = C.staff && C.staff.analysis ? 0.25 : 0;
+    const facility = C.facilities && C.facilities.performance ? 0.5 : 0;
+    return +(avg + (C.coach ? C.coach.rating * 0.35 : 0) + C.chemistry / 110 + staff + facility).toFixed(1);
+  }
+
+  function wageBill() { return (C.players || []).concat(C.coach ? [C.coach] : []).reduce((s, p) => s + p.wage, 0); }
+  function staffCost() {
+    if (!C.staff) return 0;
+    return Object.keys(C.staff).filter(k => C.staff[k]).reduce((s, k) => s + STAFF[k].cost, 0);
+  }
+  function upkeep() { return C.facilities && C.facilities.performance ? 540 : 0; }
+
+  const STAFF = {
+    analysis: { name: 'Analysis department', cost: 650, desc: '+0.25 team rating every series' },
+    psychology: { name: 'Sports psychology', cost: 970, desc: '+1 chemistry a week' },
+    development: { name: 'Player development', cost: 320, desc: 'Reserves train 25% faster' },
+    health: { name: 'Health and conditioning', cost: 650, desc: 'Veterans decline 25% slower' },
+    commercial: { name: 'Commercial department', cost: 540, desc: '+$1.5k income a week' }
+  };
+
+  function chemistryLabel(v) {
+    if (v >= 90) return 'Perfect';
+    if (v >= 75) return 'Strong';
+    if (v >= 55) return 'Building';
+    if (v >= 35) return 'Shaky';
+    return 'Poor';
+  }
+
+  /* ------------------------------ calendar ------------------------------ */
+
+  function buildEvents(region, season) {
+    const cup = (i, day) => ({ id: 'cup' + i, name: CUPS[(i + season) % CUPS.length], type: 'cup', day, size: 8, prize: 32000, region });
+    return [
+      cup(1, 6),
+      { id: 'inv1', name: 'Apex Gathering', type: 'inv', day: 19, size: 8, prize: 70000, region },
+      { id: 'reg1', name: region + ' Regional 1', type: 'regional', day: 27, size: 16, prize: 110000, region },
+      cup(2, 34),
+      { id: 'reg2', name: region + ' Regional 2', type: 'regional', day: 48, size: 16, prize: 110000, region },
+      { id: 'inv2', name: 'Prime Showdown', type: 'inv', day: 62, size: 8, prize: 70000, region },
+      { id: 'reg3', name: region + ' Regional 3', type: 'regional', day: 76, size: 16, prize: 110000, region },
+      { id: 'major1', name: 'Major 1', type: 'major', day: 90, size: 16, prize: 420000, region },
+      cup(3, 104),
+      { id: 'reg4', name: region + ' Regional 4', type: 'regional', day: 118, size: 16, prize: 130000, region },
+      cup(4, 132),
+      { id: 'reg5', name: region + ' Regional 5', type: 'regional', day: 146, size: 16, prize: 130000, region },
+      { id: 'reg6', name: region + ' Regional 6', type: 'regional', day: 160, size: 16, prize: 130000, region },
+      { id: 'major2', name: 'Major 2', type: 'major', day: 174, size: 16, prize: 460000, region },
+      cup(5, 188),
+      { id: 'worlds', name: 'World Championship', type: 'worlds', day: 205, size: 16, prize: 1200000, region }
+    ].sort((a, b) => a.day - b.day);
+  }
+
+  function eventOn(day) { return (C.events || []).find(e => e.day === day) || null; }
+  function nextEvent(day) {
+    const d = day == null ? C.day : day;
+    return (C.events || []).find(e => !e.played && e.day >= d) || null;
+  }
+  function eventPlayed(id) { const e = (C.events || []).find(x => x.id === id); return e && e.played; }
+  function qualifiedFor(ev) {
+    if (ev.type === 'major') return C.points >= (ev.id === 'major1' ? 34 : 86);
+    if (ev.type === 'worlds') return C.points >= 150;
+    return true;
+  }
+
+  /* ------------------------------ career creation ------------------------------ */
+
+  function defaultSetup() {
+    return {
+      step: 'choose', mode: 'takeover', region: 'NA', team: null,
+      manager: '', nat: 'us', diff: 'normal',
+      found: { name: '', tag: '', color: 'hsl(18 85% 55%)' }
+    };
+  }
+
+  function takeOver(teamName, opts) {
+    const team = window.TEAM_BY_NAME.get(teamName);
+    const seedBase = 'rlcs27|' + teamName;
+    const players = squadOf(team, seedBase).map(p => ({ ...p, until: 2 + rnd(p.id + 'len', 0, 2) }));
+    players.forEach((p, i) => { p.starter = i < 3; });
+    const coach = team.coach ? makeCoach(seedBase + '|coach', team.coach, clamp(ovrOf(team.req) - 2, 55, 95)) : null;
+    const diff = DIFFS[opts.diff] || DIFFS.normal;
+    const wage = players.concat(coach ? [coach] : []).reduce((s, p) => s + p.wage, 0);
+    const seasonBudget = Math.round((wage * 19 + 550000) * diff.budget / 100000) * 100000;
+    const cash = Math.round(seasonBudget * 0.45 / 100000) * 100000 + seasonBudget;
+    C = {
+      version: VERSION, slot: opts.slot || 1, mode: 'takeover', season: 1, day: 0,
+      manager: opts.manager || pick('mgr' + teamName, FIRST) + ' ' + pick('mgr2' + teamName, LAST),
+      nat: opts.nat || 'us', diff: opts.diff || 'normal',
+      org: team.name, region: team.region, club: null,
+      cash, budget: seasonBudget, ceiling: Math.round(wage * 1.25 / 1000) * 1000,
+      players, coach, staff: { analysis: true, psychology: true, development: false, health: false, commercial: false },
+      facilities: { training: 3, performance: 0 },
+      chemistry: 88, points: 0, seasonPoints: 0, reputation: 30,
+      sponsor: { name: pick(teamName + 'sponsor', SPONSORS), weekly: Math.round(wage * 0.058 / 1000) * 1000, until: 2, goal: 'Qualify for 3 Majors', paid: 0 },
+      training: freshTraining(),
+      board: null, events: buildEvents(team.region, 1), match: null, ended: false,
+      news: [], inbox: [], history: [], seasonStats: emptySeasonStats(), market: null, loans: [],
+      transfer: { in: 0, out: 0 },
+      best: { regional: 99, major: false, worlds: 99 }
+    };
+    C.club = { name: team.name, short: team.short || team.name.slice(0, 2).toUpperCase(), color: team.color, region: team.region, req: team.req, real: true, slug: team.slug, domains: team.domains };
+    slot = opts.slot || 1; C.slot = slot;
+    C.board = makeBoard();
+    C.market = buildMarket();
+    C.news = [
+      { day: 0, tag: 'Club', title: 'Welcome to ' + team.name, body: 'The board has set the season mandate and the first transfer window is open.' },
+      { day: 0, tag: 'Transfer', title: 'Transfer window opens', body: 'Free agents and players under contract are available until ' + fmtDate(13) + '.' }
+    ];
+    C.inbox = [
+      { day: 0, from: 'The Owner', title: 'Welcome to ' + team.name, body: 'You take over ' + team.name + '. The board has a mandate for the season; meet it and the club moves forward.', read: false },
+      { day: 0, from: 'The Board', title: "The board's mandate for season 1", body: 'Three goals: ' + C.board.goals.map(g => g.label).join('; ') + '. Confidence starts at ' + C.board.confidence + '.', read: false }
+    ];
+    save(); view = 'hq';
+    return C;
+  }
+
+  function foundClub(opts) {
+    const diff = DIFFS[opts.diff] || DIFFS.normal;
+    const seedBase = 'found|' + opts.found.name + '|' + opts.region;
+    const usedNames = new Set();
+    const players = [0, 1, 2].map(i => makePlayer(seedBase + '|' + i, uniqueAgentName(seedBase + 'n' + i, usedNames), 64 + rnd(seedBase + 'o' + i, -3, 5), 17 + rnd(seedBase + 'a' + i, 0, 7), opts.found.name, { starter: true, pot: 78 + rnd(seedBase + 'p' + i, 0, 14) }));
+    const wage = players.reduce((s, p) => s + p.wage, 0);
+    const seasonBudget = Math.round((wage * 16 + 500000) * diff.budget / 100000) * 100000;
+    C = {
+      version: VERSION, slot: opts.slot || 1, mode: 'found', season: 1, day: 0,
+      manager: opts.manager || pick('mgrfound', FIRST) + ' ' + pick('mgrfound2', LAST),
+      nat: opts.nat || 'us', diff: opts.diff || 'normal',
+      org: opts.found.name, region: opts.region || 'NA', club: { name: opts.found.name, short: opts.found.tag || opts.found.name.slice(0, 2).toUpperCase(), color: opts.found.color || 'hsl(18 85% 55%)', region: opts.region || 'NA', custom: true, req: 1500 },
+      cash: Math.round(seasonBudget * 0.55 / 100000) * 100000 + seasonBudget, budget: seasonBudget, ceiling: Math.round(wage * 1.35 / 1000) * 1000,
+      players, coach: null, staff: { analysis: false, psychology: false, development: false, health: false, commercial: false },
+      facilities: { training: 1, performance: 0 },
+      chemistry: 34, points: 0, seasonPoints: 0, reputation: 10,
+      sponsor: { name: pick(seedBase + 's', SPONSORS), weekly: Math.round(wage * 0.08 / 1000) * 1000, until: 2, goal: 'Reach a Regional top 8', paid: 0 },
+      training: freshTraining(), board: null, events: buildEvents(opts.region || 'NA', 1), match: null, ended: false,
+      news: [{ day: 0, tag: 'Club', title: opts.found.name + ' is born', body: 'A new club, three unknowns and a long road from the amateur scene to Worlds.' }],
+      inbox: [{ day: 0, from: 'The Owners', title: 'Your club, your project', body: 'The owners will give you time. Build a roster and climb from the regional qualifiers.', read: false }],
+      history: [], seasonStats: emptySeasonStats(), market: null, loans: [], transfer: { in: 0, out: 0 },
+      best: { regional: 99, major: false, worlds: 99 }
+    };
+    slot = opts.slot || 1; C.slot = slot;
+    C.board = makeBoard();
+    C.market = buildMarket();
+    save(); view = 'hq';
+    return C;
+  }
+
+  function uniqueAgentName(seed, used) {
+    for (let i = 0; i < 40; i++) {
+      const n = pick(seed + 'n' + i, AGENTS);
+      if (!used.has(n)) { used.add(n); return n; }
+    }
+    let base = pick(seed, AGENTS), n = base, k = 2;
+    while (used.has(n)) { n = base + ' ' + k; k++; }
+    used.add(n);
+    return n;
+  }
+
+  function freshTraining() {
+    return { cycle: 1, day: 1, objective: 'evolve', focus: 'Mechanics', intensity: 'normal', scrims: 'even', cycleGain: 0, scrimCount: 0 };
+  }
+  function emptySeasonStats() { return { series: 0, wins: 0, games: 0, gameWins: 0, goals: 0, assists: 0, saves: 0, mvps: 0 }; }
+
+  /* ------------------------------ board ------------------------------ */
+
+  function makeBoard() {
+    const rank = C.mode === 'found' ? 99 : regionRank(C.org);
+    let classification;
+    if (C.mode === 'found') classification = 'Reach a Regional top 8';
+    else if (rank <= 2) classification = 'A Worlds top 4';
+    else if (rank <= 6) classification = 'Reach a Major';
+    else if (rank <= 10) classification = 'Reach a Regional final';
+    else classification = 'Reach a Regional top 8';
+    const keep = C.players.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 2).map(p => p.name);
+    const elite = C.mode === 'takeover' && rank <= 2;
+    return {
+      confidence: C.mode === 'found' ? 70 : elite ? 75 : rank <= 6 ? 70 : 65,
+      demand: elite ? 'High' : rank <= 10 ? 'Medium' : 'Patient',
+      goals: [
+        { id: 'classification', label: classification, kind: 'CLASSIFICATION', weight: 'WEIGHS MOST', met: false },
+        { id: 'money', label: 'Keep net transfer spending within ' + money(Math.round(C.budget * 0.22 / 1000) * 1000), kind: 'MONEY', limit: Math.round(C.budget * 0.22 / 1000) * 1000, met: false },
+        { id: 'squad', label: 'Keep ' + keep.join(' and ') + ' through the season', kind: 'SQUAD', keep, met: false }
+      ],
+      warned: false, ultimatum: false
+    };
+  }
+
+  function boardProgress() {
+    if (!C.board) return { label: '', pct: 0, text: '' };
+    const cls = C.board.goals[0];
+    if (cls.label === 'A Worlds top 4') {
+      if (C.best.worlds < 99) {
+        const p = C.best.worlds;
+        return { label: cls.label, pct: p <= 4 ? 100 : 45, text: 'Worlds placement ' + ord(p) };
+      }
+      return { label: cls.label, pct: C.best.major ? 45 : 10, text: C.best.major ? 'A Major reached; Worlds still ahead' : 'Worlds still open' };
+    }
+    if (cls.label === 'Reach a Major') {
+      const p = C.best.major ? 100 : Math.min(99, C.points);
+      return { label: cls.label, pct: p, text: C.best.major ? 'Major reached' : C.points + ' season points' };
+    }
+    if (cls.label === 'Reach a Regional final') {
+      const p = C.best.regional;
+      return { label: cls.label, pct: p <= 2 ? 100 : p <= 4 ? 70 : p <= 8 ? 35 : 10, text: p < 99 ? 'Best: ' + ord(p) + ' at a regional' : 'No regional played yet' };
+    }
+    const p = C.best.regional;
+    return { label: cls.label, pct: p <= 8 ? 100 : p <= 12 ? 50 : 10, text: p < 99 ? 'Best: ' + ord(p) + ' at a regional' : 'No regional played yet' };
+  }
+
+  function ord(n) {
+    const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  /* ------------------------------ market ------------------------------ */
+
+  function buildMarket() {
+    const season = C.season;
+    const free = [];
+    const used = new Set((C.players || []).map(p => p.name).concat(C.coach ? [C.coach.name] : []));
+    for (let i = 0; i < 30; i++) {
+      let base = i < AGENTS.length ? AGENTS[i] : pick('fa' + season + '|' + i, SYL) + pick('fa2' + season + '|' + i, SUF);
+      let name = base, suffix = 2;
+      while (used.has(name)) { name = base + ' ' + suffix; suffix++; }
+      used.add(name);
+      const ovr = 74 + rnd('faovr' + season + '|' + i, 0, 12);
+      const p = makePlayer('fa' + season + '|' + i + '|' + name, name, ovr, 17 + rnd('faage' + season + '|' + i, 0, 10), 'Free agent', { pot: ovr + rnd('fapot' + season + '|' + i, 0, 12) });
+      p.wage = Math.round(p.wage * 1.05 / 100) * 100;
+      p.until = 0;
+      free.push(p);
+    }
+    free.forEach(p => { p.isCoach = false; });
+    const signed = [];
+    const all = window.TEAMS || [];
+    all.filter(t => t.real && t.name !== C.org).forEach((t, ti) => {
+      (t.players || []).slice(0, 3).forEach((n, i) => {
+        if (!n || used.has(n)) return;
+        used.add(n);
+        const p = makePlayer('mkt|' + t.name + '|' + n, n, clamp(ovrOf(t.req) + rnd('mkt' + t.name + n, -2, 2), 50, 96), 17 + rnd('mktage' + t.name + n, 0, 10), t.name);
+        p.until = C.season + 1 + rnd('mktuntil' + n, 0, 2);
+        p.fee = valueOf(p.ovr);
+        signed.push(p);
+      });
+    });
+    const coaches = [];
+    all.filter(t => t.real && t.coach && t.coach !== (C.coach && C.coach.name)).slice(0, 12).forEach((t, i) => {
+      const c = makeCoach('coach|' + t.name, t.coach, clamp(ovrOf(t.req) - 2 + rnd('coachovr' + t.name, -3, 2), 55, 95));
+      c.isCoach = true;
+      if (!used.has(c.name)) { used.add(c.name); coaches.push(c); }
+    });
+    for (let i = 0; i < 4; i++) { const c = makeCoach('gencoach' + season + i, pick('cn' + i + season, FIRST) + ' ' + pick('cl' + i + season, LAST), 68 + rnd('co' + i + season, 0, 12)); c.isCoach = true; if (!used.has(c.name)) { used.add(c.name); coaches.push(c); } }
+    return { free, signed, coaches, tab: 'free', q: '', region: C.region, sort: 'ovr' };
+  }
+
+  /* ------------------------------ save / load ------------------------------ */
+
+  function storageKey(n) { return KEY + '-' + n; }
+  function save() {
+    if (!C) return;
+    try {
+      if (C.news.length > 80) C.news.length = 80;
+      if (C.inbox.length > 80) C.inbox.length = 80;
+      C.slot = slot;
+      localStorage.setItem(storageKey(slot), JSON.stringify(C));
+      localStorage.setItem(SLOT_KEY, String(slot));
+    } catch (e) { if (window.showToast) window.showToast('Could not save the career in this browser.', 'warn'); }
+  }
+  function loadSlot(n) {
+    try {
+      const raw = localStorage.getItem(storageKey(n));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== VERSION) return null;
+      return parsed;
+    } catch (e) { return null; }
+  }
+  function openSlot(n) {
+    const data = loadSlot(n);
+    if (!data) return false;
+    C = data; slot = n; view = 'hq'; setup = null; C.calOffset = 0;
+    const repaired = repairMarket();
+    if (C.match && C.match.finished) C.match = null;
+    else if (C.match && !C.match.finished) view = 'matchday';
+    localStorage.setItem(SLOT_KEY, String(n));
+    if (repaired) save();
+    if (C.ended || C.day >= SEASON_DAYS - 1) view = 'review';
+    return true;
+  }
+  function repairMarket() {
+    if (!C.market) return false;
+    const used = new Set((C.players || []).map(p => p.name).concat(C.coach ? [C.coach.name] : []));
+    const seen = new Set();
+    let changed = false;
+    ['free', 'signed', 'coaches'].forEach(k => {
+      if (!Array.isArray(C.market[k])) { C.market[k] = []; changed = true; }
+      const before = C.market[k].length;
+      C.market[k] = C.market[k].filter(p => {
+        if (!p || !p.name || used.has(p.name) || seen.has(p.name)) return false;
+        seen.add(p.name);
+        return true;
+      });
+      if (C.market[k].length !== before) changed = true;
+    });
+    return changed;
+  }
+  function slotInfo() {
+    return [1, 2, 3].map(n => {
+      const c = loadSlot(n);
+      return c ? { n, org: c.org, season: c.season, day: c.day, manager: c.manager, mode: c.mode } : { n, empty: true };
+    });
+  }
+  function deleteSlot(n) {
+    localStorage.removeItem(storageKey(n));
+    if (slot === n) { C = null; slot = null; }
+  }
+  function boot() {
+    const last = Number(localStorage.getItem(SLOT_KEY) || 0);
+    if (last && openSlot(last)) return;
+    setup = defaultSetup();
+  }
+
+  /* ------------------------------ simulation ------------------------------ */
+
+  function planStarters() {
+    const starters = (C.players || []).filter(p => p.starter).slice(0, 3);
+    if (starters.length < 3) {
+      const rest = (C.players || []).filter(p => !p.starter).sort((a, b) => b.ovr - a.ovr);
+      while (starters.length < 3 && rest.length) { const p = rest.shift(); p.starter = true; starters.push(p); }
+    }
+    return starters;
+  }
+
+  function makeMatch(ev) {
+    const size = ev.size;
+    const rounds = size === 16 ? 4 : 3;
+    let pool;
+    if (ev.type === 'major' || ev.type === 'worlds') {
+      pool = (window.TEAMS || []).filter(t => t.real).sort((a, b) => b.req - a.req).slice(0, 24).map(t => t.name);
+    } else {
+      pool = matchPool();
+    }
+    pool = Array.from(new Set(pool.filter(n => n && n !== C.org)));
+    if (pool.length < rounds) pool.push(...regionalFallbackNames(C.region, rounds - pool.length, ev.id, pool));
+    const used = new Set();
+    const opponents = [];
+    for (let r = 0; r < rounds; r++) {
+      const pct = r / Math.max(1, rounds - 1);
+      const sorted = pool.slice().sort((a, b) => aiRating(b) - aiRating(a));
+      const band = r === 0 ? 0.35 : r === 1 ? 0.55 : r === 2 ? 0.75 : 0.88;
+      let choices = sorted.filter(n => !used.has(n));
+      if (!choices.length) break;
+      let idx = Math.round(clamp(band, 0, 1) * (choices.length - 1) + rnd(ev.id + 'o' + r, -2, 2));
+      idx = clamp(idx, 0, choices.length - 1);
+      const name = choices[idx] || choices[0];
+      used.add(name);
+      opponents.push({ name, rating: aiRating(name) });
+    }
+    const styles = Object.keys(STYLES);
+    opponents.forEach((o, i) => { o.style = STYLES[styles[rnd(ev.id + 's' + i, 0, styles.length - 1)]]; });
+    return { eventId: ev.id, round: 0, opponents, results: [], plan: { style: 'balanced', starters: planStarters().map(p => p.id) } };
+  }
+
+  function styleBonus(myStyle, oppStyle) {
+    return (STYLES[myStyle] && STYLES[myStyle].vs[oppStyle.id]) || 0;
+  }
+
+  function seriesScore(win, loser) {
+    const w = win ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 3);
+    return [win ? w : Math.max(0, Math.floor(Math.random() * Math.min(w, 4))), win ? Math.max(0, Math.floor(Math.random() * Math.min(w, 4))) : w];
+  }
+
+  function simulateSeries(opp, ev, plan, quick) {
+    const bo = ev.type === 'major' || ev.type === 'worlds' ? 7 : 5;
+    const need = Math.ceil(bo / 2);
+    const starters = (C.players || []).filter(p => plan.starters.includes(p.id)).slice(0, 3);
+    const rating = teamRating(starters) + styleBonus(plan.style, opp.style) + (DIFFS[C.diff] ? (DIFFS[C.diff].tilt - 1) * 8 : 0);
+    const tilt = C.diff === 'hard' ? -0.4 : C.diff === 'easy' ? 0.6 : 0;
+    const oppR = opp.rating + rnd(ev.id + '|' + opp.name + '|' + C.day, -1, 1);
+    let a = 0, b = 0;
+    const games = [];
+    const box = starters.map(p => ({ id: p.id, name: p.name, goals: 0, assists: 0, saves: 0, shots: 0, rating: 0 }));
+    while (a < need && b < need) {
+      const p = 1 / (1 + Math.exp(-(rating + tilt - oppR) / 5.5));
+      const win = Math.random() < p;
+      const wscore = 1 + Math.floor(Math.random() * 4);
+      const lscore = Math.max(0, wscore - 1 - (Math.random() < 0.35 ? 1 : 0));
+      const ot = Math.random() < 0.18;
+      games.push({ a: win ? wscore : lscore, b: win ? lscore : wscore, ot, win });
+      if (win) a++; else b++;
+      // box score for this game
+      const total = Math.max(1, wscore + lscore);
+      for (const row of box) {
+        const p = C.players.find(x => x.id === row.id);
+        if (!p) continue;
+        const off = p.attrs.Offense / 100, mech = p.attrs.Mechanics / 100;
+        const goals = Math.random() < 0.16 + off * 0.34 ? 1 + (Math.random() < off * 0.35 ? 1 : 0) : 0;
+        row.goals += win ? goals : Math.round(goals * 0.5);
+        row.assists += Math.random() < 0.28 + mech * 0.2 ? 1 : 0;
+        row.saves += Math.random() < 0.3 + p.attrs.Defense / 220 ? 1 + Math.floor(Math.random() * 2) : 0;
+        row.shots += 1 + Math.floor(Math.random() * 4);
+      }
+    }
+    const gameScore = games.reduce((s, g) => s + g.a + g.b, 0);
+    box.forEach(row => {
+      row.rating = +(6.2 + row.goals * 0.55 + row.assists * 0.3 + row.saves * 0.12 + (a > b ? 0.35 : -0.2) - Math.random() * 0.5).toFixed(1);
+      row.rating = clamp(row.rating, 4.5, 10);
+    });
+    const mvp = box.slice().sort((x, y) => y.rating - x.rating)[0];
+    return { games, score: [a, b], won: a > b, box, mvp, gameScore, oppRating: oppR, rating };
+  }
+
+  function placementFor(size, round, won) {
+    const rounds = size === 16 ? 4 : 3;
+    if (won) return 1;
+    if (round === 0) return size === 16 ? 9 : 5;
+    if (round === 1) return size === 16 ? 5 : 3;
+    if (round === 2) return size === 16 ? 3 : 2;
+    return 2;
+  }
+  function pointsFor(ev, place) {
+    const table = ev.size === 16 ? [0, 100, 70, 45, 28, 16, 10, 6, 3] : [0, 60, 40, 25, 12, 6];
+    const base = table[place] || 2;
+    return ev.type === 'cup' ? Math.round(base * 0.35) : ev.type === 'inv' ? Math.round(base * 0.6) : base;
+  }
+  function prizeFor(ev, place) {
+    const factor = place === 1 ? 0.5 : place === 2 ? 0.26 : place === 3 ? 0.14 : place <= 5 ? 0.07 : place <= 9 ? 0.03 : 0.01;
+    return Math.round(ev.prize * factor / 1000) * 100000 / 100000 * 1000;
+  }
+
+  function finishEvent(place, ev, won) {
+    const points = pointsFor(ev, place);
+    const prize = prizeFor(ev, place);
+    C.points += points;
+    C.cash += prize;
+    if (ev.type === 'regional') C.best.regional = Math.min(C.best.regional, place);
+    if (ev.type === 'major') C.best.major = true;
+    if (ev.type === 'worlds') C.best.worlds = Math.min(C.best.worlds, place);
+    const delta = place === 1 ? 8 : place === 2 ? 5 : place <= 4 ? 3 : place <= 8 ? 1 : -3;
+    C.board.confidence = clamp(C.board.confidence + delta, 0, 100);
+    if (C.board.confidence < 40 && !C.board.warned) {
+      C.board.warned = true;
+      C.inbox.unshift({ day: C.day, from: 'The Board', title: 'The board is warning you', body: 'Confidence has fallen to ' + Math.round(C.board.confidence) + '. Meet the mandate or the next review will decide your future.', read: false });
+    }
+    if (C.board.confidence < 25 && C.board.warned && !C.board.ultimatum) {
+      C.board.ultimatum = true;
+      C.inbox.unshift({ day: C.day, from: 'The Board', title: 'Ultimatum', body: 'The board has set an ultimatum. At the end of the season it will review your position.', read: false });
+    }
+    ev.played = true;
+    ev.placement = place;
+    ev.points = points;
+    ev.award = prize;
+    C.match = null;
+    const title = ev.name + ': ' + (place === 1 ? 'champions' : 'finished ' + ord(place));
+    C.news.unshift({ day: C.day, tag: ev.type === 'worlds' ? 'Worlds' : ev.type === 'major' ? 'Major' : 'Event', title, body: (place === 1 ? 'A trophy for ' + C.org + '.' : C.org + ' exit at ' + ord(place) + '.') + ' Prize ' + fullMoney(prize) + ', ' + points + ' points.' });
+    C.inbox.unshift({ day: C.day, from: 'The Board', title: title, body: 'Prize money ' + fullMoney(prize) + '. Confidence ' + (delta >= 0 ? '+' : '') + delta + '.', read: false });
+    if (place === 1) C.reputation = clamp(C.reputation + 6, 0, 100);
+    view = 'hq';
+    save();
+    if (window.showToast) window.showToast(place === 1 ? ev.name + ' won!' : ev.name + ': ' + ord(place), place === 1 ? 'success' : 'info');
+  }
+
+  function startEvent(ev) {
+    if (!ev || ev.played) return;
+    if (C.match && !C.match.finished) {
+      if (C.match.eventId === ev.id) { view = 'matchday'; draw(); }
+      else if (window.showToast) window.showToast('Finish the current event first.', 'warn');
+      return;
+    }
+    if (C.match && C.match.finished) C.match = null;
+    if (!qualifiedFor(ev)) {
+      ev.played = true;
+      ev.skipped = true;
+      C.news.unshift({ day: C.day, tag: 'Event', title: 'Did not qualify for ' + ev.name, body: 'Not enough season points. The squad watches from home.' });
+      view = 'hq';
+      save(); draw();
+      if (window.showToast) window.showToast('Did not qualify for ' + ev.name + '.', 'warn');
+      return;
+    }
+    C.match = makeMatch(ev);
+    view = 'matchday';
+    save();
+    draw();
+  }
+
+  function recordSeries(res) {
+    C.seasonStats.series += 1;
+    C.seasonStats.games += res.games.length;
+    C.seasonStats.gameWins += res.score[0];
+    C.seasonStats.goals += res.box.reduce((s, b) => s + b.goals, 0);
+    C.seasonStats.assists += res.box.reduce((s, b) => s + b.assists, 0);
+    C.seasonStats.saves += res.box.reduce((s, b) => s + b.saves, 0);
+    if (res.won) C.seasonStats.wins += 1;
+    for (const row of res.box) {
+      const p = C.players.find(x => x.id === row.id);
+      if (!p) continue;
+      p.stats.series++;
+      p.stats.games += res.games.length;
+      p.stats.goals += row.goals;
+      p.stats.assists += row.assists;
+      p.stats.saves += row.saves;
+      p.stats.rating = +((p.stats.rating * (p.stats.games - res.games.length) + row.rating * res.games.length) / Math.max(1, p.stats.games)).toFixed(2);
+      if (res.mvp && res.mvp.id === p.id && res.won) { p.stats.mvp++; C.seasonStats.mvps++; }
+    }
+  }
+
+  function playSeries() {
+    if (!C.match) return;
+    const ev = C.events.find(e => e.id === C.match.eventId);
+    const opp = C.match.opponents[C.match.round];
+    const res = simulateSeries(opp, ev, C.match.plan, false);
+    C.match.results.push({ opponent: opp.name, ...res });
+    recordSeries(res);
+    C.match.last = { ...res, opponent: opp.name };
+    if (res.won) {
+      if (C.match.round + 1 >= C.match.opponents.length) {
+        const last = C.match.last;
+        finishEvent(1, ev, true);
+        C.match = { eventId: ev.id, round: 0, opponents: [], results: [], plan: { style: 'balanced', starters: [] }, finished: true, last, placement: 1 };
+        view = 'matchday';
+        save(); draw();
+        return;
+      }
+      C.match.round++;
+      C.match.plan = { style: C.match.plan.style, starters: C.match.plan.starters.slice() };
+      save();
+      draw();
+      return;
+    }
+    const place = placementFor(ev.size, C.match.round, false);
+    const last = C.match.last;
+    finishEvent(place, ev, false);
+    C.match = { eventId: ev.id, round: 0, opponents: [], results: [], plan: { style: 'balanced', starters: [] }, finished: true, last, placement: place };
+    view = 'matchday';
+    save(); draw();
+  }
+
+  function quickSimEvent(ev, current) {
+    if (!ev || ev.played) return;
+    if (!qualifiedFor(ev)) { ev.played = true; ev.skipped = true; save(); draw(); return; }
+    if (current && current.eventId === ev.id && current.results && current.results.length) {
+      if (window.showToast) window.showToast('This event is already underway. Play the next series.', 'warn');
+      return;
+    }
+    const match = current && current.eventId === ev.id ? current : makeMatch(ev);
+    match.results = [];
+    match.round = 0;
+    let place = ev.size === 16 ? 9 : 5;
+    for (let r = 0; r < match.opponents.length; r++) {
+      const res = simulateSeries(match.opponents[r], ev, match.plan, true);
+      match.results.push({ opponent: match.opponents[r].name, ...res });
+      recordSeries(res);
+      if (!res.won) { place = placementFor(ev.size, r, false); break; }
+      place = r + 1 >= match.opponents.length ? 1 : place;
+    }
+    C.match = match;
+    finishEvent(place, ev, place === 1);
+    C.match = { eventId: ev.id, round: 0, opponents: [], results: match.results, plan: match.plan, finished: true, last: match.results[match.results.length - 1], placement: place };
+    view = 'matchday';
+    save(); draw();
+  }
+
+  function skipToNextStop() {
+    if (C.ended) return;
+    if (C.match && !C.match.finished) { view = 'matchday'; draw(); return; }
+    const ev = nextEvent(C.day);
+    const stop = ev ? ev.day : SEASON_DAYS - 1;
+    advance(stop - C.day);
+    if (C.match && C.match.finished) C.match = null;
+    if (!C.match) {
+      const due = eventOn(C.day);
+      if (due && !due.played) { startEvent(due); return; }
+    }
+    if (C.match) { view = 'matchday'; draw(); }
+    else draw();
+  }
+
+  function playNext() {
+    if (C.ended) return;
+    if (C.match && !C.match.finished) { view = 'matchday'; draw(); return; }
+    const ev = nextEvent(C.day);
+    if (!ev) { advance(SEASON_DAYS - 1 - C.day); return; }
+    advance(ev.day - C.day);
+    if (C.match && C.match.finished) C.match = null;
+    const again = nextEvent(C.day);
+    if (again && again.day === C.day) startEvent(again);
+    else draw();
+  }
+
+  /* ------------------------------ time ------------------------------ */
+
+  function daysToNext(p) {
+    const g = trainingGain(p);
+    if (g <= 0) return 999;
+    return Math.max(1, Math.ceil((1 - p.prog) / g));
+  }
+
+  function trainingGain(p) {
+    const t = C.training;
+    const age = p.age <= 20 ? 0.075 : p.age <= 23 ? 0.05 : p.age <= 25 ? 0.028 : p.age <= 27 ? 0.012 : -0.02;
+    const obj = t.objective === 'evolve' ? 1.2 : t.objective === 'chemistry' ? 0.75 : 0.6;
+    const intensity = t.intensity === 'hard' ? 1.3 : t.intensity === 'light' ? 0.7 : 1;
+    const coach = 1 + (C.coach ? C.coach.bonus : 0);
+    const facility = (1 + (C.facilities.training - 1) * 0.1) * (C.facilities.performance ? 1.15 : 1);
+    const health = age < 0 && C.staff && C.staff.health ? 0.75 : 1;
+    return (age * health / 7) * obj * intensity * coach * facility;
+  }
+
+  function applyTrainingDay() {
+    const t = C.training;
+    if (!t) return;
+    let gain = 0;
+    for (const p of C.players) {
+      const g = trainingGain(p);
+      gain += g;
+      p.prog += g * (!p.starter && C.staff && C.staff.development ? 1.25 : 1);
+      if (p.prog >= 1 && p.ovr < p.pot) {
+        p.ovr = Math.min(p.pot, p.ovr + 1);
+        ATTRS.forEach(a => { p.attrs[a] = clamp(p.attrs[a] + (a === t.focus ? 1 : 0), 35, 99); });
+        p.prog = 0;
+      } else if (p.prog <= -1 && p.ovr > 40) {
+        p.ovr--;
+        ATTRS.forEach(a => { p.attrs[a] = clamp(p.attrs[a] - 0.4, 35, 99); });
+        p.prog = 0;
+      }
+    }
+    t.cycleGain += gain;
+    t.day++;
+    if (t.day % 7 === 0) {
+      const focus = t.focus;
+      C.players.forEach(p => {
+        p.attrs[focus] = clamp(p.attrs[focus] + 0.25, 35, 99);
+        p.ovr = Math.max(p.ovr, meanAttr(p) < p.ovr ? p.ovr : meanAttr(p));
+      });
+      const scrim = t.scrims === 'heavy' ? 2 : t.scrims === 'even' ? 1 : 0.35;
+      C.chemistry = clamp(C.chemistry + (t.objective === 'chemistry' ? 2 : 0.4) + scrim + (C.staff && C.staff.psychology ? 1 : 0), 0, 100);
+      if (t.objective === 'recovery') C.players.forEach(p => { p.morale = clamp(p.morale + 2, 0, 100); });
+      else if (t.intensity === 'hard') C.players.forEach(p => { p.morale = clamp(p.morale - 1, 0, 100); });
+    }
+    if (t.day > 28) endTrainingCycle();
+  }
+
+  function endTrainingCycle() {
+    const gain = C.training.cycleGain;
+    C.players.forEach(p => {
+      p.ovr = Math.max(40, Math.min(p.pot, p.ovr));
+      p.attrs = attrsFor(p.id + 'cycle' + C.season + C.training.cycle, p.ovr);
+      p.archetype = archetypeOf(p);
+    });
+    C.news.unshift({ day: C.day, tag: 'Training', title: 'Cycle ' + C.training.cycle + ' report', body: 'The squad gained ' + gain.toFixed(2) + ' OVR. ' + (C.training.objective === 'chemistry' ? 'Chemistry is ' + Math.round(C.chemistry) + '%.' : 'The next cycle is planned.') });
+    if (C.training.cycle >= 8) {
+      C.training = freshTraining();
+      C.training.cycle = 8;
+    } else {
+      C.training = { ...freshTraining(), cycle: C.training.cycle + 1 };
+    }
+  }
+
+  function weeklyIncome() {
+    return (C.sponsor ? C.sponsor.weekly : 0) + (C.staff && C.staff.commercial ? 1500 : 0);
+  }
+
+  function payday() {
+    const income = weeklyIncome();
+    const loans = (C.loans || []).reduce((s, l) => s + (l.weekly || 0), 0);
+    const wages = wageBill() + staffCost() + upkeep() + loans;
+    C.cash += income - wages;
+    if (C.sponsor) C.sponsor.paid++;
+    if (C.cash < 0) emergencyLoan();
+  }
+
+  function emergencyLoan() {
+    const maxLoans = DIFFS[C.diff] ? DIFFS[C.diff].loans : 2;
+    if ((C.loans || []).length >= maxLoans) { C.ended = 'bankrupt'; return; }
+    const need = Math.ceil((-C.cash + 500000) / 100000) * 100000;
+    C.cash += need;
+    C.loans.push({ amount: need, left: C.diff === 'hard' ? 24 : C.diff === 'easy' ? 64 : 48, weekly: Math.round(need / (C.diff === 'hard' ? 24 : C.diff === 'easy' ? 64 : 48)) });
+    C.news.unshift({ day: C.day, tag: 'Finance', title: 'Emergency loan taken', body: fullMoney(need) + ' from the bank. Repay it within ' + C.loans[C.loans.length - 1].left + ' weeks.' });
+  }
+
+  function advance(days) {
+    if (!C || C.ended) return;
+    if (C.match && !C.match.finished) { view = 'matchday'; draw(); return; }
+    const due = eventOn(C.day);
+    if (due && !due.played) { view = 'matchday'; startEvent(due); return; }
+    days = Math.max(0, Math.min(days, SEASON_DAYS - C.day));
+    for (let i = 0; i < days; i++) {
+      if (C.ended) break;
+      C.day++;
+      const t = C.training;
+      if (t) applyTrainingDay();
+      if (C.day % 7 === 0) {
+        payday();
+        if (C.loans.length) {
+          C.loans.forEach(l => { l.left--; });
+          C.loans = C.loans.filter(l => l.left > 0);
+        }
+      }
+      const ev = eventOn(C.day);
+      if (ev && !ev.played) break;
+      if (C.day >= SEASON_DAYS - 1) break;
+    }
+    if (C.day >= SEASON_DAYS - 1 && !C.ended) { view = 'review'; seasonReview(); }
+    if (C.ended) view = 'review';
+    save();
+    draw();
+  }
+
+  /* ------------------------------ season ------------------------------ */
+
+  function seasonReview() {
+    const b = C.board;
+    if (!b) return null;
+    const done = (C.history || []).find(h => h.season === C.season);
+    if (done) return done;
+    const goal = b.goals[0].label;
+    const cls = goal === 'A Worlds top 4' ? C.best.worlds <= 4
+      : goal === 'Reach a Major' ? !!C.best.major
+      : goal === 'Reach a Regional final' ? C.best.regional <= 2
+      : C.best.regional <= 8;
+    const money = (C.transfer.in - C.transfer.out) <= b.goals[1].limit;
+    const squad = b.goals[2].keep.every(n => C.players.some(p => p.name === n));
+    const effects = [];
+    let conf = b.confidence;
+    if (cls) { conf += 14; effects.push('Classification met: +14 confidence'); }
+    else { conf -= 28; effects.push('Classification missed: −28 confidence'); }
+    if (money) { conf += 6; effects.push('Money goal met: +6 confidence'); }
+    else { conf -= 9; effects.push('Money goal missed: −9 confidence'); }
+    if (squad) { conf += 6; effects.push('Squad goal met: +6 confidence'); }
+    else { conf -= 9; effects.push('Squad goal missed: −9 confidence'); }
+    conf = clamp(conf, 0, 100);
+    b.confidence = conf;
+    b.goals[0].met = cls; b.goals[1].met = money; b.goals[2].met = squad;
+    const prize = cls ? Math.round(C.budget * 0.17) : 0;
+    const squadPrize = squad ? Math.round(C.budget * 0.064) : 0;
+    const budgetDelta = (cls ? 0.05 : -0.05) + (money ? 0.05 : -0.05);
+    C.cash += prize + squadPrize;
+    const wasWarned = !!b.warned;
+    const sacked = conf < 25 && C.mode === 'takeover' && C.season >= 2 && wasWarned;
+    if (conf < 25 && !wasWarned) effects.push('Warning issued: the board expects a response next season');
+    const result = { season: C.season, cls, money, squad, conf, effects, prize, squadPrize, budgetDelta, sacked };
+    C.history.push(result);
+    if (result.sacked) C.ended = 'sacked';
+    C.board.warned = conf < 40;
+    C.board.ultimatum = conf < 25;
+    return result;
+  }
+
+  function nextSeason() {
+    if (!C) return;
+    const review = C.history[C.history.length - 1] || null;
+    if (C.ended) return;
+    const oldConfidence = C.board ? C.board.confidence : 70;
+    C.season++;
+    C.day = 0;
+    C.points = 0;
+    C.seasonPoints = 0;
+    C.match = null;
+    C.training = freshTraining();
+    C.events = buildEvents(C.region, C.season);
+    C.best = { regional: 99, major: false, worlds: 99 };
+    C.seasonStats = emptySeasonStats();
+    C.transfer = { in: 0, out: 0 };
+    C.players.forEach(p => {
+      p.age++;
+      const growth = p.age <= 20 ? 2 : p.age <= 23 ? 1 : p.age <= 26 ? 0 : -1;
+      p.ovr = clamp(p.ovr + growth, 40, 99);
+      p.pot = clamp(Math.max(p.pot, p.ovr), 40, 99);
+      p.attrs = attrsFor(p.id + 'season' + C.season, p.ovr);
+      p.archetype = archetypeOf(p);
+      p.stats = { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 };
+      p.until = p.until || C.season;
+    });
+    const replacementRating = clamp(teamRating() - 2, 55, 94);
+    const keep = C.players.filter(p => p.until >= C.season);
+    const left = C.players.filter(p => p.until < C.season);
+    if (left.length) C.news.unshift({ day: 0, tag: 'Squad', title: left.map(p => p.name).join(', ') + ' left the club', body: 'Their contracts expired. The assistant manager will look for replacements.' });
+    C.players = keep;
+    const usedNames = new Set(C.players.map(p => p.name));
+    while (C.players.length < 3) {
+      const seed = 'repl' + C.season + C.players.length;
+      const p = makePlayer(seed, uniqueAgentName(seed, usedNames), replacementRating, 18 + rnd(seed + 'age', 0, 7), 'Free agent', { starter: true, until: C.season + 1 });
+      C.players.push(p);
+      C.news.unshift({ day: 0, tag: 'Squad', title: p.name + ' joins the club', body: 'A free-agent replacement, ' + p.ovr + ' overall.' });
+    }
+    C.players.forEach((p, i) => { p.starter = i < 3; });
+    const diff = DIFFS[C.diff] || DIFFS.normal;
+    const lastReview = C.history[C.history.length - 1];
+    const delta = lastReview && lastReview.season === C.season - 1 ? (lastReview.budgetDelta || 0) : 0;
+    const base = Math.round((wageBill() * 19 + 550000) * diff.budget * (1 + delta));
+    C.budget = Math.round(base * (0.9 + C.board.confidence / 500) / 100000) * 100000;
+    C.cash += C.budget;
+    C.ceiling = Math.round(wageBill() * 1.25 / 1000) * 1000;
+    C.board = makeBoard();
+    C.board.confidence = oldConfidence;
+    C.board.warned = oldConfidence < 40;
+    C.board.ultimatum = oldConfidence < 25;
+    C.sponsor = { name: pick('sponsor' + C.season, SPONSORS), weekly: Math.round(wageBill() * 0.058 / 1000) * 1000, until: C.season + 1, goal: 'Qualify for 3 Majors', paid: 0 };
+    C.market = buildMarket();
+    C.inbox.unshift({ day: 0, from: 'The Board', title: 'Season ' + C.season + ' begins', body: 'New mandate: ' + C.board.goals.map(g => g.label).join('; ') + '.' });
+    view = 'hq';
+    save();
+    draw();
+  }
+
+  /* ------------------------------ actions ------------------------------ */
+
+  function setView(v) {
+    if (v === 'hq' && C && C.match && C.match.finished) C.match = null;
+    view = v;
+    draw();
+  }
+  function setSetup(patch) { setup = Object.assign(setup || defaultSetup(), patch); draw(); }
+
+  function chooseTeam(name) {
+    setup.team = name;
+    setup.step = 'team';
+    draw();
+  }
+  function freeSlot() { return [1, 2, 3].find(n => !loadSlot(n)) || 0; }
+  function beginTakeover() {
+    if (!setup.team) return;
+    const n = setup.slot || freeSlot();
+    if (!n) { if (window.showToast) window.showToast('All three save slots are full. Delete a save first.', 'warn'); return; }
+    takeOver(setup.team, { manager: setup.manager, nat: setup.nat, diff: setup.diff, slot: n });
+    view = 'hq'; draw();
+  }
+  function beginFound() {
+    if (!setup.found.name.trim()) { if (window.showToast) window.showToast('Give the club a name.', 'warn'); return; }
+    const n = setup.slot || freeSlot();
+    if (!n) { if (window.showToast) window.showToast('All three save slots are full. Delete a save first.', 'warn'); return; }
+    foundClub({ found: setup.found, manager: setup.manager, nat: setup.nat, diff: setup.diff, region: setup.region || 'NA', slot: n });
+    view = 'hq'; draw();
+  }
+
+  function toggleStarter(id) {
+    const p = C.players.find(x => x.id === id);
+    if (!p) return;
+    const starters = C.players.filter(x => x.starter);
+    if (p.starter) {
+      if (starters.length <= MIN_START) { if (window.showToast) window.showToast('You need three starters.', 'warn'); return; }
+      p.starter = false;
+    } else {
+      if (starters.length >= 3) {
+        const drop = starters.slice().sort((a, b) => a.ovr - b.ovr)[0];
+        drop.starter = false;
+      }
+      p.starter = true;
+    }
+    save(); draw();
+  }
+
+  function transferWindowOpen() { return C.day <= 13 || (C.day >= 112 && C.day <= 125); }
+  function ensureStarters() {
+    if (!C || C.players.length < 3) return;
+    while (C.players.filter(p => p.starter).length < 3) {
+      const next = C.players.filter(p => !p.starter).sort((a, b) => b.ovr - a.ovr)[0];
+      if (!next) break;
+      next.starter = true;
+    }
+  }
+
+  function offerFor(p) {
+    if (!transferWindowOpen() && !p.isCoach) { if (window.showToast) window.showToast('The transfer window is closed.', 'warn'); return; }
+    const isCoach = !!p.isCoach;
+    const fee = p.fee || 0;
+    if (isCoach && C.coach) { if (window.showToast) window.showToast('You already have a head coach.', 'warn'); return; }
+    if (!isCoach && C.players.length >= MAX_SQUAD) { if (window.showToast) window.showToast('Your squad is full (' + MAX_SQUAD + ').', 'warn'); return; }
+    if (!isCoach && C.players.some(x => x.name === p.name)) { if (window.showToast) window.showToast('That player is already at the club.', 'warn'); return; }
+    const wage = Math.round((p.wage || wageFor(p.ovr)) * (p.morale < 40 ? 1.15 : 1) / 100) * 100;
+    if (window.openModal) {
+      window.openModal({
+        title: (isCoach ? 'Hire ' : 'Sign ') + p.name,
+        html: '<p class="card-note">' + p.ovr + ' overall · ' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · ' + esc(p.origin || 'Free agent') + '.<br>' +
+          (fee ? 'Fee ' + fullMoney(fee) + '. ' : 'No transfer fee. ') + 'Cash ' + fullMoney(C.cash) + '.</p>' +
+          '<label class="card-note">Weekly wage ($)</label><input id="rdWage" class="input" inputmode="numeric" value="' + wage + '" />' +
+          '<label class="card-note" style="margin-top:8px">Contract length</label><select id="rdYears" class="input"><option value="1">1 season</option><option value="2" selected>2 seasons</option><option value="3">3 seasons</option></select>',
+        buttons: [
+          { label: 'Cancel', onClick: window.closeModal },
+          { label: isCoach ? 'Hire' : 'Sign', class: 'btn-primary', onClick: () => confirmSign(p, fee) }
+        ]
+      });
+    }
+  }
+
+  function confirmSign(p, fee) {
+    const wage = Math.round(Number((document.getElementById('rdWage') || {}).value) || 0);
+    const years = Number((document.getElementById('rdYears') || {}).value) || 2;
+    if (window.closeModal) window.closeModal();
+    if (!transferWindowOpen() && !p.isCoach) { if (window.showToast) window.showToast('The transfer window is closed.', 'warn'); return; }
+    if (fee > C.cash) { if (window.showToast) window.showToast('You cannot afford the ' + fullMoney(fee) + ' fee.', 'warn'); return; }
+    if (wage < p.wage * 0.95) { if (window.showToast) window.showToast(p.name + ' wants about ' + fullMoney(p.wage) + ' a week.', 'warn'); return; }
+    if (p.isCoach) {
+      if (C.coach) { if (window.showToast) window.showToast('You already have a coach.', 'warn'); return; }
+      C.coach = { ...p, isCoach: true, wage, until: C.season + years - 1 };
+      delete C.coach.isCoach;
+    } else {
+      if (C.players.length >= MAX_SQUAD) { if (window.showToast) window.showToast('Your squad is full (' + MAX_SQUAD + ').', 'warn'); return; }
+      C.players.push({ ...p, wage, until: C.season + years - 1, starter: C.players.filter(x => x.starter).length < 3, fee: 0, origin: C.org });
+    }
+          C.cash -= fee;
+    if (fee) C.transfer.in += fee;
+    ensureStarters();
+    C.market.free = C.market.free.filter(x => x.id !== p.id);
+    C.market.signed = C.market.signed.filter(x => x.id !== p.id);
+    C.market.coaches = C.market.coaches.filter(x => x.id !== p.id);
+    C.news.unshift({ day: C.day, tag: 'Transfer', title: p.name + (fee ? ' signs for ' + fullMoney(fee) : ' joins on a free'), body: (p.isCoach ? 'The new head coach. ' : '') + fullMoney(wage) + ' a week until season ' + (C.season + years - 1) + '.' });
+    C.ceiling = Math.max(C.ceiling, Math.round(wageBill() * 1.2 / 1000) * 1000);
+    save(); draw();
+    if (window.showToast) window.showToast(p.name + ' signed.', 'success');
+  }
+
+  function renew(id) {
+    const p = C.players.find(x => x.id === id) || (C.coach && C.coach.id === id ? C.coach : null);
+    if (!p) return;
+    const ask = Math.round(Math.max(p.wage, wageFor(p.ovr)) * (p.morale < 40 ? 1.12 : 1) / 100) * 100;
+    if (window.openModal) window.openModal({
+      title: 'Renew ' + p.name,
+      html: '<p class="card-note">Currently ' + fullMoney(p.wage) + ' a week until season ' + p.until + '. He wants about ' + fullMoney(ask) + '.</p>' +
+        '<label class="card-note">Weekly wage ($)</label><input id="rdWage" class="input" inputmode="numeric" value="' + ask + '" />' +
+        '<label class="card-note" style="margin-top:8px">Contract length</label><select id="rdYears" class="input"><option value="1">1 season</option><option value="2" selected>2 seasons</option><option value="3">3 seasons</option></select>',
+      buttons: [{ label: 'Cancel', onClick: window.closeModal }, { label: 'Offer', class: 'btn-primary', onClick: () => {
+        const wage = Math.round(Number((document.getElementById('rdWage') || {}).value) || 0);
+        const years = Number((document.getElementById('rdYears') || {}).value) || 2;
+        if (window.closeModal) window.closeModal();
+        if (wage < ask * 0.95) { if (window.showToast) window.showToast(p.name + ' wants about ' + fullMoney(ask) + ' a week.', 'warn'); return; }
+        p.wage = wage; p.until = Math.max(p.until, C.season) + years; save(); draw();
+        if (window.showToast) window.showToast(p.name + ' signed until season ' + p.until + '.', 'success');
+      } }]
+    });
+  }
+
+  function release(id) {
+    if (C.match && !C.match.finished) { if (window.showToast) window.showToast('Finish the current matchday first.', 'warn'); return; }
+    const p = C.players.find(x => x.id === id);
+    if (!p) return;
+    if (C.players.length <= MIN_START) { if (window.showToast) window.showToast('You need at least three players.', 'warn'); return; }
+    const cost = Math.round(p.wage * Math.max(1, p.until - C.season) / 100) * 100 * 2;
+    if (window.openModal) window.openModal({
+      title: 'Release ' + p.name + '?',
+      html: '<p class="card-note">The pay-off costs ' + fullMoney(cost) + ' from the cash balance.</p>',
+      buttons: [{ label: 'Keep', onClick: window.closeModal }, { label: 'Release', class: 'btn-primary', onClick: () => {
+        if (window.closeModal) window.closeModal();
+        if (cost > C.cash) { if (window.showToast) window.showToast('You cannot afford the pay-off.', 'warn'); return; }
+        C.cash -= cost;
+        C.players = C.players.filter(x => x.id !== id);
+        ensureStarters();
+        C.news.unshift({ day: C.day, tag: 'Squad', title: p.name + ' released', body: 'The club paid ' + fullMoney(cost) + ' to end the contract.' });
+        save(); draw();
+      } }]
+    });
+  }
+
+  function sell(id) {
+    if (C.match && !C.match.finished) { if (window.showToast) window.showToast('Finish the current matchday first.', 'warn'); return; }
+    if (!transferWindowOpen()) { if (window.showToast) window.showToast('The transfer window is closed.', 'warn'); return; }
+    const p = C.players.find(x => x.id === id);
+    if (!p) return;
+    if (C.players.length <= 3) { if (window.showToast) window.showToast('You need at least three players.', 'warn'); return; }
+    const fee = Math.round(valueOf(p.ovr) * (0.8 + rnd(p.id + 'sell' + C.season, 0, 30) / 100) / 1000) * 1000;
+    if (window.openModal) window.openModal({
+      title: 'Sell ' + p.name + '?',
+      html: '<p class="card-note">An offer of <b>' + fullMoney(fee) + '</b> is on the table.</p>',
+      buttons: [{ label: 'Keep', onClick: window.closeModal }, { label: 'Accept', class: 'btn-primary', onClick: () => {
+        if (window.closeModal) window.closeModal();
+        C.cash += fee; C.transfer.out += fee;
+        C.players = C.players.filter(x => x.id !== id);
+        ensureStarters();
+        C.news.unshift({ day: C.day, tag: 'Transfer', title: p.name + ' sold for ' + fullMoney(fee), body: 'The money goes into the club cash.' });
+        save(); draw();
+      } }]
+    });
+  }
+
+  function toggleStaff(key) {
+    C.staff[key] = !C.staff[key];
+    save(); draw();
+  }
+  function upgradePerformance() {
+    if (C.facilities.performance) return;
+    const cost = 90000;
+    if (C.cash < cost) { if (window.showToast) window.showToast('Not enough cash for the performance centre.', 'warn'); return; }
+    C.cash -= cost; C.facilities.performance = 1;
+    C.news.unshift({ day: C.day, tag: 'Club', title: 'Performance centre built', body: 'The board signs the flagship project. +15% training.' });
+    save(); draw();
+  }
+  function requestLoan() {
+    const max = Math.round(C.budget * 0.2 / 100000) * 100000;
+    if (C.loans.length >= (DIFFS[C.diff] ? DIFFS[C.diff].loans : 2)) { if (window.showToast) window.showToast('No more loans available on this difficulty.', 'warn'); return; }
+    C.cash += max;
+    C.loans.push({ amount: max, left: C.diff === 'hard' ? 24 : C.diff === 'easy' ? 64 : 48, weekly: Math.round(max / (C.diff === 'hard' ? 24 : C.diff === 'easy' ? 64 : 48)) });
+    C.news.unshift({ day: C.day, tag: 'Finance', title: 'Bank loan taken', body: fullMoney(max) + ' borrowed.' });
+    save(); draw();
+  }
+
+  function setTraining(field, value) { C.training[field] = value; save(); draw(); }
+  function setPlanStyle(style) { if (C.match) { C.match.plan.style = style; save(); draw(); } }
+  function setPlanStarter(id) {
+    if (!C.match) return;
+    const list = C.match.plan.starters;
+    if (list.includes(id)) {
+      if (list.length <= 3) { if (window.showToast) window.showToast('Pick three starters.', 'warn'); return; }
+      C.match.plan.starters = list.filter(x => x !== id);
+    } else {
+      if (list.length >= 3) list.shift();
+      list.push(id);
+    }
+    save(); draw();
+  }
+
+  function markRead(i) {
+    if (C.inbox[i]) { C.inbox[i].read = true; save(); draw(); }
+  }
+
+  function exportSave() {
+    const data = JSON.stringify(C, null, 2);
+    if (window.openModal) window.openModal({
+      title: 'Export career',
+      html: '<p class="card-note">Copy this JSON and keep it somewhere safe.</p><textarea class="textarea" id="rdExport" readonly>' + esc(data) + '</textarea>',
+      buttons: [{ label: 'Copy', class: 'btn-primary', onClick: () => {
+        const t = document.getElementById('rdExport');
+        if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => { if (window.showToast) window.showToast('Career copied.', 'success'); });
+        else t.select();
+      } }]
+    });
+  }
+
+  function quit() { save(); C = null; slot = null; setup = defaultSetup(); view = 'hq'; draw(); }
+
+  function action(el) {
+    const act = el.dataset.act;
+    if (!act) return;
+    if (act === 'setup-mode') { setSetup({ mode: el.dataset.mode, step: el.dataset.mode === 'found' ? 'found' : 'takeover' }); return; }
+    if (act === 'setup-region') { setSetup({ region: el.dataset.id, team: null }); return; }
+    if (act === 'setup-team') { chooseTeam(el.dataset.name); return; }
+    if (act === 'setup-next') {
+      if (setup.mode === 'found') {
+        const nameEl = document.getElementById('rdClub');
+        const tagEl = document.getElementById('rdTag');
+        const regEl = document.getElementById('rdRegion');
+        const colEl = document.getElementById('rdColor');
+        setup.found = {
+          name: (nameEl ? nameEl.value : '').trim() || 'New Club',
+          tag: ((tagEl ? tagEl.value : '') || 'NEW').trim().toUpperCase().slice(0, 3),
+          color: colEl ? colEl.value : 'hsl(18 85% 55%)'
+        };
+        if (regEl) setup.region = regEl.value;
+      }
+      setup.step = 'details';
+      draw();
+      return;
+    }
+    if (act === 'setup-back') { setup.step = setup.mode === 'found' ? 'choose' : 'takeover'; draw(); return; }
+    if (act === 'setup-start') {
+      const name = (document.getElementById('rdManager') || {}).value || '';
+      const nat = (document.getElementById('rdNat') || {}).value || 'us';
+      const diff = (document.querySelector('input[name="rdDiff"]:checked') || {}).value || 'normal';
+      setup.manager = name.trim(); setup.nat = nat; setup.diff = diff;
+      if (setup.mode === 'found') beginFound(); else beginTakeover();
+      return;
+    }
+    if (act === 'slot-open') { if (openSlot(Number(el.dataset.slot))) { draw(); } return; }
+    if (act === 'slot-delete') {
+      const n = Number(el.dataset.slot);
+      if (window.confirm && !window.confirm('Delete save slot ' + n + '? This cannot be undone.')) return;
+      deleteSlot(n); setup = setup || defaultSetup(); draw(); return;
+    }
+    if (act === 'go') { if (el.dataset.view === 'calendar') C.calOffset = 0; setView(el.dataset.view); return; }
+    if (act === 'cal-month') { C.calOffset = (C.calOffset || 0) + (Number(el.dataset.n) || 0); draw(); return; }
+    if (act === 'back-hq') { if (C.match && C.match.finished) C.match = null; setView('hq'); return; }
+    if (act === 'exit') { quit(); return; }
+    if (act === 'day') { advance(1); return; }
+    if (act === 'jump') { advance(Number(el.dataset.n) || 0); return; }
+    if (act === 'skip') { skipToNextStop(); return; }
+    if (act === 'play') { playNext(); return; }
+    if (act === 'event-start') { const ev = C.events.find(e => e.id === el.dataset.id); startEvent(ev); return; }
+    if (act === 'event-quick') { const ev = C.events.find(e => e.id === el.dataset.id); quickSimEvent(ev); return; }
+    if (act === 'series-play') { playSeries(); return; }
+    if (act === 'series-sim') { const ev = C.events.find(e => e.id === (C.match && C.match.eventId)); if (ev) quickSimEvent(ev, C.match); return; }
+    if (act === 'style') { setPlanStyle(el.dataset.id); return; }
+    if (act === 'starter') { setPlanStarter(el.dataset.id); return; }
+    if (act === 'squad-start') { toggleStarter(el.dataset.id); return; }
+    if (act === 'offer') {
+      const id = el.dataset.id;
+      const p = C.market.free.find(x => x.id === id) || C.market.signed.find(x => x.id === id) || C.market.coaches.find(x => x.id === id);
+      if (p) offerFor(p);
+      return;
+    }
+    if (act === 'renew') { renew(el.dataset.id); return; }
+    if (act === 'release') { release(el.dataset.id); return; }
+    if (act === 'sell') { sell(el.dataset.id); return; }
+    if (act === 'market-tab') { C.market.tab = el.dataset.tab; draw(); return; }
+    if (act === 'market-region') { C.market.region = el.dataset.id; draw(); return; }
+    if (act === 'market-sort') { C.market.sort = el.dataset.id; draw(); return; }
+    if (act === 'train') { setTraining(el.dataset.field, el.dataset.id); return; }
+    if (act === 'staff') { toggleStaff(el.dataset.id); return; }
+    if (act === 'upgrade') { upgradePerformance(); return; }
+    if (act === 'loan') { requestLoan(); return; }
+    if (act === 'advance-season') { nextSeason(); return; }
+    if (act === 'export') { exportSave(); return; }
+    if (act === 'inbox') {
+      const i = Number(el.dataset.i);
+      const m = C.inbox[i];
+      if (!m) return;
+      m.read = true;
+      save();
+      if (window.openModal) window.openModal({ title: m.title, html: '<p class="card-note">' + esc(m.from) + ' · ' + fmtDate(m.day) + '</p><p>' + esc(m.body) + '</p>', buttons: [{ label: 'Close', class: 'btn-primary', onClick: () => { window.closeModal(); draw(); } }] });
+      return;
+    }
+    if (act === 'full-feed') { view = 'inbox'; draw(); return; }
+    if (act === 'new-career') { C = null; setup = defaultSetup(); draw(); return; }
+  }
+
+  function draw() {
+    if (window.RD && typeof window.RD.paint === 'function') window.RD.paint();
+  }
+
+  window.RD = {
+    get C() { return C; }, get view() { return view; }, get setup() { return setup; }, get slot() { return slot; },
+    set view(v) { view = v; },
+    set slot(v) { slot = v; },
+    REGIONS, DIFFS, STYLES, ATTRS, NATIONS, STAFF, CUPS, SPONSORS, SEASON_DAYS, MAX_SQUAD,
+    helpers: { esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, dayIndexFromMonthStart, monthLength, ord, clamp, hash, rnd, pick, crest, regionName, teamOf, regionTeams, regionPool, regionRank, ovrOf, wageFor, valueOf, teamRating, wageBill, staffCost, weeklyIncome, upkeep, statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf },
+    action, draw, save, boot, slotInfo, openSlot, startEvent, playSeries, quickSimEvent, advance, playNext, skipToNextStop, nextSeason, seasonReview,
+    setView, setSetup, chooseTeam, setTraining, toggleStaff, upgradePerformance, requestLoan, exportSave, quit, markRead,
+    getTeamRating: teamRating
+  };
+  boot();
+})();
