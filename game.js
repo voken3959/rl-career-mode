@@ -1598,6 +1598,14 @@ function renderSettings() {
     '</div>';
 }
 
+let lastRenderTab = null;
+function uiEnter() {
+  const a = document.getElementById('app');
+  if (!a) return;
+  a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter');
+  clearTimeout(uiEnter.t); uiEnter.t = setTimeout(() => a.classList.remove('enter'), 1200);
+}
+window.uiEnter = uiEnter;
 function render() {
   if (currentTab !== 'dashboard' && simTimer) stopSim();
   document.body.classList.toggle('career-mode', currentTab === 'career');
@@ -1615,6 +1623,7 @@ function render() {
     case 'settings': renderSettings(); break;
     default: renderDashboard(); break;
   }
+  if (currentTab !== lastRenderTab) { lastRenderTab = currentTab; if (currentTab !== 'career') uiEnter(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

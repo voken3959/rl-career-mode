@@ -18,7 +18,7 @@
     if (!app) return;
     const C = RD.C;
     const key = C ? RD.view + '|' + (C.match ? C.match.round + ':' + (C.match.finished ? 1 : 0) : '') + '|' + C.season : 'setup|' + (RD.setup && RD.setup.step) + '|' + (RD.setup && RD.setup.mode);
-    if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); }
+    if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); window.uiEnter && window.uiEnter(); }
     if (!C) { app.innerHTML = setupHtml(); return; }
     if (RD.view === 'review') { app.innerHTML = shell(reviewHtml()); return; }
     app.innerHTML = shell(pageHtml());
