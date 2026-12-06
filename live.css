@@ -1,0 +1,121 @@
+/* Live match center: broadcast scoreboard treatment. Loaded after clean.css. */
+html body .rd-live-head{padding:6px 0 4px;gap:18px;align-items:center}
+html body .rd-live-slab{background:var(--u-accent);color:var(--u-on);border-right:0;box-shadow:none;padding:6px 18px;font-size:15px;letter-spacing:.12em;transform:skewX(-10deg);align-self:center}
+html body .rd-live-slab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--u-on);margin-right:10px;display:inline-block}
+html body .rd-live-head .rd-h1{font-size:clamp(30px,4vw,44px)}
+html body .rd-live-head .rd-tag{background:transparent;border:1px solid var(--u-line2);color:var(--u-dim);letter-spacing:.14em;font-size:11px;padding:6px 12px}
+
+/* controls: one segmented bar */
+html body .rd-live-controls{gap:0;padding:0;background:var(--u-s1);width:max-content;max-width:100%;border:1px solid var(--u-line);flex-wrap:wrap}
+html body .rd-live-controls > *{transform:none;border:0;border-radius:0;background:transparent;height:40px;padding:0 18px;font-size:12px;letter-spacing:.1em;color:var(--u-dim);margin:0;position:relative}
+html body .rd-live-controls > * + *::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--u-line2)}
+html body .rd-live-controls > * > *{transform:none}
+html body .rd-live-controls > :hover{color:var(--u-text);background:rgba(59,149,255,.1)}
+html body .rd-live-controls .rd-live-speed{width:auto;min-width:48px;padding:0 14px;font-family:var(--u-num);font-style:italic;font-size:17px;letter-spacing:0}
+html body .rd-live-controls .rd-live-speed.on{background:var(--u-accent);color:var(--u-on)}
+html body .rd-live-controls .rd-live-speed.on::before,html body .rd-live-controls .rd-live-speed.on + *::before{opacity:0}
+html body .rd-live-controls .rd-btn.primary{background:linear-gradient(180deg,var(--u-accent-hi),var(--u-accent));color:var(--u-on)}
+
+/* scoreboard */
+html body .rd-live-match{border:0;border-radius:0;padding:0;overflow:hidden;position:relative;
+  background:linear-gradient(90deg,rgba(255,138,31,.16),transparent 38%,transparent 62%,rgba(59,149,255,.18)),var(--u-s1);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+html body .rd-live-match::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--u-accent)}
+html body .rd-live-match::after{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--u-blue)}
+html body .rd-live-round{padding:14px 28px;border-bottom:1px solid var(--u-line);font-size:12px;letter-spacing:.16em;color:var(--u-dim)}
+html body .rd-live-round .live{color:#ff5468;display:inline-flex;align-items:center;gap:8px}
+html body .rd-live-board{padding:30px 28px 22px;gap:20px}
+html body .rd-live-team b{font-family:var(--u-num);font-style:italic;font-weight:600;font-size:clamp(22px,2.8vw,34px);text-transform:uppercase;letter-spacing:.01em;line-height:1}
+html body .rd-live-team.home b{color:var(--u-accent-hi)}
+html body .rd-live-team.right b{color:#7fb8ff}
+html body .rd-live-team small{font-size:11px;letter-spacing:0;color:var(--u-mute);margin-top:7px}
+html body .rd-live-team .crest,html body .rd-live-team svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+html body .rd-live-game{font-size:11px;letter-spacing:.2em;color:var(--u-dim);margin-bottom:6px}
+html body .rd-live-nums{gap:16px}
+html body .rd-live-nums b{font-size:clamp(64px,9vw,104px);font-weight:600;font-style:italic;line-height:.85}
+html body .rd-live-nums span{font-family:var(--u-num);font-style:italic;font-size:22px;padding:6px 12px;background:#050810;border:1px solid var(--u-line2);border-radius:0;letter-spacing:.04em;min-width:68px;text-align:center}
+html body .rd-live-nums span.eq{background:transparent;border:0;font-size:32px;color:var(--u-mute);min-width:0}
+html body .rd-live-series{font-size:11px;letter-spacing:.2em;margin-top:8px}
+
+/* game tracker */
+html body .rd-live-pills{border-top:0;padding:0 28px 22px;gap:8px}
+html body .rd-live-pill{min-width:58px;padding:8px 10px;border-radius:0;background:rgba(0,0,0,.28);border:0;border-bottom:3px solid var(--u-line2);color:var(--u-mute);font-family:var(--u-num);font-style:italic;font-size:17px;text-align:center;transition:border-color .3s,color .3s,background .3s}
+html body .rd-live-pill b{font-family:var(--u-sans);font-style:normal;font-size:9px;letter-spacing:.14em;color:var(--u-mute)}
+html body .rd-live-pill.on{border-bottom-color:var(--u-accent);color:var(--u-accent-hi);background:rgba(255,138,31,.1)}
+html body .rd-live-pill.done{border-bottom-color:var(--u-blue);color:var(--u-text)}
+
+/* play-by-play */
+html body .rd-live-feed{margin:0;padding:6px 0 10px;border-top:1px solid var(--u-line);background:rgba(0,0,0,.2);min-height:288px;display:flex;flex-direction:column}
+html body .rd-live-event{grid-template-columns:54px 64px minmax(0,1fr);gap:12px;padding:10px 28px;font-size:14px;color:var(--u-dim);border:0;position:relative}
+html body .rd-live-event time{font-size:13px;color:var(--u-mute);font-family:var(--u-num);font-size:16px;letter-spacing:.04em}
+html body .rd-live-event em{border:0;background:rgba(255,255,255,.06);color:var(--u-mute);font-size:10px;letter-spacing:.14em;padding:3px 8px;transform:skewX(-10deg)}
+html body .rd-live-event.goal{margin:2px 0;padding:14px 28px;background:linear-gradient(90deg,rgba(255,138,31,.2),rgba(255,138,31,0) 70%);color:var(--u-text);font-size:17px}
+html body .rd-live-event.goal::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--u-accent)}
+html body .rd-live-event.goal em{background:var(--u-accent);color:var(--u-on)}
+html body .rd-live-event.goal > div b{font-family:var(--u-num);font-style:italic;font-size:24px;color:var(--u-accent-hi);margin-left:10px;vertical-align:-2px}
+html body .rd-live-feed .rd-empty{padding:28px;text-align:center;color:var(--u-mute)}
+
+/* result block */
+html body .rd-live-result{border-top:1px solid var(--u-line);padding:22px 28px;margin:0}
+html body .rd-live-result-head b{font-family:var(--u-num);font-style:italic;font-weight:600;font-size:34px;text-transform:uppercase}
+html body .rd-live-advance{border-radius:0;transform:skewX(-8deg);padding:7px 14px;font-weight:700;letter-spacing:.12em}
+
+/* side panels and bracket */
+html body .rd-live-side .rd-card,html body .rd-live-main > .rd-card{padding-bottom:14px}
+html body .rd-live-roster > div{padding:12px 0;font-size:15px;font-weight:600}
+html body .rd-live-roster em{font-family:var(--u-num);font-style:italic;font-size:17px;color:var(--u-accent-hi);letter-spacing:.02em}
+html body .rd-live-fieldrow{padding:9px 0}
+html body .rd-live-fieldrow em{font-family:var(--u-num);font-style:italic;font-size:15px;color:var(--u-dim)}
+html body .rd-live-fieldrow:first-child b,html body .rd-live-fieldrow:first-child em{color:var(--u-text)}
+html body .rd-live-bracket{gap:18px}
+html body .rd-live-bround > span{font-size:11px;letter-spacing:.16em;margin-bottom:10px}
+html body .rd-live-bmatch{border:0;border-radius:0;background:var(--u-s2);padding:10px 12px;position:relative;transition:background .25s,box-shadow .25s}
+html body .rd-live-bmatch > div{font-size:13px;padding:4px 0}
+html body .rd-live-bmatch > div:nth-child(2){border-top:1px solid var(--u-line)}
+html body .rd-live-bmatch.on{background:linear-gradient(90deg,rgba(255,138,31,.16),transparent),var(--u-s2);box-shadow:inset 3px 0 0 var(--u-accent)}
+html body .rd-live-bscore{display:flex;justify-content:space-between;border-top:1px solid var(--u-line);margin-top:4px;padding-top:6px;font-family:var(--u-num);font-style:italic;font-size:16px}
+html body .rd-live-bscore em.win{color:var(--u-good)}html body .rd-live-bscore em.loss{color:var(--u-bad)}
+html body .rd-live-bround:not(:last-child) .rd-live-bmatch::after{content:"";position:absolute;right:-18px;top:50%;width:18px;height:1px;background:var(--u-line2)}
+
+/* box score */
+html body .rd-live-boxtabs button{border-radius:0;transform:skewX(-8deg);padding:7px 12px;font-size:11px;background:var(--u-s2);border:0;transition:background .15s,color .15s}
+html body .rd-live-boxtabs button.on{background:var(--u-accent);color:var(--u-on)}
+html body .rd-live-box th{font-size:10px;padding:8px 6px}
+html body .rd-live-box td{padding:10px 6px;font-size:13px}
+html body .rd-live-boxhead{margin-top:14px;font-family:var(--u-num);font-style:italic;font-size:17px;text-transform:uppercase;letter-spacing:.04em}
+
+@media (prefers-reduced-motion:no-preference){
+  @keyframes l-in{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+  @keyframes l-goal{0%{background-color:rgba(255,138,31,.55)}100%{background-color:transparent}}
+  @keyframes l-dot{0%,100%{opacity:1}50%{opacity:.25}}
+  html body .rd-live-feed .rd-live-event:first-child{animation:l-in .35s var(--ease) both}
+  html body .rd-live-feed .rd-live-event.goal:first-child{animation:l-in .35s var(--ease) both,l-goal 1.2s ease-out}
+  html body .rd-live-round .live{animation:l-dot 1.4s ease-in-out infinite}
+  html body .rd-live-nums b{display:inline-block}
+}
+@media (max-width:860px){
+  html body .rd-live-grid{grid-template-columns:1fr}
+  html body .rd-live-board{grid-template-columns:1fr;padding:20px 16px 14px;gap:14px;text-align:center}
+  html body .rd-live-team,html body .rd-live-team.right{flex-direction:column;text-align:center;justify-content:center}
+  html body .rd-live-round,html body .rd-live-pills{padding-inline:16px}
+  html body .rd-live-event,html body .rd-live-event.goal{padding-inline:16px;grid-template-columns:44px 58px minmax(0,1fr);gap:8px}
+  html body .rd-live-controls{width:100%}
+  html body .rd-live-controls > *{flex:1;padding:0 8px}
+}
+
+/* round 2: stop long names colliding with the score */
+html body .rd-live-board{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+html body .rd-live-team > div{min-width:0}
+html body .rd-live-team b{font-size:clamp(20px,2.1vw,30px);white-space:normal;overflow-wrap:anywhere}
+html body .rd-live-team small{white-space:normal}
+html body .rd-live-score{min-width:0;padding:0 6px}
+html body .rd-live-nums{gap:12px}
+html body .rd-live-nums b{font-size:clamp(56px,7vw,88px)}
+html body .rd-live-event.goal{background:linear-gradient(90deg,rgba(255,138,31,.14),rgba(255,138,31,0) 60%)}
+html body .rd-live-bmatch > div{gap:12px}
+html body .rd-live-bmatch b{overflow-wrap:anywhere}
+@media (max-width:860px){
+  html body .rd-live-feed{min-height:150px}
+  html body .rd-live-nums b{font-size:64px}
+  html body .rd-live-team small{font-size:10px}
+}
