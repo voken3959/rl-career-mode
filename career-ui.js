@@ -86,7 +86,7 @@
             '<small>' + esc(s.manager) + ' · ' + (s.mode === 'found' ? 'Founded' : 'Takeover') + ' · S' + s.season + ', day ' + (s.day + 1) + '</small>' +
             '<em>Continue</em>' +
           '</button><button class="rd-slotdel" data-action="career" data-act="slot-delete" data-slot="' + s.n + '" title="Delete this save">×</button></div>').join('') +
-      '</div></section>';
+      '</div><p class="rd-fine"><button class="rd-link" data-action="career" data-act="import">Import a backup file</button></p></section>';
   }
 
   function startHtml() {
@@ -431,7 +431,7 @@
     ];
     return '<div class="rd-page"><h1 class="rd-h1">More</h1><div class="rd-grid two">' +
       cards.map(([v, t, s]) => '<button class="rd-tile" data-action="career" data-act="go" data-view="' + v + '"><span>' + t + '</span><b>' + s + '</b><i>›</i></button>').join('') +
-              '<button class="rd-tile" data-action="career" data-act="export"><span>Save</span><b>Export this career</b><i>›</i></button>' +
+              '<button class="rd-tile" data-action="career" data-act="export"><span>Save</span><b>Download a backup file</b><i>›</i></button>' +
       '<button class="rd-tile" data-action="career" data-act="exit"><span>Menu</span><b>Save and exit to career menu</b><i>›</i></button>' +
       '<button class="rd-tile" data-action="leave-career"><span>Player</span><b>Go to the player career</b><i>›</i></button>' +
       '</div></div>';
