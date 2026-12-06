@@ -530,9 +530,10 @@
     const data = loadSlot(n);
     if (!data) return false;
     C = data; slot = n; view = 'hq'; setup = null; C.calOffset = 0;
+    if (C.match && C.match.live && !Array.isArray(C.match.live.script)) C.match.live = null;
     const repaired = repairMarket();
     if (C.match && C.match.finished) C.match = null;
-    else if (C.match && !C.match.finished) view = 'matchday';
+    else if (C.match && !C.match.finished) view = C.match.live ? 'live' : 'matchday';
     localStorage.setItem(SLOT_KEY, String(n));
     if (repaired) save();
     if (C.ended || C.day >= SEASON_DAYS - 1) view = 'review';
@@ -609,7 +610,11 @@
     }
     const styles = Object.keys(STYLES);
     opponents.forEach((o, i) => { o.style = STYLES[styles[rnd(ev.id + 's' + i, 0, styles.length - 1)]]; });
-    return { eventId: ev.id, round: 0, opponents, results: [], plan: { style: 'balanced', starters: planStarters().map(p => p.id) } };
+    let field = Array.from(new Set([C.org, ...opponents.map(o => o.name), ...pool])).slice(0, ev.size).map(name => ({ name, rating: name === C.org ? teamRating(planStarters()) : aiRating(name) }));
+    if (!field.some(t => t.name === C.org)) field[field.length - 1] = { name: C.org, rating: teamRating(planStarters()) };
+    field = field.sort((a, b) => b.rating - a.rating).slice(0, ev.size);
+    field.forEach((t, i) => { t.seed = i + 1; });
+    return { eventId: ev.id, round: 0, opponents, results: [], field, plan: { style: 'balanced', starters: planStarters().map(p => p.id) } };
   }
 
   function styleBonus(myStyle, oppStyle) {
@@ -639,15 +644,23 @@
       const ot = Math.random() < 0.18;
       games.push({ a: win ? wscore : lscore, b: win ? lscore : wscore, ot, win });
       if (win) a++; else b++;
-      // box score for this game
-      const total = Math.max(1, wscore + lscore);
+      // box score for this game: our goals must add up to the game score
+      const scored = win ? wscore : lscore;
+      for (let g = 0; g < scored; g++) {
+        const scorer = weightedPlayer(starters, 'Offense');
+        if (!scorer) break;
+        const row = box.find(r => r.id === scorer.id);
+        if (!row) continue;
+        row.goals++;
+        if (Math.random() < 0.58) {
+          const helper = weightedPlayer(starters.filter(p => p.id !== scorer.id), 'Mechanics');
+          const arow = helper ? box.find(r => r.id === helper.id) : null;
+          if (arow) arow.assists++;
+        }
+      }
       for (const row of box) {
         const p = C.players.find(x => x.id === row.id);
         if (!p) continue;
-        const off = p.attrs.Offense / 100, mech = p.attrs.Mechanics / 100;
-        const goals = Math.random() < 0.16 + off * 0.34 ? 1 + (Math.random() < off * 0.35 ? 1 : 0) : 0;
-        row.goals += win ? goals : Math.round(goals * 0.5);
-        row.assists += Math.random() < 0.28 + mech * 0.2 ? 1 : 0;
         row.saves += Math.random() < 0.3 + p.attrs.Defense / 220 ? 1 + Math.floor(Math.random() * 2) : 0;
         row.shots += 1 + Math.floor(Math.random() * 4);
       }
@@ -657,7 +670,11 @@
       row.rating = +(6.2 + row.goals * 0.55 + row.assists * 0.3 + row.saves * 0.12 + (a > b ? 0.35 : -0.2) - Math.random() * 0.5).toFixed(1);
       row.rating = clamp(row.rating, 4.5, 10);
     });
-    const mvp = box.slice().sort((x, y) => y.rating - x.rating)[0];
+    let mvp = box.slice().sort((x, y) => y.rating - x.rating)[0];
+    if (a <= b) {
+      const oppMvp = opponentPlayers(opp).slice().sort((x, y) => y.ovr - x.ovr)[0];
+      if (oppMvp) mvp = { id: oppMvp.id, name: oppMvp.name, team: opp.name };
+    } else if (mvp) mvp = { ...mvp, team: C.org };
     return { games, score: [a, b], won: a > b, box, mvp, gameScore, oppRating: oppR, rating };
   }
 
@@ -714,7 +731,7 @@
   function startEvent(ev) {
     if (!ev || ev.played) return;
     if (C.match && !C.match.finished) {
-      if (C.match.eventId === ev.id) { view = 'matchday'; draw(); }
+      if (C.match.eventId === ev.id) { view = C.match.live ? 'live' : 'matchday'; draw(); }
       else if (window.showToast) window.showToast('Finish the current event first.', 'warn');
       return;
     }
@@ -755,64 +772,263 @@
     }
   }
 
-  function playSeries() {
-    if (!C.match) return;
-    const ev = C.events.find(e => e.id === C.match.eventId);
+  function startersFor(plan) {
+    const ids = (plan && plan.starters) || [];
+    const out = (C.players || []).filter(p => ids.includes(p.id)).slice(0, 3);
+    if (out.length < 3) {
+      const rest = (C.players || []).filter(p => !out.includes(p)).sort((a, b) => b.ovr - a.ovr);
+      while (out.length < 3 && rest.length) out.push(rest.shift());
+    }
+    return out;
+  }
+
+  function eventById(id) { return (C.events || []).find(e => e.id === id) || null; }
+
+  function opponentPlayers(opp) {
+    const team = teamOf(opp.name) || { name: opp.name, req: 2170 + ((opp.rating || 75) - 74) / 0.0149, players: [] };
+    return squadOf(team, 'live|' + opp.name).slice(0, 3);
+  }
+
+  function weightedPlayer(players, key) {
+    if (!players || !players.length) return null;
+    const weight = p => Math.max(10, (p.attrs && p.attrs[key]) || 60);
+    const total = players.reduce((s, p) => s + weight(p), 0);
+    let n = Math.random() * total;
+    for (const p of players) { n -= weight(p); if (n <= 0) return p; }
+    return players[players.length - 1];
+  }
+
+  function buildLiveGame(game, ourPlayers, oppPlayers) {
+    const teams = [];
+    for (let i = 0; i < game.a; i++) teams.push(0);
+    for (let i = 0; i < game.b; i++) teams.push(1);
+    for (let i = teams.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = teams[i]; teams[i] = teams[j]; teams[j] = t; }
+    const times = teams.map(() => 8 + Math.floor(Math.random() * 282)).sort((a, b) => a - b);
+    const score = [0, 0];
+    const events = [];
+    teams.forEach((team, i) => {
+      const roster = team === 0 ? ourPlayers : oppPlayers;
+      const scorer = weightedPlayer(roster, 'Offense');
+      let assist = null;
+      if (roster.length > 1 && Math.random() < 0.62) {
+        const helper = weightedPlayer(roster.filter(p => p !== scorer), 'Mechanics');
+        if (helper) assist = helper.name;
+      }
+      score[team]++;
+      events.push({ elapsed: times[i], clock: 300 - times[i], team, type: 'GOAL', player: scorer ? scorer.name : 'Unknown', assist, score: [score[0], score[1]] });
+    });
+    for (let i = 0; i < 4; i++) {
+      const team = Math.random() < 0.5 ? 0 : 1;
+      const roster = team === 0 ? ourPlayers : oppPlayers;
+      const p = weightedPlayer(roster, Math.random() < 0.5 ? 'Defense' : 'Offense');
+      const elapsed = 6 + Math.floor(Math.random() * 288);
+      events.push({ elapsed, clock: 300 - elapsed, team, type: Math.random() < 0.5 ? 'SAVE' : 'SHOT', player: p ? p.name : 'Unknown', assist: null, score: null });
+    }
+    events.sort((a, b) => a.elapsed - b.elapsed);
+    return { a: game.a, b: game.b, ot: !!game.ot, win: !!game.win, events };
+  }
+
+  function buildLiveBoxes(script, ourPlayers, oppPlayers, won) {
+    const empty = players => players.map(p => ({ id: p.id, name: p.name, goals: 0, assists: 0, saves: 0, shots: 0, rating: 0 }));
+    const box = empty(ourPlayers);
+    const oppBox = empty(oppPlayers);
+    const games = [];
+    const rate = rows => rows.forEach(r => { r.rating = clamp(+(6.0 + r.goals * 0.62 + r.assists * 0.3 + r.saves * 0.1 + r.shots * 0.02 + (won ? 0.35 : -0.15) - Math.random() * 0.4).toFixed(1), 4.5, 10); });
+    script.forEach(g => {
+      const gb = empty(ourPlayers);
+      const go = empty(oppPlayers);
+      g.events.forEach(e => {
+        const rows = e.team === 0 ? gb : go;
+        const row = rows.find(r => r.name === e.player);
+        if (!row) return;
+        if (e.type === 'GOAL') { row.goals++; if (e.assist) { const a = rows.find(r => r.name === e.assist); if (a) a.assists++; } }
+        else if (e.type === 'SAVE') row.saves++;
+        else if (e.type === 'SHOT') row.shots++;
+      });
+      gb.forEach(r => { r.shots += 1 + Math.floor(Math.random() * 3); if (g.b && Math.random() < 0.55) r.saves++; });
+      go.forEach(r => { r.shots += 1 + Math.floor(Math.random() * 3); if (g.a && Math.random() < 0.55) r.saves++; });
+      rate(gb); rate(go);
+      games.push({ box: gb, oppBox: go });
+      gb.forEach((r, i) => { const t = box[i]; t.goals += r.goals; t.assists += r.assists; t.saves += r.saves; t.shots += r.shots; t.rating += r.rating; });
+      go.forEach((r, i) => { const t = oppBox[i]; t.goals += r.goals; t.assists += r.assists; t.saves += r.saves; t.shots += r.shots; t.rating += r.rating; });
+    });
+    const denom = Math.max(1, script.length);
+    box.forEach(r => { r.rating = +(r.rating / denom).toFixed(1); });
+    oppBox.forEach(r => { r.rating = +(r.rating / denom).toFixed(1); });
+    return { box, oppBox, games };
+  }
+
+  function buildLiveSeries(opp, ev, plan) {
+    const res = simulateSeries(opp, ev, plan, false);
+    const ourPlayers = startersFor(plan);
+    const oppPlayers = opponentPlayers(opp);
+    const script = res.games.map(g => buildLiveGame(g, ourPlayers, oppPlayers));
+    const boxes = buildLiveBoxes(script, ourPlayers, oppPlayers, res.won);
+    const mvpRow = (res.won ? boxes.box : boxes.oppBox).slice().sort((a, b) => b.rating - a.rating)[0] || null;
+    const mvp = mvpRow ? { ...mvpRow, team: res.won ? C.org : opp.name } : null;
+    const bo = ev.type === 'major' || ev.type === 'worlds' ? 7 : 5;
+    return {
+      bo, need: Math.ceil(bo / 2), a: 0, b: 0, index: 0, nextEvent: 0, elapsed: 0, clock: 300,
+      score: [0, 0], feed: [], games: [], script,
+      box: boxes.box, oppBox: boxes.oppBox, gameBoxes: boxes.games,
+      ourRoster: ourPlayers.map(p => ({ name: p.name, ovr: p.ovr })),
+      oppRoster: oppPlayers.map(p => ({ name: p.name, ovr: p.ovr })),
+      result: { ...res, box: boxes.box, mvp },
+      speed: 1, paused: false, done: false, phase: 'play', hold: 0, breakT: 0, saveT: 0, boxTab: -1
+    };
+  }
+
+  function startLiveSeries() {
+    if (!C.match || C.match.finished) return;
+    if (C.match.live) { view = 'live'; save(); draw(); return; }
+    const ev = eventById(C.match.eventId);
     const opp = C.match.opponents[C.match.round];
-    const res = simulateSeries(opp, ev, C.match.plan, false);
+    const starters = startersFor(C.match.plan);
+    if (!ev || !opp || starters.length < 3) return;
+    C.match.plan.starters = starters.map(p => p.id);
+    C.match.live = buildLiveSeries(opp, ev, C.match.plan);
+    view = 'live';
+    save(); draw();
+  }
+
+  function startNextLiveGame(L) {
+    L.index++;
+    L.score = [0, 0]; L.elapsed = 0; L.clock = 300; L.feed = []; L.nextEvent = 0;
+    L.phase = 'play'; L.breakT = 0; L.hold = 0;
+  }
+
+  function tickLive(realDt) {
+    if (!C || !C.match || !C.match.live) return false;
+    const L = C.match.live;
+    if (L.done || L.paused) return false;
+    if (L.hold > 0) { L.hold = Math.max(0, L.hold - realDt); return true; }
+    if (L.breakT > 0) { L.breakT -= realDt; if (L.breakT <= 0) startNextLiveGame(L); return true; }
+    const game = L.script[L.index];
+    if (!game) { finishLiveSeries(); return true; }
+    const step = Math.min(0.3, Math.max(0, realDt)) * (L.speed || 1) * 16;
+    L.elapsed = Math.min(300, L.elapsed + step);
+    L.clock = Math.max(0, 300 - L.elapsed);
+    L.saveT = (L.saveT || 0) + Math.min(0.3, Math.max(0, realDt));
+    if (L.saveT >= 2) { L.saveT = 0; save(); }
+    while (L.nextEvent < game.events.length && game.events[L.nextEvent].elapsed <= L.elapsed) {
+      const e = game.events[L.nextEvent++];
+      if (e.type === 'GOAL') { L.score[e.team]++; L.hold = 0.85; }
+      L.feed.unshift({ ...e, score: e.type === 'GOAL' ? [L.score[0], L.score[1]] : null });
+    }
+    if (L.elapsed >= 300 && L.nextEvent >= game.events.length) {
+      const won = L.score[0] > L.score[1];
+      L.games.push({ a: L.score[0], b: L.score[1], ot: !!game.ot, win: won });
+      if (won) L.a++; else L.b++;
+      if (L.a >= L.need || L.b >= L.need) { finishLiveSeries(); return true; }
+      L.phase = 'break'; L.breakT = 1.6;
+      save();
+    }
+    return true;
+  }
+
+  function finishLiveSeries() {
+    const L = C.match && C.match.live;
+    if (!L || L.done) return;
+    const ev = eventById(C.match.eventId);
+    const opp = C.match.opponents[C.match.round];
+    if (!ev || !opp) return;
+    L.done = true; L.phase = 'done';
+    const games = L.result.games.map((g, i) => L.games[i] ? { ...L.games[i] } : { ...g });
+    const res = { ...L.result, games, score: [L.a, L.b], won: L.a > L.b, box: L.box, mvp: L.result.mvp };
     C.match.results.push({ opponent: opp.name, ...res });
     recordSeries(res);
     C.match.last = { ...res, opponent: opp.name };
-    if (res.won) {
-      if (C.match.round + 1 >= C.match.opponents.length) {
-        const last = C.match.last;
-        finishEvent(1, ev, true);
-        C.match = { eventId: ev.id, round: 0, opponents: [], results: [], plan: { style: 'balanced', starters: [] }, finished: true, last, placement: 1 };
-        view = 'matchday';
-        save(); draw();
-        return;
-      }
+    L.result = res;
+    save(); draw();
+  }
+
+  function skipLiveSeries() {
+    const L = C.match && C.match.live;
+    if (!L || L.done) return;
+    L.games = L.result.games.map(g => ({ ...g }));
+    L.a = L.result.score[0]; L.b = L.result.score[1];
+    L.index = Math.max(0, L.games.length - 1);
+    const last = L.games[L.index];
+    L.score = last ? [last.a, last.b] : [0, 0];
+    L.feed = [];
+    finishLiveSeries();
+  }
+
+  function continueLive() {
+    if (!C.match || !C.match.live || !C.match.live.done) return;
+    const ev = eventById(C.match.eventId);
+    const res = C.match.last;
+    if (!ev || !res) return;
+    if (res.won && C.match.round + 1 < C.match.opponents.length) {
       C.match.round++;
       C.match.plan = { style: C.match.plan.style, starters: C.match.plan.starters.slice() };
-      save();
-      draw();
+      C.match.live = null;
+      startLiveSeries();
       return;
     }
-    const place = placementFor(ev.size, C.match.round, false);
+    const place = res.won ? 1 : placementFor(ev.size, C.match.round, false);
     const last = C.match.last;
-    finishEvent(place, ev, false);
+    C.match.live = null;
+    finishEvent(place, ev, place === 1);
     C.match = { eventId: ev.id, round: 0, opponents: [], results: [], plan: { style: 'balanced', starters: [] }, finished: true, last, placement: place };
-    view = 'matchday';
-    save(); draw();
+    view = 'matchday'; save(); draw();
+  }
+
+  function simToEndLive() {
+    if (!C.match || !C.match.live) return;
+    if (!C.match.live.done) skipLiveSeries();
+    const ev = eventById(C.match.eventId);
+    const res = C.match.last;
+    if (!ev || !res) return;
+    if (!res.won || C.match.round + 1 >= C.match.opponents.length) { continueLive(); return; }
+    C.match.round++;
+    C.match.live = null;
+    C.match.plan = { style: C.match.plan.style, starters: C.match.plan.starters.slice() };
+    quickSimEvent(ev, C.match);
+  }
+
+  function playSeries() {
+    startLiveSeries();
   }
 
   function quickSimEvent(ev, current) {
     if (!ev || ev.played) return;
+    if (C.match && C.match.live) {
+      if (window.showToast) window.showToast('Finish the live series first.', 'warn');
+      return;
+    }
     if (!qualifiedFor(ev)) { ev.played = true; ev.skipped = true; save(); draw(); return; }
-    if (current && current.eventId === ev.id && current.results && current.results.length) {
-      if (window.showToast) window.showToast('This event is already underway. Play the next series.', 'warn');
+    if (C.match && !C.match.finished && C.match.eventId !== ev.id) {
+      if (window.showToast) window.showToast('Finish the current event first.', 'warn');
       return;
     }
     const match = current && current.eventId === ev.id ? current : makeMatch(ev);
-    match.results = [];
-    match.round = 0;
+    match.live = null;
+    match.results = match.results || [];
+    match.round = match.round || 0;
     let place = ev.size === 16 ? 9 : 5;
-    for (let r = 0; r < match.opponents.length; r++) {
-      const res = simulateSeries(match.opponents[r], ev, match.plan, true);
-      match.results.push({ opponent: match.opponents[r].name, ...res });
+    let last = match.last || null;
+    while (match.round < match.opponents.length) {
+      const opp = match.opponents[match.round];
+      const res = simulateSeries(opp, ev, match.plan, true);
+      match.results.push({ opponent: opp.name, ...res });
       recordSeries(res);
-      if (!res.won) { place = placementFor(ev.size, r, false); break; }
-      place = r + 1 >= match.opponents.length ? 1 : place;
+      last = { ...res, opponent: opp.name };
+      if (!res.won) { place = placementFor(ev.size, match.round, false); break; }
+      if (match.round + 1 >= match.opponents.length) { place = 1; break; }
+      match.round++;
+      match.plan = { style: match.plan.style, starters: match.plan.starters.slice() };
     }
     C.match = match;
     finishEvent(place, ev, place === 1);
-    C.match = { eventId: ev.id, round: 0, opponents: [], results: match.results, plan: match.plan, finished: true, last: match.results[match.results.length - 1], placement: place };
+    C.match = { eventId: ev.id, round: 0, opponents: [], results: match.results, plan: match.plan, finished: true, last, placement: place };
     view = 'matchday';
     save(); draw();
   }
 
   function skipToNextStop() {
     if (C.ended) return;
+    if (C.match && C.match.live) { view = 'live'; draw(); return; }
     if (C.match && !C.match.finished) { view = 'matchday'; draw(); return; }
     const ev = nextEvent(C.day);
     const stop = ev ? ev.day : SEASON_DAYS - 1;
@@ -828,6 +1044,7 @@
 
   function playNext() {
     if (C.ended) return;
+    if (C.match && C.match.live) { view = 'live'; draw(); return; }
     if (C.match && !C.match.finished) { view = 'matchday'; draw(); return; }
     const ev = nextEvent(C.day);
     if (!ev) { advance(SEASON_DAYS - 1 - C.day); return; }
@@ -931,6 +1148,7 @@
 
   function advance(days) {
     if (!C || C.ended) return;
+    if (C.match && C.match.live) { view = 'live'; draw(); return; }
     if (C.match && !C.match.finished) { view = 'matchday'; draw(); return; }
     const due = eventOn(C.day);
     if (due && !due.played) { view = 'matchday'; startEvent(due); return; }
@@ -1057,6 +1275,10 @@
   /* ------------------------------ actions ------------------------------ */
 
   function setView(v) {
+    if (C && C.match && C.match.live && v !== 'live') {
+      if (window.showToast) window.showToast('Finish the live series first.', 'warn');
+      return;
+    }
     if (v === 'hq' && C && C.match && C.match.finished) C.match = null;
     view = v;
     draw();
@@ -1245,9 +1467,14 @@
   }
 
   function setTraining(field, value) { C.training[field] = value; save(); draw(); }
-  function setPlanStyle(style) { if (C.match) { C.match.plan.style = style; save(); draw(); } }
+  function setPlanStyle(style) {
+    if (!C.match) return;
+    if (C.match.live) { if (window.showToast) window.showToast('The plan is locked while the series is underway.', 'warn'); return; }
+    C.match.plan.style = style; save(); draw();
+  }
   function setPlanStarter(id) {
     if (!C.match) return;
+    if (C.match.live) { if (window.showToast) window.showToast('The plan is locked while the series is underway.', 'warn'); return; }
     const list = C.match.plan.starters;
     if (list.includes(id)) {
       if (list.length <= 3) { if (window.showToast) window.showToast('Pick three starters.', 'warn'); return; }
@@ -1328,6 +1555,13 @@
     if (act === 'event-quick') { const ev = C.events.find(e => e.id === el.dataset.id); quickSimEvent(ev); return; }
     if (act === 'series-play') { playSeries(); return; }
     if (act === 'series-sim') { const ev = C.events.find(e => e.id === (C.match && C.match.eventId)); if (ev) quickSimEvent(ev, C.match); return; }
+    if (act === 'live-pause') { if (C.match && C.match.live) { C.match.live.paused = !C.match.live.paused; save(); draw(); } return; }
+    if (act === 'live-speed') { if (C.match && C.match.live) { C.match.live.speed = Number(el.dataset.speed) || 1; save(); draw(); } return; }
+    if (act === 'live-skip') { skipLiveSeries(); return; }
+    if (act === 'live-sim-end') { simToEndLive(); return; }
+    if (act === 'live-continue') { continueLive(); return; }
+    if (act === 'live-box') { if (C.match && C.match.live) { C.match.live.boxTab = Number(el.dataset.i); save(); draw(); } return; }
+    if (act === 'live-player') { if (C.match && C.match.live) { C.match.live.playerTab = Number(el.dataset.i) || 0; save(); draw(); } return; }
     if (act === 'style') { setPlanStyle(el.dataset.id); return; }
     if (act === 'starter') { setPlanStarter(el.dataset.id); return; }
     if (act === 'squad-start') { toggleStarter(el.dataset.id); return; }
@@ -1372,7 +1606,7 @@
     set slot(v) { slot = v; },
     REGIONS, DIFFS, STYLES, ATTRS, NATIONS, STAFF, CUPS, SPONSORS, SEASON_DAYS, MAX_SQUAD,
     helpers: { esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, dayIndexFromMonthStart, monthLength, ord, clamp, hash, rnd, pick, crest, regionName, teamOf, regionTeams, regionPool, regionRank, ovrOf, wageFor, valueOf, teamRating, wageBill, staffCost, weeklyIncome, upkeep, statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf },
-    action, draw, save, boot, slotInfo, openSlot, startEvent, playSeries, quickSimEvent, advance, playNext, skipToNextStop, nextSeason, seasonReview,
+    action, draw, save, boot, slotInfo, openSlot, startEvent, playSeries, quickSimEvent, advance, playNext, skipToNextStop, nextSeason, seasonReview, tickLive,
     setView, setSetup, chooseTeam, setTraining, toggleStaff, upgradePerformance, requestLoan, exportSave, quit, markRead,
     getTeamRating: teamRating
   };

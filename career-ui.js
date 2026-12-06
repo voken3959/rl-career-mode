@@ -13,12 +13,58 @@
   const STYLE = RD.STYLES;
 
   let lastKey = '';
+  let lastLiveKey = '';
+  let liveTimer = null, liveLast = 0;
+  function stopLiveTimer() { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; } }
+  function ensureLiveTimer() {
+    if (liveTimer) return;
+    liveLast = performance.now();
+    liveTimer = setInterval(() => {
+      const now = performance.now();
+      const dt = (now - liveLast) / 1000;
+      liveLast = now;
+      const C = RD.C;
+      const L = C && C.match && C.match.live;
+      if (RD.view !== 'live' || !L || L.done || L.paused) { stopLiveTimer(); return; }
+      if (RD.tickLive && RD.tickLive(dt)) paint();
+    }, 100);
+  }
+  function liveKeyFor(C) {
+    const m = C && C.match, L = m && m.live;
+    return L ? [m.eventId, m.round, L.index, L.done ? 1 : 0, L.paused ? 1 : 0, L.speed, L.boxTab == null ? -1 : L.boxTab, L.playerTab == null ? 0 : L.playerTab].join('|') : '';
+  }
+  function updateLiveDom() {
+    const C = RD.C, L = C && C.match && C.match.live;
+    const page = document.querySelector('.rd-page.live');
+    if (!L || !page) return false;
+    const put = (sel, value) => {
+      const el = page.querySelector(sel);
+      if (el && el.textContent !== String(value)) el.textContent = value;
+    };
+    put('[data-live-game]', 'GAME ' + (L.index + 1));
+    put('[data-live-a]', L.score[0]);
+    put('[data-live-clock]', liveClock(L.clock));
+    put('[data-live-b]', L.score[1]);
+    put('[data-live-series]', 'SERIES ' + L.a + '–' + L.b);
+    const pills = page.querySelector('[data-live-pills]');
+    const pillState = [L.games.length, L.a, L.b, L.index].join('|');
+    if (pills && pills.dataset.state !== pillState) { pills.dataset.state = pillState; pills.innerHTML = livePillsHtml(L, false, L.result); }
+    const feed = page.querySelector('[data-live-feed]');
+    const feedState = L.feed.length + '|' + (L.feed[0] ? L.feed[0].elapsed : '');
+    if (feed && feed.dataset.state !== feedState) { feed.dataset.state = feedState; feed.innerHTML = liveFeedHtml(L); }
+    return true;
+  }
   function paint() {
     const app = document.getElementById('app');
     if (!app) return;
     const C = RD.C;
+    if (RD.view === 'live' && C && C.match && C.match.live && !C.match.live.done) ensureLiveTimer();
+    else stopLiveTimer();
     const key = C ? RD.view + '|' + (C.match ? C.match.round + ':' + (C.match.finished ? 1 : 0) : '') + '|' + C.season : 'setup|' + (RD.setup && RD.setup.step) + '|' + (RD.setup && RD.setup.mode);
     if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); }
+    const liveKey = liveKeyFor(C);
+    if (RD.view === 'live' && liveKey && liveKey === lastLiveKey && app.querySelector('.rd-page.live') && updateLiveDom()) return;
+    lastLiveKey = liveKey;
     if (!C) { app.innerHTML = setupHtml(); return; }
     if (RD.view === 'review') { app.innerHTML = shell(reviewHtml()); return; }
     app.innerHTML = shell(pageHtml());
@@ -62,6 +108,7 @@
       case 'ops': return opsHtml();
       case 'inbox': return inboxHtml();
       case 'matchday': return matchdayHtml();
+      case 'live': return liveHtml();
       default: return hqHtml();
     }
   }
@@ -604,15 +651,17 @@
     const opp = C.match.opponents[C.match.round];
     const starters = C.players.filter(p => C.match.plan.starters.includes(p.id));
     const rating = teamRating(starters);
-    return '<div class="rd-page match">' +
-      '<div class="rd-matchhead"><span class="rd-tag hot">' + (ev.type === 'worlds' ? 'WORLD CHAMPIONSHIP' : ev.type === 'major' ? 'MAJOR' : ev.type === 'regional' ? 'REGIONAL' : 'CUP') + '</span><h1 class="rd-h1">' + esc(ev.name) + '</h1><p class="rd-sub">Round ' + (C.match.round + 1) + ' of ' + C.match.opponents.length + ' · best of ' + ((ev.type === 'major' || ev.type === 'worlds') ? 7 : 5) + '</p></div>' +
-      '<div class="rd-versus"><div class="rd-vteam">' + crest(C.org, 72) + '<b>' + esc(C.org) + '</b><small>Rating ' + rating + '</small></div><span class="rd-vs">VS</span><div class="rd-vteam">' + crest(opp.name, 72) + '<b>' + esc(opp.name) + '</b><small>Rating ' + opp.rating + ' · ' + esc(opp.style.name) + '</small></div></div>' +
+    const head = '<div class="rd-matchhead"><span class="rd-tag hot">' + (ev.type === 'worlds' ? 'WORLD CHAMPIONSHIP' : ev.type === 'major' ? 'MAJOR' : ev.type === 'regional' ? 'REGIONAL' : 'CUP') + '</span><h1 class="rd-h1">' + esc(ev.name) + '</h1><p class="rd-sub">Round ' + (C.match.round + 1) + ' of ' + C.match.opponents.length + ' · best of ' + ((ev.type === 'major' || ev.type === 'worlds') ? 7 : 5) + '</p></div>';
+    const versus = '<div class="rd-versus"><div class="rd-vteam">' + crest(C.org, 72) + '<b>' + esc(C.org) + '</b><small>Rating ' + rating + '</small></div><span class="rd-vs">VS</span><div class="rd-vteam">' + crest(opp.name, 72) + '<b>' + esc(opp.name) + '</b><small>Rating ' + opp.rating + ' · ' + esc(opp.style.name) + '</small></div></div>';
+    if (C.match.live) return liveHtml();
+    return '<div class="rd-page match">' + head + versus +
       '<section class="rd-card"><div class="rd-card-h">YOUR PLAN <span>The coach tags the plan he would use</span></div>' +
         '<div class="rd-planrow"><span>PLAY STYLE</span><div class="rd-chips">' + Object.values(STYLE).map(s => '<button class="' + (C.match.plan.style === s.id ? 'on' : '') + '" data-action="career" data-act="style" data-id="' + s.id + '">' + s.name + '</button>').join('') + '</div></div>' +
         '<div class="rd-planrow"><span>STARTERS</span><div class="rd-chips">' + C.players.map(p => '<button class="' + (C.match.plan.starters.includes(p.id) ? 'on' : '') + '" data-action="career" data-act="starter" data-id="' + esc(p.id) + '">' + esc(p.name) + ' · ' + p.ovr + '</button>').join('') + '</div></div>' +
         '<p class="rd-note">' + esc(STYLE[C.match.plan.style].desc) + ' ' + esc(opp.style.name) + ' is their style: ' + esc(opp.style.desc) + '</p>' +
       '</section>' +
       '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="series-play">PLAY SERIES</button><button class="rd-btn ghost" data-action="career" data-act="series-sim">SIMULATE EVENT</button></div>' +
+      '<p class="rd-note">PLAY SERIES opens the live match center with a running clock, play-by-play and series controls. SIMULATE EVENT resolves the whole event instantly.</p>' +
     '</div>';
   }
 
@@ -624,13 +673,196 @@
     const won = r.won;
     const ev = C.events.find(e => e.id === m.eventId);
     const champion = m.placement === 1;
+    const mvpOurs = r.mvp && (r.box || []).some(b => b.id === r.mvp.id);
+    const mvpLabel = r.mvp ? 'MVP ' + esc(r.mvp.name) + (mvpOurs ? '' : ' · ' + esc(r.mvp.team || r.opponent)) : 'MVP —';
     return '<div class="rd-page match">' +
       '<div class="rd-resultbanner ' + (champion ? 'win' : 'loss') + '"><span>' + (champion ? 'CHAMPIONS' : 'SERIES LOST') + '</span><b>' + r.score[0] + ' – ' + r.score[1] + '</b><small>' + esc(ev ? ev.name : '') + ' · vs ' + esc(r.opponent) + '</small></div>' +
       '<section class="rd-card"><div class="rd-card-h">SERIES GAMES</div><div class="rd-games">' + r.games.map((g, i) => '<div class="rd-game"><span>GAME ' + (i + 1) + '</span><b class="' + (g.win ? 'pos' : 'neg') + '">' + g.a + ' – ' + g.b + '</b><small>' + (g.ot ? 'Overtime' : '') + '</small></div>').join('') + '</div></section>' +
-      '<section class="rd-card"><div class="rd-card-h">BOX SCORE <span>MVP ' + esc(r.mvp ? r.mvp.name : '—') + '</span></div><div class="rd-table"><div class="rd-statrow head"><span>PLAYER</span><span>G</span><span>A</span><span>SV</span><span>RATING</span></div>' +
+      '<section class="rd-card"><div class="rd-card-h">BOX SCORE <span>' + mvpLabel + '</span></div><div class="rd-table"><div class="rd-statrow head"><span>PLAYER</span><span>G</span><span>A</span><span>SV</span><span>RATING</span></div>' +
         r.box.map(b => '<div class="rd-statrow"><span>' + esc(b.name) + '</span><span>' + b.goals + '</span><span>' + b.assists + '</span><span>' + b.saves + '</span><span class="' + (b.rating >= 8 ? 'pos' : '') + '">' + b.rating.toFixed(1) + '</span></div>').join('') + '</div></section>' +
       '<div class="rd-rewards"><div><span>POINTS</span><b>+' + pointsFor(C.events.find(e => e.id === m.eventId) || { size: 16, type: 'regional' }, m.placement) + '</b></div><div><span>PRIZE</span><b>' + money(prizeFor(C.events.find(e => e.id === m.eventId) || { prize: 100000 }, m.placement)) + '</b></div><div><span>CONFIDENCE</span><b>' + Math.round(C.board.confidence) + '/100</b></div></div>' +
       '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="back-hq">BACK TO HQ</button></div>' +
+    '</div>';
+  }
+
+  /* ------------------------------ live match center ------------------------------ */
+
+  const LIVE_ROUND_NAMES = {
+    4: ['ROUND OF 16', 'QUARTERFINAL', 'SEMIFINAL', 'FINAL'],
+    3: ['QUARTERFINAL', 'SEMIFINAL', 'FINAL']
+  };
+  function liveRoundName(count, round) {
+    const names = LIVE_ROUND_NAMES[count] || LIVE_ROUND_NAMES[3];
+    return names[round] || 'MATCH';
+  }
+  function liveClock(sec) {
+    const s = Math.max(0, Math.ceil(sec || 0));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function liveEventHtml(e) {
+    const goal = e.type === 'GOAL';
+    const label = goal ? 'GOAL' : e.type;
+    const body = goal
+      ? esc(e.player) + (e.assist ? ' <span>· assist ' + esc(e.assist) + '</span>' : '') + ' <b>' + e.score[0] + '–' + e.score[1] + '</b>'
+      : esc(e.player) + ' ' + (e.type === 'SAVE' ? 'makes the save' : 'gets a shot away');
+    return '<div class="rd-live-event ' + (goal ? 'goal' : '') + '"><time>' + liveClock(e.clock) + '</time><em>' + label + '</em><div>' + body + '</div></div>';
+  }
+  function liveBoxTable(rows, title, mvp) {
+    return '<div class="rd-live-boxhead">' + esc(title) + '</div><table class="rd-live-box"><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sv</th><th>Sh</th><th>Rtg</th></tr></thead><tbody>' +
+      (rows || []).map(r => '<tr><td>' + esc(r.name) + (mvp && mvp.name === r.name ? '<span class="mvp">MVP</span>' : '') + '</td><td>' + r.goals + '</td><td>' + r.assists + '</td><td>' + r.saves + '</td><td>' + r.shots + '</td><td>' + Number(r.rating || 0).toFixed(1) + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+  function liveMomentsHtml(L) {
+    const lines = (L.script || []).map((g, i) => {
+      const goals = (g.events || []).filter(e => e.type === 'GOAL');
+      const last = goals[goals.length - 1];
+      if (!last) return '';
+      const finalGame = i === (L.script || []).length - 1;
+      const decisive = finalGame && ((g.win && last.team === 0) || (!g.win && last.team === 1));
+      const verb = decisive ? ' scores the decider' : ' scores late';
+      return '<div><b>G' + (i + 1) + '</b>' + esc(last.player) + verb + ', ' + liveClock(last.clock) + '.</div>';
+    }).filter(Boolean).slice(-3);
+    return lines.length ? '<div class="rd-live-moments">' + lines.join('') + '</div>' : '';
+  }
+  function liveBracketHtml(C, m, res, done) {
+    const names = LIVE_ROUND_NAMES[m.opponents.length] || LIVE_ROUND_NAMES[3];
+    const field = (m.field || []).slice();
+    const team = name => field.find(t => t.name === name) || { name, seed: null };
+    const firstOpp = m.opponents[0] ? m.opponents[0].name : 'TBD';
+    const pairs = [[team(C.org), team(firstOpp)]];
+    const rest = field.filter(t => t.name !== C.org && t.name !== firstOpp).sort((a, b) => (a.seed || 99) - (b.seed || 99));
+    while (rest.length) {
+      const a = rest.shift(), b = rest.pop();
+      if (a) pairs.push([a, b || { name: 'TBD', seed: null }]);
+    }
+    const slotCount = r => Math.max(1, Math.floor((field.length || 8) / Math.pow(2, r + 1)));
+    const row = t => '<div><b>' + esc(t.name) + '</b><em>' + (t.seed ? '#' + t.seed : '') + '</em></div>';
+    const tbd = '<div><b>TBD</b><em></em></div><div><b>TBD</b><em></em></div>';
+    const match = (r, i) => {
+      if (r > m.round) return '<div class="rd-live-bmatch">' + tbd + '</div>';
+      if (r === 0) {
+        const pair = pairs[i];
+        if (!pair) return '<div class="rd-live-bmatch">' + tbd + '</div>';
+        const current = i === 0 && m.round === 0;
+        const played = i === 0 ? (m.round > 0 ? m.results[0] : (m.round === 0 && done ? res : null)) : null;
+        return '<div class="rd-live-bmatch ' + (current ? 'on' : '') + '">' + row(pair[0]) + row(pair[1]) +
+          (played ? '<div class="rd-live-bscore"><span>' + played.score[0] + '–' + played.score[1] + '</span><em class="' + (played.won ? 'win' : 'loss') + '">' + (played.won ? 'W' : 'L') + '</em></div>' : '') +
+        '</div>';
+      }
+      if (i !== 0) return '<div class="rd-live-bmatch">' + tbd + '</div>';
+      const opp = m.opponents[r];
+      if (!opp) return '<div class="rd-live-bmatch">' + tbd + '</div>';
+      const current = r === m.round;
+      const played = r < m.round ? m.results[r] : (current && done ? res : null);
+      return '<div class="rd-live-bmatch ' + (current ? 'on' : '') + '">' + row(team(C.org)) + row(team(opp.name)) +
+        (played ? '<div class="rd-live-bscore"><span>' + played.score[0] + '–' + played.score[1] + '</span><em class="' + (played.won ? 'win' : 'loss') + '">' + (played.won ? 'W' : 'L') + '</em></div>' : '') +
+      '</div>';
+    };
+    return '<section class="rd-card"><div class="rd-card-h">BRACKET <span>Your run</span></div><div class="rd-live-bracket">' +
+      names.map((name, r) => '<div class="rd-live-bround"><span>' + name + '</span>' +
+        Array.from({ length: slotCount(r) }, (_, i) => match(r, i)).join('') +
+      '</div>').join('') + '</div></section>';
+  }
+  function livePlayerBox(C, m, L, tab) {
+    if (tab === 1) return L.box || [];
+    const rows = {};
+    ((m.results || []).length ? m.results : [{ box: L.box || [] }]).forEach(r => (r.box || []).forEach(p => {
+      const row = rows[p.id] || (rows[p.id] = { id: p.id, name: p.name, goals: 0, assists: 0, saves: 0, shots: 0, rating: 0, n: 0 });
+      row.goals += p.goals || 0; row.assists += p.assists || 0; row.saves += p.saves || 0; row.shots += p.shots || 0;
+      row.rating += p.rating || 0; row.n++;
+    }));
+    return Object.values(rows).map(r => ({ ...r, rating: +(r.rating / Math.max(1, r.n)).toFixed(1) }));
+  }
+  function livePlayersHtml(C, m, L, done) {
+    if (done && L.box) {
+      const tab = Number.isInteger(L.playerTab) ? L.playerTab : 0;
+      const tabs = '<div class="rd-live-boxtabs"><button class="' + (tab === 0 ? 'on' : '') + '" data-action="career" data-act="live-player" data-i="0">THIS EVENT</button>' +
+        '<button class="' + (tab === 1 ? 'on' : '') + '" data-action="career" data-act="live-player" data-i="1">LAST SERIES</button></div>';
+      return '<section class="rd-card"><div class="rd-card-h">YOUR PLAYERS</div>' + tabs + liveBoxTable(livePlayerBox(C, m, L, tab), C.org, null) + '</section>';
+    }
+    return '<section class="rd-card"><div class="rd-card-h">YOUR PLAYERS <span>Live</span></div><div class="rd-live-roster">' +
+      (L.ourRoster || []).map(p => '<div><b>' + esc(p.name) + '</b><em>' + Math.round(p.ovr) + ' OVR</em></div>').join('') +
+      '</div><p class="rd-note" style="margin-top:10px">Series stats fill in when the series ends.</p></section>';
+  }
+  function liveFieldHtml(C, m) {
+    let field = m.field && m.field.length ? m.field.slice() : [{ name: C.org, rating: teamRating(C.players.filter(p => p.starter)) }].concat(m.opponents.map(o => ({ name: o.name, rating: o.rating })));
+    const total = field.length;
+    field = field.sort((a, b) => b.rating - a.rating).slice(0, 8);
+    return '<section class="rd-card"><div class="rd-card-h">THE FIELD <span>' + total + ' teams</span></div><div class="rd-live-field">' +
+      field.map(t => '<div class="rd-live-fieldrow">' + crest(t.name, 22) + '<b>' + esc(t.name) + '</b><em>' + Math.round(t.rating) + '</em></div>').join('') +
+      '</div></section>';
+  }
+
+  function livePillsHtml(L, done, res) {
+    return Array.from({ length: L.bo || 5 }, (_, i) => {
+      const g = done ? ((res && res.games) || [])[i] : (L.games || [])[i];
+      const active = !done && i === L.index;
+      if (g) return '<span class="rd-live-pill done"><b>G' + (i + 1) + '</b>' + g.a + '–' + g.b + '</span>';
+      return '<span class="rd-live-pill ' + (active ? 'on' : '') + '">G' + (i + 1) + '</span>';
+    }).join('');
+  }
+  function liveFeedHtml(L) {
+    return (L.feed || []).length ? L.feed.slice(0, 9).map(liveEventHtml).join('') : '<p class="rd-empty">Kickoff. The feed starts when the first chance lands.</p>';
+  }
+  function liveBoxSection(C, L, opp, res) {
+    const gameBoxes = L.gameBoxes || [];
+    const tab = Number.isInteger(L.boxTab) ? L.boxTab : -1;
+    const chosen = tab >= 0 && gameBoxes[tab] ? gameBoxes[tab] : { box: L.box, oppBox: L.oppBox };
+    const tabs = '<div class="rd-live-boxtabs"><button class="' + (tab < 0 ? 'on' : '') + '" data-action="career" data-act="live-box" data-i="-1">SERIES</button>' +
+      ((res && res.games) || []).map((g, i) => '<button class="' + (tab === i ? 'on' : '') + '" data-action="career" data-act="live-box" data-i="' + i + '">G' + (i + 1) + ' ' + g.a + '–' + g.b + '</button>').join('') +
+      '</div>';
+    return '<section class="rd-card"><div class="rd-card-h">BOX SCORE <span>' + (tab < 0 ? 'Series' : 'Game ' + (tab + 1)) + '</span></div>' + tabs + liveBoxTable(chosen.box, C.org, tab < 0 && res.won ? res.mvp : null) + liveBoxTable(chosen.oppBox, opp.name, tab < 0 && !res.won ? res.mvp : null) + liveMomentsHtml(L) + '</section>';
+  }
+
+  function liveHtml() {
+    const C = RD.C;
+    const m = C && C.match;
+    const L = m && m.live;
+    if (!L) return '<div class="rd-page"><p class="rd-empty">No live series. Open the matchday to start one.</p><button class="rd-btn" data-action="career" data-act="go" data-view="matchday">MATCHDAY</button></div>';
+    const ev = C.events.find(e => e.id === m.eventId);
+    const opp = m.opponents[m.round];
+    if (!ev || !opp) return '<div class="rd-page"><p class="rd-empty">This event is no longer available.</p></div>';
+    const done = !!L.done;
+    const res = L.result || { score: [L.a, L.b], games: L.games, box: L.box, oppBox: L.oppBox, mvp: null, won: L.a > L.b };
+    const score = done ? res.score : L.score;
+    const type = ev.type === 'worlds' ? 'WORLD CHAMPIONSHIP' : ev.type === 'major' ? 'MAJOR' : ev.type === 'regional' ? 'REGIONAL' : ev.type === 'inv' ? 'INVITATIONAL' : 'CUP';
+    const round = liveRoundName(m.opponents.length, m.round);
+    const roster = (L.ourRoster || []).map(p => p.name).join(' · ');
+    const oppRoster = (L.oppRoster || []).map(p => p.name).join(' · ');
+    const gameLabel = done ? 'MATCH CENTER' : 'GAME ' + (L.index + 1);
+    const clock = done ? '=' : liveClock(L.clock);
+    const controls = '<div class="rd-live-controls">' +
+      (done ? '' : '<button class="rd-btn ghost small" data-action="career" data-act="live-pause">' + (L.paused ? 'RESUME' : 'PAUSE') + '</button>' +
+        [1, 2, 4].map(s => '<button class="rd-live-speed ' + (L.speed === s ? 'on' : '') + '" data-action="career" data-act="live-speed" data-speed="' + s + '">' + s + '×</button>').join('') +
+        '<button class="rd-btn ghost small" data-action="career" data-act="live-skip">SKIP SERIES</button>') +
+      '<button class="rd-btn ghost small" data-action="career" data-act="live-sim-end">SIM TO END</button>' +
+      (done ? '<button class="rd-btn primary" data-action="career" data-act="live-continue">CONTINUE</button>' : '') +
+    '</div>';
+    const pills = livePillsHtml(L, done, res);
+    const feed = '<div class="rd-live-feed" data-live-feed>' + liveFeedHtml(L) + '</div>';
+    const finalWin = !!res.won;
+    const clean = res.score[0] === 0 || res.score[1] === 0;
+    const verdict = finalWin ? (clean ? 'A CLEAN SWEEP' : 'SERIES CLOSED OUT') : (clean ? 'SWEPT AWAY' : 'SERIES LOST');
+    const result = '<div class="rd-live-result ' + (finalWin ? 'win' : 'loss') + '"><div class="rd-live-result-head"><b>' + esc(C.org) + (finalWin ? ' TAKE THE SERIES' : ' ARE OUT') + '</b><span>' + verdict + '</span></div>' +
+      '<p>' + (finalWin ? 'Your team closes it out with room to spare.' : 'The run ends here. The next event is on the calendar.') + '</p>' +
+      '<div class="rd-live-mvp">Player of the series: <b>' + esc(res.mvp ? res.mvp.name : '—') + '</b></div>' +
+      '<div class="rd-live-advance">' + (finalWin ? (m.round + 1 < m.opponents.length ? 'THROUGH TO THE NEXT ROUND' : 'CHAMPIONS') : 'OUT OF THE EVENT') + '</div></div>';
+    const board = '<section class="rd-live-match">' +
+      '<div class="rd-live-round"><span>' + round + ' · BEST OF ' + (L.bo || 5) + '</span>' + (done ? '' : '<span class="live">● LIVE</span>') + '</div>' +
+      '<div class="rd-live-board">' +
+        '<div class="rd-live-team home">' + crest(C.org, 56) + '<div><b>' + esc(C.org) + '</b><small>' + esc(roster) + '</small></div></div>' +
+        '<div class="rd-live-score"><span class="rd-live-game" data-live-game>' + gameLabel + '</span><div class="rd-live-nums"><b data-live-a>' + score[0] + '</b><span class="' + (done ? 'eq' : '') + '" data-live-clock>' + clock + '</span><b data-live-b>' + score[1] + '</b></div>' + (done ? '' : '<span class="rd-live-series" data-live-series>SERIES ' + L.a + '–' + L.b + '</span>') + '</div>' +
+        '<div class="rd-live-team right">' + crest(opp.name, 56) + '<div><b>' + esc(opp.name) + '</b><small>' + esc(oppRoster) + '</small></div></div>' +
+      '</div>' +
+      '<div class="rd-live-pills" data-live-pills>' + pills + '</div>' +
+      (done ? result : feed) +
+    '</section>';
+    const box = done ? liveBoxSection(C, L, opp, res) : '';
+    return '<div class="rd-page live">' +
+      '<div class="rd-live-head"><span class="rd-live-slab">PLAYOFFS</span><div><h1 class="rd-h1">' + esc(ev.name) + '</h1></div><span class="rd-tag">' + type + '</span></div>' +
+      controls +
+      '<div class="rd-live-grid"><div class="rd-live-main">' + board + box + liveBracketHtml(C, m, res, done) + '</div>' +
+      '<aside class="rd-live-side">' + livePlayersHtml(C, m, L, done) + liveFieldHtml(C, m) + '</aside></div>' +
     '</div>';
   }
 
