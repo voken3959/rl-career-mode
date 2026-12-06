@@ -844,11 +844,11 @@ function showMatchModal(match) {
   const commentaryHtml = '<div class="commentary">' + match.commentary.map(line => '<p>' + esc(line) + '</p>').join('') + '</div>';
 
   openModal({
-    title: esc(match.playlist.name).toUpperCase(),
+    title: esc(match.playlist.name),
     html:
       rankUpHtml +
       '<div class="result-banner' + (match.won ? '' : ' loss') + '">' +
-        '<div class="result-title">' + (match.won ? 'VICTORY' : 'DEFEAT') + '</div>' +
+        '<div class="result-title">' + (match.won ? 'Victory' : 'Defeat') + '</div>' +
         '<div class="result-score">' + match.yourScore + ' — ' + match.theirScore + '</div>' +
         '<div class="result-sub">' + match.assists + ' assists · ' + match.saves + ' saves · Season ' + state.season + ', Week ' + state.week + '</div>' +
       '</div>' +
@@ -1206,11 +1206,11 @@ function renderDashboard() {
     '</div>' +
 
     '<div class="two-col">' +
-      '<div class="card"><div class="card-head"><div class="card-title">CAREER LADDER</div><div class="card-note">Bronze → Pro</div></div><div class="ladder">' + ladderHtml + '</div></div>' +
+      '<div class="card"><div class="card-head"><div class="card-title">Career ladder</div><div class="card-note">Bronze → Pro</div></div><div class="ladder">' + ladderHtml + '</div></div>' +
       '<div>' +
-        '<div class="card" style="margin-bottom:16px"><div class="card-head"><div class="card-title">ACTIVE CONTRACT</div>' +
-        '<span class="tag gold">' + esc(goal ? goal.kind.toUpperCase() : '') + '</span></div>' + contractHtml + '</div>' +
-        '<div class="card"><div class="card-head"><div class="card-title">RECENT RESULTS</div><div class="card-note">Last 5 matches</div></div>' + historyHtml + '</div>' +
+        '<div class="card" style="margin-bottom:16px"><div class="card-head"><div class="card-title">Active contract</div>' +
+        '<span class="tag gold">' + esc(goal ? goal.kind : '') + '</span></div>' + contractHtml + '</div>' +
+        '<div class="card"><div class="card-head"><div class="card-title">Recent results</div><div class="card-note">Last 5 matches</div></div>' + historyHtml + '</div>' +
       '</div>' +
     '</div>' +
 
@@ -1262,7 +1262,7 @@ function renderTraining() {
         '<div class="notice-sub">Spend them below for an instant +3 to any attribute.</div></div></div>'
       : '') +
 
-    '<div class="card" style="margin-bottom:16px"><div class="card-head"><div class="card-title">PLAYER ATTRIBUTES</div>' +
+    '<div class="card" style="margin-bottom:16px"><div class="card-head"><div class="card-title">Player attributes</div>' +
     '<div class="card-note">Overall ' + overall(state) + '</div></div>' +
     '<div class="card-pad three-col" style="padding:14px">' + attrsHtml + '</div></div>' +
 
@@ -1319,7 +1319,7 @@ function renderMatches() {
       '<button class="btn btn-primary" data-action="watch3d">Open viewer</button>' +
     '</div>' +
     '<div class="three-col">' + cards + '</div>' +
-    '<div class="card" style="margin-top:18px"><div class="card-head"><div class="card-title">MATCH HISTORY</div>' +
+    '<div class="card" style="margin-top:18px"><div class="card-head"><div class="card-title">Match history</div>' +
     '<div class="card-note">Last 10 results</div></div>' + historyHtml + '</div>';
 }
 
@@ -1580,24 +1580,51 @@ function renderSettings() {
     '<div class="page-sub">Manage your profile and save data.</div></div></div>' +
     '<div class="settings-grid">' +
       '<div class="card card-pad">' +
-        '<div class="card-title" style="margin-bottom:16px">PLAYER PROFILE</div>' +
+        '<div class="card-title" style="margin-bottom:16px">Player profile</div>' +
         '<div class="field"><label>Player name</label><input class="input" id="setName" maxlength="16" value="' + esc(state.name) + '" /></div>' +
         '<div class="field"><label>Play style</label><select class="select" id="setRole">' + roleOptions + '</select></div>' +
         '<button class="btn btn-primary" data-action="saveSettings">Save profile</button>' +
       '</div>' +
       '<div class="card card-pad">' +
-        '<div class="card-title" style="margin-bottom:16px">SAVE DATA</div>' +
+        '<div class="card-title" style="margin-bottom:16px">Save data</div>' +
         '<p class="card-desc">Progress is saved automatically in this browser. Export a backup so you can move it between devices.</p>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
           '<button class="btn" data-action="export">Export save</button>' +
           '<button class="btn" data-action="import">Import save</button>' +
         '</div>' +
-        '<div class="card-title" style="margin:22px 0 14px;color:var(--red)">DANGER ZONE</div>' +
+        '<div class="card-title" style="margin:22px 0 14px;color:var(--red)">Danger zone</div>' +
         '<button class="btn btn-danger" data-action="reset">Reset career</button>' +
       '</div>' +
     '</div>';
 }
 
+function countUp(root) {
+  root.querySelectorAll('.rd-tile b, .rd-rating b, .rd-big, .stat b, .hero b, .big').forEach(el => {
+    if (el.children.length || el.dataset.counted === el.textContent) return;
+    const m = el.textContent.match(/^([^\d-]*)(\d[\d,]*\.?\d*)(.*)$/);
+    if (!m) return;
+    const target = parseFloat(m[2].replace(/,/g, ''));
+    if (!isFinite(target) || target === 0) return;
+    const dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+    const fmt = v => { let t = v.toFixed(dec); if (comma) t = Number(t).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); return m[1] + t + m[3]; };
+    const final = el.textContent, t0 = performance.now(), dur = 650;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? fmt(target * e) : final;
+      if (k < 1) requestAnimationFrame(step); else el.dataset.counted = final;
+    };
+    requestAnimationFrame(step);
+  });
+}
+let lastRenderTab = null;
+function uiEnter() {
+  const a = document.getElementById('app');
+  if (!a) return;
+  a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(() => countUp(a));
+  clearTimeout(uiEnter.t); uiEnter.t = setTimeout(() => a.classList.remove('enter'), 1200);
+}
+window.uiEnter = uiEnter;
 function render() {
   if (currentTab !== 'dashboard' && simTimer) stopSim();
   document.body.classList.toggle('career-mode', currentTab === 'career');
@@ -1615,6 +1642,7 @@ function render() {
     case 'settings': renderSettings(); break;
     default: renderDashboard(); break;
   }
+  if (currentTab !== lastRenderTab) { lastRenderTab = currentTab; if (currentTab !== 'career') uiEnter(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

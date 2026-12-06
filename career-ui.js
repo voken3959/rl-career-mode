@@ -61,7 +61,7 @@
     if (RD.view === 'live' && C && C.match && C.match.live && !C.match.live.done) ensureLiveTimer();
     else stopLiveTimer();
     const key = C ? RD.view + '|' + (C.match ? C.match.round + ':' + (C.match.finished ? 1 : 0) : '') + '|' + C.season : 'setup|' + (RD.setup && RD.setup.step) + '|' + (RD.setup && RD.setup.mode);
-    if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); }
+    if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); window.uiEnter && window.uiEnter(); }
     const liveKey = liveKeyFor(C);
     if (RD.view === 'live' && liveKey && liveKey === lastLiveKey && app.querySelector('.rd-page.live') && updateLiveDom()) return;
     lastLiveKey = liveKey;
@@ -85,14 +85,14 @@
         '<span class="rd-crest">' + crest(C.org, 38) + '</span>' +
         '<div class="rd-org"><span>RLCS ' + (2026 + C.season) + (C.season > 1 ? ' · Season ' + C.season : '') + '</span><strong>' + esc(C.org) + '</strong></div>' +
         '<div class="rd-date">' + fmtDate(C.day) + '</div>' +
-        '<button class="rd-play" data-action="career" data-act="play">▶ PLAY</button>' +
+        '<button class="rd-play" data-action="career" data-act="play">▶ Play</button>' +
         '<button class="rd-skip" data-action="career" data-act="skip" title="Skip to the next event">»</button>' +
       '</header>' +
       '<nav class="rd-nav" aria-label="Career">' +
         nav.map(([id, label]) => '<button class="' + (on(id) ? 'on' : '') + '" data-action="career" data-act="go" data-view="' + id + '">' + label + '</button>').join('') +
       '</nav>' +
       '<main class="rd-main">' + content + '</main>' +
-      '<footer class="rd-foot"><span>Road to Worlds · career mode</span><button data-action="leave-career">PLAYER CAREER ›</button></footer>' +
+      '<footer class="rd-foot"><span>Road to Worlds · career mode</span><button data-action="leave-career">Player career ›</button></footer>' +
     '</div>';
   }
 
@@ -125,35 +125,35 @@
 
   function slotsHtml() {
     const slots = RD.slotInfo();
-    return '<section class="rd-slots"><h2 class="rd-h2">SAVE SLOTS</h2><div class="rd-slotgrid">' +
+    return '<section class="rd-slots"><h2 class="rd-h2">Save slots</h2><div class="rd-slotgrid">' +
       slots.map(s => s.empty
-        ? '<div class="rd-slot empty"><span>SLOT ' + s.n + '</span><b>Empty</b><small>Start a career to fill it</small></div>'
+        ? '<div class="rd-slot empty"><span>Slot ' + s.n + '</span><b>Empty</b><small>Start a career to fill it</small></div>'
         : '<div class="rd-slotwrap"><button class="rd-slot" data-action="career" data-act="slot-open" data-slot="' + s.n + '">' +
-            '<span>SLOT ' + s.n + '</span><b>' + esc(s.org) + '</b>' +
+            '<span>Slot ' + s.n + '</span><b>' + esc(s.org) + '</b>' +
             '<small>' + esc(s.manager) + ' · ' + (s.mode === 'found' ? 'Founded' : 'Takeover') + ' · S' + s.season + ', day ' + (s.day + 1) + '</small>' +
-            '<em>CONTINUE</em>' +
+            '<em>Continue</em>' +
           '</button><button class="rd-slotdel" data-action="career" data-act="slot-delete" data-slot="' + s.n + '" title="Delete this save">×</button></div>').join('') +
-      '</div></section>';
+      '</div><p class="rd-fine"><button class="rd-link" data-action="career" data-act="import">Import a backup file</button></p></section>';
   }
 
   function startHtml() {
     return '<div class="rd rd-setup">' +
       '<div class="rd-setup-inner">' +
-        '<div class="rd-kicker">ROAD TO WORLDS</div>' +
-        '<h1 class="rd-display">START A MANAGER CAREER</h1>' +
+        '<div class="rd-kicker">Road to Worlds</div>' +
+        '<h1 class="rd-display">Start a manager career</h1>' +
         '<p class="rd-lede">Build a club from nothing, or take the job at an organization that already exists.</p>' +
         '<div class="rd-startcards">' +
           '<button class="rd-startcard found" data-action="career" data-act="setup-mode" data-mode="found">' +
             '<span class="rd-startart">' + [0,1,2].map(i => crest('Founders ' + i, 46)).join('') + '</span>' +
-            '<h2>FOUND A CLUB</h2><p>Name it, draw its crest and sign three unknowns. The road runs from the amateur scene to Worlds.</p><em>FOUND A CLUB</em>' +
+            '<h2>Found a club</h2><p>Name it, draw its crest and sign three unknowns. The road runs from the amateur scene to Worlds.</p><em>Found a club</em>' +
           '</button>' +
           '<button class="rd-startcard takeover" data-action="career" data-act="setup-mode" data-mode="takeover">' +
-            '<span class="rd-startart">' + ['Team Vitality','Karmine Corp','NRG','Spacestation Gaming','Gentle Mates'].map(n => crest(n, 40)).join('') + '</span>' +
-            '<h2>TAKE OVER AN ORGANIZATION</h2><p>A real roster under contract, a coach, a budget and a board with a plan for every season.</p><em>CHOOSE AN ORGANIZATION</em>' +
+            '<span class="rd-startart">' + ['Team Vitality','Karmine Corp','Nrg','Spacestation Gaming','Gentle Mates'].map(n => crest(n, 40)).join('') + '</span>' +
+            '<h2>Take over an organization</h2><p>A real roster under contract, a coach, a budget and a board with a plan for every season.</p><em>Choose an organization</em>' +
           '</button>' +
         '</div>' +
         slotsHtml() +
-        '<p class="rd-fine">Fan-made, non-commercial project. Saves stay in this browser. <button class="rd-link" data-action="leave-career">PLAYER CAREER ›</button></p>' +
+        '<p class="rd-fine">Fan-made, non-commercial project. Saves stay in this browser. <button class="rd-link" data-action="leave-career">Player career ›</button></p>' +
       '</div>' +
     '</div>';
   }
@@ -177,8 +177,8 @@
       const budget = Math.round(((wage * 19 + 550000) * (DIFF[setup.diff] || DIFF.normal).budget) / 100000) * 100000;
       detail = '<div class="rd-detail">' +
         '<div class="rd-detailhead">' + crest(selected.name, 64) + '<div><h2>' + esc(selected.name) + '</h2><p>' + regionName(selected.region) + ' · #' + selectedRank + ' of ' + teams.length + '</p></div></div>' +
-        '<div class="rd-tagrow"><span class="rd-tag hot">' + (base >= 90 ? 'ELITE' : base >= 84 ? 'CONTENDER' : base >= 79 ? 'MID-TABLE' : 'UNDERDOG') + '</span><span class="rd-tag">Squad ' + base + ' OVR</span><span class="rd-tag">' + (base >= 90 ? 'HIGH' : base >= 84 ? 'MEDIUM' : 'PATIENT') + ' DEMAND</span></div>' +
-        '<h3 class="rd-h3">THE ROSTER</h3>' +
+        '<div class="rd-tagrow"><span class="rd-tag hot">' + (base >= 90 ? 'Elite' : base >= 84 ? 'Contender' : base >= 79 ? 'Mid-table' : 'Underdog') + '</span><span class="rd-tag">Squad ' + base + ' OVR</span><span class="rd-tag">' + (base >= 90 ? 'High' : base >= 84 ? 'Medium' : 'Patient') + ' Demand</span></div>' +
+        '<h3 class="rd-h3">The roster</h3>' +
         '<div class="rd-mini">' + squad.slice(0, 4).map(p => '<div class="rd-mini-row"><span class="rd-mini-ovr">' + p.ovr + '</span><span class="rd-mini-name">' + esc(p.name) + '<small>' + p.age + 'y · ' + esc(p.archetype) + ' · POT ' + p.pot + '</small></span><small class="rd-mini-tag">' + statusOf(p).label + '</small></div>').join('') + '</div>' +
         '<div class="rd-kv"><span>Inherited cash</span><b>' + money(Math.round(budget * 0.45 / 100000) * 100000) + '</b></div>' +
         '<div class="rd-kv"><span>Season budget</span><b>' + money(budget) + '</b></div>' +
@@ -189,12 +189,12 @@
         '<div class="rd-kv"><span>Performance centre</span><b>Not built</b></div>' +
         '<div class="rd-kv"><span>Sponsor in force</span><b>' + esc(H.pick(selected.name + 'sponsor', RD.SPONSORS)) + ' · ' + money(Math.round(wage * 0.058 / 1000) * 1000) + ' a week</b></div>' +
         '<div class="rd-kv"><span>The board asks</span><b>' + (base >= 90 ? 'Majors and Worlds' : base >= 84 ? 'A Major' : 'A regional run') + '</b></div>' +
-        '<button class="rd-btn primary block" data-action="career" data-act="setup-next">NEXT</button>' +
+        '<button class="rd-btn primary block" data-action="career" data-act="setup-next">Next</button>' +
       '</div>';
     }
     return '<div class="rd rd-setup"><div class="rd-setup-inner wide">' +
-      '<button class="rd-back" data-action="career" data-act="setup-mode" data-mode="takeover">‹ ALL ORGANIZATIONS</button>' +
-      '<h1 class="rd-display small">TAKE OVER AN ORGANIZATION</h1>' +
+      '<button class="rd-back" data-action="career" data-act="setup-mode" data-mode="takeover">‹ All organizations</button>' +
+      '<h1 class="rd-display small">Take over an organization</h1>' +
       '<p class="rd-lede">The organizations as they stand in RLCS 2027. Pick one to read its file.</p>' +
       '<div class="rd-regions">' + RD.REGIONS.map(r => '<button class="' + (r.id === region ? 'on' : '') + '" data-action="career" data-act="setup-region" data-id="' + r.id + '">' + r.id + '</button>').join('') + '</div>' +
       '<div class="rd-takeover"><div class="rd-teamlist">' + list + '</div>' + detail + '</div>' +
@@ -205,18 +205,18 @@
     const setup = RD.setup;
     const f = setup.found || {};
     return '<div class="rd rd-setup"><div class="rd-setup-inner">' +
-      '<button class="rd-back" data-action="career" data-act="setup-back">‹ BACK</button>' +
-      '<h1 class="rd-display small">FOUND A CLUB</h1>' +
+      '<button class="rd-back" data-action="career" data-act="setup-back">‹ Back</button>' +
+      '<h1 class="rd-display small">Found a club</h1>' +
       '<p class="rd-lede">Name it, draw its crest and sign three unknowns. The road runs from the amateur scene to Worlds.</p>' +
       '<div class="rd-form">' +
-        '<label>CLUB NAME<input id="rdClub" maxlength="24" placeholder="Orbit Rising" value="' + esc(f.name || '') + '" /></label>' +
-        '<label>SHORT TAG<input id="rdTag" maxlength="3" placeholder="ORB" value="' + esc(f.tag || '') + '" /></label>' +
-        '<label>REGION<select id="rdRegion">' + RD.REGIONS.map(r => '<option value="' + r.id + '"' + (setup.region === r.id ? ' selected' : '') + '>' + r.name + '</option>').join('') + '</select></label>' +
-        '<label>COLOUR<select id="rdColor"><option value="hsl(18 85% 55%)">Orange</option><option value="hsl(210 85% 58%)">Blue</option><option value="hsl(150 65% 48%)">Green</option><option value="hsl(280 65% 60%)">Purple</option><option value="hsl(0 0% 90%)">White</option></select></label>' +
+        '<label>Club name<input id="rdClub" maxlength="24" placeholder="Orbit Rising" value="' + esc(f.name || '') + '" /></label>' +
+        '<label>Short tag<input id="rdTag" maxlength="3" placeholder="Orb" value="' + esc(f.tag || '') + '" /></label>' +
+        '<label>Region<select id="rdRegion">' + RD.REGIONS.map(r => '<option value="' + r.id + '"' + (setup.region === r.id ? ' selected' : '') + '>' + r.name + '</option>').join('') + '</select></label>' +
+        '<label>Colour<select id="rdColor"><option value="hsl(18 85% 55%)">Orange</option><option value="hsl(210 85% 58%)">Blue</option><option value="hsl(150 65% 48%)">Green</option><option value="hsl(280 65% 60%)">Purple</option><option value="hsl(0 0% 90%)">White</option></select></label>' +
       '</div>' +
-      '<div class="rd-detail" style="margin-top:18px"><h3 class="rd-h3">THE FOUNDING ROSTER</h3><p class="rd-note">Three unknowns around 64 OVR with room to grow, no reserve, no coach, a small budget and owners who give you time.</p>' +
+      '<div class="rd-detail" style="margin-top:18px"><h3 class="rd-h3">The founding roster</h3><p class="rd-note">Three unknowns around 64 OVR with room to grow, no reserve, no coach, a small budget and owners who give you time.</p>' +
         '<div class="rd-kv"><span>Starting cash</span><b>Board-funded</b></div><div class="rd-kv"><span>Board</span><b>A regional top 8</b></div></div>' +
-      '<button class="rd-btn primary" style="margin-top:18px" data-action="career" data-act="setup-next">CONTINUE</button>' +
+      '<button class="rd-btn primary" style="margin-top:18px" data-action="career" data-act="setup-next">Continue</button>' +
     '</div></div>';
   }
 
@@ -225,21 +225,21 @@
     const team = setup.mode === 'found' ? null : H.teamOf(setup.team);
     const title = setup.mode === 'found' ? (setup.found && setup.found.name ? setup.found.name : 'Your club') : (team ? team.name : 'Club');
     return '<div class="rd rd-setup"><div class="rd-setup-inner">' +
-      '<button class="rd-back" data-action="career" data-act="setup-back">‹ BACK</button>' +
-      '<div class="rd-kicker">SET UP YOUR CAREER</div>' +
+      '<button class="rd-back" data-action="career" data-act="setup-back">‹ Back</button>' +
+      '<div class="rd-kicker">Set up your career</div>' +
       '<h1 class="rd-display small">' + esc(title) + '</h1>' +
       '<p class="rd-lede">' + (team ? regionName(team.region) + ' · ' + (H.ovrOf(team.req) >= 90 ? 'Elite' : H.ovrOf(team.req) >= 84 ? 'Contender' : 'Mid-table') : 'A new club') + '</p>' +
       '<div class="rd-form">' +
-        '<label>YOUR NAME<input id="rdManager" maxlength="22" placeholder="' + esc(pickName()) + '" value="' + esc(setup.manager || '') + '" /></label>' +
-        '<label>MANAGER NATIONALITY<select id="rdNat">' + RD.NATIONS.map(n => '<option value="' + n.code + '"' + (setup.nat === n.code ? ' selected' : '') + '>' + n.name + '</option>').join('') + '</select></label>' +
+        '<label>Your name<input id="rdManager" maxlength="22" placeholder="' + esc(pickName()) + '" value="' + esc(setup.manager || '') + '" /></label>' +
+        '<label>Manager nationality<select id="rdNat">' + RD.NATIONS.map(n => '<option value="' + n.code + '"' + (setup.nat === n.code ? ' selected' : '') + '>' + n.name + '</option>').join('') + '</select></label>' +
       '</div>' +
-      '<h2 class="rd-h2" style="margin-top:22px">DIFFICULTY</h2>' +
+      '<h2 class="rd-h2" style="margin-top:22px">Difficulty</h2>' +
       '<div class="rd-diffs">' + Object.values(DIFF).map(d => '<label class="rd-diff ' + (setup.diff === d.id ? 'on' : '') + '">' +
         '<input type="radio" name="rdDiff" value="' + d.id + '"' + (setup.diff === d.id ? ' checked' : '') + ' />' +
-        '<b>' + d.name + (d.id === 'normal' ? ' <em>RECOMMENDED</em>' : '') + '</b><span>' + d.desc + '</span>' +
+        '<b>' + d.name + (d.id === 'normal' ? ' <em>Recommended</em>' : '') + '</b><span>' + d.desc + '</span>' +
         '<small>' + (d.id === 'easy' ? 'Matches lean your way. Up to three bank loans.' : d.id === 'normal' ? 'Fair matches. Up to two bank loans.' : 'Tougher rivals. One bank loan, no training hints.') + '</small>' +
       '</label>').join('') + '</div>' +
-      '<button class="rd-btn primary" style="margin-top:18px" data-action="career" data-act="setup-start">' + (setup.mode === 'found' ? 'FOUND THE CLUB' : 'TAKE OVER') + '</button>' +
+      '<button class="rd-btn primary" style="margin-top:18px" data-action="career" data-act="setup-start">' + (setup.mode === 'found' ? 'Found the club' : 'Take over') + '</button>' +
     '</div></div>';
   }
 
@@ -259,11 +259,11 @@
     const week = weekHtml();
     const tiles = [
       { view: 'squad', label: 'SQUAD', value: rating + '<small> OVR</small>', sub: 'Chemistry ' + Math.round(C.chemistry) + '% · ' + chemistryLabel(C.chemistry), accent: true },
-      { view: 'training', label: 'TRAINING', value: C.training.objective === 'evolve' ? 'Evolve' : C.training.objective === 'chemistry' ? 'Chemistry' : 'Recovery', sub: (28 - C.training.day + 1) + ' days left' },
-      { view: 'calendar', label: 'ROAD TO WORLDS', value: C.points + '<small> pts</small>', sub: C.points >= 150 ? 'Worlds in reach' : 'No Worlds place yet' },
-      { view: 'finances', label: 'FINANCES', value: money(C.cash), sub: netWeek() >= 0 ? '+' + money(netWeek()) + ' a week' : money(netWeek()) + ' a week' },
-      { view: 'board', label: 'BOARD', value: Math.round(C.board.confidence) + '<small> / 100</small>', sub: confidenceWord(C.board.confidence) },
-      { view: 'ops', label: 'OPERATIONS', value: money(staffCost() + upkeep()) + '<small> / wk</small>', sub: staffCost() === 0 && !upkeep() ? 'No staff hired yet' : C.facilities.performance ? 'Performance centre built' : 'Next: Performance centre' }
+      { view: 'training', label: 'Training', value: C.training.objective === 'evolve' ? 'Evolve' : C.training.objective === 'chemistry' ? 'Chemistry' : 'Recovery', sub: (28 - C.training.day + 1) + ' days left' },
+      { view: 'calendar', label: 'Road to Worlds', value: C.points + '<small> pts</small>', sub: C.points >= 150 ? 'Worlds in reach' : 'No Worlds place yet' },
+      { view: 'finances', label: 'Finances', value: money(C.cash), sub: netWeek() >= 0 ? '+' + money(netWeek()) + ' a week' : money(netWeek()) + ' a week' },
+      { view: 'board', label: 'Board', value: Math.round(C.board.confidence) + '<small> / 100</small>', sub: confidenceWord(C.board.confidence) },
+      { view: 'ops', label: 'Operations', value: money(staffCost() + upkeep()) + '<small> / wk</small>', sub: staffCost() === 0 && !upkeep() ? 'No staff hired yet' : C.facilities.performance ? 'Performance centre built' : 'Next: Performance centre' }
     ];
     const goal = boardProgress();
     const moneyGoal = C.board.goals[1];
@@ -272,28 +272,28 @@
       tickerHtml() +
       '<div class="rd-week">' + week + '</div>' +
       '<div class="rd-playrow">' +
-        (next ? '<button class="rd-btn ghost big" data-action="career" data-act="skip">SKIP TO ' + esc(next.name.toUpperCase()) + '</button>' : '') +
-        '<button class="rd-btn ghost" data-action="career" data-act="day">+1 DAY</button>' +
+        (next ? '<button class="rd-btn ghost big" data-action="career" data-act="skip">Skip to ' + esc(next.name) + '</button>' : '') +
+        '<button class="rd-btn ghost" data-action="career" data-act="day">+1 day</button>' +
       '</div>' +
       (next ? '<p class="rd-next">Next stop: <b>' + esc(next.name) + '</b> · ' + fmtDate(next.day) + ' · in ' + (next.day - C.day) + ' day' + (next.day - C.day === 1 ? '' : 's') + '</p>' : '<p class="rd-next">The season is over.</p>') +
       '<div class="rd-grid">' + tiles.map(tile).join('') + '</div>' +
       '<div class="rd-cols">' +
-        '<section class="rd-card"><h2 class="rd-card-h">SEASON GOAL <span>' + esc('RLCS ' + (2026 + C.season)) + '</span></h2>' +
-          '<div class="rd-goal"><div><span class="rd-tag hot">TARGET</span><b>' + esc(goal.label) + '</b><small>' + esc(goal.text) + '</small></div><div class="rd-goalbar"><i style="width:' + goal.pct + '%"></i></div></div>' +
-          '<div class="rd-goal"><div><span class="rd-tag">STRETCH</span><b>Win Worlds</b><small>' + (C.best.worlds < 99 ? ord(C.best.worlds) + ' at Worlds' : 'Worlds still open') + '</small></div></div>' +
-          '<div class="rd-goal mini"><span>Money</span><b>' + esc(moneyGoal.label.replace('Keep net transfer spending within ', 'Net spend limit ')) + '</b><em>' + ((C.transfer.in - C.transfer.out) <= moneyGoal.limit ? 'ON TRACK' : 'OVER') + '</em></div>' +
-          '<div class="rd-goal mini"><span>Squad</span><b>' + esc(squadGoal.label) + '</b><em>' + (squadGoal.keep.every(n => C.players.some(p => p.name === n)) ? 'ON TRACK' : 'AT RISK') + '</em></div>' +
+        '<section class="rd-card"><h2 class="rd-card-h">Season goal <span>' + esc('RLCS ' + (2026 + C.season)) + '</span></h2>' +
+          '<div class="rd-goal"><div><span class="rd-tag hot">Target</span><b>' + esc(goal.label) + '</b><small>' + esc(goal.text) + '</small></div><div class="rd-goalbar"><i style="width:' + goal.pct + '%"></i></div></div>' +
+          '<div class="rd-goal"><div><span class="rd-tag">Stretch</span><b>Win Worlds</b><small>' + (C.best.worlds < 99 ? ord(C.best.worlds) + ' at Worlds' : 'Worlds still open') + '</small></div></div>' +
+          '<div class="rd-goal mini"><span>Money</span><b>' + esc(moneyGoal.label.replace('Keep net transfer spending within ', 'Net spend limit ')) + '</b><em>' + ((C.transfer.in - C.transfer.out) <= moneyGoal.limit ? 'On track' : 'Over') + '</em></div>' +
+          '<div class="rd-goal mini"><span>Squad</span><b>' + esc(squadGoal.label) + '</b><em>' + (squadGoal.keep.every(n => C.players.some(p => p.name === n)) ? 'On track' : 'At risk') + '</em></div>' +
         '</section>' +
-        '<section class="rd-card"><h2 class="rd-card-h">INBOX <span class="' + (unread ? 'hot' : '') + '">' + unread + ' UNREAD · <button class="rd-link" data-action="career" data-act="full-feed">VIEW ALL</button></span></h2>' +
+        '<section class="rd-card"><h2 class="rd-card-h">Inbox <span class="' + (unread ? 'hot' : '') + '">' + unread + ' unread · <button class="rd-link" data-action="career" data-act="full-feed">View all</button></span></h2>' +
           (C.inbox || []).slice(0, 4).map((m, i) => '<button class="rd-inboxrow ' + (m.read ? '' : 'unread') + '" data-action="career" data-act="inbox" data-i="' + i + '"><b>' + esc(m.title) + '</b><small>' + esc(m.from) + ' · ' + fmtDate(m.day) + '</small></button>').join('') +
         '</section>' +
-        '<section class="rd-card"><h2 class="rd-card-h">SEASON STATS <span>' + (C.seasonStats.series ? C.seasonStats.wins + '–' + (C.seasonStats.series - C.seasonStats.wins) : 'NO SERIES') + '</span></h2>' +
+        '<section class="rd-card"><h2 class="rd-card-h">Season stats <span>' + (C.seasonStats.series ? C.seasonStats.wins + '–' + (C.seasonStats.series - C.seasonStats.wins) : 'No series') + '</span></h2>' +
           (C.seasonStats.series
             ? '<div class="rd-statgrid"><div><b>' + C.seasonStats.series + '</b><span>series</span></div><div><b>' + C.seasonStats.games + '</b><span>games</span></div><div><b>' + C.seasonStats.goals + '</b><span>goals</span></div><div><b>' + C.seasonStats.assists + '</b><span>assists</span></div><div><b>' + C.seasonStats.saves + '</b><span>saves</span></div><div><b>' + C.seasonStats.mvps + '</b><span>MVPs</span></div></div>'
             : '<p class="rd-empty">No series played yet. The box scores of your first event fill this in.</p>') +
         '</section>' +
       '</div>' +
-      '<section class="rd-card newsroom"><h2 class="rd-card-h">NEWSROOM <span>' + (C.news || []).length + '</span></h2>' +
+      '<section class="rd-card newsroom"><h2 class="rd-card-h">Newsroom <span>' + (C.news || []).length + '</span></h2>' +
         (C.news || []).slice(0, 4).map((n, i) => '<article class="rd-news ' + (i === 0 ? 'top' : '') + '"><span class="rd-tag">' + esc(n.tag) + '</span><b>' + esc(n.title) + '</b><small>' + fmtDate(n.day) + ' · ' + esc(n.body) + '</small></article>').join('') +
       '</section>' +
     '</div>';
@@ -332,7 +332,7 @@
       if (ev) cls.push('event');
       const diff = day - C.day;
       out += '<button class="' + cls.join(' ') + '"' + (diff > 0 && day < RD.SEASON_DAYS ? ' data-action="career" data-act="jump" data-n="' + diff + '"' : '') + '>' +
-        '<span>' + d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }).toUpperCase() + '</span>' +
+        '<span>' + d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Utc' }) + '</span>' +
         '<b>' + d.getUTCDate() + '</b>' +
         '<small>' + esc(label) + '</small>' +
       '</button>';
@@ -352,17 +352,17 @@
     const cards = list => list.map(p => playerCard(p)).join('');
     return '<div class="rd-page">' +
       '<div class="rd-pagehead"><div><h1 class="rd-h1">SQUAD</h1><p class="rd-sub">' + C.players.length + ' / ' + RD.MAX_SQUAD + ' · ' + money(wageBill()) + ' / week</p></div><div class="rd-rating"><b>' + teamRating() + '</b><span>Team rating</span></div></div>' +
-      '<section class="rd-card"><div class="rd-card-h">STARTERS <span>' + starters.length + ' of 3</span></div><div class="rd-players">' + cards(starters) + '</div></section>' +
-      '<section class="rd-card"><div class="rd-card-h">BENCH <span><button class="rd-link" data-action="career" data-act="go" data-view="market">MARKET</button></span></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Starters <span>' + starters.length + ' of 3</span></div><div class="rd-players">' + cards(starters) + '</div></section>' +
+      '<section class="rd-card"><div class="rd-card-h">Bench <span><button class="rd-link" data-action="career" data-act="go" data-view="market">Market</button></span></div>' +
         (bench.length ? '<div class="rd-players">' + cards(bench) + '</div>' : '<p class="rd-empty">No substitute. If a starter is missing, the team misses the event. A reserve only signs in a transfer window.</p>') +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">COACH <span><button class="rd-link" data-action="career" data-act="go" data-view="market">COACHES</button></span></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Coach <span><button class="rd-link" data-action="career" data-act="go" data-view="market">Coaches</button></span></div>' +
         (C.coach
-          ? '<div class="rd-coach"><div class="rd-coachovr">' + C.coach.ovr + '<small>OVR</small></div><div><b>' + esc(C.coach.name) + '</b><small>' + money(C.coach.wage) + ' / week · +' + Math.round(C.coach.bonus * 100) + '% training growth · +' + (C.coach.rating * 0.35).toFixed(1) + ' team rating</small></div><button class="rd-btn ghost" data-action="career" data-act="renew" data-id="' + esc(C.coach.id) + '">RENEW</button></div>'
+          ? '<div class="rd-coach"><div class="rd-coachovr">' + C.coach.ovr + '<small>OVR</small></div><div><b>' + esc(C.coach.name) + '</b><small>' + money(C.coach.wage) + ' / week · +' + Math.round(C.coach.bonus * 100) + '% training growth · +' + (C.coach.rating * 0.35).toFixed(1) + ' team rating</small></div><button class="rd-btn ghost" data-action="career" data-act="renew" data-id="' + esc(C.coach.id) + '">Renew</button></div>'
           : '<p class="rd-empty">No head coach. A coach plans each training cycle, lifts growth and adds team rating.</p>') +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">CONTRACTS <span>Earliest expiry: season ' + Math.min.apply(null, C.players.map(p => p.until).concat(C.coach ? [C.coach.until] : [])) + '</span></div><div class="rd-table">' +
-        C.players.concat(C.coach ? [C.coach] : []).map(p => '<div class="rd-crow"><div class="rd-cname"><b>' + esc(p.name) + '</b><small>' + (p === C.coach ? 'Head coach' : (p.starter ? 'Starter' : 'Bench') + ' · ' + (p.age || '—') + 'y') + '</small></div><div class="rd-ccon"><span>Ends season ' + p.until + '</span><b>' + money(p.wage) + ' / week</b></div><div class="rd-cacts"><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">RENEW</button>' + (p !== C.coach ? '<button data-action="career" data-act="sell" data-id="' + esc(p.id) + '">SELL</button><button class="danger" data-action="career" data-act="release" data-id="' + esc(p.id) + '">RELEASE</button>' : '') + '</div></div>').join('') +
+      '<section class="rd-card"><div class="rd-card-h">Contracts <span>Earliest expiry: season ' + Math.min.apply(null, C.players.map(p => p.until).concat(C.coach ? [C.coach.until] : [])) + '</span></div><div class="rd-table">' +
+        C.players.concat(C.coach ? [C.coach] : []).map(p => '<div class="rd-crow"><div class="rd-cname"><b>' + esc(p.name) + '</b><small>' + (p === C.coach ? 'Head coach' : (p.starter ? 'Starter' : 'Bench') + ' · ' + (p.age || '—') + 'y') + '</small></div><div class="rd-ccon"><span>Ends season ' + p.until + '</span><b>' + money(p.wage) + ' / week</b></div><div class="rd-cacts"><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew</button>' + (p !== C.coach ? '<button data-action="career" data-act="sell" data-id="' + esc(p.id) + '">Sell</button><button class="danger" data-action="career" data-act="release" data-id="' + esc(p.id) + '">Release</button>' : '') + '</div></div>').join('') +
       '</div></section>' +
       seasonStatsHtml() +
     '</div>';
@@ -379,15 +379,15 @@
         '<div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div>' +
         '<div class="rd-pfoot"><span>' + money(p.wage) + ' / wk · to S' + p.until + '</span><span>' + p.stats.goals + ' G · ' + p.stats.assists + ' A · ' + p.stats.mvp + ' MVP</span></div>' +
       '</div>' +
-      '<div class="rd-pacts"><button data-action="career" data-act="squad-start" data-id="' + esc(p.id) + '">' + (p.starter ? 'BENCH' : 'START') + '</button><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">RENEW</button></div>' +
+      '<div class="rd-pacts"><button data-action="career" data-act="squad-start" data-id="' + esc(p.id) + '">' + (p.starter ? 'Bench' : 'Start') + '</button><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew</button></div>' +
     '</div>';
   }
 
   function seasonStatsHtml() {
     const C = RD.C;
     const rows = C.players.slice().sort((a, b) => b.stats.goals - a.stats.goals).slice(0, 5);
-    return '<section class="rd-card"><div class="rd-card-h">SEASON STATS</div>' +
-      (C.seasonStats.series ? '<div class="rd-table"><div class="rd-statrow head"><span>PLAYER</span><span>SERIES</span><span>G</span><span>A</span><span>SV</span><span>RATING</span></div>' +
+    return '<section class="rd-card"><div class="rd-card-h">Season stats</div>' +
+      (C.seasonStats.series ? '<div class="rd-table"><div class="rd-statrow head"><span>Player</span><span>Series</span><span>G</span><span>A</span><span>SV</span><span>Rating</span></div>' +
         rows.map(p => '<div class="rd-statrow"><span>' + esc(p.name) + '</span><span>' + p.stats.series + '</span><span>' + p.stats.goals + '</span><span>' + p.stats.assists + '</span><span>' + p.stats.saves + '</span><span>' + (p.stats.rating ? p.stats.rating.toFixed(1) : '—') + '</span></div>').join('') + '</div>'
         : '<p class="rd-empty">No series played yet this season.</p>') +
     '</section>';
@@ -395,7 +395,7 @@
 
   function attributesHtml() {
     const C = RD.C;
-    return '<section class="rd-card"><div class="rd-card-h">ATTRIBUTES <span>Six attributes behind every OVR</span></div><div class="rd-attrhead"><span>PLAYER</span>' +
+    return '<section class="rd-card"><div class="rd-card-h">Attributes <span>Six attributes behind every OVR</span></div><div class="rd-attrhead"><span>Player</span>' +
       RD.ATTRS.map(a => '<span>' + a.slice(0, 3).toUpperCase() + '</span>').join('') + '</div>' +
       C.players.map(p => '<div class="rd-attrrow"><span>' + esc(p.name) + '</span>' + RD.ATTRS.map(a => '<span>' + Math.round(p.attrs[a]) + '</span>').join('') + '</div>').join('') +
     '</div></section>';
@@ -424,17 +424,17 @@
       '<div class="rd-movr">' + p.ovr + '<small>OVR</small></div>' +
       '<div class="rd-mmain"><b>' + esc(p.name) + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
       '<div class="rd-mwage">' + money(p.wage) + '<small>/ week</small></div>' +
-      '<div class="rd-mfee">' + (p.isCoach ? '—' : p.origin === 'Free agent' ? 'FREE' : money(p.fee || H.valueOf(p.ovr))) + '</div>' +
-      '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'HIRE' : p.origin === 'Free agent' ? 'SIGN' : 'BID') + '</button>' +
+      '<div class="rd-mfee">' + (p.isCoach ? '—' : p.origin === 'Free agent' ? 'Free' : money(p.fee || H.valueOf(p.ovr))) + '</div>' +
+      '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'Hire' : p.origin === 'Free agent' ? 'Sign' : 'Bid') + '</button>' +
     '</div>').join('');
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">MARKET</h1><p class="rd-sub">' + (windowOpen ? 'WINDOW CLOSES IN ' + closes + ' DAY' + (closes === 1 ? '' : 'S') : 'WINDOW CLOSED') + ' · ' + money(C.cash) + ' cash</p></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Market</h1><p class="rd-sub">' + (windowOpen ? 'Window closes in ' + closes + ' Day' + (closes === 1 ? '' : 'S') : 'Window closed') + ' · ' + money(C.cash) + ' cash</p></div></div>' +
       '<div class="rd-tabs">' +
-        [['free', 'FREE'], ['signed', 'SIGNED'], ['coaches', 'COACHES']].map(([id, label]) => '<button class="' + (m.tab === id ? 'on' : '') + '" data-action="career" data-act="market-tab" data-tab="' + id + '">' + label + '</button>').join('') +
+        [['free', 'Free'], ['signed', 'Signed'], ['coaches', 'Coaches']].map(([id, label]) => '<button class="' + (m.tab === id ? 'on' : '') + '" data-action="career" data-act="market-tab" data-tab="' + id + '">' + label + '</button>').join('') +
       '</div>' +
-      '<div class="rd-filters"><span>REGION</span>' + ['ALL', C.region, 'EU', 'NA', 'SAM', 'MENA', 'OCE', 'APAC', 'SSA'].filter((v, i, a) => a.indexOf(v) === i).map(r => '<button class="' + (m.region === r ? 'on' : '') + '" data-action="career" data-act="market-region" data-id="' + r + '">' + r + '</button>').join('') +
-        '<span style="margin-left:auto">SORT</span>' + [['ovr', 'OVR'], ['age', 'Age'], ['wage', 'Wage']].map(([id, label]) => '<button class="' + (m.sort === id ? 'on' : '') + '" data-action="career" data-act="market-sort" data-id="' + id + '">' + label + '</button>').join('') + '</div>' +
-      '<section class="rd-card"><div class="rd-mhead"><span>PLAYER</span><span>WAGE</span><span>FEE</span><span></span></div>' + (list || '<p class="rd-empty">Nobody matches this filter.</p>') + '</section>' +
+      '<div class="rd-filters"><span>Region</span>' + ['ALL', C.region, 'EU', 'NA', 'SAM', 'MENA', 'OCE', 'APAC', 'SSA'].filter((v, i, a) => a.indexOf(v) === i).map(r => '<button class="' + (m.region === r ? 'on' : '') + '" data-action="career" data-act="market-region" data-id="' + r + '">' + r + '</button>').join('') +
+        '<span style="margin-left:auto">Sort</span>' + [['ovr', 'OVR'], ['age', 'Age'], ['wage', 'Wage']].map(([id, label]) => '<button class="' + (m.sort === id ? 'on' : '') + '" data-action="career" data-act="market-sort" data-id="' + id + '">' + label + '</button>').join('') + '</div>' +
+      '<section class="rd-card"><div class="rd-mhead"><span>Player</span><span>Wage</span><span>Fee</span><span></span></div>' + (list || '<p class="rd-empty">Nobody matches this filter.</p>') + '</section>' +
       '<p class="rd-note">A squad holds four players: three starters and up to one reserve. Fees are paid once; wages leave the account every Monday.</p>' +
     '</div>';
   }
@@ -448,20 +448,20 @@
     const intensities = [['light', 'Light', 'Less growth, no added risk'], ['normal', 'Normal', 'Standard growth, no added risk'], ['hard', 'Hard', 'More growth, more wear']];
     const scrims = [['light', 'Light', 'No added chemistry'], ['even', 'Even', 'Builds chemistry · +1 a week'], ['heavy', 'Heavy', '+2 chemistry a week, more wear']];
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">TRAINING</h1><p class="rd-sub">' + fmtDate(C.day) + '</p></div><div class="rd-cycle"><b>CYCLE ' + t.cycle + ' OF 8</b><span>' + (28 - t.day + 1) + ' days left</span></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Training</h1><p class="rd-sub">' + fmtDate(C.day) + '</p></div><div class="rd-cycle"><b>Cycle ' + t.cycle + ' OF 8</b><span>' + (28 - t.day + 1) + ' days left</span></div></div>' +
       '<section class="rd-card"><div class="rd-card-h">' + esc(objectives.find(o => o[0] === t.objective)[1]) + ' <span>Day ' + t.day + ' of 28 · ends ' + fmtDate(C.day + (28 - t.day + 1)) + '</span></div>' +
-        '<div class="rd-cyclegrid"><div><span>CYCLE GAIN / PLAYER</span><b>+' + ((t.cycleGain || 0) / Math.max(1, C.players.length)).toFixed(2) + '</b><small>day ' + t.day + ' of 28</small></div><div><span>COACH</span><b>' + (C.coach ? '+' + Math.round(C.coach.bonus * 100) + '%' : '—') + '</b><small>' + (C.coach ? esc(C.coach.name) + ' plans the cycle' : 'No coach: growth is slower') + '</small></div><div><span>FACILITY</span><b>Level ' + C.facilities.training + '</b><small>+' + ((C.facilities.training - 1) * 10) + '% training</small></div></div>' +
+        '<div class="rd-cyclegrid"><div><span>Cycle gain / player</span><b>+' + ((t.cycleGain || 0) / Math.max(1, C.players.length)).toFixed(2) + '</b><small>day ' + t.day + ' of 28</small></div><div><span>Coach</span><b>' + (C.coach ? '+' + Math.round(C.coach.bonus * 100) + '%' : '—') + '</b><small>' + (C.coach ? esc(C.coach.name) + ' plans the cycle' : 'No coach: growth is slower') + '</small></div><div><span>Facility</span><b>Level ' + C.facilities.training + '</b><small>+' + ((C.facilities.training - 1) * 10) + '% training</small></div></div>' +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">PLAN <span>Adjust any part of the cycle</span></div>' +
-        '<div class="rd-planrow"><span>OBJECTIVE</span><div class="rd-chips">' + objectives.map(o => '<button class="' + (t.objective === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="objective" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
-        '<div class="rd-planrow"><span>FOCUS</span><div class="rd-chips">' + RD.ATTRS.map(a => '<button class="' + (t.focus === a ? 'on' : '') + '" data-action="career" data-act="train" data-field="focus" data-id="' + a + '">' + a + '</button>').join('') + '</div></div>' +
-        '<div class="rd-planrow"><span>INTENSITY</span><div class="rd-chips">' + intensities.map(o => '<button class="' + (t.intensity === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="intensity" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
-        '<div class="rd-planrow"><span>SCRIMS</span><div class="rd-chips">' + scrims.map(o => '<button class="' + (t.scrims === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="scrims" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Plan <span>Adjust any part of the cycle</span></div>' +
+        '<div class="rd-planrow"><span>Objective</span><div class="rd-chips">' + objectives.map(o => '<button class="' + (t.objective === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="objective" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        '<div class="rd-planrow"><span>Focus</span><div class="rd-chips">' + RD.ATTRS.map(a => '<button class="' + (t.focus === a ? 'on' : '') + '" data-action="career" data-act="train" data-field="focus" data-id="' + a + '">' + a + '</button>').join('') + '</div></div>' +
+        '<div class="rd-planrow"><span>Intensity</span><div class="rd-chips">' + intensities.map(o => '<button class="' + (t.intensity === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="intensity" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        '<div class="rd-planrow"><span>Scrims</span><div class="rd-chips">' + scrims.map(o => '<button class="' + (t.scrims === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="scrims" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<p class="rd-note">' + esc(objectives.find(o => o[0] === t.objective)[2]) + ' · ' + esc(intensities.find(o => o[0] === t.intensity)[2]) + ' · ' + esc(scrims.find(o => o[0] === t.scrims)[2]) + '.</p>' +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">SQUAD GROWTH</div><div class="rd-growlist">' + C.players.map(p => { const st = statusOf(p); const d = daysToNext(p); return '<div class="rd-grow"><div><b>' + esc(p.name) + '</b><small>' + p.age + 'y · POT ' + p.pot + '</small></div><span class="rd-tag">' + st.label + '</span><div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div><small>' + (p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next in ' + d + 'd') + '</small></div>'; }).join('') + '</div></section>' +
+      '<section class="rd-card"><div class="rd-card-h">Squad growth</div><div class="rd-growlist">' + C.players.map(p => { const st = statusOf(p); const d = daysToNext(p); return '<div class="rd-grow"><div><b>' + esc(p.name) + '</b><small>' + p.age + 'y · POT ' + p.pot + '</small></div><span class="rd-tag">' + st.label + '</span><div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div><small>' + (p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next in ' + d + 'd') + '</small></div>'; }).join('') + '</div></section>' +
       attributesHtml() +
-      '<section class="rd-card"><div class="rd-card-h">MATCHDAY <span>Plan before every series</span></div><p class="rd-note">Open the next event from HQ or the calendar. Pick a play style and three starters; the coach tags the plan he would use.</p></section>' +
+      '<section class="rd-card"><div class="rd-card-h">Matchday <span>Plan before every series</span></div><p class="rd-note">Open the next event from HQ or the calendar. Pick a play style and three starters; the coach tags the plan he would use.</p></section>' +
     '</div>';
   }
 
@@ -470,17 +470,17 @@
   function moreHtml() {
     const unread = (RD.C.inbox || []).filter(m => !m.read).length;
     const cards = [
-      ['finances', 'FINANCES', money(RD.C.cash) + ' cash · ' + (netWeek() >= 0 ? '+' : '') + money(netWeek()) + ' a week'],
-      ['inbox', 'INBOX', unread ? unread + ' unread message' + (unread === 1 ? '' : 's') : 'No unread messages'],
-      ['board', 'BOARD', Math.round(RD.C.board.confidence) + '/100 · ' + confidenceWord(RD.C.board.confidence)],
-      ['calendar', 'CALENDAR', 'The RLCS ' + (2026 + RD.C.season) + ' season'],
-      ['ops', 'OPERATIONS', money(staffCost() + upkeep()) + ' / week · facilities and staff']
+      ['finances', 'Finances', money(RD.C.cash) + ' cash · ' + (netWeek() >= 0 ? '+' : '') + money(netWeek()) + ' a week'],
+      ['inbox', 'Inbox', unread ? unread + ' unread message' + (unread === 1 ? '' : 's') : 'No unread messages'],
+      ['board', 'Board', Math.round(RD.C.board.confidence) + '/100 · ' + confidenceWord(RD.C.board.confidence)],
+      ['calendar', 'Calendar', 'The RLCS ' + (2026 + RD.C.season) + ' season'],
+      ['ops', 'Operations', money(staffCost() + upkeep()) + ' / week · facilities and staff']
     ];
-    return '<div class="rd-page"><h1 class="rd-h1">MORE</h1><div class="rd-grid two">' +
+    return '<div class="rd-page"><h1 class="rd-h1">More</h1><div class="rd-grid two">' +
       cards.map(([v, t, s]) => '<button class="rd-tile" data-action="career" data-act="go" data-view="' + v + '"><span>' + t + '</span><b>' + s + '</b><i>›</i></button>').join('') +
-              '<button class="rd-tile" data-action="career" data-act="export"><span>SAVE</span><b>Export this career</b><i>›</i></button>' +
-      '<button class="rd-tile" data-action="career" data-act="exit"><span>MENU</span><b>Save and exit to career menu</b><i>›</i></button>' +
-      '<button class="rd-tile" data-action="leave-career"><span>PLAYER</span><b>Go to the player career</b><i>›</i></button>' +
+              '<button class="rd-tile" data-action="career" data-act="export"><span>Save</span><b>Download a backup file</b><i>›</i></button>' +
+      '<button class="rd-tile" data-action="career" data-act="exit"><span>Menu</span><b>Save and exit to career menu</b><i>›</i></button>' +
+      '<button class="rd-tile" data-action="leave-career"><span>Player</span><b>Go to the player career</b><i>›</i></button>' +
       '</div></div>';
   }
 
@@ -489,8 +489,8 @@
     const unread = (C.inbox || []).filter(m => !m.read).length;
     return '<div class="rd-page">' +
       '<button class="rd-back" data-action="career" data-act="go" data-view="hq">‹ HQ</button>' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">INBOX</h1><p class="rd-sub">EVERY MESSAGE THIS SEASON</p></div><div class="rd-rating"><b>' + unread + '</b><span>Unread</span></div></div>' +
-      '<section class="rd-card"><div class="rd-card-h">MESSAGES <span>' + (C.inbox || []).length + ' total</span></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Inbox</h1><p class="rd-sub">Every message this season</p></div><div class="rd-rating"><b>' + unread + '</b><span>Unread</span></div></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Messages <span>' + (C.inbox || []).length + ' total</span></div>' +
         ((C.inbox || []).length ? C.inbox.map((m, i) => '<button class="rd-inboxrow ' + (m.read ? '' : 'unread') + '" data-action="career" data-act="inbox" data-i="' + i + '"><b>' + esc(m.title) + '</b><small>' + esc(m.from) + ' · ' + fmtDate(m.day) + '</small></button>').join('') : '<p class="rd-empty">No messages yet.</p>') +
       '</section></div>';
   }
@@ -502,33 +502,33 @@
     const income = weeklyIncome();
     const net = income - wages - staff - up - loans;
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">FINANCES</h1><p class="rd-sub">THE SEASON’S MONEY</p></div></div>' +
-      '<div class="rd-moneytop"><div><span>THE BOARD’S BUDGET</span><b>' + money(C.budget) + '</b><small>Paid into the account · +' + money(Math.round(C.budget * 0.17)) + ' if the objective is met</small></div><div><span>CASH TODAY</span><b>' + money(C.cash) + '</b><small>Payday: Monday</small></div><div><span>NET / WEEK</span><b class="' + (net < 0 ? 'neg' : 'pos') + '">' + (net >= 0 ? '+' : '') + money(net) + '</b><small>' + (net < 0 ? 'The balance is falling' : 'The balance is rising') + '</small></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Finances</h1><p class="rd-sub">The season’s money</p></div></div>' +
+      '<div class="rd-moneytop"><div><span>The board’s budget</span><b>' + money(C.budget) + '</b><small>Paid into the account · +' + money(Math.round(C.budget * 0.17)) + ' if the objective is met</small></div><div><span>Cash today</span><b>' + money(C.cash) + '</b><small>Payday: Monday</small></div><div><span>Net / week</span><b class="' + (net < 0 ? 'neg' : 'pos') + '">' + (net >= 0 ? '+' : '') + money(net) + '</b><small>' + (net < 0 ? 'The balance is falling' : 'The balance is rising') + '</small></div></div>' +
       '<div class="rd-cols">' +
-        '<section class="rd-card"><div class="rd-card-h">INCOME <span>+ ' + money(income) + ' / week</span></div>' +
+        '<section class="rd-card"><div class="rd-card-h">Income <span>+ ' + money(income) + ' / week</span></div>' +
           '<div class="rd-kv"><span>' + esc(C.sponsor ? C.sponsor.name : 'No sponsor') + '</span><b>' + money(income) + '</b></div>' +
           '<div class="rd-kv"><span>Board funding this season</span><b>' + money(C.budget) + '</b></div>' +
           '<div class="rd-kv"><span>Prize money this season</span><b>' + money((C.events || []).reduce((s, e) => s + (e.award || 0), 0)) + '</b></div>' +
           '<div class="rd-kv"><span>Transfer spending</span><b>' + money(C.transfer.in) + '</b></div>' +
           '<div class="rd-kv"><span>Transfer sales</span><b>' + money(C.transfer.out) + '</b></div>' +
         '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">STILL TO PAY <span>− ' + money(wages + staff + up + loans) + ' / week</span></div>' +
+        '<section class="rd-card"><div class="rd-card-h">Still to pay <span>− ' + money(wages + staff + up + loans) + ' / week</span></div>' +
           '<div class="rd-kv"><span>Squad wages</span><b>' + money(squadWages) + '</b></div>' +
           '<div class="rd-kv"><span>Coach</span><b>' + money(coach) + '</b></div>' +
           '<div class="rd-kv"><span>Departments</span><b>' + money(staff) + '</b></div>' +
           '<div class="rd-kv"><span>Facility upkeep</span><b>' + money(up) + '</b></div>' +
           (loans ? '<div class="rd-kv"><span>Loan repayments</span><b>' + money(loans) + '</b></div>' : '') +
         '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">WAGE BILL <span>' + money(wages) + ' / week</span></div>' +
+        '<section class="rd-card"><div class="rd-card-h">Wage bill <span>' + money(wages) + ' / week</span></div>' +
           '<div class="rd-bar"><i style="width:' + Math.min(100, Math.round(wages / Math.max(1, C.ceiling) * 100)) + '%"></i></div>' +
           '<p class="rd-note">The board’s ceiling is ' + money(C.ceiling) + ' a week. ' + money(Math.max(0, C.ceiling - wages)) + ' of room.</p>' +
-          '<button class="rd-btn ghost" data-action="career" data-act="loan">REQUEST LOAN · ' + money(Math.round(C.budget * 0.2 / 100000) * 100000) + '</button>' +
+          '<button class="rd-btn ghost" data-action="career" data-act="loan">Request loan · ' + money(Math.round(C.budget * 0.2 / 100000) * 100000) + '</button>' +
         '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">SPONSOR <span>' + (C.sponsor ? 'IN FORCE' : 'NONE') + '</span></div>' +
+        '<section class="rd-card"><div class="rd-card-h">Sponsor <span>' + (C.sponsor ? 'In force' : 'None') + '</span></div>' +
           (C.sponsor ? '<div class="rd-sponsor"><b>' + esc(C.sponsor.name) + '</b><small>' + money(C.sponsor.weekly) + ' a week · until season ' + C.sponsor.until + '</small><small>Goal: ' + esc(C.sponsor.goal) + '</small><small>' + C.sponsor.paid + ' payments made</small>' + (C.staff.commercial ? '<small>Commercial department +' + money(1500) + ' a week</small>' : '') + '</div>' : '<p class="rd-empty">No sponsor.</p>') +
         '</section>' +
       '</div>' +
-      '<section class="rd-card"><div class="rd-card-h">MOVEMENTS</div><div class="rd-table">' +
+      '<section class="rd-card"><div class="rd-card-h">Movements</div><div class="rd-table">' +
         (C.news || []).filter(n => ['Transfer', 'Finance', 'Club'].includes(n.tag)).slice(0, 8).map(n => '<div class="rd-move"><span>' + fmtDate(n.day) + '</span><b>' + esc(n.title) + '</b><small>' + esc(n.body) + '</small></div>').join('') +
       '</div></section>' +
     '</div>';
@@ -540,20 +540,20 @@
     const prog = boardProgress();
     const goals = b.goals;
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">BOARD</h1><p class="rd-sub">' + b.demand + ' demand · ' + (C.mode === 'found' ? 'the owners give you time' : 'the board sets the mandate') + '</p></div><div class="rd-conf"><b>' + Math.round(b.confidence) + '<small>/ 100</small></b><span>' + confidenceWord(b.confidence) + '</span></div></div>' +
-      '<section class="rd-card"><div class="rd-card-h">CLASSIFICATION <span>' + Math.round(prog.pct) + '%</span></div>' +
-        '<p class="rd-goallabel">' + esc(goals[0].label.toUpperCase()) + '</p><div class="rd-bar big"><i style="width:' + prog.pct + '%"></i></div><p class="rd-note">' + esc(prog.text) + '. Bonus ' + money(Math.round(C.budget * 0.17)) + ' and +5% next budget if met. Confidence +14 if met, −28 if missed.</p>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Board</h1><p class="rd-sub">' + b.demand + ' demand · ' + (C.mode === 'found' ? 'the owners give you time' : 'the board sets the mandate') + '</p></div><div class="rd-conf"><b>' + Math.round(b.confidence) + '<small>/ 100</small></b><span>' + confidenceWord(b.confidence) + '</span></div></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Classification <span>' + Math.round(prog.pct) + '%</span></div>' +
+        '<p class="rd-goallabel">' + esc(goals[0].label) + '</p><div class="rd-bar big"><i style="width:' + prog.pct + '%"></i></div><p class="rd-note">' + esc(prog.text) + '. Bonus ' + money(Math.round(C.budget * 0.17)) + ' and +5% next budget if met. Confidence +14 if met, −28 if missed.</p>' +
       '</section>' +
       '<div class="rd-cols">' +
-        '<section class="rd-card"><div class="rd-card-h">WHAT NEEDS FIXING</div>' + boardIssues() + '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">THE BOARD’S MANDATE</div>' +
-          goals.slice(1).map(g => '<div class="rd-mandate"><span>' + g.kind + '</span><b>' + esc(g.label) + '</b><small>' + (g.kind === 'MONEY' ? money(C.transfer.in - C.transfer.out) + ' spent net so far' : g.keep.filter(n => C.players.some(p => p.name === n)).length + ' of ' + g.keep.length + ' still at the club') + '</small><em class="' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'ok' : 'bad') + '">' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'ON TRACK' : 'AT RISK') + '</em></div>').join('') +
+        '<section class="rd-card"><div class="rd-card-h">What needs fixing</div>' + boardIssues() + '</section>' +
+        '<section class="rd-card"><div class="rd-card-h">The board’s mandate</div>' +
+          goals.slice(1).map(g => '<div class="rd-mandate"><span>' + g.kind + '</span><b>' + esc(g.label) + '</b><small>' + (g.kind === 'MONEY' ? money(C.transfer.in - C.transfer.out) + ' spent net so far' : g.keep.filter(n => C.players.some(p => p.name === n)).length + ' of ' + g.keep.length + ' still at the club') + '</small><em class="' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'ok' : 'bad') + '">' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'On track' : 'At risk') + '</em></div>').join('') +
         '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">CONFIDENCE</div><div class="rd-bar big"><i style="width:' + b.confidence + '%"></i></div><p class="rd-note">Below 40 the board warns you. Below 25, after a warning, it sets an ultimatum.</p>' +
-          '<div class="rd-stand"><span>STANDING</span><b>' + (C.mode === 'found' ? 'New club' : (H.regionRank ? H.regionRank(C.org) : '—') <= 2 ? 'Elite' : 'Mid-table') + '</b></div>' +
-          '<div class="rd-stand"><span>REPUTATION</span><b>' + C.reputation + '</b></div>' +
-          '<div class="rd-stand"><span>MANAGER</span><b>' + esc(C.manager) + '</b></div>' +
-          '<div class="rd-stand"><span>CONTRACT</span><b>Through season ' + C.season + '</b></div>' +
+        '<section class="rd-card"><div class="rd-card-h">Confidence</div><div class="rd-bar big"><i style="width:' + b.confidence + '%"></i></div><p class="rd-note">Below 40 the board warns you. Below 25, after a warning, it sets an ultimatum.</p>' +
+          '<div class="rd-stand"><span>Standing</span><b>' + (C.mode === 'found' ? 'New club' : (H.regionRank ? H.regionRank(C.org) : '—') <= 2 ? 'Elite' : 'Mid-table') + '</b></div>' +
+          '<div class="rd-stand"><span>Reputation</span><b>' + C.reputation + '</b></div>' +
+          '<div class="rd-stand"><span>Manager</span><b>' + esc(C.manager) + '</b></div>' +
+          '<div class="rd-stand"><span>Contract</span><b>Through season ' + C.season + '</b></div>' +
           '<p class="rd-note" style="margin-top:10px">' + (C.season <= 1 ? 'The board does not issue an ultimatum in the first season. Finish the season and it will review the mandate.' : 'A confidence below 25 after a warning opens an ultimatum. Below 25 after that, the board can end your tenure.') + '</p>' +
         '</section>' +
       '</div>' +
@@ -601,18 +601,18 @@
     }
     const upcoming = (C.events || []).filter(e => !e.played && e.day >= C.day);
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">CALENDAR</h1><p class="rd-sub">RLCS ' + (2026 + C.season) + ' · ' + fmtMonth(monthStart) + '</p></div><div class="rd-rating"><b>' + C.points + '</b><span>Season points</span></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Calendar</h1><p class="rd-sub">RLCS ' + (2026 + C.season) + ' · ' + fmtMonth(monthStart) + '</p></div><div class="rd-rating"><b>' + C.points + '</b><span>Season points</span></div></div>' +
       '<div class="rd-cols">' +
         '<section class="rd-card"><div class="rd-card-h"><span class="rd-calnav"><button data-action="career" data-act="cal-month" data-n="-1"' + (prev ? '' : ' disabled') + ' aria-label="Previous month">‹</button><b>' + fmtMonth(monthStart) + '</b><button data-action="career" data-act="cal-month" data-n="1"' + (next ? '' : ' disabled') + ' aria-label="Next month">›</button></span><span>' + (C.day <= 13 && offset === 0 ? 'Transfer window · until Jan 17' : '') + '</span></div>' +
-          '<div class="rd-cal">' + ['MON','TUE','WED','THU','FRI','SAT','SUN'].map(d => '<span class="rd-calhead">' + d + '</span>').join('') + cells + '</div>' +
+          '<div class="rd-cal">' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => '<span class="rd-calhead">' + d + '</span>').join('') + cells + '</div>' +
           '<p class="rd-note" style="margin-top:10px">Jumping ahead stops at the next matchday so a series is never skipped.</p>' +
           '<div class="rd-legend"><span class="dot event"></span>Matchday <span class="dot"></span>Training / rest</div>' +
         '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">AFTER THAT</div>' +
+        '<section class="rd-card"><div class="rd-card-h">After that</div>' +
           (upcoming.length ? upcoming.map(e => '<div class="rd-up"><div><b>' + esc(e.name) + '</b><small>' + fmtDate(e.day) + ' · ' + (e.type === 'regional' ? 'Regional' : e.type === 'major' ? 'Major' : e.type === 'worlds' ? 'Worlds' : 'Cup') + '</small></div><em>' + (qualifiedFor(e) ? 'in ' + (e.day - C.day) + ' days' : 'qualification at risk') + '</em></div>').join('') : '<p class="rd-empty">No events left this season.</p>') +
         '</section>' +
       '</div>' +
-      '<section class="rd-card"><div class="rd-card-h">SEASON PROGRESS</div><div class="rd-progress">' +
+      '<section class="rd-card"><div class="rd-card-h">Season progress</div><div class="rd-progress">' +
         [['Split 1', 0, 74], ['Split 2', 75, 149], ['Split 3', 150, 223], ['Worlds', 205, 205]].map(([n, a, z]) => '<div><span>' + n + '</span><div class="rd-bar"><i style="width:' + (C.day >= z ? 100 : C.day <= a ? 0 : Math.round((C.day - a) / (z - a) * 100)) + '%"></i></div></div>').join('') +
       '</div></section>' +
     '</div>';
@@ -621,16 +621,16 @@
   function opsHtml() {
     const C = RD.C;
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">OPERATIONS</h1><p class="rd-sub">FACILITIES AND STAFF</p></div></div>' +
-      '<section class="rd-card"><div class="rd-card-h">FACILITIES</div>' +
-        '<div class="rd-fac"><div><b>Training centre</b><small>Level ' + C.facilities.training + ' of 3 · +' + ((C.facilities.training - 1) * 10) + '% training</small></div><span class="rd-tag">BUILT</span></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Operations</h1><p class="rd-sub">Facilities and staff</p></div></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Facilities</div>' +
+        '<div class="rd-fac"><div><b>Training centre</b><small>Level ' + C.facilities.training + ' of 3 · +' + ((C.facilities.training - 1) * 10) + '% training</small></div><span class="rd-tag">Built</span></div>' +
         '<div class="rd-fac"><div><b>Performance centre</b><small>' + (C.facilities.performance ? '+15% training, +0.5 team rating' : 'Analysts, gym and review theatre. +15% training, +0.5 team rating.') + '</small></div>' +
-          (C.facilities.performance ? '<span class="rd-tag">BUILT</span>' : '<button class="rd-btn small primary" data-action="career" data-act="upgrade">BUILD · $90k</button>') + '</div>' +
+          (C.facilities.performance ? '<span class="rd-tag">Built</span>' : '<button class="rd-btn small primary" data-action="career" data-act="upgrade">Build · $90k</button>') + '</div>' +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">DEPARTMENTS <span>' + money(staffCost()) + ' / week</span></div>' +
-        Object.entries(RD.STAFF).map(([id, s]) => '<div class="rd-fac"><div><b>' + s.name + '</b><small>' + s.desc + '</small></div><span class="rd-ww">' + money(s.cost) + ' / wk</span><button class="rd-btn small ' + (C.staff[id] ? 'ghost' : 'primary') + '" data-action="career" data-act="staff" data-id="' + id + '">' + (C.staff[id] ? 'CLOSE' : 'STAFF IT') + '</button></div>').join('') +
+      '<section class="rd-card"><div class="rd-card-h">Departments <span>' + money(staffCost()) + ' / week</span></div>' +
+        Object.entries(RD.STAFF).map(([id, s]) => '<div class="rd-fac"><div><b>' + s.name + '</b><small>' + s.desc + '</small></div><span class="rd-ww">' + money(s.cost) + ' / wk</span><button class="rd-btn small ' + (C.staff[id] ? 'ghost' : 'primary') + '" data-action="career" data-act="staff" data-id="' + id + '">' + (C.staff[id] ? 'Close' : 'Staff it') + '</button></div>').join('') +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">LOANS</div>' + ((C.loans || []).length ? C.loans.map(l => '<div class="rd-kv"><span>Loan · ' + l.left + ' weeks left</span><b>' + money(l.amount) + ' · ' + money(l.weekly) + ' / wk</b></div>').join('') : '<p class="rd-empty">No loans. The bank is there if a Monday closes below zero.</p>') + '</section>' +
+      '<section class="rd-card"><div class="rd-card-h">Loans</div>' + ((C.loans || []).length ? C.loans.map(l => '<div class="rd-kv"><span>Loan · ' + l.left + ' weeks left</span><b>' + money(l.amount) + ' · ' + money(l.weekly) + ' / wk</b></div>').join('') : '<p class="rd-empty">No loans. The bank is there if a Monday closes below zero.</p>') + '</section>' +
     '</div>';
   }
 
@@ -640,10 +640,10 @@
     const C = RD.C;
     if (!C.match) {
       const ev = nextEvent(C.day);
-      return '<div class="rd-page"><h1 class="rd-h1">MATCHDAY</h1>' +
-        (ev ? '<section class="rd-card"><div class="rd-card-h">NEXT EVENT</div><div class="rd-eventbig">' + crest(C.org, 60) + '<div><b>' + esc(ev.name) + '</b><small>' + fmtDate(ev.day) + ' · ' + (ev.type === 'worlds' ? 'World Championship' : ev.type === 'major' ? 'Major' : ev.type === 'regional' ? 'Regional' : 'Cup') + '</small></div></div>' +
+      return '<div class="rd-page"><h1 class="rd-h1">Matchday</h1>' +
+        (ev ? '<section class="rd-card"><div class="rd-card-h">Next event</div><div class="rd-eventbig">' + crest(C.org, 60) + '<div><b>' + esc(ev.name) + '</b><small>' + fmtDate(ev.day) + ' · ' + (ev.type === 'worlds' ? 'World Championship' : ev.type === 'major' ? 'Major' : ev.type === 'regional' ? 'Regional' : 'Cup') + '</small></div></div>' +
           '<p class="rd-note">' + (qualifiedFor(ev) ? 'The squad is in. Set the plan when the day comes.' : 'Not enough season points to qualify — the squad will miss this one.') + '</p>' +
-          '<button class="rd-btn primary" data-action="career" data-act="event-start" data-id="' + ev.id + '">OPEN MATCHDAY</button></section>' : '<p class="rd-empty">No event left this season.</p>') +
+          '<button class="rd-btn primary" data-action="career" data-act="event-start" data-id="' + ev.id + '">Open matchday</button></section>' : '<p class="rd-empty">No event left this season.</p>') +
       '</div>';
     }
     if (C.match.finished) return resultHtml();
@@ -651,17 +651,17 @@
     const opp = C.match.opponents[C.match.round];
     const starters = C.players.filter(p => C.match.plan.starters.includes(p.id));
     const rating = teamRating(starters);
-    const head = '<div class="rd-matchhead"><span class="rd-tag hot">' + (ev.type === 'worlds' ? 'WORLD CHAMPIONSHIP' : ev.type === 'major' ? 'MAJOR' : ev.type === 'regional' ? 'REGIONAL' : 'CUP') + '</span><h1 class="rd-h1">' + esc(ev.name) + '</h1><p class="rd-sub">Round ' + (C.match.round + 1) + ' of ' + C.match.opponents.length + ' · best of ' + ((ev.type === 'major' || ev.type === 'worlds') ? 7 : 5) + '</p></div>';
-    const versus = '<div class="rd-versus"><div class="rd-vteam">' + crest(C.org, 72) + '<b>' + esc(C.org) + '</b><small>Rating ' + rating + '</small></div><span class="rd-vs">VS</span><div class="rd-vteam">' + crest(opp.name, 72) + '<b>' + esc(opp.name) + '</b><small>Rating ' + opp.rating + ' · ' + esc(opp.style.name) + '</small></div></div>';
     if (C.match.live) return liveHtml();
-    return '<div class="rd-page match">' + head + versus +
-      '<section class="rd-card"><div class="rd-card-h">YOUR PLAN <span>The coach tags the plan he would use</span></div>' +
-        '<div class="rd-planrow"><span>PLAY STYLE</span><div class="rd-chips">' + Object.values(STYLE).map(s => '<button class="' + (C.match.plan.style === s.id ? 'on' : '') + '" data-action="career" data-act="style" data-id="' + s.id + '">' + s.name + '</button>').join('') + '</div></div>' +
-        '<div class="rd-planrow"><span>STARTERS</span><div class="rd-chips">' + C.players.map(p => '<button class="' + (C.match.plan.starters.includes(p.id) ? 'on' : '') + '" data-action="career" data-act="starter" data-id="' + esc(p.id) + '">' + esc(p.name) + ' · ' + p.ovr + '</button>').join('') + '</div></div>' +
+    return '<div class="rd-page match">' +
+      '<div class="rd-matchhead"><span class="rd-tag hot">' + (ev.type === 'worlds' ? 'World Championship' : ev.type === 'major' ? 'Major' : ev.type === 'regional' ? 'Regional' : 'Cup') + '</span><h1 class="rd-h1">' + esc(ev.name) + '</h1><p class="rd-sub">Round ' + (C.match.round + 1) + ' of ' + C.match.opponents.length + ' · best of ' + ((ev.type === 'major' || ev.type === 'worlds') ? 7 : 5) + '</p></div>' +
+      '<div class="rd-versus"><div class="rd-vteam">' + crest(C.org, 72) + '<b>' + esc(C.org) + '</b><small>Rating ' + rating + '</small></div><span class="rd-vs">VS</span><div class="rd-vteam">' + crest(opp.name, 72) + '<b>' + esc(opp.name) + '</b><small>Rating ' + opp.rating + ' · ' + esc(opp.style.name) + '</small></div></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Your plan <span>The coach tags the plan he would use</span></div>' +
+        '<div class="rd-planrow"><span>Play style</span><div class="rd-chips">' + Object.values(STYLE).map(s => '<button class="' + (C.match.plan.style === s.id ? 'on' : '') + '" data-action="career" data-act="style" data-id="' + s.id + '">' + s.name + '</button>').join('') + '</div></div>' +
+        '<div class="rd-planrow"><span>Starters</span><div class="rd-chips">' + C.players.map(p => '<button class="' + (C.match.plan.starters.includes(p.id) ? 'on' : '') + '" data-action="career" data-act="starter" data-id="' + esc(p.id) + '">' + esc(p.name) + ' · ' + p.ovr + '</button>').join('') + '</div></div>' +
         '<p class="rd-note">' + esc(STYLE[C.match.plan.style].desc) + ' ' + esc(opp.style.name) + ' is their style: ' + esc(opp.style.desc) + '</p>' +
       '</section>' +
-      '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="series-play">PLAY SERIES</button><button class="rd-btn ghost" data-action="career" data-act="series-sim">SIMULATE EVENT</button></div>' +
-      '<p class="rd-note">PLAY SERIES opens the live match center with a running clock, play-by-play and series controls. SIMULATE EVENT resolves the whole event instantly.</p>' +
+      '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="series-play">Play series</button><button class="rd-btn ghost" data-action="career" data-act="series-sim">Simulate event</button></div>' +
+      '<p class="rd-note">Play series opens the live match center with a running clock, play-by-play and series controls. Simulate event resolves the whole event instantly.</p>' +
     '</div>';
   }
 
@@ -669,19 +669,19 @@
     const C = RD.C;
     const m = C.match;
     const r = m.last;
-    if (!r) return '<div class="rd-page"><p class="rd-empty">No result.</p><button class="rd-btn" data-action="career" data-act="go" data-view="hq">BACK TO HQ</button></div>';
+    if (!r) return '<div class="rd-page"><p class="rd-empty">No result.</p><button class="rd-btn" data-action="career" data-act="go" data-view="hq">Back to hq</button></div>';
     const won = r.won;
     const ev = C.events.find(e => e.id === m.eventId);
     const champion = m.placement === 1;
     const mvpOurs = r.mvp && (r.box || []).some(b => b.id === r.mvp.id);
     const mvpLabel = r.mvp ? 'MVP ' + esc(r.mvp.name) + (mvpOurs ? '' : ' · ' + esc(r.mvp.team || r.opponent)) : 'MVP —';
     return '<div class="rd-page match">' +
-      '<div class="rd-resultbanner ' + (champion ? 'win' : 'loss') + '"><span>' + (champion ? 'CHAMPIONS' : 'SERIES LOST') + '</span><b>' + r.score[0] + ' – ' + r.score[1] + '</b><small>' + esc(ev ? ev.name : '') + ' · vs ' + esc(r.opponent) + '</small></div>' +
-      '<section class="rd-card"><div class="rd-card-h">SERIES GAMES</div><div class="rd-games">' + r.games.map((g, i) => '<div class="rd-game"><span>GAME ' + (i + 1) + '</span><b class="' + (g.win ? 'pos' : 'neg') + '">' + g.a + ' – ' + g.b + '</b><small>' + (g.ot ? 'Overtime' : '') + '</small></div>').join('') + '</div></section>' +
-      '<section class="rd-card"><div class="rd-card-h">BOX SCORE <span>' + mvpLabel + '</span></div><div class="rd-table"><div class="rd-statrow head"><span>PLAYER</span><span>G</span><span>A</span><span>SV</span><span>RATING</span></div>' +
+      '<div class="rd-resultbanner ' + (champion ? 'win' : 'loss') + '"><span>' + (champion ? 'Champions' : 'Series lost') + '</span><b>' + r.score[0] + ' – ' + r.score[1] + '</b><small>' + esc(ev ? ev.name : '') + ' · vs ' + esc(r.opponent) + '</small></div>' +
+      '<section class="rd-card"><div class="rd-card-h">Series games</div><div class="rd-games">' + r.games.map((g, i) => '<div class="rd-game"><span>Game ' + (i + 1) + '</span><b class="' + (g.win ? 'pos' : 'neg') + '">' + g.a + ' – ' + g.b + '</b><small>' + (g.ot ? 'Overtime' : '') + '</small></div>').join('') + '</div></section>' +
+      '<section class="rd-card"><div class="rd-card-h">Box score <span>' + mvpLabel + '</span></div><div class="rd-table"><div class="rd-statrow head"><span>Player</span><span>G</span><span>A</span><span>SV</span><span>Rating</span></div>' +
         r.box.map(b => '<div class="rd-statrow"><span>' + esc(b.name) + '</span><span>' + b.goals + '</span><span>' + b.assists + '</span><span>' + b.saves + '</span><span class="' + (b.rating >= 8 ? 'pos' : '') + '">' + b.rating.toFixed(1) + '</span></div>').join('') + '</div></section>' +
-      '<div class="rd-rewards"><div><span>POINTS</span><b>+' + pointsFor(C.events.find(e => e.id === m.eventId) || { size: 16, type: 'regional' }, m.placement) + '</b></div><div><span>PRIZE</span><b>' + money(prizeFor(C.events.find(e => e.id === m.eventId) || { prize: 100000 }, m.placement)) + '</b></div><div><span>CONFIDENCE</span><b>' + Math.round(C.board.confidence) + '/100</b></div></div>' +
-      '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="back-hq">BACK TO HQ</button></div>' +
+      '<div class="rd-rewards"><div><span>Points</span><b>+' + pointsFor(C.events.find(e => e.id === m.eventId) || { size: 16, type: 'regional' }, m.placement) + '</b></div><div><span>Prize</span><b>' + money(prizeFor(C.events.find(e => e.id === m.eventId) || { prize: 100000 }, m.placement)) + '</b></div><div><span>Confidence</span><b>' + Math.round(C.board.confidence) + '/100</b></div></div>' +
+      '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="back-hq">Back to hq</button></div>' +
     '</div>';
   }
 
@@ -874,20 +874,20 @@
     const review = !bankrupt && RD.seasonReview ? RD.seasonReview() : null;
     const sacked = C.ended === 'sacked';
     return '<div class="rd-page review">' +
-      '<div class="rd-resultbanner ' + (sacked || bankrupt ? 'loss' : 'win') + '"><span>SEASON ' + C.season + ' REVIEW</span><b>' + (bankrupt ? 'BANKRUPT' : sacked ? 'SACKED' : confidenceWord(C.board.confidence)) + '</b><small>' + esc(C.org) + '</small></div>' +
-      (bankrupt ? '<section class="rd-card"><div class="rd-card-h">THE BANK CALLED</div><p class="rd-note">The account closed below zero with no way back. The board has removed you from the club. Your career record remains in the history.</p></section>' : '') +
-      (review ? '<section class="rd-card"><div class="rd-card-h">THE BOARD’S VERDICT</div>' +
+      '<div class="rd-resultbanner ' + (sacked || bankrupt ? 'loss' : 'win') + '"><span>Season ' + C.season + ' Review</span><b>' + (bankrupt ? 'Bankrupt' : sacked ? 'Sacked' : confidenceWord(C.board.confidence)) + '</b><small>' + esc(C.org) + '</small></div>' +
+      (bankrupt ? '<section class="rd-card"><div class="rd-card-h">The bank called</div><p class="rd-note">The account closed below zero with no way back. The board has removed you from the club. Your career record remains in the history.</p></section>' : '') +
+      (review ? '<section class="rd-card"><div class="rd-card-h">The board’s verdict</div>' +
         review.effects.map(e => '<div class="rd-kv"><span>' + esc(e.split(':')[0]) + '</span><b>' + esc(e.split(':')[1] || '') + '</b></div>').join('') +
         '<div class="rd-kv"><span>Classification bonus</span><b>' + money(review.prize) + '</b></div>' +
         (review.squadPrize ? '<div class="rd-kv"><span>Squad bonus</span><b>' + money(review.squadPrize) + '</b></div>' : '') +
         '<div class="rd-kv"><span>Next season budget</span><b>' + (review.budgetDelta >= 0 ? '+' : '') + Math.round((review.budgetDelta || 0) * 100) + '%</b></div>' +
         '<div class="rd-kv"><span>Confidence</span><b>' + review.conf + '/100</b></div></section>' : '') +
-      '<section class="rd-card"><div class="rd-card-h">THE SEASON</div><div class="rd-statgrid">' +
+      '<section class="rd-card"><div class="rd-card-h">The season</div><div class="rd-statgrid">' +
         '<div><b>' + C.seasonStats.series + '</b><span>series</span></div><div><b>' + C.seasonStats.wins + '</b><span>wins</span></div><div><b>' + C.seasonStats.games + '</b><span>games</span></div><div><b>' + C.seasonStats.goals + '</b><span>goals</span></div><div><b>' + C.points + '</b><span>points</span></div><div><b>' + Math.round(C.board.confidence) + '</b><span>confidence</span></div>' +
       '</div></section>' +
       (C.ended
-        ? '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="new-career">START A NEW CAREER</button></div>'
-        : '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="advance-season">START SEASON ' + (C.season + 1) + '</button></div>') +
+        ? '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="new-career">Start a new career</button></div>'
+        : '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="advance-season">Start season ' + (C.season + 1) + '</button></div>') +
     '</div>';
   }
 

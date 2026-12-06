@@ -1,0 +1,317 @@
+/* Road To Pro: one design system for the whole app.
+   Loaded last. It re-skins the player career (skin.css) and Road to Worlds (career.css) so they read as one product.
+
+   Direction: a working tool, not a poster. One near-black ink, flat surfaces set apart by tone rather than
+   outlines, a single volt accent kept for the one thing to do next, upright condensed type only for numbers and page
+   titles, sentence-case labels, no glows, no gradients, hairline dividers instead of boxes. */
+
+:root {
+  --u-bg: #0e1218;
+  --u-s1: #151b23;
+  --u-s2: #1c242e;
+  --u-s3: #262f3b;
+  --u-line: rgba(255, 255, 255, .07);
+  --u-line2: rgba(255, 255, 255, .15);
+  --u-text: #e9edf2;
+  --u-dim: #9ba7b6;
+  --u-mute: #6c7888;
+  --u-accent: #c9f13b;
+  --u-accent-hi: #dcfa6a;
+  --u-on: #10150a;
+  --u-blue: #5b9dff;
+  --u-good: #47d18c;
+  --u-bad: #ff6270;
+  --u-gold: #f2b94c;
+  --u-r: 6px;
+  --u-r-sm: 4px;
+  --u-num: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --u-sans: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  /* map every older token onto this system */
+  --turf: var(--u-bg); --turf-lift: var(--u-s1); --chalk: var(--u-text); --chalk-dim: var(--u-dim); --chalk-line: var(--u-line2);
+  --lime: var(--u-accent); --boost: var(--u-accent); --accent: var(--u-accent); --accent-deep: var(--u-accent); --accent-soft: rgba(201, 241, 59, .12);
+  --team-blue: var(--u-blue); --cyan: var(--u-blue); --blue: var(--u-blue); --signal: var(--u-accent);
+  --bg: var(--u-bg); --surface: var(--u-s1); --surface-raised: var(--u-s2); --surface-soft: var(--u-s2); --card: var(--u-s1); --card-solid: var(--u-s1);
+  --panel: var(--u-s1); --panel-solid: var(--u-s1); --raised: var(--u-s2);
+  --line: var(--u-line); --line-strong: var(--u-line2); --border: var(--u-line); --border-bright: var(--u-accent);
+  --text: var(--u-text); --muted: var(--u-dim); --dim: var(--u-dim); --ink: var(--u-on);
+  --font-sans: var(--u-sans); --font-display: var(--u-sans); --font-num: var(--u-num); --font-serif: var(--u-sans); --font-led: var(--u-sans);
+  --arc: var(--u-r); --arc-sm: var(--u-r-sm);
+}
+.rd {
+  --ink: var(--u-text); --dim: var(--u-dim); --mute: var(--u-mute);
+  --line: var(--u-line); --line2: var(--u-line2); --panel: var(--u-s1); --panel2: var(--u-s2);
+  --orange: var(--u-accent); --orange2: var(--u-accent-hi); --blue: var(--u-blue); --green: var(--u-good); --red: var(--u-bad); --gold: var(--u-gold);
+}
+
+/* ---------- base ---------- */
+html, html body, body.career-mode { background: var(--u-bg) !important; background-attachment: scroll !important; }
+html body { color: var(--u-text); font-family: var(--u-sans); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+html body .rd { background: var(--u-bg); font-family: var(--u-sans); min-height: 100vh; }
+html body ::selection { background: var(--u-accent); color: var(--u-on); }
+html body :focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; }
+html body .app { max-width: 1180px; padding: 24px 28px 64px; }
+
+/* labels: sentence case, regular tracking */
+html body :is(.stat-label, .hstat-label, .hero-label, .hero-chip-label, .reward-label, .viewer-kicker, .ach-status, .brand-tag, th, .field label, .cal-head, .mc-dow, .tag, .rd-kicker, .rd-tag, .rd-note, .rd-card-h, .rd-h3, .rd-foot, .rd-org span, .rd-date, .rd-tile span, .rd-fine, .rd-filters span, .rd-planrow span, .rd-slot span, .rd-calhead, .rd-attrhead, .rd-mhead, .rd-pfoot, .rd-legend) {
+  text-transform: none; letter-spacing: 0; font-family: var(--u-sans); font-style: normal;
+}
+html body :is(.stat-label, .hstat-label, .hero-label, .hero-chip-label, .reward-label, .viewer-kicker, th, .rd-kicker, .rd-org span, .rd-tile span, .rd-filters span, .rd-planrow span, .rd-attrhead, .rd-mhead, .rd-legend) { font-size: 12.5px; font-weight: 500; color: var(--u-dim); }
+
+/* ---------- type: numbers and titles use the condensed face, upright; everything else Geist ---------- */
+html body :is(.page-title, .rd-display, .rd-h1) { font-family: var(--u-num); font-style: normal; font-weight: 600; font-size: 30px; line-height: 1.1; letter-spacing: 0; color: var(--u-text); text-transform: none; text-shadow: none; margin: 0 0 4px; }
+html body :is(.card-title-lg, .modal-title, .result-title, .rankup-title, .loading-title, .viewer-title, .contract-name, .rd-h2, .rd-detailhead h2, .rd-pagehead h1) { font-family: var(--u-sans); font-style: normal; font-weight: 600; font-size: 20px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--u-text); }
+html body :is(.card-title, .card .card-title, .rd-card-h, .rd-h3) { font-family: var(--u-sans); font-style: normal; font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--u-text); }
+html body :is(.stat-value, .hstat-value, .result-score, .reward-value, .attr-value, .score, .clock, .countdown, .hero-rank, .rd-povr, .rd-movr, .rd-teamovr, .rd-coachovr, .rd-mini-ovr) { font-family: var(--u-num); font-style: normal; font-weight: 600; letter-spacing: 0; text-shadow: none; }
+html body .hero-rank { font-size: 52px; line-height: 1; color: var(--u-text); }
+html body .stat-value { font-size: 38px; color: var(--u-text); }
+html body .rd-display { font-size: 36px; }
+html body .rd-display.small { font-size: 28px; }
+html body .rd-kicker { color: var(--u-accent); font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+html body .rd-org strong { font-family: var(--u-sans); font-size: 17px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+html body .rd-lede, html body .card-note, html body .rd-note { color: var(--u-dim); font-size: 14px; }
+
+/* ---------- top bar and navigation: one pattern, underline for the current page ---------- */
+html body .topbar, html body .rd-top {
+  background: var(--u-bg); border-bottom: 1px solid var(--u-line); backdrop-filter: none; box-shadow: none;
+}
+html body .topbar { padding: 12px 28px; gap: 20px; }
+html body .brand-logo { height: 30px; width: auto; }
+html body .brand-tag { color: var(--u-mute); font-size: 13px; border-left: 1px solid var(--u-line2); padding-left: 12px; }
+html body .header-stats { gap: 6px; margin-left: auto; }
+html body .header-stats > *, html body .hstat { background: transparent; border: 0; padding: 2px 14px; box-shadow: none; clip-path: none; border-left: 1px solid var(--u-line); }
+html body .header-stats > *:first-child { border-left: 0; }
+html body .hstat-value { font-size: 20px; color: var(--u-text); }
+html body .icon-btn { background: transparent; border: 1px solid var(--u-line2); border-radius: var(--u-r-sm); color: var(--u-dim); }
+html body .icon-btn:hover { color: var(--u-text); background: var(--u-s2); }
+
+html body .tabs, html body .rd-nav {
+  background: var(--u-bg); border-bottom: 1px solid var(--u-line); box-shadow: none; gap: 4px; padding: 0 24px; backdrop-filter: none;
+}
+html body .tab, html body .rd-nav button {
+  font-family: var(--u-sans); font-size: 14.5px; font-weight: 500; font-style: normal; letter-spacing: 0; text-transform: none;
+  color: var(--u-dim); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; clip-path: none;
+  padding: 14px 14px 12px; margin: 0; position: relative; transition: color .12s, border-color .12s;
+}
+html body .tab:hover, html body .rd-nav button:hover { color: var(--u-text); background: transparent; }
+html body .tab.active, html body .rd-nav button.on { color: var(--u-text); border-bottom-color: var(--u-accent); background: transparent; }
+html body .tab.active::after, html body .tab::after, html body .tab::before { display: none; }
+html body .rd-top { padding: 12px 24px; gap: 14px; }
+html body .rd-date { font-size: 14px; color: var(--u-dim); }
+html body .rd-icon, html body .rd-skip { background: var(--u-s2); border: 0; border-radius: var(--u-r-sm); color: var(--u-dim); }
+html body .rd-icon:hover, html body .rd-skip:hover { background: var(--u-s3); color: var(--u-text); }
+
+/* ---------- surfaces: tone, not outlines ---------- */
+html body :is(.card, .hero, .viewer-card, .playlist-card, .attr-card, .club-card, .ach-card, .modal, .table-wrap, .contract-body, .result-banner, .notice, .panel, .stat, .quick, .rd-card, .rd-tile, .rd-slot, .rd-startcard, .rd-detail, .rd-table, .rd-fac, .rd-stand, .rd-eventbig, .rd-resultbanner, .cal-panel, .mgr-grid > *) {
+  background: var(--u-s1); border: 0; border-radius: var(--u-r); box-shadow: none; clip-path: none; backdrop-filter: none;
+}
+html body .rd-card { padding: 18px 20px; }
+html body :is(.quick, .playlist-card, .club-card, .attr-card, .rd-tile, .rd-startcard, .rd-slot:not(.empty)) { transition: background .12s; }
+html body :is(.quick, .playlist-card, .club-card, .attr-card, .rd-tile, .rd-startcard, .rd-slot:not(.empty)):hover { background: var(--u-s2); border: 0; }
+html body .rd-tile.accent { box-shadow: inset 3px 0 0 var(--u-accent); }
+html body .rd-tile b { font-family: var(--u-num); font-weight: 600; font-size: 30px; letter-spacing: 0; text-transform: none; }
+html body .hero { padding: 28px; }
+html body .hero-side, html body .hero-chip { background: var(--u-s2); border: 0; border-radius: var(--u-r-sm); }
+html body .stat { padding: 16px 18px; }
+
+/* ---------- buttons ---------- */
+html body :is(.btn, .rd-btn, .rd-play, .p2d-chip, .cal-today, .rd-chips button, .rd-filters button, .rd-regions button, .rd-cacts button, .rd-pacts button, .mgr-tabs .chip) {
+  font-family: var(--u-sans); font-style: normal; font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none;
+  border-radius: var(--u-r-sm); clip-path: none; box-shadow: none; text-shadow: none; transition: background .12s, color .12s, border-color .12s;
+}
+html body :is(.btn, .rd-btn) { background: var(--u-s3); color: var(--u-text); border: 0; padding: 9px 16px; min-height: 38px; }
+html body :is(.btn, .rd-btn):hover { background: #313b49; color: #fff; }
+html body :is(.btn-primary, .btn-orange, .rd-btn.primary, .rd-play) { background: var(--u-accent); color: var(--u-on); border: 0; }
+html body :is(.btn-primary, .btn-orange, .rd-btn.primary, .rd-play):hover { background: var(--u-accent-hi); color: var(--u-on); }
+html body .rd-btn.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--u-line2); }
+html body .rd-btn.ghost:hover { background: var(--u-s2); }
+html body :is(.btn, .rd-btn):disabled, html body .btn[disabled] { opacity: .4; cursor: not-allowed; }
+html body :is(.btn-sm, .rd-btn.small, .rd-cacts button, .rd-pacts button) { min-height: 30px; padding: 5px 11px; font-size: 13px; }
+html body .rd-cacts button, html body .rd-pacts button { background: var(--u-s3); border: 0; color: var(--u-text); }
+html body .rd-cacts button.danger { color: var(--u-bad); }
+html body .rd-play { height: 38px; padding: 0 20px; }
+html body :is(.rd-chips button, .rd-filters button, .rd-regions button, .mgr-tabs .chip, .p2d-chip) { background: var(--u-s2); color: var(--u-dim); border: 0; padding: 6px 12px; min-height: 0; }
+html body :is(.rd-chips button, .rd-filters button, .rd-regions button, .mgr-tabs .chip, .p2d-chip):hover { color: var(--u-text); background: var(--u-s3); }
+html body :is(.rd-chips button.on, .rd-filters button.on, .rd-regions button.on, .mgr-tabs .chip.on, .p2d-chip.on) { background: var(--u-accent); color: var(--u-on); border: 0; }
+html body :is(.rd-link, .rd-back) { background: none; border: 0; color: var(--u-accent); font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none; padding: 0; }
+html body :is(.rd-link, .rd-back):hover { color: var(--u-accent-hi); text-decoration: underline; }
+html body .rd-back { color: var(--u-dim); margin-bottom: 8px; display: inline-block; }
+
+/* ---------- forms ---------- */
+html body :is(.input, .select, select, textarea, .rd input[type=text], .rd input[type=number], .rd select) {
+  background: var(--u-bg); border: 1px solid var(--u-line2); border-radius: var(--u-r-sm); color: var(--u-text); font-family: var(--u-sans); font-size: 14.5px; padding: 9px 12px; box-shadow: none; clip-path: none;
+}
+html body :is(.input, .select, select, textarea):focus { border-color: var(--u-accent); box-shadow: none; outline: 0; }
+html body .field label { font-size: 13px; color: var(--u-dim); font-weight: 500; }
+
+/* ---------- tables and lists: hairlines between rows, no cell borders ---------- */
+html body table { border-collapse: collapse; }
+html body th { text-align: left; padding: 10px 12px; font-weight: 500; border-bottom: 1px solid var(--u-line2); background: transparent; }
+html body td { padding: 11px 12px; border-bottom: 1px solid var(--u-line); background: transparent; }
+html body tr:hover td { background: rgba(255, 255, 255, .025); }
+html body .stand tr.you td, html body tr.you td { background: rgba(201, 241, 59, .08); box-shadow: none; }
+html body .table-wrap { padding: 4px 8px; }
+html body :is(.rd-mrow, .rd-crow, .rd-prow, .rd-playrow, .rd-statrow, .rd-attrrow, .rd-teamrow, .rd-inboxrow, .rd-mini-row, .rd-kv, .rd-fix, .rd-sponsor, .rd-mandate) { border-color: var(--u-line); }
+html body :is(.rd-teamrow, .rd-inboxrow) { background: transparent; border: 0; border-bottom: 1px solid var(--u-line); border-radius: 0; box-shadow: none; }
+html body :is(.rd-teamrow, .rd-inboxrow):hover { background: var(--u-s2); }
+html body .rd-teamrow.on { background: var(--u-s2); box-shadow: inset 3px 0 0 var(--u-accent); }
+html body :is(.rd-povr, .rd-movr, .rd-teamovr) { color: var(--u-accent); font-size: 26px; }
+html body .rd-teamovr small, html body .rd-povr small, html body .rd-movr small { color: var(--u-mute); font-family: var(--u-sans); font-size: 11px; }
+html body .rd-card-h { display: flex; align-items: baseline; justify-content: space-between; padding: 0 0 12px; border: 0; margin: 0; color: var(--u-text); }
+html body .rd-card-h > span, html body .rd-card-h > small { color: var(--u-dim); font-weight: 400; font-size: 13px; }
+html body .rd-card-h .hot { color: var(--u-accent); font-weight: 600; }
+
+/* ---------- tags and status ---------- */
+html body :is(.tag, .rd-tag, .cm-tag, .news-tag, .hero-chip) { background: var(--u-s3); color: var(--u-dim); border: 0; border-radius: 3px; padding: 2px 8px; font-size: 12px; font-weight: 600; clip-path: none; }
+html body :is(.rd-tag.hot, .tag.gold) { background: rgba(201, 241, 59, .14); color: var(--u-accent); }
+html body .tag.green { background: rgba(71, 209, 140, .14); color: var(--u-good); }
+html body .tag.red { background: rgba(255, 98, 112, .14); color: var(--u-bad); }
+html body .tag.cyan { background: rgba(91, 157, 255, .14); color: var(--u-blue); }
+html body :is(.progress, .rd-bar, .skill-meter) { background: var(--u-s3); border-radius: 2px; height: 6px; border: 0; overflow: hidden; }
+html body :is(.progress-fill, .skill-meter-fill, .rd-bar i) { background: var(--u-accent); border-radius: 2px; }
+html body .rd-bar.big { height: 8px; }
+
+/* ---------- modal and toasts ---------- */
+html body .modal-backdrop { background: rgba(6, 9, 13, .72); backdrop-filter: none; }
+html body .modal { background: var(--u-s1); border-radius: 8px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); border: 1px solid var(--u-line2); }
+html body .modal > * { border-color: var(--u-line); }
+html body .toast { background: var(--u-s3); color: var(--u-text); border: 0; border-left: 3px solid var(--u-accent); border-radius: var(--u-r-sm); box-shadow: 0 10px 30px rgba(0, 0, 0, .4); font-family: var(--u-sans); font-size: 14px; }
+html body .toast.good, html body .toast.success { border-left-color: var(--u-good); }
+html body .toast.warn, html body .toast.bad, html body .toast.error { border-left-color: var(--u-bad); }
+
+/* ---------- Road to Worlds screens ---------- */
+html body .rd-top .rd-crest { width: 34px; height: 34px; }
+html body .rd-main, html body .rd-page { max-width: 1180px; margin: 0 auto; padding: 24px 28px 56px; }
+html body .rd-ticker { background: var(--u-s1); border: 0; border-radius: var(--u-r); }
+html body .rd-week { gap: 6px; }
+html body :is(.rd-day, .rd-calcell) { background: var(--u-s1); border: 0; border-radius: var(--u-r-sm); box-shadow: none; }
+html body :is(.rd-day.today, .rd-day.on, .rd-calcell.today) { background: var(--u-accent); color: var(--u-on); }
+html body :is(.rd-day.today, .rd-day.on, .rd-calcell.today) :is(small, span, b) { color: var(--u-on); }
+html body .rd-day.event, html body .rd-calcell.event { box-shadow: inset 0 -2px 0 var(--u-blue); }
+html body .rd-slots .rd-h2 { margin: 28px 0 12px; font-size: 14px; color: var(--u-dim); font-weight: 500; }
+html body .rd-slot.empty { background: transparent; box-shadow: inset 0 0 0 1px var(--u-line); color: var(--u-mute); }
+html body .rd-startcard { padding: 22px; }
+html body .rd-startcard h2 { font-size: 22px; font-weight: 600; letter-spacing: 0; text-transform: none; font-family: var(--u-sans); margin: 14px 0 6px; }
+html body .rd-startcard em { color: var(--u-accent); font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 14px; }
+html body .rd-startcards { gap: 16px; }
+html body .rd-foot { border-top: 1px solid var(--u-line); background: transparent; color: var(--u-mute); font-size: 13px; padding: 16px 28px; }
+html body .rd-foot button { color: var(--u-dim); font-weight: 500; letter-spacing: 0; text-transform: none; }
+html body .rd-resultbanner { padding: 22px; }
+html body .rd-resultbanner b { font-family: var(--u-num); font-weight: 600; letter-spacing: 0; }
+html body .rd-resultbanner.win { box-shadow: inset 3px 0 0 var(--u-good); }
+html body .rd-resultbanner.loss { box-shadow: inset 3px 0 0 var(--u-bad); }
+
+/* ---------- player career screens ---------- */
+html body .cal-tab, html body .mc-cell, html body .mc-dow { border-radius: var(--u-r-sm); }
+html body .mc-cell { background: var(--u-s1); border: 0; }
+html body .mc-cell.today { background: var(--u-accent); color: var(--u-on); }
+html body .mc-cell.sel { box-shadow: inset 0 0 0 2px var(--u-accent); }
+html body .mc-cell.past { opacity: .5; }
+html body .news, html body .news-art { border: 0; border-radius: var(--u-r); background: var(--u-s1); }
+html body .news-bar { background: var(--u-s2); color: var(--u-text); }
+html body .roster-line { font-family: var(--u-sans); font-size: 14px; letter-spacing: 0; text-transform: none; }
+html body .club-card, html body .playlist-card { padding: 16px 18px; }
+html body .gar-item { background: var(--u-s1); border: 0; border-radius: var(--u-r); }
+html body .gar-item.on { box-shadow: inset 0 0 0 2px var(--u-accent); }
+html body .cal-day, html body .cal-col { background: var(--u-s1); border: 0; }
+
+/* ---------- 2D match controls ---------- */
+html body :is(.p2d-card, .p2d-menu) { background: var(--u-s1); border: 1px solid var(--u-line2); border-radius: 8px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+html body .p2d-btn { border-radius: 50%; border: 1px solid var(--u-line2); background: rgba(21, 27, 35, .8); }
+html body .p2d-chip.take { background: var(--u-accent); color: var(--u-on); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 860px) {
+  html body .app, html body .rd-main, html body .rd-page { padding: 16px 16px 48px; }
+  html body .topbar { padding: 10px 16px; gap: 12px; }
+  html body .brand-tag { display: none; }
+  html body .tabs, html body .rd-nav { padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+  html body :is(.tab, .rd-nav button) { padding: 13px 10px 11px; white-space: nowrap; }
+  html body .rd-top { padding: 10px 16px; }
+  html body .hero-rank { font-size: 42px; }
+  html body :is(.card, .rd-card) { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html body * { transition: none !important; animation: none !important; } }
+
+/* ---------- second pass ---------- */
+/* one content column, shared by the bars and the page */
+html body .topbar, html body .tabs, html body .rd-top, html body .rd-nav, html body .rd-foot { padding-left: max(24px, calc((100% - 1180px) / 2 + 28px)); padding-right: max(24px, calc((100% - 1180px) / 2 + 28px)); }
+html body .app, html body .rd-main, html body .rd-page { max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 28px; padding-right: 28px; }
+html body .rd-main > .rd-page { padding: 0; }
+html body .header-stats { background: transparent; border: 0; box-shadow: none; padding: 0; }
+html body :is(.hero-rank, .hstat-value, .cal-title, .cal-num, .stand th, .rd-mandate span, .rd-goallabel, .rd-vs, .rd-pname, .rd-cname, .hero-mmr, .team-name, .mc-ev, .cal-opp, .scoreboard, .news-tag) { text-transform: none; letter-spacing: 0; font-style: normal; }
+html body .hstat-value { font-size: 18px; }
+html body .hstat-label { font-size: 12px; }
+html body .header-stats > * { background: transparent; }
+
+/* dashboard calendar and news */
+html body .cal-panel, html body .news { background: var(--u-s1); border-radius: var(--u-r); min-height: 0; }
+html body .cal-tabs { background: transparent; border-bottom: 1px solid var(--u-line); padding: 0 12px; gap: 2px; }
+html body .cal-tab { font: 500 14px/1 var(--u-sans); font-style: normal; text-transform: none; letter-spacing: 0; padding: 14px 12px 12px; color: var(--u-dim); background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+html body .cal-tab.on { color: var(--u-text); border-bottom-color: var(--u-accent); background: none; }
+html body .cal-tab:hover { color: var(--u-text); background: none; }
+html body .cal-head { padding: 18px 20px 8px; }
+html body .cal-title { font: 600 20px/1.2 var(--u-sans); color: var(--u-text); }
+html body .cal-today { background: var(--u-s2); border-radius: var(--u-r-sm); color: var(--u-dim); font-weight: 500; }
+html body .cal-today:hover { background: var(--u-s3); color: var(--u-text); }
+html body .mc-grid { gap: 4px; }
+html body .mc-cell { background: transparent; border: 0; min-height: 52px; font-family: var(--u-sans); }
+html body .mc-cell:hover:not(.blank):not(:disabled) { background: var(--u-s2); }
+html body .mc-cell.blank { background: none; }
+html body .mc-cell.today { background: var(--u-accent); border: 0; color: var(--u-on); }
+html body .mc-cell.today .mc-ev, html body .mc-cell.today .mc-num { color: var(--u-on); }
+html body .mc-num { font: 600 15px/1.2 var(--u-sans); font-style: normal; }
+html body .mc-ev { font: 600 11px/1.2 var(--u-sans); color: var(--u-accent); font-style: normal; }
+html body .mc-dow { font-weight: 500; font-size: 12px; }
+html body .cal-num { font: 600 26px/1.1 var(--u-num); font-style: normal; }
+html body .cal-col { border-top: 2px solid var(--u-line2); border-left: 1px solid var(--u-line); background: transparent; }
+html body .cal-col.now { border-top-color: var(--u-accent); }
+html body .cal-col.now .cal-num { color: var(--u-accent); }
+html body .cal-actions .btn:not(.btn-primary) { background: var(--u-s2); }
+html body .news-bar { background: var(--u-s2); }
+html body .news-tag { background: var(--u-accent); color: var(--u-on); }
+html body .news-dot.on { background: var(--u-accent); }
+
+/* rank hero */
+html body .hero-rank { font-size: 48px; letter-spacing: -.01em; }
+html body .hero-side { background: transparent; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--u-line); border-radius: var(--u-r-sm); overflow: hidden; }
+html body .hero-chip { background: var(--u-s2); border-radius: 0; padding: 12px 14px; }
+html body .hero .progress { height: 6px; }
+
+/* card headings inside the player career */
+html body .card-head { padding: 16px 20px 12px; border-bottom: 1px solid var(--u-line); background: transparent; }
+html body .card-head .card-title, html body .card .card-title { padding: 0; border: 0; background: transparent; }
+
+/* tiles and list rows */
+html body .rd-tile { border-left: 0; position: relative; }
+html body .rd-tile.accent { box-shadow: inset 3px 0 0 var(--u-accent); }
+html body .rd-goal, html body .rd-mandate { border-color: var(--u-line); }
+
+/* third pass */
+html body :is(.rd-sub, .rd-rating span, .rd-tabs button, .rd-card-h span, .rd-card-h small, .rd-pagehead span, .rd-mhead span, .rd-attrhead span, .rd-legend span, .rd-sub *) { text-transform: none; letter-spacing: 0; }
+html body .rd-sub { font-size: 14px; color: var(--u-dim); margin-top: 4px; }
+html body .rd-rating b { font-family: var(--u-num); font-weight: 600; color: var(--u-accent); }
+html body .rd-rating span { font-size: 12px; color: var(--u-dim); }
+html body .rd-tabs { border-bottom: 1px solid var(--u-line); }
+html body .rd-tabs button { font: 500 14.5px var(--u-sans); color: var(--u-dim); padding: 12px 16px 10px; border-bottom: 2px solid transparent; }
+html body .rd-tabs button.on { color: var(--u-text); border-bottom-color: var(--u-accent); }
+html body :is(.rd-player, .rd-player.starter) { background: var(--u-s2); border: 0; border-radius: var(--u-r); box-shadow: none; }
+html body .rd-player.starter { box-shadow: inset 0 2px 0 var(--u-accent); }
+html body .cal-day-title { font: 600 16px/1.2 var(--u-sans); font-style: normal; text-transform: none; color: var(--u-text); padding: 14px 20px 4px; }
+html body .rung.current { background: rgba(201, 241, 59, .08); box-shadow: inset 3px 0 0 var(--u-accent); }
+html body :is(.btn, .rd-btn):disabled, html body button:disabled.btn-primary { background: var(--u-s2); color: var(--u-mute); opacity: 1; }
+html body .p2d { font-family: var(--u-sans); }
+html body .rd-foot { padding-left: max(24px, calc((100% - 1180px) / 2 + 28px)); }
+html body .rd-foot span, html body .rd-foot button { padding-left: 0; }
+html body .rung { border-radius: 0; background: transparent; font-family: var(--u-sans); }
+html body .rung-mmr { font-family: var(--u-sans); color: var(--u-mute); }
+html body .rung.current .rung-name { color: var(--u-text); font-weight: 600; }
+
+/* fourth pass: setup difficulty cards */
+html body .rd-diff{background:var(--u-s1);border:1px solid transparent;border-radius:var(--u-r)}
+html body .rd-diff b{text-transform:none;letter-spacing:0;font-size:15px}
+html body .rd-diff b em{font-size:11px;letter-spacing:0;color:var(--u-accent);margin-left:6px}
+html body .rd-diff small{font-size:12px}
+html body .rd-diff.on{background:var(--u-s2);border-color:var(--u-accent);box-shadow:none}
+html body .rd-input,html body .rd-field input{background:var(--u-s1)}
+html body .rd input#rdManager{background:var(--u-s1);border:1px solid var(--u-line2)}

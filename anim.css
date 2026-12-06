@@ -1,0 +1,63 @@
+/* Motion layer: loaded after ui.css. Everything here is disabled under prefers-reduced-motion. */
+:root{--ease:cubic-bezier(.22,.8,.24,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion:no-preference){
+@keyframes a-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes a-fade{from{opacity:0}to{opacity:1}}
+@keyframes a-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes a-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes a-slide-l{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes a-sheet{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes a-toast{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes a-pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,241,59,.35)}50%{box-shadow:0 0 0 6px rgba(201,241,59,0)}}
+@keyframes a-tick{0%{transform:translateY(40%);opacity:0}100%{transform:none;opacity:1}}
+
+/* page entrance: runs only when the screen or tab changes (class added by JS) */
+#app.enter > .rd > :not(.rd-top):not(.rd-nav),
+#app.enter > .rd-page,#app.enter > .page,#app.enter > section{animation:a-fade .28s var(--ease) both}
+#app.enter .rd-page,#app.enter .rd-setup-inner{animation:a-rise .42s var(--ease) both}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *{animation:a-rise .45s var(--ease) both}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *:nth-child(1){animation-delay:.04s}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *:nth-child(2){animation-delay:.09s}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *:nth-child(3){animation-delay:.14s}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *:nth-child(4){animation-delay:.19s}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *:nth-child(5){animation-delay:.24s}
+#app.enter :is(.rd-grid,.rd-tiles,.rd-slotgrid,.rd-startcards,.rd-diffs,.grid,.grid-2,.grid-3) > *:nth-child(n+6){animation-delay:.29s}
+#app.enter :is(.rd-card,.card,.rd-tile,.hero):not(.rd-grid > *):not(.grid > *){animation:a-rise .45s var(--ease) .06s both}
+#app.enter :is(table,.rd-list,.list) :is(tr,li,.rd-player,.rd-row,.rd-inboxrow){animation:a-slide-l .38s var(--ease) both}
+#app.enter :is(tr,li,.rd-player,.rd-row,.rd-inboxrow):nth-child(1){animation-delay:.03s}
+#app.enter :is(tr,li,.rd-player,.rd-row,.rd-inboxrow):nth-child(2){animation-delay:.06s}
+#app.enter :is(tr,li,.rd-player,.rd-row,.rd-inboxrow):nth-child(3){animation-delay:.09s}
+#app.enter :is(tr,li,.rd-player,.rd-row,.rd-inboxrow):nth-child(4){animation-delay:.12s}
+#app.enter :is(tr,li,.rd-player,.rd-row,.rd-inboxrow):nth-child(5){animation-delay:.15s}
+#app.enter :is(tr,li,.rd-player,.rd-row,.rd-inboxrow):nth-child(n+6){animation-delay:.18s}
+#app.enter :is(.rd-bar,.bar,.progress,.rd-progress,.meter) > :is(i,span,div){transform-origin:left center;animation:a-grow .8s var(--ease) .15s both}
+#app.enter :is(.rd-rating b,.rd-big,.stat b,.rd-tile b,.hero b){animation:a-tick .5s var(--ease) .1s both}
+#app.enter .rd-crest,#app.enter .rd-slot .crest{animation:a-pop .5s var(--ease-spring) both}
+
+/* interaction: everything clickable responds */
+button,.btn,.rd-tile,.rd-slot,.rd-startcard,.rd-diff,.card,.rd-card,.cal-day,[data-action]{
+  transition:transform .18s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),opacity .18s var(--ease),box-shadow .18s var(--ease)}
+.rd-tile:hover,.rd-slot:hover,.rd-startcard:hover,.rd-diff:hover{transform:translateY(-2px)}
+.rd-tile:hover i,.rd-slot:hover em{transform:translateX(3px)}
+.rd-tile i,.rd-slot em{display:inline-block;transition:transform .2s var(--ease)}
+button:active:not(:disabled),.btn:active:not(:disabled),.rd-tile:active,.rd-slot:active,.rd-startcard:active{transform:scale(.97);transition-duration:.07s}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px)}
+.btn-primary:not(:disabled):focus-visible{animation:a-pulse 1.4s ease-out 1}
+.cal-day:hover{transform:scale(1.06)}
+:is(.rd-player,tr,.rd-row,.rd-inboxrow){transition:background-color .15s var(--ease),transform .18s var(--ease)}
+.rd-inboxrow:hover,.rd-player:hover{transform:translateX(2px)}
+.rd-nav button,.rd-nav a,.tabs button,.tab{position:relative;transition:color .18s var(--ease),background-color .18s var(--ease)}
+.rd-nav button::after,.tabs button::after,.tab::after{transition:transform .25s var(--ease),opacity .25s var(--ease)}
+.rd-nav button.on::after,.tabs button.active::after,.tab.active::after{animation:a-grow .3s var(--ease) both}
+.rd-bar > i,.bar > i,.progress > i,.meter > i{transition:width .6s var(--ease),transform .6s var(--ease)}
+a{transition:color .15s var(--ease)}
+
+/* overlays */
+.modal-backdrop,.modal-overlay,#modal{animation:a-fade .2s var(--ease) both}
+.modal,.modal-card,.modal-box{animation:a-sheet .32s var(--ease) both}
+#toastWrap > *,.toast{animation:a-toast .32s var(--ease-spring) both}
+.rd-ticker,.ticker{animation:a-fade .6s var(--ease) both}
+.rung.current{animation:a-pulse 2.4s ease-out 2}
+html{scroll-behavior:smooth}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
