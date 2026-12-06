@@ -1264,16 +1264,39 @@
   }
 
   function exportSave() {
+    if (!C) return;
     const data = JSON.stringify(C, null, 2);
-    if (window.openModal) window.openModal({
-      title: 'Export career',
-      html: '<p class="card-note">Copy this JSON and keep it somewhere safe.</p><textarea class="textarea" id="rdExport" readonly>' + esc(data) + '</textarea>',
-      buttons: [{ label: 'Copy', class: 'btn-primary', onClick: () => {
-        const t = document.getElementById('rdExport');
-        if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => { if (window.showToast) window.showToast('Career copied.', 'success'); });
-        else t.select();
-      } }]
-    });
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = 'road-to-worlds-' + String(C.org || 'career').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-s' + C.season + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      if (window.showToast) window.showToast('Backup downloaded.', 'success');
+    } catch (e) { if (window.showToast) window.showToast('Could not create the backup file.', 'warn'); }
+  }
+  function importSave() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json,application/json';
+    input.onchange = () => {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const warn = m => { if (window.showToast) window.showToast(m, 'warn'); };
+        let data;
+        try { data = JSON.parse(String(r.result)); } catch (e) { return warn('That file is not a valid backup.'); }
+        if (!data || data.version !== VERSION || !Array.isArray(data.players) || !data.org || !data.market) return warn('That file is not a Road to Worlds career.');
+        let n = [1, 2, 3].find(i => !loadSlot(i));
+        if (!n) return warn('All three save slots are full. Delete one first.');
+        data.slot = n;
+        try { localStorage.setItem(storageKey(n), JSON.stringify(data)); } catch (e) { return warn('Could not store the career in this browser.'); }
+        if (window.showToast) window.showToast('Imported into slot ' + n + '.', 'success');
+        if (openSlot(n)) draw(); else warn('The imported career could not be opened.');
+      };
+      r.readAsText(f);
+    };
+    input.click();
   }
 
   function quit() { save(); C = null; slot = null; setup = defaultSetup(); view = 'hq'; draw(); }
@@ -1349,6 +1372,7 @@
     if (act === 'loan') { requestLoan(); return; }
     if (act === 'advance-season') { nextSeason(); return; }
     if (act === 'export') { exportSave(); return; }
+    if (act === 'import') { importSave(); return; }
     if (act === 'inbox') {
       const i = Number(el.dataset.i);
       const m = C.inbox[i];
