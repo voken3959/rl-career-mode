@@ -381,7 +381,7 @@
       '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'Hire' : p.origin === 'Free agent' ? 'Sign' : 'Bid') + '</button>' +
     '</div>').join('');
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">Market</h1><p class="rd-sub">' + (windowOpen ? 'Window closes in ' + closes + ' Day' + (closes === 1 ? '' : 'S') : 'Window closed') + ' · ' + money(C.cash) + ' cash</p></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Market</h1><p class="rd-sub">' + (windowOpen ? 'Window closes in ' + closes + ' day' + (closes === 1 ? '' : 's') : 'Window closed') + ' · ' + money(C.cash) + ' cash</p></div></div>' +
       '<div class="rd-tabs">' +
         [['free', 'Free'], ['signed', 'Signed'], ['coaches', 'Coaches']].map(([id, label]) => '<button class="' + (m.tab === id ? 'on' : '') + '" data-action="career" data-act="market-tab" data-tab="' + id + '">' + label + '</button>').join('') +
       '</div>' +
@@ -401,7 +401,7 @@
     const intensities = [['light', 'Light', 'Less growth, no added risk'], ['normal', 'Normal', 'Standard growth, no added risk'], ['hard', 'Hard', 'More growth, more wear']];
     const scrims = [['light', 'Light', 'No added chemistry'], ['even', 'Even', 'Builds chemistry · +1 a week'], ['heavy', 'Heavy', '+2 chemistry a week, more wear']];
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">Training</h1><p class="rd-sub">' + fmtDate(C.day) + '</p></div><div class="rd-cycle"><b>Cycle ' + t.cycle + ' OF 8</b><span>' + (28 - t.day + 1) + ' days left</span></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Training</h1><p class="rd-sub">' + fmtDate(C.day) + '</p></div><div class="rd-cycle"><b>Cycle ' + t.cycle + ' of 8</b><span>' + (28 - t.day + 1) + ' days left</span></div></div>' +
       '<section class="rd-card"><div class="rd-card-h">' + esc(objectives.find(o => o[0] === t.objective)[1]) + ' <span>Day ' + t.day + ' of 28 · ends ' + fmtDate(C.day + (28 - t.day + 1)) + '</span></div>' +
         '<div class="rd-cyclegrid"><div><span>Cycle gain / player</span><b>+' + ((t.cycleGain || 0) / Math.max(1, C.players.length)).toFixed(2) + '</b><small>day ' + t.day + ' of 28</small></div><div><span>Coach</span><b>' + (C.coach ? '+' + Math.round(C.coach.bonus * 100) + '%' : '—') + '</b><small>' + (C.coach ? esc(C.coach.name) + ' plans the cycle' : 'No coach: growth is slower') + '</small></div><div><span>Facility</span><b>Level ' + C.facilities.training + '</b><small>+' + ((C.facilities.training - 1) * 10) + '% training</small></div></div>' +
       '</section>' +
