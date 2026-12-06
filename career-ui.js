@@ -703,9 +703,19 @@
     const goal = e.type === 'GOAL';
     const label = goal ? 'GOAL' : e.type;
     const body = goal
-      ? esc(e.player) + (e.assist ? ' <span>· assist ' + esc(e.assist) + '</span>' : '') + ' <b>' + e.score[0] + '–' + e.score[1] + '</b>'
+      ? '<b class="who">' + esc(e.player) + '</b>' + (e.assist ? ' <span>assist ' + esc(e.assist) + '</span>' : '') + ' <b class="sc">' + e.score[0] + '–' + e.score[1] + '</b>'
       : esc(e.player) + ' ' + (e.type === 'SAVE' ? 'makes the save' : 'gets a shot away');
-    return '<div class="rd-live-event ' + (goal ? 'goal' : '') + '"><time>' + liveClock(e.clock) + '</time><em>' + label + '</em><div>' + body + '</div></div>';
+    const cell = '<div class="cell"><em>' + label + '</em><div>' + body + '</div></div>';
+    const side = e.team === 1 ? 1 : 0;
+    return '<div class="rd-live-event t' + side + (goal ? ' goal' : '') + '">' + (side ? '<span class="gap"></span>' : cell) + '<time>' + liveClock(e.clock) + '</time>' + (side ? cell : '<span class="gap"></span>') + '</div>';
+  }
+  function liveColors(C, opp) {
+    const hues = name => { const t = (window.TEAMS || []).find(x => x.name === name) || { name, color: '' }; return window.teamHues ? window.teamHues(t) : [210, 30]; };
+    const a = hues(C.org), b = hues(opp.name);
+    const dist = Math.min(Math.abs(a[0] - b[0]), 360 - Math.abs(a[0] - b[0]));
+    const bh = dist < 50 ? b[1] : b[0];
+    const col = h => 'hsl(' + h + ' 82% 58%)';
+    return '--home:' + col(a[0]) + ';--home-soft:hsl(' + a[0] + ' 82% 58% / .2);--away:' + col(bh) + ';--away-soft:hsl(' + bh + ' 82% 58% / .2);';
   }
   function liveBoxTable(rows, title, mvp) {
     return '<div class="rd-live-boxhead">' + esc(title) + '</div><table class="rd-live-box"><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sv</th><th>Sh</th><th>Rtg</th></tr></thead><tbody>' +
@@ -858,7 +868,7 @@
       (done ? result : feed) +
     '</section>';
     const box = done ? liveBoxSection(C, L, opp, res) : '';
-    return '<div class="rd-page live">' +
+    return '<div class="rd-page live" style="' + liveColors(C, opp) + '">' +
       '<div class="rd-live-head"><span class="rd-live-slab">PLAYOFFS</span><div><h1 class="rd-h1">' + esc(ev.name) + '</h1></div><span class="rd-tag">' + type + '</span></div>' +
       controls +
       '<div class="rd-live-grid"><div class="rd-live-main">' + board + box + liveBracketHtml(C, m, res, done) + '</div>' +

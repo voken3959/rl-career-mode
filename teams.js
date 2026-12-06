@@ -353,6 +353,21 @@
   }
 
   window.crestSvg = crestSvg;
+  // Primary and secondary hue of a team's crest, so other screens can match its colours.
+  function hexHue(hex) {
+    const n = parseInt(hex.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16);
+    const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+    if (!d) return 210;
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return Math.round((h * 60 + 360) % 360);
+  }
+  window.teamHues = function (team) {
+    const h = hash(team.name);
+    const c = String(team.color || '');
+    const hue = /^#/.test(c) ? hexHue(c) : parseInt((/hsl\((\d+)/.exec(c) || [0, h % 360])[1], 10);
+    return [hue, (hue + 150 + (h >> 3) % 60) % 360];
+  };
   window.ROSTERS_AS_OF = ROSTERS_AS_OF;
   window.TEAM_TIERS = TIERS;
   window.TEAMS = teams;
