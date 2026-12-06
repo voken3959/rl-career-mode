@@ -1,0 +1,75 @@
+/* Clean pass: Rocket League menu feel (deep blue, orange action, slanted italic display type, cut corners),
+   with more air and less chrome. Loaded last; overrides the tokens in ui.css. */
+:root{
+  --u-bg:#070b18;--u-s1:#0e1528;--u-s2:#141d36;--u-s3:#1c2745;
+  --u-line:rgba(120,160,255,.09);--u-line2:rgba(140,180,255,.22);
+  --u-text:#f1f5ff;--u-dim:#a3b1cf;--u-mute:#6b7aa0;
+  --u-accent:#ff8a1f;--u-accent-hi:#ffa347;--u-on:#1a0c00;
+  --u-blue:#3b95ff;--u-r:2px;--u-r-sm:2px;
+  --cut:12px;
+}
+html body{background:
+  radial-gradient(1200px 520px at 50% -140px,rgba(35,92,220,.32),transparent 70%),
+  radial-gradient(700px 400px at 100% 0,rgba(255,138,31,.07),transparent 70%),var(--u-bg)!important;background-attachment:fixed!important}
+
+/* display type: slanted, heavy, condensed, the way the game sets it */
+html body :is(.rd-h1,.rd-display,.page-title,h1,.rd-rating b,.rd-tile b,.rd-org strong,.cal-title,.rank-name,.big-rank){
+  font-family:var(--u-num);font-style:italic;font-weight:700;letter-spacing:.01em}
+html body :is(.rd-h1,h1,.rd-display){font-size:clamp(30px,4vw,46px);line-height:1;text-transform:uppercase}
+html body .rd-sub,html body .card-desc{color:var(--u-dim)}
+
+/* more air */
+html body .app{padding-top:28px}
+html body :is(.rd-card,.card,.hero,.rd-tile){border:0;border-radius:0;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--u-s1)}
+html body :is(.rd-card,.card){padding-block:6px}
+html body .rd-tile{padding:20px 22px}
+html body .rd-grid{gap:14px}
+
+/* slanted buttons */
+html body :is(.btn,.rd-icon,.rd-slotdel,.cal-actions button,.rd-diff,.rd-slot,.rd-startcard,button.btn-primary){
+  border-radius:0;transform:skewX(-8deg)}
+html body :is(.btn,.rd-icon,.cal-actions button)>*,
+html body :is(.btn,.rd-icon,.cal-actions button){position:relative}
+html body :is(.btn,.cal-actions button){font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:13px;padding-inline:20px;overflow:hidden}
+html body :is(.btn,.cal-actions button) :is(span,svg,i){display:inline-block;transform:skewX(8deg)}
+html body .btn-primary{background:linear-gradient(180deg,var(--u-accent-hi),var(--u-accent));color:var(--u-on)}
+html body .btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+html body :is(.rd-tile,.rd-slot,.rd-startcard,.rd-diff){transform:none}
+html body :is(.rd-slot,.rd-startcard,.rd-diff){clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+
+/* nav and tabs */
+html body :is(.rd-nav button,.tabs button,.tab){font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-style:italic}
+html body :is(.rd-nav button.on,.tabs button.active,.tab.active){color:var(--u-text)}
+html body :is(.rd-nav button.on,.tabs button.active,.tab.active)::after{background:var(--u-accent);height:3px;transform:skewX(-20deg)}
+
+/* blue is the second voice */
+html body .rd-day.today,html body .rd-day.next{border-color:var(--u-blue)}
+html body :is(.rd-card-h,.card-head h2,.rd-h2){font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--u-dim)}
+html body .rd-tile span{color:var(--u-mute)}
+html body .rd-tile:hover,html body .rd-slot:hover,html body .rd-startcard:hover{background:linear-gradient(180deg,rgba(59,149,255,.14),rgba(59,149,255,0) 60%),var(--u-s2)}
+html body :is(.rd-tile,.rd-card,.card){position:relative}
+html body .rd-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--u-accent);transform:scaleY(0);transform-origin:top;transition:transform .35s var(--ease)}
+html body .rd-tile:hover::before{transform:scaleY(1)}
+
+@media (prefers-reduced-motion:no-preference){
+  html body .btn-primary:hover:not(:disabled)::after{transform:translateX(120%);transition:transform .7s var(--ease)}
+  html body .btn:hover:not(:disabled){transform:skewX(-8deg) translateY(-2px)}
+  html body .btn:active:not(:disabled){transform:skewX(-8deg) scale(.96)}
+  html body .rd-tile:hover,html body .rd-slot:hover,html body .rd-startcard:hover{transform:translateY(-3px)}
+  @keyframes a-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  #app.enter :is(.rd-h1,h1,.rd-display){animation:a-wipe .55s var(--ease) both}
+  @keyframes a-glow{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 2px rgba(255,138,31,.0),0 0 24px rgba(255,138,31,.45)}}
+  html body .rd-date + .btn-primary,html body .rd-top .btn-primary{animation:a-glow 2.8s ease-in-out infinite}
+  @keyframes a-flash{0%{color:var(--u-accent-hi);transform:scale(1.12)}100%{transform:none}}
+  .num-flash{animation:a-flash .5s var(--ease) both;display:inline-block}
+}
+@media (max-width:860px){html body{--cut:9px}html body .app{padding-top:16px}}
+
+html body .rd :is(h2.rd-card-h,.rd-card-h){font-family:var(--u-num);font-style:italic;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:15px;color:var(--u-text)}
+html body .rd-card-h span{font-family:var(--u-sans);font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
+html body :is(.rd-btn,.rd-skip){border-radius:0;transform:skewX(-8deg);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+html body :is(.rd-btn,.rd-skip) > *{display:inline-block;transform:skewX(8deg)}
+html body :is(.rd-btn,.rd-skip):hover{border-color:var(--u-accent)}
+html body :is(.rd-h1,.rd-display,.rd-rating b,.rd-tile b,.rd-org strong,h1){font-weight:600}

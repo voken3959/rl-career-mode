@@ -1598,11 +1598,30 @@ function renderSettings() {
     '</div>';
 }
 
+function countUp(root) {
+  root.querySelectorAll('.rd-tile b, .rd-rating b, .rd-big, .stat b, .hero b, .big').forEach(el => {
+    if (el.children.length || el.dataset.counted === el.textContent) return;
+    const m = el.textContent.match(/^([^\d-]*)(\d[\d,]*\.?\d*)(.*)$/);
+    if (!m) return;
+    const target = parseFloat(m[2].replace(/,/g, ''));
+    if (!isFinite(target) || target === 0) return;
+    const dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+    const fmt = v => { let t = v.toFixed(dec); if (comma) t = Number(t).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); return m[1] + t + m[3]; };
+    const final = el.textContent, t0 = performance.now(), dur = 650;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? fmt(target * e) : final;
+      if (k < 1) requestAnimationFrame(step); else el.dataset.counted = final;
+    };
+    requestAnimationFrame(step);
+  });
+}
 let lastRenderTab = null;
 function uiEnter() {
   const a = document.getElementById('app');
   if (!a) return;
   a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(() => countUp(a));
   clearTimeout(uiEnter.t); uiEnter.t = setTimeout(() => a.classList.remove('enter'), 1200);
 }
 window.uiEnter = uiEnter;
