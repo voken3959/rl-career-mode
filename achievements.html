@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1016" />
+  <meta name="description" content="Road To Pro — a browser-based Rocket League career mode. Start in Bronze and fight your way to the RLCS pro league." />
+  <title>Achievements — Road To Pro</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="skin.css?v=17" />
+  <link rel="stylesheet" href="career.css?v=17" />
+  <link rel="stylesheet" href="ui.css?v=5" />
+  <link rel="stylesheet" href="anim.css?v=1" />
+  <link rel="stylesheet" href="clean.css?v=8" />
+  <link rel="stylesheet" href="live.css?v=6" />
+</head>
+<body data-page="achievements">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <span class="brand-tag">Career Mode</span>
+    </div>
+    <div class="header-stats" id="headerStats"></div>
+    <button class="icon-btn" data-action="settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+        <circle cx="15" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </svg>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Main navigation">
+    <button class="tab" data-tab="career">Career</button>
+    <button class="tab" data-tab="dashboard">Player</button>
+    <button class="tab" data-tab="training">Training</button>
+    <button class="tab" data-tab="matches">Matches</button>
+    <button class="tab" data-tab="clubs">Clubs</button>
+    <button class="tab" data-tab="garage">Garage</button>
+    <button class="tab" data-tab="friends">Friends</button>
+    <button class="tab" data-tab="leaderboard">Leaderboard</button>
+    <button class="tab active" data-tab="achievements">Achievements</button>
+  </nav>
+
+  <main id="app" class="app"></main>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="teams.js?v=7"></script>
+  <script src="pro-nats.js?v=3"></script>
+  <script src="play2d.js?v=3"></script>
+  <script src="career-core.js?v=18"></script>
+  <script src="career-ui.js?v=21"></script>
+  <script src="game.js?v=23"></script>
+  <script src="manager.js?v=3"></script>
+  <script src="local-update.js"></script>
+</body>
+</html>

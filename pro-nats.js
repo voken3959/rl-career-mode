@@ -27,5 +27,6 @@ window.PRO_NATS = {
   "swiftt": "br", "T7LM": "sa", "Tawk": "ca", "TehQoz": "es", "TempoH": "dk", "ThO.": "nl", "tms": "it", "Tomio": "fr", "Tox": "de", "Toxiic": "gb", "trill.": "us",
   "trk511": "sa", "Trook": "sa", "Twiz": "sa", "UmBroken": "ar", "Vatira": "fr", "vFbi": "sa", "ViitiN": "br", "Viktor": "se", "violentpanda": "nl", "virtuoso": "ie",
   "vorce": "gb", "Wahvey": "us", "Willie": "sa", "wistyy": "br", "Wozyen": "no", "xpurt": "us", "Xpére": "pt", "yanxnz": "br", "yujin": "fr", "Zach": "us",
-  "Zamberg": "se", "zeeph": "br", "zen": "fr", "Zineel": "us"
+  "Zamberg": "se", "zeeph": "br", "zen": "fr", "Zineel": "us",
+  "chelona": "", "Hmod": "", "ivan": ""
 };

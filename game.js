@@ -337,7 +337,20 @@ function saveState() {
 }
 
 let state = loadState();
-let currentTab = 'career';
+let currentTab = document.body.dataset.page || 'career';
+// Every top-level tab is its own page (see index.html and player.html …), so the nav is real navigation.
+const PAGE_FILES = {
+  career: 'index.html', dashboard: 'player.html', training: 'training.html', matches: 'matches.html',
+  clubs: 'clubs.html', garage: 'garage.html', friends: 'friends.html', leaderboard: 'leaderboard.html',
+  achievements: 'achievements.html', settings: 'settings.html'
+};
+// Sends the browser to that tab's page; returns false when we are already on it.
+function goTab(tab) {
+  const file = PAGE_FILES[tab];
+  if (!file || tab === currentTab) return false;
+  location.href = file;
+  return true;
+}
 let playerOnboardShown = false;
 let modalButtons = [];
 let modalClosable = true;
@@ -1651,8 +1664,9 @@ function render() {
 
 function handleAction(action, element) {
   switch (action) {
-    case 'settings': currentTab = 'settings'; render(); break;
+    case 'settings': if (goTab('settings')) break; currentTab = 'settings'; render(); break;
     case 'leave-career':
+      if (goTab('dashboard')) break;
       currentTab = 'dashboard';
       render();
       if (!hasSavedGame && !playerOnboardShown) showOnboarding();
@@ -1735,8 +1749,7 @@ function handleAction(action, element) {
               localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
               state = loadState();
               closeModal();
-              currentTab = 'dashboard';
-              render();
+              if (!goTab('dashboard')) { currentTab = 'dashboard'; render(); }
               showToast('Save imported successfully.', 'success');
             } catch (error) {
               showToast('Invalid save JSON.', 'warn');
@@ -1759,9 +1772,7 @@ function handleAction(action, element) {
               localStorage.removeItem(SAVE_KEY);
               state = defaultState();
               closeModal();
-              currentTab = 'dashboard';
-              render();
-              showOnboarding();
+              if (!goTab('dashboard')) { currentTab = 'dashboard'; render(); showOnboarding(); }
             }
           }
         ]
@@ -1772,9 +1783,11 @@ function handleAction(action, element) {
 }
 
 document.addEventListener('click', event => {
-  const tabButton = event.target.closest('[data-tab]');
+  const tabButton = event.target.closest('#tabs .tab');
   if (tabButton) {
-    currentTab = tabButton.dataset.tab;
+    const tab = tabButton.dataset.tab;
+    if (goTab(tab)) return;
+    currentTab = tab;
     render();
     if (currentTab === 'dashboard' && !hasSavedGame && !playerOnboardShown) showOnboarding();
     return;

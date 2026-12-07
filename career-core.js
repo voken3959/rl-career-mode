@@ -148,10 +148,12 @@
   }
 
   // Real pros, coaches and subs keep their actual nationality (pro-nats.js); only generated players get the seeded pick.
+  // Returns null for someone who is not in the list, '' when the country has not been announced, else the ISO code.
   function realNat(name) {
     const map = window.PRO_NATS;
-    const code = map && map[name];
-    return typeof code === 'string' && /^[a-z]{2}$/.test(code) ? code : '';
+    if (!map || !Object.prototype.hasOwnProperty.call(map, name)) return null;
+    const code = String(map[name] || '');
+    return /^[a-z]{2}$/.test(code) ? code : '';
   }
 
   // Real people keep their actual nationality even inside careers saved before pro-nats.js was added.
@@ -160,7 +162,7 @@
     const fix = p => {
       if (!p || !p.name) return;
       const code = realNat(p.name);
-      if (code && p.nat !== code) { p.nat = code; changed = true; }
+      if (code != null && p.nat !== code) { p.nat = code; changed = true; }
     };
     (C.players || []).forEach(fix);
     if (C.coach) fix(C.coach);
@@ -170,6 +172,7 @@
 
   function makePlayer(seed, name, ovr, age, origin, extra) {
     extra = extra || {};
+    const knownNat = realNat(name);
     const p = {
       id: seed, name, age, origin,
       attrs: attrsFor(seed, ovr),
@@ -178,7 +181,7 @@
       until: extra.until != null ? extra.until : 1 + rnd(seed + 'until', 0, 2),
       starter: !!extra.starter,
       form: 0, morale: 70 + rnd(seed + 'morale', -8, 12), prog: rnd(seed + 'prog', 0, 0.55),
-      nat: extra.nat || realNat(name) || ['us', 'ca', 'gb', 'fr', 'de', 'es', 'se', 'br', 'ar', 'au', 'jp', 'kr', 'sa', 'za'][rnd(seed + 'nat', 0, 13)],
+      nat: extra.nat != null ? extra.nat : (knownNat == null ? ['us', 'ca', 'gb', 'fr', 'de', 'es', 'se', 'br', 'ar', 'au', 'jp', 'kr', 'sa', 'za'][rnd(seed + 'nat', 0, 13)] : knownNat),
       stats: { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 }
     };
     p.ovr = meanAttr(p);
@@ -187,13 +190,14 @@
   }
 
   function makeCoach(seed, name, ovr) {
+    const knownNat = realNat(name);
     return {
       id: seed, name, ovr,
       wage: Math.round(wageFor(ovr) * 0.55 / 100) * 100,
       bonus: clamp(0.1 + (ovr - 60) * 0.005, 0.08, 0.3),
       rating: clamp(1 + (ovr - 75) * 0.12, 0.5, 3),
       until: 3,
-      nat: realNat(name) || ['us', 'gb', 'fr', 'de', 'se', 'br', 'au', 'ca'][rnd(seed + 'cnat', 0, 7)]
+      nat: knownNat == null ? ['us', 'gb', 'fr', 'de', 'se', 'br', 'au', 'ca'][rnd(seed + 'cnat', 0, 7)] : knownNat
     };
   }
 
