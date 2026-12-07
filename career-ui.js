@@ -62,6 +62,7 @@
     else stopLiveTimer();
     const key = C ? RD.view + '|' + (C.match ? C.match.round + ':' + (C.match.finished ? 1 : 0) : '') + '|' + C.season : 'setup|' + (RD.setup && RD.setup.step) + '|' + (RD.setup && RD.setup.mode);
     if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); window.uiEnter && window.uiEnter(); }
+    else app.classList.remove('enter');
     const liveKey = liveKeyFor(C);
     if (RD.view === 'live' && liveKey && liveKey === lastLiveKey && app.querySelector('.rd-page.live') && updateLiveDom()) return;
     lastLiveKey = liveKey;
@@ -375,7 +376,7 @@
       '<div class="rd-povr">' + p.ovr + '<small>OVR</small></div>' +
       '<div class="rd-pmain"><div class="rd-pname"><b>' + esc(p.name) + '</b><span>' + (p.nat ? flag(p.nat) : '') + '</span></div>' +
         '<small class="rd-pmeta">' + p.age + 'y · ' + esc(p.archetype) + ' · POT ' + p.pot + '</small>' +
-        '<div class="rd-prow"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span><small>' + (p.ovr >= p.pot ? 'At potential' : gainDays > 900 ? 'Declining' : 'Next ' + (p.ovr + 1) + ' OVR · about ' + gainDays + ' days') + '</small></div>' +
+        '<div class="rd-prow"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span><small>' + (p.ovr >= p.pot ? 'At potential' : gainDays > 900 ? 'Declining' : 'Next ' + (p.ovr + 1) + ' OVR · about ' + gainDays + (gainDays === 1 ? ' day' : ' days')) + '</small></div>' +
         '<div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div>' +
         '<div class="rd-pfoot"><span>' + money(p.wage) + ' / wk · to S' + p.until + '</span><span>' + p.stats.goals + ' G · ' + p.stats.assists + ' A · ' + p.stats.mvp + ' MVP</span></div>' +
       '</div>' +
@@ -428,7 +429,7 @@
       '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'Hire' : p.origin === 'Free agent' ? 'Sign' : 'Bid') + '</button>' +
     '</div>').join('');
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">Market</h1><p class="rd-sub">' + (windowOpen ? 'Window closes in ' + closes + ' Day' + (closes === 1 ? '' : 'S') : 'Window closed') + ' · ' + money(C.cash) + ' cash</p></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Market</h1><p class="rd-sub">' + (windowOpen ? 'Window closes in ' + closes + ' day' + (closes === 1 ? '' : 's') : 'Window closed') + ' · ' + money(C.cash) + ' cash</p></div></div>' +
       '<div class="rd-tabs">' +
         [['free', 'Free'], ['signed', 'Signed'], ['coaches', 'Coaches']].map(([id, label]) => '<button class="' + (m.tab === id ? 'on' : '') + '" data-action="career" data-act="market-tab" data-tab="' + id + '">' + label + '</button>').join('') +
       '</div>' +
@@ -448,7 +449,7 @@
     const intensities = [['light', 'Light', 'Less growth, no added risk'], ['normal', 'Normal', 'Standard growth, no added risk'], ['hard', 'Hard', 'More growth, more wear']];
     const scrims = [['light', 'Light', 'No added chemistry'], ['even', 'Even', 'Builds chemistry · +1 a week'], ['heavy', 'Heavy', '+2 chemistry a week, more wear']];
     return '<div class="rd-page">' +
-      '<div class="rd-pagehead"><div><h1 class="rd-h1">Training</h1><p class="rd-sub">' + fmtDate(C.day) + '</p></div><div class="rd-cycle"><b>Cycle ' + t.cycle + ' OF 8</b><span>' + (28 - t.day + 1) + ' days left</span></div></div>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Training</h1><p class="rd-sub">' + fmtDate(C.day) + '</p></div><div class="rd-cycle"><b>Cycle ' + t.cycle + ' of 8</b><span>' + (28 - t.day + 1) + ' days left</span></div></div>' +
       '<section class="rd-card"><div class="rd-card-h">' + esc(objectives.find(o => o[0] === t.objective)[1]) + ' <span>Day ' + t.day + ' of 28 · ends ' + fmtDate(C.day + (28 - t.day + 1)) + '</span></div>' +
         '<div class="rd-cyclegrid"><div><span>Cycle gain / player</span><b>+' + ((t.cycleGain || 0) / Math.max(1, C.players.length)).toFixed(2) + '</b><small>day ' + t.day + ' of 28</small></div><div><span>Coach</span><b>' + (C.coach ? '+' + Math.round(C.coach.bonus * 100) + '%' : '—') + '</b><small>' + (C.coach ? esc(C.coach.name) + ' plans the cycle' : 'No coach: growth is slower') + '</small></div><div><span>Facility</span><b>Level ' + C.facilities.training + '</b><small>+' + ((C.facilities.training - 1) * 10) + '% training</small></div></div>' +
       '</section>' +
@@ -703,9 +704,19 @@
     const goal = e.type === 'GOAL';
     const label = goal ? 'GOAL' : e.type;
     const body = goal
-      ? esc(e.player) + (e.assist ? ' <span>· assist ' + esc(e.assist) + '</span>' : '') + ' <b>' + e.score[0] + '–' + e.score[1] + '</b>'
+      ? '<b class="who">' + esc(e.player) + '</b>' + (e.assist ? ' <span>assist ' + esc(e.assist) + '</span>' : '') + ' <b class="sc">' + e.score[0] + '–' + e.score[1] + '</b>'
       : esc(e.player) + ' ' + (e.type === 'SAVE' ? 'makes the save' : 'gets a shot away');
-    return '<div class="rd-live-event ' + (goal ? 'goal' : '') + '"><time>' + liveClock(e.clock) + '</time><em>' + label + '</em><div>' + body + '</div></div>';
+    const cell = '<div class="cell"><em>' + label + '</em><div>' + body + '</div></div>';
+    const side = e.team === 1 ? 1 : 0;
+    return '<div class="rd-live-event t' + side + (goal ? ' goal' : '') + '">' + (side ? '<span class="gap"></span>' : cell) + '<time>' + liveClock(e.clock) + '</time>' + (side ? cell : '<span class="gap"></span>') + '</div>';
+  }
+  function liveColors(C, opp) {
+    const hues = name => { const t = (window.TEAMS || []).find(x => x.name === name) || { name, color: '' }; return window.teamHues ? window.teamHues(t) : [210, 30]; };
+    const a = hues(C.org), b = hues(opp.name);
+    const dist = Math.min(Math.abs(a[0] - b[0]), 360 - Math.abs(a[0] - b[0]));
+    const bh = dist < 50 ? b[1] : b[0];
+    const col = h => 'hsl(' + h + ' 82% 58%)';
+    return '--home:' + col(a[0]) + ';--home-soft:hsl(' + a[0] + ' 82% 58% / .2);--away:' + col(bh) + ';--away-soft:hsl(' + bh + ' 82% 58% / .2);';
   }
   function liveBoxTable(rows, title, mvp) {
     return '<div class="rd-live-boxhead">' + esc(title) + '</div><table class="rd-live-box"><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sv</th><th>Sh</th><th>Rtg</th></tr></thead><tbody>' +
@@ -858,7 +869,7 @@
       (done ? result : feed) +
     '</section>';
     const box = done ? liveBoxSection(C, L, opp, res) : '';
-    return '<div class="rd-page live">' +
+    return '<div class="rd-page live" style="' + liveColors(C, opp) + '">' +
       '<div class="rd-live-head"><span class="rd-live-slab">PLAYOFFS</span><div><h1 class="rd-h1">' + esc(ev.name) + '</h1></div><span class="rd-tag">' + type + '</span></div>' +
       controls +
       '<div class="rd-live-grid"><div class="rd-live-main">' + board + box + liveBracketHtml(C, m, res, done) + '</div>' +

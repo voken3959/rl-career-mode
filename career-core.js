@@ -590,6 +590,21 @@
     return starters;
   }
 
+  // Every club in the region, with the generated ones sampled across their whole rating range
+  // (regionPool alone keeps only the 26 strongest generated clubs, which made every opponent a 90).
+  function spreadPool() {
+    const all = (window.TEAMS || []).filter(t => t.region === C.region);
+    const real = all.filter(t => t.real).map(t => t.name);
+    const gen = all.filter(t => !t.real).sort((a, b) => b.req - a.req);
+    const step = Math.max(1, Math.floor(gen.length / 60));
+    const spread = gen.filter((t, i) => i % step === 0).slice(0, 60).map(t => t.name);
+    if (C.mode === 'found' && C.reputation < 40) {
+      const lower = gen.filter(t => t.req <= 2280).slice(0, 40).map(t => t.name);
+      if (lower.length >= 8) return lower;
+    }
+    return real.concat(spread);
+  }
+
   function makeMatch(ev) {
     const size = ev.size;
     const rounds = size === 16 ? 4 : 3;
@@ -597,23 +612,28 @@
     if (ev.type === 'major' || ev.type === 'worlds') {
       pool = (window.TEAMS || []).filter(t => t.real).sort((a, b) => b.req - a.req).slice(0, 24).map(t => t.name);
     } else {
-      pool = matchPool();
+      pool = spreadPool();
     }
     pool = Array.from(new Set(pool.filter(n => n && n !== C.org)));
     if (pool.length < rounds) pool.push(...regionalFallbackNames(C.region, rounds - pool.length, ev.id, pool));
+    // Opponents are chosen by how strong they should be for this event relative to your squad, so a cup is
+    // easier than a regional, a regional easier than a major, and each round is a little harder than the last.
+    const mine = teamRating(planStarters());
+    const base = { cup: -9, inv: -6, regional: -7, major: -4, worlds: -2 }[ev.type] != null ? { cup: -9, inv: -6, regional: -7, major: -4, worlds: -2 }[ev.type] : -6;
+    const tilt = C.diff === 'hard' ? 2 : C.diff === 'easy' ? -2 : 0;
     const used = new Set();
     const opponents = [];
     for (let r = 0; r < rounds; r++) {
-      const pct = r / Math.max(1, rounds - 1);
-      const sorted = pool.slice().sort((a, b) => aiRating(b) - aiRating(a));
-      const band = r === 0 ? 0.35 : r === 1 ? 0.55 : r === 2 ? 0.75 : 0.88;
-      let choices = sorted.filter(n => !used.has(n));
+      const target = mine + base + tilt + r * 3 + rnd(ev.id + 'o' + r, -15, 15) / 10;
+      const choices = pool.filter(n => !used.has(n));
       if (!choices.length) break;
-      let idx = Math.round(clamp(band, 0, 1) * (choices.length - 1) + rnd(ev.id + 'o' + r, -2, 2));
-      idx = clamp(idx, 0, choices.length - 1);
-      const name = choices[idx] || choices[0];
-      used.add(name);
-      opponents.push({ name, rating: aiRating(name) });
+      let best = choices[0], bestGap = Infinity;
+      choices.forEach(n => {
+        const gap = Math.abs(aiRating(n) - target) + rnd(ev.id + 'p' + r + n, 0, 12) / 10;
+        if (gap < bestGap) { bestGap = gap; best = n; }
+      });
+      used.add(best);
+      opponents.push({ name: best, rating: aiRating(best) });
     }
     const styles = Object.keys(STYLES);
     opponents.forEach((o, i) => { o.style = STYLES[styles[rnd(ev.id + 's' + i, 0, styles.length - 1)]]; });

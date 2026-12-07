@@ -1622,10 +1622,10 @@ function uiEnter() {
   if (!a) return;
   a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter');
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(() => countUp(a));
-  clearTimeout(uiEnter.t); uiEnter.t = setTimeout(() => a.classList.remove('enter'), 1200);
 }
 window.uiEnter = uiEnter;
 function render() {
+  if (currentTab === lastRenderTab) { const a0 = document.getElementById('app'); if (a0) a0.classList.remove('enter'); }
   if (currentTab !== 'dashboard' && simTimer) stopSim();
   document.body.classList.toggle('career-mode', currentTab === 'career');
   renderHeader();
@@ -1643,6 +1643,7 @@ function render() {
     default: renderDashboard(); break;
   }
   if (currentTab !== lastRenderTab) { lastRenderTab = currentTab; if (currentTab !== 'career') uiEnter(); }
+  else if (currentTab !== 'career') { const a = document.getElementById('app'); if (a) a.classList.remove('enter'); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
