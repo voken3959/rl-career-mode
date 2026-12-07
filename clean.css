@@ -8,9 +8,9 @@
   --u-blue:#3b95ff;--u-r:2px;--u-r-sm:2px;
   --cut:12px;
 }
-html body{background:
-  radial-gradient(1200px 520px at 50% -140px,rgba(35,92,220,.32),transparent 70%),
-  radial-gradient(700px 400px at 100% 0,rgba(255,138,31,.07),transparent 70%),var(--u-bg)!important;background-attachment:fixed!important}
+html body{background:var(--u-bg)!important}
+html body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1200px 520px at 50% -140px,rgba(35,92,220,.32),transparent 70%),radial-gradient(700px 400px at 100% 0,rgba(255,138,31,.07),transparent 70%)}
 
 /* display type: slanted, heavy, condensed, the way the game sets it */
 html body :is(.rd-h1,.rd-display,.page-title,h1,.rd-rating b,.rd-tile b,.rd-org strong,.cal-title,.rank-name,.big-rank){
@@ -59,9 +59,8 @@ html body .rd-tile:hover::before{transform:scaleY(1)}
   html body .btn:active:not(:disabled){transform:skewX(-8deg) scale(.96)}
   html body .rd-tile:hover,html body .rd-slot:hover,html body .rd-startcard:hover{transform:translateY(-3px)}
   @keyframes a-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-  #app.enter :is(.rd-h1,h1,.rd-display){animation:a-wipe .55s var(--ease) both}
   @keyframes a-glow{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 2px rgba(255,138,31,.0),0 0 24px rgba(255,138,31,.45)}}
-  html body .rd-date + .btn-primary,html body .rd-top .btn-primary{animation:a-glow 2.8s ease-in-out infinite}
+  html body .rd-date + .btn-primary,html body .rd-top .btn-primary{animation:a-glow 2.8s ease-in-out 3}
   @keyframes a-flash{0%{color:var(--u-accent-hi);transform:scale(1.12)}100%{transform:none}}
   .num-flash{animation:a-flash .5s var(--ease) both;display:inline-block}
 }

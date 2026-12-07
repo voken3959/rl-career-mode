@@ -62,6 +62,7 @@
     else stopLiveTimer();
     const key = C ? RD.view + '|' + (C.match ? C.match.round + ':' + (C.match.finished ? 1 : 0) : '') + '|' + C.season : 'setup|' + (RD.setup && RD.setup.step) + '|' + (RD.setup && RD.setup.mode);
     if (key !== lastKey) { lastKey = key; window.scrollTo(0, 0); window.uiEnter && window.uiEnter(); }
+    else app.classList.remove('enter');
     const liveKey = liveKeyFor(C);
     if (RD.view === 'live' && liveKey && liveKey === lastLiveKey && app.querySelector('.rd-page.live') && updateLiveDom()) return;
     lastLiveKey = liveKey;
