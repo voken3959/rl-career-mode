@@ -705,7 +705,7 @@ let proCountry = {}; // optional player countries from tools/fetch-pro-data.mjs 
 fetch('assets/pro-countries.json').then(r => r.ok ? r.json() : {}).then(j => { proCountry = j || {}; if (Object.keys(proCountry).length && ['manager', 'clubs', 'leaderboard'].includes(currentTab)) render(); }).catch(() => {});
 // small flag image (flag emoji do not render on Windows); empty when the country is unknown
 function flagOf(name) {
-  const c = String(proCountry[name] || '').toLowerCase();
+  const c = String(proCountry[name] || (window.PRO_NATS && window.PRO_NATS[name]) || '').toLowerCase();
   return /^[a-z]{2}$/.test(c) ? '<img class="flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy" onerror="this.remove()">' : '';
 }
 window.flagOf = flagOf;
