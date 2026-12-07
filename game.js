@@ -338,11 +338,12 @@ function saveState() {
 
 let state = loadState();
 let currentTab = document.body.dataset.page || 'career';
-// Every top-level tab is its own page (see index.html and player.html …), so the nav is real navigation.
+// Every top-level tab is its own page: a folder with an index.html, so the URL has no .html on the end
+// (/player, /clubs, … on any static host, Vercel included).
 const PAGE_FILES = {
-  career: 'index.html', dashboard: 'player.html', training: 'training.html', matches: 'matches.html',
-  clubs: 'clubs.html', garage: 'garage.html', friends: 'friends.html', leaderboard: 'leaderboard.html',
-  achievements: 'achievements.html', settings: 'settings.html'
+  career: '/', dashboard: '/player', training: '/training', matches: '/matches',
+  clubs: '/clubs', garage: '/garage', friends: '/friends', leaderboard: '/leaderboard',
+  achievements: '/achievements', settings: '/settings'
 };
 // Sends the browser to that tab's page; returns false when we are already on it.
 function goTab(tab) {
