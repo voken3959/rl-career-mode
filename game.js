@@ -716,7 +716,7 @@ function leaderboardRows() {
 }
 
 let proCountry = {}; // optional player countries from tools/fetch-pro-data.mjs countries
-fetch('assets/pro-countries.json').then(r => r.ok ? r.json() : {}).then(j => { proCountry = j || {}; if (Object.keys(proCountry).length && ['manager', 'clubs', 'leaderboard'].includes(currentTab)) render(); }).catch(() => {});
+fetch('/assets/pro-countries.json').then(r => r.ok ? r.json() : {}).then(j => { proCountry = j || {}; if (Object.keys(proCountry).length && ['manager', 'clubs', 'leaderboard'].includes(currentTab)) render(); }).catch(() => {});
 // small flag image (flag emoji do not render on Windows); empty when the country is unknown
 function flagOf(name) {
   const c = String(proCountry[name] || (window.PRO_NATS && window.PRO_NATS[name]) || '').toLowerCase();
@@ -724,7 +724,7 @@ function flagOf(name) {
 }
 window.flagOf = flagOf;
 let proMmr = {}; // optional real MMR from tools/fetch-pro-data.mjs
-fetch('assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; }).catch(() => {});
+fetch('/assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; if (Object.keys(proMmr).length && currentTab === 'leaderboard') render(); }).catch(() => {});
 const lbView = { filter: 'all', q: '', page: 0 };
 const LB_PAGE = 50;
 
@@ -1358,7 +1358,7 @@ const logoCache = {};
 
 // Real logo sources, in order: a file you drop into assets/logos/, then the club's own site icon, then the generated crest.
 function logoCandidates(slug, domains) {
-  const list = ['png', 'svg', 'webp'].map(ext => 'assets/logos/' + slug + '.' + ext);
+  const list = ['png', 'svg', 'webp'].map(ext => '/assets/logos/' + slug + '.' + ext);
   domains.forEach(d => list.push('https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&size=128&url=' + encodeURIComponent('https://' + d)));
   return list;
 }
