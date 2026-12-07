@@ -73,3 +73,53 @@ html body :is(.rd-btn,.rd-skip){border-radius:0;transform:skewX(-8deg);font-weig
 html body :is(.rd-btn,.rd-skip) > *{display:inline-block;transform:skewX(8deg)}
 html body :is(.rd-btn,.rd-skip):hover{border-color:var(--u-accent)}
 html body :is(.rd-h1,.rd-display,.rd-rating b,.rd-tile b,.rd-org strong,h1){font-weight:600}
+
+/* round 2: fixes and structure for the manager screens */
+html body .rd button.rd-startcard,html body .rd button.rd-slot,html body .rd .rd-diff,html body .rd-setup button.rd-slot{transform:none}
+html body .rd-setup button.rd-startcard,html body .rd-setup button.rd-slot{transform:none}
+@media (prefers-reduced-motion:no-preference){
+  html body .rd-setup button.rd-startcard:hover,html body .rd-setup button.rd-slot:hover{transform:translateY(-3px)}
+}
+html body .rd-startcard h2{font-family:var(--u-num);font-style:italic;font-weight:600;text-transform:uppercase;font-size:28px;letter-spacing:.01em}
+html body .rd-startcard p{font-size:14px;line-height:1.55;max-width:38ch}
+html body .rd-startcard{padding:28px;min-height:230px;display:flex;flex-direction:column}
+html body .rd-startcard em{margin-top:auto;padding-top:18px}
+html body .rd-slot{padding:18px 20px}
+html body .rd-slot.empty{background:rgba(255,255,255,.02);box-shadow:none;border:1px dashed var(--u-line2);min-height:92px}
+html body .rd-slot.empty b{color:var(--u-mute)}
+html body .rd-slot:not(.empty) b{font-family:var(--u-num);font-style:italic;font-size:22px;text-transform:uppercase}
+html body .rd-slots .rd-fine{margin-top:18px;display:flex;justify-content:flex-end}
+html body .rd-slots .rd-fine .rd-link{border:1px solid var(--u-line2);padding:9px 16px;color:var(--u-text);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px;transition:border-color .2s,color .2s}
+html body .rd-slots .rd-fine .rd-link:hover{border-color:var(--u-accent);color:var(--u-accent-hi)}
+
+/* one title size on every screen */
+html body .rd h1.rd-h1,html body .rd-page .rd-h1{font-family:var(--u-num);font-style:italic;font-weight:600;font-size:clamp(34px,4.4vw,50px);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+html body .rd-pagehead{margin-bottom:26px;align-items:flex-end}
+html body .rd-pagehead .rd-sub{margin-top:8px;font-size:14px}
+html body .rd-cycle b{font-family:var(--u-num);font-style:italic;font-size:30px;text-transform:uppercase;color:var(--u-accent)}
+
+/* breathing room between stacked cards */
+html body .rd-page > .rd-card,html body .rd-page > section{margin-bottom:16px}
+html body .rd-page > :is(.rd-card,section) + :is(.rd-card,section){margin-top:0}
+
+/* tables and lists: hover rows, tidy sign/renew buttons */
+html body .rd tr,html body .rd .rd-row,html body .rd .rd-mrow,html body .rd .rd-inboxrow{transition:background .15s}
+html body .rd tbody tr:hover,html body .rd .rd-row:hover{background:rgba(59,149,255,.08)}
+html body .rd td .btn,html body .rd td .rd-btn,html body .rd .rd-row .rd-btn{padding:7px 16px;font-size:12px}
+html body .rd .rd-btn.primary,html body .rd .rd-btn.hot{background:linear-gradient(180deg,var(--u-accent-hi),var(--u-accent));color:var(--u-on);border-color:transparent}
+html body .rd .rd-seg button,html body .rd .rd-chip{transition:background .15s,color .15s,transform .15s}
+html body .rd-slots .rd-slot,html body .rd-slotwrap .rd-slot{transform:none}
+html body .rd .rd-card + .rd-card,html body .rd .rd-card + section{margin-top:16px}
+
+/* playtest fixes */
+html body .rd-goal.mini{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:8px 10px}
+html body .rd-goal.mini b{font-size:13px;line-height:1.35}
+html body .rd-card .rd-bar{margin:6px 0 12px}
+html body .rd-card .rd-bar + .rd-note{margin-top:0}
+html body .rd-players > *{min-width:0}
+html body .rd-calwrap,html body .rd-cal{align-self:start}
+@media (max-width:760px){
+  html body .rd-tiles,html body .rd-grid.tiles{grid-template-columns:1fr 1fr}
+  html body .rd-tile{padding:14px 14px}
+  html body .rd-tile b{font-size:24px}
+}
