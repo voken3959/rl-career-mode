@@ -154,6 +154,20 @@
     return typeof code === 'string' && /^[a-z]{2}$/.test(code) ? code : '';
   }
 
+  // Real people keep their actual nationality even inside careers saved before pro-nats.js was added.
+  function refreshNats() {
+    let changed = false;
+    const fix = p => {
+      if (!p || !p.name) return;
+      const code = realNat(p.name);
+      if (code && p.nat !== code) { p.nat = code; changed = true; }
+    };
+    (C.players || []).forEach(fix);
+    if (C.coach) fix(C.coach);
+    if (C.market) ['free', 'signed', 'coaches'].forEach(k => (C.market[k] || []).forEach(fix));
+    return changed;
+  }
+
   function makePlayer(seed, name, ovr, age, origin, extra) {
     extra = extra || {};
     const p = {
@@ -539,10 +553,11 @@
     C = data; slot = n; view = 'hq'; setup = null; C.calOffset = 0;
     if (C.match && C.match.live && !Array.isArray(C.match.live.script)) C.match.live = null;
     const repaired = repairMarket();
+    const nats = refreshNats();
     if (C.match && C.match.finished) C.match = null;
     else if (C.match && !C.match.finished) view = C.match.live ? 'live' : 'matchday';
     localStorage.setItem(SLOT_KEY, String(n));
-    if (repaired) save();
+    if (repaired || nats) save();
     if (C.ended || C.day >= SEASON_DAYS - 1) view = 'review';
     return true;
   }
