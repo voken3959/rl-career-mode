@@ -109,7 +109,7 @@ html body .rd td .btn,html body .rd td .rd-btn,html body .rd .rd-row .rd-btn{pad
 html body .rd .rd-btn.primary,html body .rd .rd-btn.hot{background:linear-gradient(180deg,var(--u-accent-hi),var(--u-accent));color:var(--u-on);border-color:transparent}
 html body .rd .rd-seg button,html body .rd .rd-chip{transition:background .15s,color .15s,transform .15s}
 html body .rd-slots .rd-slot,html body .rd-slotwrap .rd-slot{transform:none}
-html body .rd .rd-card + .rd-card,html body .rd .rd-card + section{margin-top:16px}
+html body .rd .rd-page > .rd-card + .rd-card,html body .rd .rd-page > .rd-card + section{margin-top:16px}
 
 /* playtest fixes */
 html body .rd-goal.mini{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:8px 10px}
@@ -119,7 +119,8 @@ html body .rd-card .rd-bar + .rd-note{margin-top:0}
 html body .rd-players > *{min-width:0}
 html body .rd-calwrap,html body .rd-cal{align-self:start}
 @media (max-width:760px){
-  html body .rd-tiles,html body .rd-grid.tiles{grid-template-columns:1fr 1fr}
+  html body .rd-main > .rd-page > .rd-grid:not(.two){grid-template-columns:1fr 1fr}
   html body .rd-tile{padding:14px 14px}
   html body .rd-tile b{font-size:24px}
 }
+html body .rd-card .rd-note + .rd-btn,html body .rd-card .rd-note + button{margin-top:12px}
