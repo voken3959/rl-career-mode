@@ -1,10 +1,38 @@
 {
+ "zen": {
+  "mmr": 2755,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "zen",
+  "platform": "steam"
+ },
+ "nass": {
+  "mmr": 2710,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "nass",
+  "platform": "steam"
+ },
+ "diaz": {
+  "mmr": 2708,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "diaz",
+  "platform": "steam"
+ },
  "yanxnz": {
   "mmr": 2663,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "yanxnz",
   "platform": "epic"
+ },
+ "Oski": {
+  "mmr": 2649,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Oski",
+  "platform": "steam"
  },
  "trk511": {
   "mmr": 2633,
@@ -27,12 +55,82 @@
   "handle": "Vatira. .",
   "platform": "epic"
  },
+ "crn": {
+  "mmr": 2583,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "crN .",
+  "platform": "steam"
+ },
+ "Stizzy": {
+  "mmr": 2559,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "stizzy",
+  "platform": "steam"
+ },
+ "juicy": {
+  "mmr": 2548,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "juicy",
+  "platform": "steam"
+ },
+ "bananahead": {
+  "mmr": 2535,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "bananahead",
+  "platform": "steam"
+ },
  "Kiileerrz": {
   "mmr": 2533,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Kiileerrz",
   "platform": "epic"
+ },
+ "Chronic": {
+  "mmr": 2519,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Chronic",
+  "platform": "steam"
+ },
+ "ops": {
+  "mmr": 2510,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "ops",
+  "platform": "steam"
+ },
+ "Tox": {
+  "mmr": 2501,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Tox",
+  "platform": "steam"
+ },
+ "prozy": {
+  "mmr": 2495,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "prozy",
+  "platform": "steam"
+ },
+ "oaly.": {
+  "mmr": 2488,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "oaly.",
+  "platform": "steam"
+ },
+ "frosty": {
+  "mmr": 2483,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "frosty †",
+  "platform": "steam"
  },
  "2Piece": {
   "mmr": 2481,
@@ -41,12 +139,40 @@
   "handle": "2Piece.exe",
   "platform": "epic"
  },
+ "dvo": {
+  "mmr": 2480,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "dvo",
+  "platform": "steam"
+ },
  "TempoH": {
   "mmr": 2467,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "TempoH_",
   "platform": "epic"
+ },
+ "Lostt": {
+  "mmr": 2463,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Lostt.",
+  "platform": "steam"
+ },
+ "Rxii": {
+  "mmr": 2457,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Rxii",
+  "platform": "steam"
+ },
+ "reveal": {
+  "mmr": 2454,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "reveal",
+  "platform": "steam"
  },
  "Wozyen": {
   "mmr": 2439,
@@ -55,6 +181,20 @@
   "handle": "wozyen.",
   "platform": "epic"
  },
+ "dorito": {
+  "mmr": 2436,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Dorito",
+  "platform": "steam"
+ },
+ "ajg": {
+  "mmr": 2431,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "ajg",
+  "platform": "steam"
+ },
  "mtzr": {
   "mmr": 2424,
   "rank": "Supersonic Legend",
@@ -62,12 +202,33 @@
   "handle": "mtzr_.",
   "platform": "epic"
  },
+ "M6R": {
+  "mmr": 2424,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "M6R",
+  "platform": "steam"
+ },
  "bibbaba": {
   "mmr": 2421,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "bibbaba",
   "platform": "epic"
+ },
+ "kv1": {
+  "mmr": 2413,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "kv1",
+  "platform": "steam"
+ },
+ "Hyderr": {
+  "mmr": 2408,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Hyderr",
+  "platform": "steam"
  },
  "Tawk": {
   "mmr": 2404,
@@ -83,11 +244,25 @@
   "handle": "PNDH ッ",
   "platform": "epic"
  },
+ "Nico": {
+  "mmr": 2393,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Nico",
+  "platform": "steam"
+ },
  "TehQoz": {
   "mmr": 2392,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "tehqoz",
+  "platform": "steam"
+ },
+ "BeastMode": {
+  "mmr": 2392,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "BeastMode",
   "platform": "steam"
  },
  "Fiv3Up": {
@@ -96,6 +271,20 @@
   "playlist": "Ranked Doubles 2v2",
   "handle": "Fiv3Up",
   "platform": "epic"
+ },
+ "gus": {
+  "mmr": 2388,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "gus",
+  "platform": "steam"
+ },
+ "crr": {
+  "mmr": 2383,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "cRR",
+  "platform": "steam"
  },
  "droppz": {
   "mmr": 2378,
@@ -109,6 +298,13 @@
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Vladislav D. Nuqqetov",
+  "platform": "steam"
+ },
+ "SQQP": {
+  "mmr": 2370,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "SQQP",
   "platform": "steam"
  },
  "Rezears": {
@@ -131,6 +327,13 @@
   "playlist": "Ranked Doubles 2v2",
   "handle": "DappDapp",
   "platform": "epic"
+ },
+ "reyyn": {
+  "mmr": 2341,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "reyyn",
+  "platform": "steam"
  },
  "DrKnown": {
   "mmr": 2331,
@@ -174,12 +377,26 @@
   "handle": "Nush511",
   "platform": "epic"
  },
+ "tms": {
+  "mmr": 2313,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "tms",
+  "platform": "steam"
+ },
  "Nolta": {
   "mmr": 2311,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Noltaa_",
   "platform": "epic"
+ },
+ "ivan": {
+  "mmr": 2302,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Ivan",
+  "platform": "steam"
  },
  "AztraL": {
   "mmr": 2301,
@@ -194,6 +411,13 @@
   "playlist": "Ranked Doubles 2v2",
   "handle": "Viktor -",
   "platform": "epic"
+ },
+ "Fever": {
+  "mmr": 2299,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Fever",
+  "platform": "steam"
  },
  "Zamberg": {
   "mmr": 2296,
@@ -223,12 +447,47 @@
   "handle": "rust ez95",
   "platform": "epic"
  },
+ "Eris": {
+  "mmr": 2245,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Eris",
+  "platform": "steam"
+ },
+ "Twiz": {
+  "mmr": 2245,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Twiz",
+  "platform": "steam"
+ },
  "justuszzz": {
   "mmr": 2241,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Justuszzz",
   "platform": "epic"
+ },
+ "aris": {
+  "mmr": 2231,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "aris",
+  "platform": "steam"
+ },
+ "Glowz": {
+  "mmr": 2226,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Glowz",
+  "platform": "steam"
+ },
+ "Toxiic": {
+  "mmr": 2217,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Toxiic",
+  "platform": "steam"
  },
  "Resonal": {
   "mmr": 2216,
@@ -244,12 +503,26 @@
   "handle": "isRakan",
   "platform": "epic"
  },
+ "Suspect": {
+  "mmr": 2213,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Suspect",
+  "platform": "steam"
+ },
  "pzy": {
   "mmr": 2208,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Pzy.",
   "platform": "epic"
+ },
+ "ViitiN": {
+  "mmr": 2204,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "ViitiN",
+  "platform": "steam"
  },
  "Aqua": {
   "mmr": 2203,
@@ -272,12 +545,33 @@
   "handle": "iSL6Nii",
   "platform": "epic"
  },
+ "misery": {
+  "mmr": 2190,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "misery",
+  "platform": "steam"
+ },
+ "shila": {
+  "mmr": 2184,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "shila",
+  "platform": "steam"
+ },
  "JSM": {
   "mmr": 2176,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "JSM._",
   "platform": "epic"
+ },
+ "rysfox.": {
+  "mmr": 2175,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "rysfox.",
+  "platform": "steam"
  },
  "T7LM": {
   "mmr": 2165,
@@ -307,12 +601,26 @@
   "handle": "JWeyts",
   "platform": "steam"
  },
+ "Ferraz": {
+  "mmr": 2143,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Ferraz",
+  "platform": "steam"
+ },
  "Aztromick": {
   "mmr": 2124,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "AZTROMICK",
   "platform": "epic"
+ },
+ "B2seL": {
+  "mmr": 2115,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "B2seL",
+  "platform": "steam"
  },
  "KnS": {
   "mmr": 2112,
@@ -321,12 +629,33 @@
   "handle": "KnS ッ",
   "platform": "epic"
  },
+ "Rmn": {
+  "mmr": 2112,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Rmn'",
+  "platform": "steam"
+ },
+ "oath": {
+  "mmr": 2103,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "oath",
+  "platform": "steam"
+ },
  "Tomio": {
   "mmr": 2083,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "tomiorl",
   "platform": "epic"
+ },
+ "Kevinacho": {
+  "mmr": 2042,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "kevinacho",
+  "platform": "steam"
  },
  "zeeph": {
   "mmr": 2038,
@@ -342,12 +671,33 @@
   "handle": "o0vvl",
   "platform": "epic"
  },
+ "beasty": {
+  "mmr": 2025,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "beasty",
+  "platform": "steam"
+ },
+ "LeoDkn": {
+  "mmr": 2023,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "LeoDkn1",
+  "platform": "epic"
+ },
  "brunozyy": {
   "mmr": 2022,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "brunozyy",
   "platform": "epic"
+ },
+ "Davitrox": {
+  "mmr": 2015,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Davitrox",
+  "platform": "steam"
  },
  "Impoh": {
   "mmr": 2008,
@@ -384,12 +734,33 @@
   "handle": "Ghaazi.",
   "platform": "epic"
  },
+ "courtz": {
+  "mmr": 1967,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "courtz",
+  "platform": "steam"
+ },
+ "Mech": {
+  "mmr": 1965,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "Mechs are Meta",
+  "platform": "epic"
+ },
  "Shadow": {
   "mmr": 1956,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "shadow. 神",
   "platform": "epic"
+ },
+ "Sweaty": {
+  "mmr": 1955,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "S W E A T Y # !",
+  "platform": "steam"
  },
  "Trook": {
   "mmr": 1914,
@@ -405,12 +776,26 @@
   "handle": "UmBroken",
   "platform": "epic"
  },
+ "M7md": {
+  "mmr": 1908,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "m7md†",
+  "platform": "steam"
+ },
  "furlashh": {
   "mmr": 1890,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "furlashh",
   "platform": "epic"
+ },
+ "mikan": {
+  "mmr": 1884,
+  "rank": "Supersonic Legend",
+  "playlist": "Ranked Doubles 2v2",
+  "handle": "mikan",
+  "platform": "steam"
  },
  "Crispy": {
   "mmr": 1881,
