@@ -79,7 +79,7 @@
     const nav = [
       ['hq', 'HQ'], ['squad', 'Squad'], ['market', 'Market'], ['training', 'Training'], ['more', 'More']
     ];
-    const on = name => name === 'more' ? ['more', 'finances', 'board', 'calendar', 'ops', 'inbox'].includes(view) : view === name;
+    const on = name => view === 'profile' ? name === (RD.profileBack === 'market' ? 'market' : 'squad') : name === 'more' ? ['more', 'finances', 'board', 'calendar', 'ops', 'inbox'].includes(view) : view === name;
     return '<div class="rd">' +
       '<header class="rd-top">' +
         '<button class="rd-icon" data-action="career" data-act="exit" title="Exit to menu" aria-label="Exit to menu">‹</button>' +
@@ -100,6 +100,7 @@
   function pageHtml() {
     switch (RD.view) {
       case 'squad': return squadHtml();
+      case 'profile': return profileHtml();
       case 'market': return marketHtml();
       case 'training': return trainingHtml();
       case 'more': return moreHtml();
@@ -363,10 +364,115 @@
           : '<p class="rd-empty">No head coach. A coach plans each training cycle, lifts growth and adds team rating.</p>') +
       '</section>' +
       '<section class="rd-card"><div class="rd-card-h">Contracts <span>Earliest expiry: season ' + Math.min.apply(null, C.players.map(p => p.until).concat(C.coach ? [C.coach.until] : [])) + '</span></div><div class="rd-table">' +
-        C.players.concat(C.coach ? [C.coach] : []).map(p => '<div class="rd-crow"><div class="rd-cname"><b>' + esc(p.name) + '</b><small>' + (p === C.coach ? 'Head coach' : (p.starter ? 'Starter' : 'Bench') + ' · ' + (p.age || '—') + 'y') + '</small></div><div class="rd-ccon"><span>Ends season ' + p.until + '</span><b>' + money(p.wage) + ' / week</b></div><div class="rd-cacts"><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew</button>' + (p !== C.coach ? '<button data-action="career" data-act="sell" data-id="' + esc(p.id) + '">Sell</button><button class="danger" data-action="career" data-act="release" data-id="' + esc(p.id) + '">Release</button>' : '') + '</div></div>').join('') +
+        C.players.concat(C.coach ? [C.coach] : []).map(p => '<div class="rd-crow"><div class="rd-cname"><b>' + (p === C.coach ? esc(p.name) : '<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>') + '</b><small>' + (p === C.coach ? 'Head coach' : (p.starter ? 'Starter' : 'Bench') + ' · ' + (p.age || '—') + 'y') + '</small></div><div class="rd-ccon"><span>Ends season ' + p.until + '</span><b>' + money(p.wage) + ' / week</b></div><div class="rd-cacts"><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew</button>' + (p !== C.coach ? '<button data-action="career" data-act="sell" data-id="' + esc(p.id) + '">Sell</button><button class="danger" data-action="career" data-act="release" data-id="' + esc(p.id) + '">Release</button>' : '') + '</div></div>').join('') +
       '</div></section>' +
       seasonStatsHtml() +
     '</div>';
+  }
+
+
+  /* ------------------------------ player profile ------------------------------ */
+
+  function findPlayer(id) {
+    const C = RD.C;
+    const lists = [C.players || []];
+    if (C.market) ['free', 'signed'].forEach(k => lists.push(C.market[k] || []));
+    for (const l of lists) { const p = l.find(x => String(x.id) === String(id)); if (p) return p; }
+    return null;
+  }
+
+  function radarSvg(p, avg) {
+    const A = RD.ATTRS, n = A.length, cx = 130, cy = 130, R = 92;
+    const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, r = R * (v - 30) / 70; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+    const ring = v => A.map((_, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ');
+    const shape = vals => A.map((_, i) => pt(i, vals[i]).map(x => x.toFixed(1)).join(',')).join(' ');
+    const labels = A.map((a, i) => { const [x, y] = pt(i, 108); return '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle">' + a.slice(0, 3).toUpperCase() + '</text>'; }).join('');
+    return '<svg class="rd-radar" viewBox="0 0 260 260" role="img" aria-label="Attribute chart">' +
+      [50, 70, 90].map(v => '<polygon class="ring" points="' + ring(v) + '"/>').join('') +
+      A.map((_, i) => { const [x, y] = pt(i, 100); return '<line class="spoke" x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'; }).join('') +
+      (avg ? '<polygon class="avg" points="' + shape(avg) + '"/>' : '') +
+      '<polygon class="me" points="' + shape(A.map(a => p.attrs[a])) + '"/>' +
+      A.map((a, i) => { const [x, y] = pt(i, p.attrs[a]); return '<circle class="dot" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.2"/>'; }).join('') +
+      labels + '</svg>';
+  }
+
+  function traitsOf(p) {
+    const A = RD.ATTRS, v = a => Math.round(p.attrs[a]);
+    const sorted = A.slice().sort((a, b) => v(b) - v(a));
+    const top = sorted[0], low = sorted[sorted.length - 1];
+    const t = [];
+    if (v('Clutch') >= p.ovr + 5) t.push(['Clutch performer', 'Rises in deciders and overtime']);
+    if (v('Clutch') <= p.ovr - 6) t.push(['Shaky under pressure', 'Drops off in elimination games']);
+    if (v('Mechanics') >= p.ovr + 6) t.push(['Mechanical talent', 'Wins the 50/50s and the air']);
+    if (v('Consistency') >= p.ovr + 6) t.push(['Rock steady', 'Rarely has a bad series']);
+    if (v('Consistency') <= p.ovr - 6) t.push(['Streaky', 'Brilliant one night, quiet the next']);
+    if (v('Experience') >= p.ovr + 6) t.push(['Veteran mind', 'Reads the game early']);
+    if (v('Offense') >= p.ovr + 6) t.push(['Goal threat', 'Finishes what he starts']);
+    if (v('Defense') >= p.ovr + 6) t.push(['Last line', 'Saves what others cannot']);
+    if (p.age <= 20 && p.pot - p.ovr >= 8) t.push(['Rising star', 'Could be one of the best in the region']);
+    if (p.age >= 29) t.push(['Veteran', 'Decline can set in any season']);
+    return { top, low, traits: t.slice(0, 4) };
+  }
+
+  function meter(label, value, cls, note) {
+    return '<div class="rd-meter"><div class="rd-meter-h"><span>' + label + '</span><b>' + note + '</b></div><div class="rd-bar ' + (cls || '') + '"><i style="width:' + Math.max(2, Math.min(100, value)) + '%"></i></div></div>';
+  }
+
+  function profileHtml() {
+    const C = RD.C;
+    const p = findPlayer(RD.profileId);
+    const back = '<button class="rd-link rd-back" data-action="career" data-act="profile-back">‹ ' + (RD.profileBack === 'market' ? 'Market' : 'Squad') + '</button>';
+    if (!p) return '<div class="rd-page">' + back + '<p class="rd-empty">This player is no longer available.</p></div>';
+    const mine = C.players.some(x => x.id === p.id);
+    const st = statusOf(p), d = daysToNext(p), A = RD.ATTRS;
+    const squad = C.players.filter(x => x.id !== p.id);
+    const avg = squad.length ? A.map(a => squad.reduce((s, x) => s + x.attrs[a], 0) / squad.length) : null;
+    const T = traitsOf(p);
+    const s = p.stats;
+    const per = (n, g) => g ? (n / g).toFixed(2) : '—';
+    const rank = a => { const all = C.players.map(x => x.attrs[a]).sort((x, y) => y - x); const r = all.indexOf(p.attrs[a]) + 1; return mine && r ? '#' + r : ''; };
+    const form = s.games ? clamp(Math.round((s.rating - 5) * 25), 5, 100) : 50, morale = clamp(Math.round(p.morale), 0, 100);
+    const formLabel = !s.games ? 'No games yet' : form >= 70 ? 'On fire' : form >= 55 ? 'Good' : form >= 40 ? 'Steady' : 'Cold';
+    const moraleLabel = morale >= 80 ? 'Happy' : morale >= 60 ? 'Content' : morale >= 40 ? 'Uneasy' : 'Unhappy';
+    const origin = p.origin && p.origin !== 'Free agent' ? p.origin : '';
+    const role = mine ? (p.starter ? 'Starter' : 'Reserve') : (p.origin === 'Free agent' ? 'Free agent' : 'Signed to ' + esc(p.origin));
+    const acts = mine
+      ? '<button class="rd-btn" data-action="career" data-act="squad-start" data-id="' + esc(p.id) + '">' + (p.starter ? 'Move to bench' : 'Make starter') + '</button><button class="rd-btn" data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew contract</button><button class="rd-btn" data-action="career" data-act="sell" data-id="' + esc(p.id) + '">Sell</button><button class="rd-btn danger" data-action="career" data-act="release" data-id="' + esc(p.id) + '">Release</button>'
+      : '<button class="rd-btn primary" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.origin === 'Free agent' ? 'Sign for ' + money(p.wage) + ' / week' : 'Bid ' + money(p.fee || H.valueOf(p.ovr))) + '</button>';
+    const growth = p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next OVR in about ' + d + (d === 1 ? ' day' : ' days');
+    return '<div class="rd-page rd-profile">' + back +
+      '<section class="rd-phero">' +
+        '<div class="rd-phero-ovr"><b>' + p.ovr + '</b><span>OVR</span></div>' +
+        '<div class="rd-phero-main">' +
+          '<h1 class="rd-h1">' + esc(p.name) + '</h1>' +
+          '<p class="rd-sub">' + (p.nat ? flag(p.nat) + ' ' : '') + p.age + ' years · ' + esc(p.archetype) + ' · ' + role + '</p>' +
+          '<div class="rd-ptags"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span>' + T.traits.map(t => '<span class="rd-tag" title="' + esc(t[1]) + '">' + t[0] + '</span>').join('') + '</div>' +
+        '</div>' +
+        '<div class="rd-phero-pot"><span>Potential</span><b>' + p.pot + '</b><small>' + growth + '</small></div>' +
+      '</section>' +
+      '<div class="rd-pgrid">' +
+        '<section class="rd-card"><div class="rd-card-h">Attributes <span>' + (avg ? 'Grey: squad average' : '') + '</span></div>' +
+          '<div class="rd-pattr">' + radarSvg(p, avg) + '<div class="rd-pattr-list">' +
+            A.slice().sort((a, b) => p.attrs[b] - p.attrs[a]).map(a => '<div class="rd-pa"><span>' + a + '</span><div class="rd-bar"><i style="width:' + Math.round((p.attrs[a] - 30) / 0.7) + '%"></i></div><b>' + Math.round(p.attrs[a]) + '</b><em>' + rank(a) + '</em></div>').join('') +
+          '</div></div>' +
+          '<p class="rd-note">Best at ' + T.top.toLowerCase() + ', weakest at ' + T.low.toLowerCase() + '.</p>' +
+        '</section>' +
+        '<section class="rd-card"><div class="rd-card-h">Condition</div><div class="rd-pcond">' +
+          meter('Form', form, !s.games || form >= 55 ? '' : 'low', formLabel) +
+          meter('Morale', morale, morale >= 60 ? '' : 'low', moraleLabel) +
+          meter('Growth to next OVR', Math.round((p.prog || 0) * 100), '', growth) +
+          meter('Reach potential', Math.round(100 * (p.ovr - 40) / Math.max(1, p.pot - 40)), '', p.ovr + ' of ' + p.pot) +
+        '</div></section>' +
+        '<section class="rd-card"><div class="rd-card-h">Season stats</div><div class="rd-pstats">' +
+          [['Series', s.series], ['Games', s.games], ['Goals', s.goals], ['Assists', s.assists], ['Saves', s.saves], ['MVP', s.mvp], ['Goals / game', per(s.goals, s.games)], ['Rating', s.rating ? s.rating.toFixed(1) : '—']].map(x => '<div><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('') +
+        '</div>' + (s.games ? '' : '<p class="rd-note">No games played this season yet.</p>') + '</section>' +
+        '<section class="rd-card"><div class="rd-card-h">Contract</div><div class="rd-pcontract">' +
+          '<div><span>Wage</span><b>' + money(p.wage) + ' / week</b></div>' +
+          '<div><span>Runs until</span><b>Season ' + p.until + '</b></div>' +
+          '<div><span>Market value</span><b>' + money(H.valueOf(p.ovr)) + '</b></div>' +
+          (origin ? '<div><span>Joined from</span><b>' + esc(origin) + '</b></div>' : '') +
+        '</div><div class="rd-pacts-row">' + acts + '</div></section>' +
+      '</div></div>';
   }
 
   function playerCard(p) {
@@ -374,7 +480,7 @@
     const gainDays = daysToNext(p);
     return '<div class="rd-player ' + (p.starter ? 'starter' : '') + '">' +
       '<div class="rd-povr">' + p.ovr + '<small>OVR</small></div>' +
-      '<div class="rd-pmain"><div class="rd-pname"><b>' + esc(p.name) + '</b><span>' + (p.nat ? flag(p.nat) : '') + '</span></div>' +
+      '<div class="rd-pmain"><div class="rd-pname"><b><button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button></b><span>' + (p.nat ? flag(p.nat) : '') + '</span></div>' +
         '<small class="rd-pmeta">' + p.age + 'y · ' + esc(p.archetype) + ' · POT ' + p.pot + '</small>' +
         '<div class="rd-prow"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span><small>' + (p.ovr >= p.pot ? 'At potential' : gainDays > 900 ? 'Declining' : 'Next ' + (p.ovr + 1) + ' OVR · about ' + gainDays + (gainDays === 1 ? ' day' : ' days')) + '</small></div>' +
         '<div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div>' +
@@ -398,7 +504,7 @@
     const C = RD.C;
     return '<section class="rd-card"><div class="rd-card-h">Attributes <span>Six attributes behind every OVR</span></div><div class="rd-attrhead"><span>Player</span>' +
       RD.ATTRS.map(a => '<span>' + a.slice(0, 3).toUpperCase() + '</span>').join('') + '</div>' +
-      C.players.map(p => '<div class="rd-attrrow"><span>' + esc(p.name) + '</span>' + RD.ATTRS.map(a => '<span>' + Math.round(p.attrs[a]) + '</span>').join('') + '</div>').join('') +
+      C.players.map(p => '<div class="rd-attrrow"><span><button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button></span>' + RD.ATTRS.map(a => '<span>' + Math.round(p.attrs[a]) + '</span>').join('') + '</div>').join('') +
     '</div></section>';
   }
 
@@ -423,7 +529,7 @@
     rows = rows.slice().sort((a, b) => sort === 'age' ? a.age - b.age || b.ovr - a.ovr : sort === 'wage' ? (a.wage || 0) - (b.wage || 0) : b.ovr - a.ovr);
     const list = rows.map(p => '<div class="rd-mrow">' +
       '<div class="rd-movr">' + p.ovr + '<small>OVR</small></div>' +
-      '<div class="rd-mmain"><b>' + esc(p.name) + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
+      '<div class="rd-mmain"><b>' + (p.isCoach ? esc(p.name) : '<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>') + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
       '<div class="rd-mwage">' + money(p.wage) + '<small>/ week</small></div>' +
       '<div class="rd-mfee">' + (p.isCoach ? '—' : p.origin === 'Free agent' ? 'Free' : money(p.fee || H.valueOf(p.ovr))) + '</div>' +
       '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'Hire' : p.origin === 'Free agent' ? 'Sign' : 'Bid') + '</button>' +

@@ -1320,6 +1320,7 @@
 
   /* ------------------------------ actions ------------------------------ */
 
+  let profileId = null, profileBack = 'squad';
   function setView(v) {
     if (C && C.match && C.match.live && v !== 'live') {
       if (window.showToast) window.showToast('Finish the live series first.', 'warn');
@@ -1640,6 +1641,8 @@
       if (p) offerFor(p);
       return;
     }
+    if (act === 'profile') { profileId = el.dataset.id; profileBack = view === 'profile' ? profileBack : view; setView('profile'); return; }
+    if (act === 'profile-back') { setView(profileBack || 'squad'); return; }
     if (act === 'renew') { renew(el.dataset.id); return; }
     if (act === 'release') { release(el.dataset.id); return; }
     if (act === 'sell') { sell(el.dataset.id); return; }
@@ -1673,6 +1676,7 @@
   window.RD = {
     get C() { return C; }, get view() { return view; }, get setup() { return setup; }, get slot() { return slot; },
     set view(v) { view = v; },
+    get profileId() { return profileId; }, set profileId(v) { profileId = v; }, get profileBack() { return profileBack; },
     set slot(v) { slot = v; },
     REGIONS, DIFFS, STYLES, ATTRS, NATIONS, STAFF, CUPS, SPONSORS, SEASON_DAYS, MAX_SQUAD,
     helpers: { esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, dayIndexFromMonthStart, monthLength, ord, clamp, hash, rnd, pick, crest, regionName, teamOf, regionTeams, regionPool, regionRank, ovrOf, wageFor, valueOf, teamRating, wageBill, staffCost, weeklyIncome, upkeep, statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf },
