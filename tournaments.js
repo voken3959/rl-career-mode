@@ -1203,7 +1203,229 @@
     host.innerHTML = html;
   }
 
+  /* ------------------------------ match preview ------------------------------ */
+  // No public feed publishes a win chance for RLCS matches. The page builds one
+  // from the public player ratings in pro-players.js and the results at this event.
+  var PREVIEW_DATA = null, PREVIEW_LOAD = null;
+
+  function normTeamName(v) {
+    return String(v || '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\b(esports|gaming|clan|team|the)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function loadPreviewData() {
+    if (PREVIEW_DATA) return Promise.resolve(PREVIEW_DATA);
+    if (PREVIEW_LOAD) return PREVIEW_LOAD;
+    PREVIEW_LOAD = new Promise(function (resolve) {
+      function build() {
+        var all = window.PRO_PLAYERS || {};
+        var map = {};
+        Object.keys(all).forEach(function (name) {
+          var p = all[name];
+          if (!p || !p.team) return;
+          var key = normTeamName(p.team);
+          (map[key] = map[key] || []).push(p);
+        });
+        PREVIEW_DATA = map;
+        resolve(map);
+      }
+      if (window.PRO_PLAYERS) { build(); return; }
+      var s = document.createElement('script');
+      s.src = '/assets/pro-players.js?v=7';
+      s.onload = build;
+      s.onerror = function () { PREVIEW_DATA = {}; resolve(PREVIEW_DATA); };
+      document.head.appendChild(s);
+    });
+    return PREVIEW_LOAD;
+  }
+
+  function proTeam(map, name) {
+    var key = normTeamName(name);
+    if (!key) return null;
+    var rows = map[key];
+    if (!rows) {
+      var hits = Object.keys(map).filter(function (k) {
+        return k && (k.indexOf(key) === 0 || key.indexOf(k) === 0);
+      });
+      if (hits.length === 1) rows = map[hits[0]];
+    }
+    if (!rows || !rows.length) return null;
+    var rated = rows.filter(function (p) { return has(p.ovr); });
+    var career = rows.filter(function (p) { return p.stats && has(p.stats.winPct); }).map(function (p) { return p.stats.winPct; });
+    function avg(list) { return list.reduce(function (s, v) { return s + v; }, 0) / list.length; }
+    return {
+      players: rows.length,
+      ovr: rated.length ? avg(rated.map(function (p) { return p.ovr; })) : null,
+      careerWin: career.length ? avg(career) : null
+    };
+  }
+
+  function teamEventStats(ev, name) {
+    var w = 0, l = 0, gw = 0, gl = 0;
+    ev.matches.forEach(function (m) {
+      if (m.ph || m.pa || m.pb) return;
+      if (m.a !== name && m.b !== name) return;
+      if (matchState(m, ev) !== 'final') return;
+      var isA = m.a === name;
+      var mine = isA ? m.sa : m.sb, theirs = isA ? m.sb : m.sa;
+      if (mine == null || theirs == null) return;
+      gw += mine; gl += theirs;
+      if (mine > theirs) w++; else l++;
+    });
+    return { w: w, l: l, gw: gw, gl: gl, played: w + l };
+  }
+
+  function headToHead(ev, a, b) {
+    return ev.matches.filter(function (m) {
+      if (m.ph || m.pa || m.pb) return false;
+      if (!((m.a === a && m.b === b) || (m.a === b && m.b === a))) return false;
+      return matchState(m, ev) === 'final' && m.sa != null && m.sb != null;
+    });
+  }
+
+  // Rating = average player overall, nudged by the record at this event.
+  function winChance(sa, sb, pa, pb) {
+    if (!pa || !pb || pa.ovr == null || pb.ovr == null) return null;
+    var fa = sa.played ? Math.max(-3, Math.min(3, (sa.w - sa.l) * 0.8)) : 0;
+    var fb = sb.played ? Math.max(-3, Math.min(3, (sb.w - sb.l) * 0.8)) : 0;
+    var p = 1 / (1 + Math.exp(-((pa.ovr + fa) - (pb.ovr + fb)) / 6));
+    return Math.round(Math.max(8, Math.min(92, p * 100)));
+  }
+
+  function recordText(s) {
+    return s.played ? s.w + '–' + s.l : '—';
+  }
+  function gamesText(s) {
+    return s.played ? s.gw + '–' + s.gl : '—';
+  }
+  function rateText(s) {
+    return s.played ? Math.round((s.w / s.played) * 100) + '%' : '—';
+  }
+  function one(v, plus) {
+    if (v == null) return '—';
+    return (plus && v > 0 ? '+' : '') + v.toFixed(1);
+  }
+
+  function previewTable(m, sa, sb, pa, pb) {
+    var rows = [
+      ['Record here', recordText(sa), recordText(sb)],
+      ['Games won here', gamesText(sa), gamesText(sb)],
+      ['Win rate here', rateText(sa), rateText(sb)],
+      ['Avg player rating', pa ? one(pa.ovr) : '—', pb ? one(pb.ovr) : '—'],
+      ['Career win rate', pa && pa.careerWin != null ? pa.careerWin.toFixed(1) + '%' : '—', pb && pb.careerWin != null ? pb.careerWin.toFixed(1) + '%' : '—']
+    ];
+    return '<h3 class="tpx-h3">This event</h3><div class="tpx-pvtablewrap"><table class="tpx-pvtable">' +
+      '<thead><tr><th></th><th>' + esc(m.a) + '</th><th>' + esc(m.b) + '</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function h2hBlock(rows) {
+    return '<h3 class="tpx-h3">Head to head at this event</h3><ul class="tpx-pvh2h">' + rows.map(function (r) {
+      return '<li><span>' + esc(r.name || 'Match') + (r.date ? ' · ' + esc(fmtDay(r.date)) : '') + '</span>' +
+        '<b>' + esc(r.a) + ' ' + r.sa + ' – ' + r.sb + ' ' + esc(r.b) + '</b></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* Public win chance from the Polymarket prediction market. No key, open CORS. */
+  var ODDS_LIST = null, ODDS_AT = 0, ODDS_LOAD = null;
+
+  function sameTeamName(x, y) {
+    if (!x || !y) return false;
+    return x === y || x.indexOf(y + ' ') === 0 || y.indexOf(x + ' ') === 0 || x.indexOf(y) !== -1 || y.indexOf(x) !== -1;
+  }
+
+  function oddsFromList(list, a, b) {
+    var na = normTeamName(a), nb = normTeamName(b);
+    if (!na || !nb) return null;
+    for (var i = 0; i < list.length; i++) {
+      var ev = list[i] || {};
+      var tm = /^Rocket League:\s*(.+?)\s+vs\.?\s+(.+?)\s*(?:\(BO\d+\))?\s*-/i.exec(ev.title || '');
+      if (!tm) continue;
+      var t1 = normTeamName(tm[1]), t2 = normTeamName(tm[2]);
+      var flip = false;
+      if (sameTeamName(t1, nb) && sameTeamName(t2, na)) flip = true;
+      else if (!(sameTeamName(t1, na) && sameTeamName(t2, nb))) continue;
+      var mk = (ev.markets || []).filter(function (x) { return /match winner/i.test(x.groupItemTitle || ''); })[0];
+      if (!mk) continue;
+      var outs, prices;
+      try { outs = JSON.parse(mk.outcomes || '[]'); prices = JSON.parse(mk.outcomePrices || '[]'); } catch (e) { continue; }
+      if (!outs.length || outs.length !== prices.length) continue;
+      var ia = flip ? 1 : 0, ib = flip ? 0 : 1;
+      var pa = Number(prices[ia]), pb = Number(prices[ib]);
+      if (!isFinite(pa) || !isFinite(pb) || pa <= 0 || pb <= 0 || pa >= 1 || pb >= 1) continue;
+      return {
+        a: Math.round(pa * 100),
+        b: Math.round(pb * 100),
+        volume: Number(mk.volumeNum || ev.volume || 0) || 0,
+        url: ev.slug ? 'https://polymarket.com/event/' + encodeURIComponent(ev.slug) : 'https://polymarket.com/predictions/rocket-league'
+      };
+    }
+    return null;
+  }
+
+  function marketOdds(a, b) {
+    if (ODDS_LIST && Date.now() - ODDS_AT < 60000) return Promise.resolve(oddsFromList(ODDS_LIST, a, b));
+    if (ODDS_LOAD) return ODDS_LOAD.then(function (list) { return oddsFromList(list, a, b); });
+    ODDS_LOAD = fetch('https://gamma-api.polymarket.com/events?tag_slug=rocket-league&active=true&closed=false&limit=100', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (list) {
+        ODDS_LIST = Array.isArray(list) ? list : [];
+        ODDS_AT = Date.now();
+        ODDS_LOAD = null;
+        return ODDS_LIST;
+      })
+      .catch(function () { ODDS_LOAD = null; return []; });
+    return ODDS_LOAD.then(function (list) { return oddsFromList(list, a, b); });
+  }
+
+  function chanceBlock(m, a, b, fromMarket, volume, url, estimate) {
+    var note = fromMarket
+      ? 'Live public price on Polymarket' + (volume ? ' ($' + num(Math.round(volume)) + ' traded)' : '') + '. ' +
+        '<a class="tpx-pvlink" href="' + esc(url) + '" target="_blank" rel="noopener">See the market ↗</a>'
+      : 'Estimated from public player ratings and results at this event. It is not an official figure.';
+    return '<div class="tpx-pv">' +
+      '<div class="tpx-pvrow">' +
+        '<div class="tpx-pvteam">' + crest(m.a, 26) + '<b>' + esc(m.a) + '</b><span class="tpx-pvchance">' + a + '%</span></div>' +
+        '<div class="tpx-pvteam right"><span class="tpx-pvchance">' + b + '%</span><b>' + esc(m.b) + '</b>' + crest(m.b, 26) + '</div>' +
+      '</div>' +
+      '<div class="tpx-pvbar"><span style="width:' + a + '%"></span></div>' +
+      '<p class="tpx-pvnote">Chance to win: ' + note + '</p>' +
+      (fromMarket && estimate != null ? '<p class="tpx-pvnote">This page\u2019s own estimate from player ratings: ' + estimate + '% – ' + (100 - estimate) + '%.</p>' : '') +
+      '</div>';
+  }
+
+  function renderMatchPreview(ev, m) {
+    var host = $('#tpxMStats');
+    if (!host) return;
+    host.className = '';
+    host.innerHTML = '<h3 class="tpx-h3">Match preview</h3><p class="tpx-note">Loading preview…</p>';
+    Promise.all([loadPreviewData(), marketOdds(m.a, m.b)]).then(function (res) {
+      if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+      var host2 = $('#tpxMStats');
+      if (!host2) return;
+      var map = res[0], odds = res[1];
+      var sa = teamEventStats(ev, m.a), sb = teamEventStats(ev, m.b);
+      var pa = proTeam(map, m.a), pb = proTeam(map, m.b);
+      var estimate = winChance(sa, sb, pa, pb);
+      var h2h = headToHead(ev, m.a, m.b);
+      var html = '<h3 class="tpx-h3">Match preview</h3>';
+      if (odds) html += chanceBlock(m, odds.a, odds.b, true, odds.volume, odds.url, estimate);
+      else if (estimate != null) html += chanceBlock(m, estimate, 100 - estimate, false, 0, '', null);
+      else html += '<p class="tpx-note">No public market price and no public player ratings for these teams, so the page does not guess a win chance.</p>';
+      html += previewTable(m, sa, sb, pa, pb);
+      if (h2h.length) html += h2hBlock(h2h);
+      html += '<p class="tpx-note">BLAST has no game stats until the match starts.</p>';
+      host2.innerHTML = html;
+    });
+  }
+
   function loadMatchStats(ev, m, silent) {
+    if (!silent && matchState(m, ev) === 'scheduled' && m.a && m.b) { renderMatchPreview(ev, m); return; }
     function paint(raw, data) {
       if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
       var maps = Array.isArray(data.maps) ? data.maps : [];
