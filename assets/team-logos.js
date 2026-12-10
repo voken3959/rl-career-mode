@@ -18,7 +18,7 @@ window.TEAM_LOGOS = {
  "legion-of-boom": "webp",
  "lsf": "webp",
  "m80": "webp",
- "manchester-city-esports": "webp",
+ "manchester-city-esports": "png",
  "mibr": "webp",
  "next2nu-esports": "webp",
  "nimmt55": "webp",
