@@ -682,6 +682,7 @@
   var RAW_CACHE = {};
   var STAT_CACHE = {};
   var MATCH_VIEW = null;
+  var MATCH_TIMER = null;
   var MAP_NAMES = {
     'stadium_p': 'DFH Stadium',
     'stadium_day_p': 'DFH Stadium (Day)',
@@ -845,6 +846,46 @@
     return crest(name, size).replace('loading="lazy"', 'loading="eager"');
   }
 
+  function countdownText(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    if (d) return d + 'd ' + h + 'h ' + m + 'm';
+    if (h) return h + 'h ' + m + 'm ' + s + 's';
+    if (m) return m + 'm ' + s + 's';
+    return s + 's';
+  }
+
+  function elapsedText(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ':' + ('0' + m).slice(-2) : String(m)) + ':' + ('0' + sec).slice(-2);
+  }
+
+  function stopMatchClock() {
+    if (MATCH_TIMER) { clearInterval(MATCH_TIMER); MATCH_TIMER = null; }
+  }
+
+  // BLAST has no in-game clock. This counts from the scheduled start, or down to it.
+  function startMatchClock(ev, m) {
+    stopMatchClock();
+    var el = $('#tpxMClock');
+    if (!el) return;
+    if (matchState(m, ev) === 'final') { el.textContent = 'Finished'; return; }
+    var start = m.at ? new Date(m.at).getTime() : NaN;
+    if (!isFinite(start)) { el.textContent = ''; return; }
+    el.title = 'Time from the scheduled start. BLAST does not publish the in-game clock.';
+    function tick() {
+      if (!MATCH_VIEW || MATCH_VIEW.m !== m || !document.body.contains(el)) { stopMatchClock(); return; }
+      var left = start - Date.now();
+      if (left > 0) { el.textContent = 'Starts in ' + countdownText(left); el.classList.remove('run'); }
+      else { el.textContent = 'Since scheduled start ' + elapsedText(-left); el.classList.add('run'); }
+    }
+    tick();
+    MATCH_TIMER = setInterval(tick, 1000);
+  }
+
   function matchShell(ev, m) {
     var st = matchState(m, ev);
     var label = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
@@ -861,13 +902,37 @@
         '<div class="tpx-mvteam">' + crestNow(m.b, 44) + '<b>' + esc(m.b || 'TBD') + '</b></div></div>' +
       '<div class="tpx-mvmeta"><span>' + esc(m.name || 'Match') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
         '<span>' + esc(st === 'scheduled' ? fmtWhen(m.at, m.date) : (m.date ? fmtDay(m.date) : 'Date unknown')) + '</span>' +
-        winner + sourceLink(ev) + '</div></div>' +
+        '<span class="tpx-mclock" id="tpxMClock"></span>' + winner + sourceLink(ev) + '</div></div>' +
       '<div class="tpx-mvbody"><div id="tpxMStats" class="tpx-mloading">Loading match stats…</div></div>';
   }
 
   function findRawMatch(raw, m) {
     return raw.find(function (r) { return r.stageName === m.stage && r.matchName === m.name; }) ||
       raw.find(function (r) { return r.matchName === m.name; });
+  }
+
+  function syncMatchScore(ev, m, r) {
+    var ts = r.teams || [];
+    if (ts.length < 2 || !ts[0].team || !ts[1].team) return;
+    var a = ts[0].team.name, b = ts[1].team.name;
+    var sa = ts[0].score, sb = ts[1].score;
+    if (m.a && m.a === b && m.a !== a) { var tn = a; a = b; b = tn; var sn = sa; sa = sb; sb = sn; }
+    m.a = a; m.b = b;
+    m.sa = typeof sa === 'number' ? sa : null;
+    m.sb = typeof sb === 'number' ? sb : null;
+    m.at = r.scheduledAt || m.at;
+    m.date = (r.scheduledAt || '').slice(0, 10) || m.date;
+    m.type = r.matchType || m.type;
+    m.winner = matchWinner(m);
+    var num = document.querySelector('.tpx-mvnum');
+    if (num) num.textContent = (has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs';
+    var state = document.querySelector('.tpx-mvstate');
+    if (state) state.textContent = matchState(m, ev) === 'final' ? 'Final' : matchState(m, ev) === 'live' ? 'Live' : 'Scheduled';
+    if (matchState(m, ev) === 'final') {
+      stopMatchClock();
+      var clock = document.querySelector('#tpxMClock');
+      if (clock) { clock.textContent = 'Finished'; clock.classList.remove('run'); }
+    }
   }
 
   function fetchRawEvent(ev) {
@@ -903,14 +968,24 @@
     var maps = Array.isArray(data.maps) ? data.maps : [];
     var summary = Array.isArray(data.summary) ? data.summary : [];
     if (!maps.length && !summary.length) {
-      if (matchState(m, ev) === 'scheduled') showMatchMessage('This match has not started. BLAST has no stats yet.', 'The date and time above come from the match feed.');
+      var st = matchState(m, ev);
+      if (st === 'scheduled') showMatchMessage('This match has not started. BLAST has no stats yet.', 'The date and time above come from the match feed.');
+      else if (st === 'live') showMatchMessage('BLAST has not published stats for this match yet.', 'The clock above counts from the scheduled start, not the in-game clock.');
       else showMatchMessage('BLAST has no per-game stats for this match.', 'The result above comes from the match feed.');
       return;
     }
     var html = '';
     if (maps.length) {
-      html += '<h3 class="tpx-h3">Games</h3><div class="tpx-mgames">' +
-        maps.map(function (g, i) { return gameCard(g, i, ids, m.a, m.b); }).join('') + '</div>';
+      var total = 0, ot = 0;
+      maps.forEach(function (g) {
+        if (g.startedAt && g.endedAt) total += (new Date(g.endedAt) - new Date(g.startedAt)) / 1000;
+        if (has(g.otDuration)) ot += g.otDuration;
+      });
+      var times = [];
+      if (total > 0) times.push('Total map time ' + secsText(total));
+      if (ot > 0) times.push('overtime ' + secsText(ot));
+      html += '<h3 class="tpx-h3">Games</h3>' + (times.length ? '<p class="tpx-mgsummary">' + times.join(' · ') + '</p>' : '') +
+        '<div class="tpx-mgames">' + maps.map(function (g, i) { return gameCard(g, i, ids, m.a, m.b); }).join('') + '</div>';
     }
     if (summary.length) {
       html += '<h3 class="tpx-h3">Series totals</h3>' + statTable(summary, ids, m.a, m.b);
@@ -926,6 +1001,7 @@
       if (!Array.isArray(raw)) throw new Error('Bad event data');
       var r = findRawMatch(raw, m);
       if (!r || !r.matchId) { showMatchMessage('BLAST has no match record for this game.', 'The result above comes from the published match list.'); return; }
+      syncMatchScore(ev, m, r);
       return fetchStats(r.matchId).then(function (data) {
         if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
         renderMatchStats(ev, m, r, data || {});
@@ -944,10 +1020,12 @@
     host.hidden = false;
     var c = $('#tpxMClose');
     if (c) c.focus({ preventScroll: true });
+    startMatchClock(ev, m);
     loadMatchStats(ev, m);
   }
 
   function closeMatch() {
+    stopMatchClock();
     var was = MATCH_VIEW;
     MATCH_VIEW = null;
     var host = $('#tpxMatch');
