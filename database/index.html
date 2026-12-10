@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1016" />
+  <meta name="description" content="Road To Pro pro database: every RLCS 2027 pro with ratings, roles, career history and live ranked MMR." />
+  <title>Database — Road To Pro</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/skin.css?v=19" />
+  <link rel="stylesheet" href="/career.css?v=17" />
+  <link rel="stylesheet" href="/ui.css?v=5" />
+  <link rel="stylesheet" href="/anim.css?v=1" />
+  <link rel="stylesheet" href="/clean.css?v=8" />
+  <link rel="stylesheet" href="/live.css?v=6" />
+  <link rel="stylesheet" href="/comfy.css?v=1" />
+  <link rel="stylesheet" href="/database.css?v=3" />
+</head>
+<body data-page="database">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <span class="brand-tag">Database</span>
+    </a>
+    <div class="header-stats" id="headerStats">
+      <div class="hstat"><div class="hstat-label">Pros</div><div class="hstat-value" id="dbxKpiPros">–</div></div>
+      <div class="hstat"><div class="hstat-label">Clubs</div><div class="hstat-value" id="dbxKpiTeams">–</div></div>
+      <div class="hstat"><div class="hstat-label">Live MMR</div><div class="hstat-value" id="dbxKpiMmr">–</div></div>
+      <div class="hstat"><div class="hstat-label">Regions</div><div class="hstat-value" id="dbxKpiRegions">–</div></div>
+    </div>
+    <a class="icon-btn" href="/settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="18" height="18">
+        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+        <circle cx="15" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </svg>
+    </a>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Main navigation">
+    <a class="tab" href="/">Hub</a>
+    <a class="tab" href="/career">Career</a>
+    <a class="tab" href="/player">Player</a>
+    <a class="tab" href="/training">Training</a>
+    <a class="tab" href="/matches">Matches</a>
+    <a class="tab" href="/clubs">Clubs</a>
+    <a class="tab" href="/garage">Garage</a>
+    <a class="tab" href="/friends">Friends</a>
+    <a class="tab" href="/leaderboard">Leaderboard</a>
+    <a class="tab active" href="/database" aria-current="page">Database</a>
+    <a class="tab" href="/achievements">Achievements</a>
+  </nav>
+
+  <main class="dbx">
+    <div class="dbx-head">
+      <div>
+        <div class="rd-kicker">RLCS 2027 · refreshed every day</div>
+        <h1 class="page-title">Pro database</h1>
+        <p class="dbx-lede">Every pro in the league, with career history, roles, match stats and live ranked MMR. Filter the field, sort any column, open a profile or put two players side by side.</p>
+      </div>
+    </div>
+
+    <div class="dbx-bar">
+      <label class="dbx-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="dbxSearch" type="search" placeholder="Search name, team, country or tag" autocomplete="off" aria-label="Search players" />
+      </label>
+      <select id="dbxSort" class="select" aria-label="Sort by">
+        <option value="ovr">Sort: OVR</option>
+        <option value="twos">Sort: 2v2 MMR</option>
+        <option value="ones">Sort: 1v1 MMR</option>
+        <option value="threes">Sort: 3v3 MMR</option>
+        <option value="winPct">Sort: career win %</option>
+        <option value="rating">Sort: match rating</option>
+        <option value="seasons">Sort: seasons played</option>
+        <option value="age">Sort: age</option>
+        <option value="name">Sort: name</option>
+      </select>
+      <button class="rd-btn ghost" id="dbxCsv" type="button">Export CSV</button>
+      <button class="rd-btn primary" id="dbxCompare" type="button" disabled>Compare (0)</button>
+    </div>
+
+    <div class="dbx-chips" id="dbxRegions" aria-label="Filter by region"></div>
+    <div class="dbx-chips" id="dbxRoles" aria-label="Filter by role"></div>
+
+    <div class="dbx-sub">
+      <div class="dbx-modes" role="tablist" aria-label="View">
+        <button type="button" class="on" data-mode="players" role="tab" aria-selected="true">Players</button>
+        <button type="button" data-mode="teams" role="tab" aria-selected="false">Teams</button>
+      </div>
+      <label class="dbx-only"><input type="checkbox" id="dbxOnlyMmr" /> Only players with live MMR</label>
+      <span class="dbx-count" id="dbxCount"></span>
+      <button type="button" class="dbx-reset" id="dbxReset">Reset filters</button>
+    </div>
+
+    <div class="dbx-card">
+      <div class="table-wrap">
+        <table class="dbx-table" id="dbxTable">
+          <thead id="dbxHead"></thead>
+          <tbody id="dbxBody"></tbody>
+        </table>
+      </div>
+      <div class="dbx-empty" id="dbxEmpty" hidden>No player matches those filters.</div>
+    </div>
+
+    <p class="dbx-note">Ratings are built from RLCS career results (55%) and live ranked MMR (45%), capped at ±6 points. MMR is read from the Rocket League servers each day. A player with no linked ranked account shows “Unknown”.</p>
+  </main>
+
+  <div class="dbx-scrim" id="dbxScrim" hidden></div>
+  <aside class="dbx-drawer" id="dbxDrawer" hidden aria-label="Player profile"></aside>
+
+  <div class="dbx-modalwrap" id="dbxCmpWrap" hidden>
+    <div class="dbx-modal" role="dialog" aria-modal="true" aria-label="Compare players" id="dbxCmp"></div>
+  </div>
+
+  <script src="/assets/team-logos.js?v=1"></script>
+  <script src="/teams.js?v=11"></script>
+  <script src="/pro-nats.js?v=3"></script>
+  <script src="/assets/pro-players.js?v=6"></script>
+  <script src="/database.js?v=4"></script>
+</body>
+</html>

@@ -343,7 +343,7 @@ let currentTab = document.body.dataset.page || 'career';
 const PAGE_FILES = {
   hub: '/', career: '/career', dashboard: '/player', training: '/training', matches: '/matches',
   clubs: '/clubs', garage: '/garage', friends: '/friends', leaderboard: '/leaderboard',
-  achievements: '/achievements', settings: '/settings'
+  database: '/database', achievements: '/achievements', settings: '/settings'
 };
 // Sends the browser to that tab's page; returns false when we are already on it.
 function goTab(tab) {
@@ -1602,7 +1602,8 @@ function renderLeaderboard() {
   $('#app').innerHTML =
     '<div class="page-head"><div><h1 class="page-title">Global leaderboard</h1>' +
     '<div class="page-sub">Every RLCS 2027 pro plus the simulated ladder around your MMR.</div></div>' +
-    '<div class="card-note">Your position: <strong style="color:var(--cyan);font-size:18px">#' + yourPosition + '</strong> of ' + rows.length + '</div></div>' +
+    '<div class="card-note" style="display:flex;align-items:center;gap:14px">Your position: <strong style="color:var(--cyan);font-size:18px">#' + yourPosition + '</strong> of ' + rows.length +
+      '<a class="btn btn-sm" href="/database" style="text-decoration:none">Pro database</a></div></div>' +
     '<div class="club-controls"><select class="select" id="lbFilter" aria-label="Filter players">' + opts + '</select>' +
     '<input class="input" id="lbSearch" type="search" placeholder="Search player or team" value="' + esc(lbView.q) + '" />' +
     '<span class="card-note" id="lbCount"></span></div>' +

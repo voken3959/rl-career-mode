@@ -13,7 +13,7 @@ python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-The hub links every section: career, player, training, matches, clubs, the pro database (leaderboard), garage, friends, achievements and settings. The career page itself lives at `/career`.
+The hub links every section: career, player, training, matches, clubs, the pro database, garage, friends, leaderboard, achievements and settings. The pro database lives at `/database`: filter and sort every pro, open a full profile, compare two players, view team squads and export the table as CSV. The career page itself lives at `/career`.
 
 No build step, no dependencies, no framework — just HTML, CSS and JavaScript.
 
