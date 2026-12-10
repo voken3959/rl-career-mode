@@ -1,6 +1,25 @@
-# Pro data script
+# Pro data scripts
 
-`fetch-pro-data.mjs` fills in two things for the 71 real RLCS 2027 teams. Run it on your own computer (Node 18+), from the project folder:
+## Pro player database
+
+`build-pro-db.mjs` builds the real player database for the RLCS 2027 rosters. It uses plain HTTPS, spaces its requests and caches replies in `tools/.cache-pro-db`. It needs no browser.
+
+```
+node tools/build-pro-db.mjs
+```
+
+It writes two files:
+
+- `assets/pro-players.json` — the data: career stats from BLAST.tv, season team history and overalls from Rocket Draft, nationalities and birth dates, plus a derived role, role tags and the six game attributes.
+- `assets/pro-players.js` — the same data as `window.PRO_PLAYERS`. The game loads this file before `career-core.js`, so the data is ready when a career starts.
+
+The current build covers 72 teams and 218 players (216 starters and 2 subs): 167 have BLAST stats, 215 have researched history, and 3 use estimated history.
+
+A player with no public stats keeps `stats: null`, a flat attribute line at his overall and the role "All-Round". A player with fewer than 200 career games also stays "All-Round", because a short sample cannot prove a specialist role. When a season row is only a fallback, the JSON marks it `estimated: true` (3 players: `gear`, `justin.`, `mizu`). The game shows "est." next to those rows and "No public match stats" in the player profile. The script does not guess a missing value.
+
+## Pro data script
+
+`fetch-pro-data.mjs` fills in two things for the 72 real RLCS 2027 teams. Run it on your own computer (Node 18+), from the project folder:
 
 ```
 node tools/fetch-pro-data.mjs          # logos and MMR

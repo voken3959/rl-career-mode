@@ -487,7 +487,7 @@
   const gradeOf = v => GRADES.find(g => v >= g[0]);
   const ATTR_STRONG = { Offense: 'Creates and finishes chances', Defense: 'Reads shots and clears danger', Mechanics: 'Wins aerials and 50/50s', Consistency: 'Rarely has a bad series', Experience: 'Calm in rotations and big moments', Clutch: 'Delivers in deciders' };
   const ATTR_WEAK = { Offense: 'Struggles to threaten the goal', Defense: 'Leaks goals under pressure', Mechanics: 'Loses mechanical duels', Consistency: 'Form swings from series to series', Experience: 'Still learning rotations', Clutch: 'Tightens up in elimination games' };
-  const ROLE_FIT = { Striker: 'Best in the front role, first to the ball', Anchor: 'Best as last man back', Mechanical: 'Best as the high-risk playmaker', 'Ice Cold': 'Best as the steady link in the middle', 'Veteran Mind': 'Best as the team’s shot-caller', 'Clutch Player': 'Best saved for the big series', 'All-Around': 'Fits any role in the rotation' };
+  const ROLE_FIT = { Striker: 'Best in the front role, first to the ball', Anchor: 'Best as last man back', Mechanical: 'Best as the high-risk playmaker', 'Ice Cold': 'Best as the steady link in the middle', 'Veteran Mind': 'Best as the team’s shot-caller', 'Clutch Player': 'Best saved for the big series', 'All-Around': 'Fits any role in the rotation', 'All-Round': 'Fits any role in the rotation', 'Last Man': 'Best as the last man back, reads the play early', 'Open Net Threat': 'Best as the finisher on open nets', 'Demo Specialist': 'Best at creating space with demos', Playmaker: 'Best as the link between attack and defence' };
 
   const sum = (rows, k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
   const per = (n, g, d) => g ? (n / g).toFixed(d == null ? 2 : d) : '—';
@@ -539,7 +539,7 @@
     const tab = PROFILE_TABS.some(t => t[0] === RD.profileTab) ? RD.profileTab : 'overview';
     const pool = proPool();
     const poolSelf = pool.find(x => x.p.name === p.name);
-    const isPro = !!poolSelf || (window.PRO_NATS && Object.prototype.hasOwnProperty.call(window.PRO_NATS, p.name));
+    const isPro = !!p.real || !!poolSelf || (window.PRO_NATS && Object.prototype.hasOwnProperty.call(window.PRO_NATS, p.name));
     const teamObj = teamName ? teamOf(teamName) : null;
     const region = mine ? C.region : (teamObj && teamObj.region) || (poolSelf && poolSelf.region) || '';
     const squadMates = mine ? C.players.filter(x => x.id !== p.id) : [];
@@ -573,7 +573,7 @@
       '<div class="rd-phero-main">' +
         '<h1 class="rd-h1">' + esc(p.name) + '</h1>' +
         '<p class="rd-sub">' + (p.nat ? flag(p.nat) + ' ' : '') + (teamName ? '<span class="rd-pteam">' + crest(teamName, 22) + esc(teamName) + '</span> · ' : '') + p.age + ' years · ' + esc(p.archetype) + ' · ' + role + '</p>' +
-        '<div class="rd-ptags"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span>' + (isPro ? '<span class="rd-tag hot">Pro</span>' : '') + T.traits.map(t => '<span class="rd-tag" title="' + esc(t[1]) + '">' + t[0] + '</span>').join('') + '</div>' +
+        '<div class="rd-ptags"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span>' + (isPro ? '<span class="rd-tag hot">Pro</span>' : '') + (Array.isArray(p.tags) ? p.tags.filter(t => t && String(t).toLowerCase() !== String(p.archetype).toLowerCase()).slice(0, 4).map(t => '<span class="rd-tag">' + esc(t) + '</span>').join('') : '') + T.traits.map(t => '<span class="rd-tag" title="' + esc(t[1]) + '">' + t[0] + '</span>').join('') + '</div>' +
       '</div>' +
       '<div class="rd-phero-pot"><span>Potential</span><b>' + p.pot + '</b><small>' + growth + '</small></div>' +
     '</section>';
@@ -591,6 +591,7 @@
       (region ? kv('Region', esc(regionName(region))) : '') +
       kv('Role', role) +
       kv('Archetype', esc(p.archetype) + ' · ' + esc(ROLE_FIT[p.archetype] || '')) +
+      (p.real && p.history && p.history.length ? kv('RLCS career', esc(seasonLabel(p.history[p.history.length - 1].season)) + '–' + esc(seasonLabel(p.history[0].season)) + ' · ' + p.history.length + (p.history.length === 1 ? ' season' : ' seasons')) : '') +
       kv('Development', st.label.charAt(0) + st.label.slice(1).toLowerCase()) +
       kv('Player type', isPro ? 'Real pro' : 'Generated player') +
       (mine ? kv('Joined', joined) : '') +
@@ -641,12 +642,12 @@
     const vs = mine && C.players.length > 1
       ? dtable(['Player', 'OVR', 'Games', 'G / gm', 'A / gm', 'Sv / gm', 'Rating'], C.players.map(x => ({ cls: x.id === p.id ? 'me' : '', cells: [who(x.name), x.ovr, x.stats.games || 0, per(x.stats.goals, x.stats.games), per(x.stats.assists, x.stats.games), per(x.stats.saves, x.stats.games), x.stats.rating ? x.stats.rating.toFixed(2) : '—'] })))
       : '';
-    const statsTab = !mine
-      ? card('Stats', '', '<p class="rd-empty">Stats are tracked for players at your club. Sign or scout this player to start a record.</p>')
-      : '<div class="rd-pgrid">' + card('This season', 'Season ' + C.season, seasonTable + (cur.games ? '' : '<p class="rd-note">No games played this season yet.</p>')) +
+    const statsTab = '<div class="rd-pgrid">' + (p.real ? proStatsCard(p) : '') +
+      (mine ? card('This season', 'Season ' + C.season, seasonTable + (cur.games ? '' : '<p class="rd-note">No games played this season yet.</p>')) +
           card('Rates', 'Season and career', rateTable) +
           card('Recent series', 'Last ' + Math.min(12, (p.recent || []).length || 0), recent, 'wide') +
-          (vs ? card('Compared with the squad', '', vs, 'wide') : '') + '</div>';
+          (vs ? card('Compared with the squad', '', vs, 'wide') : '')
+        : (p.real ? '' : card('Stats', '', '<p class="rd-empty">Stats are tracked for players at your club. Sign or scout this player to start a record.</p>'))) + '</div>';
 
     /* ---------- history ---------- */
     const careerRows = seasons.map(r => ({ cls: r.current ? 'me' : '', cells: ['S' + r.season + (r.current ? ' <small>now</small>' : ''), esc(r.club || C.org), r.age || '—', r.ovr, r.series || 0, r.games || 0, r.goals || 0, r.assists || 0, r.saves || 0, r.mvp || 0, r.rating ? Number(r.rating).toFixed(2) : '—'] }));
@@ -659,12 +660,12 @@
     const logRows = (p.log || []).length
       ? '<div class="rd-timeline">' + p.log.map(l => '<div><span>S' + l.season + ' · ' + fmtDate(l.day) + '</span><p>' + esc(l.text) + '</p></div>').join('') + '</div>'
       : '<p class="rd-empty">Nothing logged yet. Signings, renewals and rating changes appear here.</p>';
-    const historyTab = !mine
-      ? card('History', '', '<p class="rd-empty">Career records are kept for players at your club.</p>' + (p.origin && p.origin !== 'Free agent' ? '<div class="rd-db">' + kv('Current team', esc(p.origin)) + '</div>' : ''))
-      : '<div class="rd-pgrid">' + card('Career totals', played.length + (played.length === 1 ? ' season' : ' seasons'), careerTable, 'wide') +
+    const historyTab = '<div class="rd-pgrid">' + (p.real ? proHistoryCard(p) : '') +
+      (mine ? card('Career totals', played.length + (played.length === 1 ? ' season' : ' seasons'), careerTable, 'wide') +
           card('Overall by season', 'Dashed: ageing only, before training', ovrChart(hist, proj)) +
           card('Milestones', '', milestones) +
-          card('Career log', '', logRows, 'wide') + '</div>';
+          card('Career log', '', logRows, 'wide')
+        : (p.real ? '' : card('History', '', '<p class="rd-empty">Career records are kept for players at your club.</p>' + (p.origin && p.origin !== 'Free agent' ? '<div class="rd-db">' + kv('Current team', esc(p.origin)) + '</div>' : '')))) + '</div>';
 
     /* ---------- contract ---------- */
     const bill = wageBill();
@@ -708,13 +709,47 @@
     return '<div class="rd-page rd-profile">' + back + hero + tabs + body + '</div>';
   }
 
+  function seasonLabel(season) { return String(season == null ? '' : season).replace(/^RLCS\s+/i, ''); }
+
+  function proStatsCard(p) {
+    const st = p.proStats;
+    if (!st) return card('Real career stats', 'No public match data', '<p class="rd-empty">No public match stats for this player. Ratings follow the overall.</p>');
+    const n = (v, d) => v == null || v === '' || !Number.isFinite(Number(v)) ? '—' : Number(v).toFixed(d == null ? 0 : d);
+    const plus = v => v == null || !Number.isFinite(Number(v)) ? '—' : (Number(v) > 0 ? '+' : '') + Number(v).toFixed(1);
+    const pct = st.percentiles || {};
+    return card('Real career stats', 'BLAST · ' + n(st.games) + ' games', '<div class="rd-db">' +
+      kv('Record', n(st.wins) + '–' + n(st.losses) + ' · ' + n(st.winPct, 1) + '% wins') +
+      kv('Goals', n(st.goals) + ' · ' + n(st.goalsPerGame, 2) + ' per game') +
+      kv('Assists', n(st.assists) + ' · ' + n(st.assistsPerGame, 2) + ' per game') +
+      kv('Saves', n(st.saves) + ' · ' + n(st.savesPerGame, 2) + ' per game') +
+      kv('Shots', n(st.shots) + ' · ' + n(st.shootingPct, 1) + '% accuracy') +
+      kv('Demos', n(st.demos) + ' · ' + n(st.demosPerGame, 2) + ' per game') +
+      kv('Demos taken', n(st.demosTaken) + ' · ' + n(st.demosTakenPerGame, 2) + ' per game') +
+      kv('Score', n(st.scorePerGame, 1) + ' per game') +
+      kv('Rating', n(st.rating, 2)) +
+      kv('GPAR', n(st.gpar, 1) + '%') +
+      kv('Finishing', plus(st.finishing) + ' goals vs xG') +
+      kv('Saves per goal allowed', n(st.savesPerGoalAllowed, 2)) +
+      kv('Last-man index', n(st.lastManIndex) + (pct.saves == null ? '' : ' <small>' + pct.saves + 'th percentile saves</small>')) +
+      kv('Open-net index', n(st.openNetIndex) + (pct.shooting == null ? '' : ' <small>' + pct.shooting + 'th percentile shooting</small>')) +
+      '</div><p class="rd-note">Career totals and per-game rates from BLAST. Last-man index: 65% saves percentile plus 35% low goals share. Open-net index: 60% shooting percentile plus 40% finishing above expected.</p>');
+  }
+
+  function proHistoryCard(p) {
+    const rows = (Array.isArray(p.history) ? p.history : []).map((h, i) => ({ cls: i === 0 ? 'me' : '', cells: [esc(seasonLabel(h.season)) + (i === 0 ? ' <small>latest</small>' : ''), esc(h.team || '—'), h.overall != null ? esc(String(h.overall)) : '—', h.estimated ? '<em class="neg">est.</em>' : ''] }));
+    return card('Real RLCS career', rows.length ? rows.length + (rows.length === 1 ? ' season' : ' seasons') : 'No data', rows.length ? dtable(['Season', 'Team', 'OVR', 'Source'], rows) : '<p class="rd-empty">No researched RLCS team history.</p>');
+  }
+
   function playerCard(p) {
     const st = statusOf(p);
     const gainDays = daysToNext(p);
+    const tags = Array.isArray(p.tags) ? p.tags.filter(t => t && String(t).toLowerCase() !== String(p.archetype).toLowerCase()).slice(0, 3) : [];
+    const tagLine = tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">' + tags.map(t => '<span class="rd-tag">' + esc(t) + '</span>').join('') + '</div>' : '';
     return '<div class="rd-player ' + (p.starter ? 'starter' : '') + '">' +
       '<div class="rd-povr">' + p.ovr + '<small>OVR</small></div>' +
       '<div class="rd-pmain"><div class="rd-pname"><b><button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button></b><span>' + (p.nat ? flag(p.nat) : '') + '</span></div>' +
-        '<small class="rd-pmeta">' + p.age + 'y · ' + esc(p.archetype) + ' · POT ' + p.pot + '</small>' +
+        '<small class="rd-pmeta">' + (p.age || '—') + 'y · ' + esc(p.role || p.archetype) + ' · POT ' + p.pot + '</small>' +
+        tagLine +
         '<div class="rd-prow"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span><small>' + (p.ovr >= p.pot ? 'At potential' : gainDays > 900 ? 'Declining' : 'Next ' + (p.ovr + 1) + ' OVR · about ' + gainDays + (gainDays === 1 ? ' day' : ' days')) + '</small></div>' +
         '<div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div>' +
         '<div class="rd-pfoot"><span>' + money(p.wage) + ' / wk · to S' + p.until + '</span><span>' + p.stats.goals + ' G · ' + p.stats.assists + ' A · ' + p.stats.mvp + ' MVP</span></div>' +
@@ -762,7 +797,7 @@
     rows = rows.slice().sort((a, b) => sort === 'age' ? a.age - b.age || b.ovr - a.ovr : sort === 'wage' ? (a.wage || 0) - (b.wage || 0) : b.ovr - a.ovr);
     const list = rows.map(p => '<div class="rd-mrow">' +
       '<div class="rd-movr">' + p.ovr + '<small>OVR</small></div>' +
-      '<div class="rd-mmain"><b>' + (p.isCoach ? esc(p.name) : '<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>') + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
+      '<div class="rd-mmain"><b>' + (p.isCoach ? esc(p.name) : '<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>') + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.role || p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
       '<div class="rd-mwage">' + money(p.wage) + '<small>/ week</small></div>' +
       '<div class="rd-mfee">' + (p.isCoach ? '—' : p.origin === 'Free agent' ? 'Free' : money(p.fee || H.valueOf(p.ovr))) + '</div>' +
       '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'Hire' : p.origin === 'Free agent' ? 'Sign' : 'Bid') + '</button>' +
