@@ -1,0 +1,378 @@
+/* Team page: one team, its roster, recent results and events.
+   All numbers come from window.TeamData. Nothing is estimated. */
+(function () {
+  'use strict';
+
+  var DATA = window.TeamData || null;
+  var $ = function (s) { return document.querySelector(s); };
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function has(v) { return typeof v === 'number' && isFinite(v); }
+  function norm(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+  function initials(name) {
+    var words = String(name || '?').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
+    return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2)).toUpperCase();
+  }
+  function teamObject(name) {
+    if (window.TEAM_BY_NAME && window.TEAM_BY_NAME.get(name)) return window.TEAM_BY_NAME.get(name);
+    return { name: name || 'Unknown team', short: initials(name), color: 'hsl(210 35% 42%)', real: true };
+  }
+  function crest(name, size) {
+    try {
+      return window.crestSvg ? window.crestSvg(teamObject(name), size || 20) : '';
+    } catch (e) { return ''; }
+  }
+  function teamHref(name) {
+    if (DATA && typeof DATA.href === 'function') {
+      try {
+        var href = DATA.href(name);
+        if (href) return href;
+      } catch (e) {}
+    }
+    return '/team/?name=' + encodeURIComponent(name || '');
+  }
+  function eventHref(id) {
+    return '/tournaments?event=' + encodeURIComponent(id || '');
+  }
+  function dateOnly(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+  function fmtDate(v) {
+    var d = dateOnly(v);
+    if (!d) return '—';
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function fmtTime(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+    } catch (e) {
+      return fmtDate(v);
+    }
+  }
+  function fmtWhen(m) {
+    var t = fmtTime(m.at);
+    return t || fmtDate(m.date);
+  }
+  function fmtScore(m, fallback) {
+    var f = has(m.forScore) ? m.forScore : null;
+    var a = has(m.againstScore) ? m.againstScore : null;
+    if (f == null || a == null) {
+      if (has(m.sa) && has(m.sb)) {
+        if (m.side === 'b') { f = m.sb; a = m.sa; }
+        else { f = m.sa; a = m.sb; }
+      }
+    }
+    if (f == null || a == null) return '—';
+    return f + '–' + a;
+  }
+  function resultOf(m) {
+    if (m.result === 'W' || m.result === 'L' || m.result === 'D') return m.result;
+    var f = has(m.forScore) ? m.forScore : null;
+    var a = has(m.againstScore) ? m.againstScore : null;
+    if (f == null || a == null) return '';
+    if (f === a) return 'D';
+    return f > a ? 'W' : 'L';
+  }
+  function resultClass(r) { return r === 'W' ? 'tm-win' : r === 'L' ? 'tm-loss' : r === 'D' ? 'tm-draw' : ''; }
+  function num(v) { return has(v) ? String(v) : '—'; }
+  function record(w, l) {
+    if (!has(w) && !has(l)) return '—';
+    return num(w) + '–' + num(l);
+  }
+
+  function hero(d, raw) {
+    var team = d.team || teamObject(d.name);
+    var region = d.region || team.region || '';
+    var aliases = (d.aliases || []).filter(function (a) { return norm(a) !== norm(d.name); }).slice(0, 4);
+    var aliasUsed = raw && norm(raw) !== norm(d.name);
+    var roster = d.roster || {};
+    var players = Array.isArray(roster.players) ? roster.players.filter(Boolean) : [];
+    var coach = roster.coach || '';
+    var sub = roster.sub || '';
+    var asOf = window.ROSTERS_AS_OF || '';
+    var rosterHtml;
+    if (!players.length && !coach && !sub) {
+      rosterHtml = '<p class="tm-meta">Roster not published.</p>';
+    } else {
+      rosterHtml = '<div class="tm-roster" aria-label="Roster">' +
+        players.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') +
+        (coach ? '<span>Coach: ' + esc(coach) + '</span>' : '') +
+        (sub ? '<span>Sub: ' + esc(sub) + '</span>' : '') +
+        '</div>' + (asOf ? '<p class="tm-meta">Roster as of ' + esc(asOf) + '.</p>' : '');
+    }
+    var meta = [];
+    if (aliasUsed) {
+      meta.push('Also listed as ' + esc([raw].concat(aliases.filter(function (a) { return norm(a) !== norm(raw); })).join(', ')));
+    } else if (aliases.length) {
+      meta.push('Also listed as ' + esc(aliases.join(', ')));
+    }
+    return '<section class="tm-hero">' +
+      '<div class="tm-crest">' + crest(team.name, 72) + '</div>' +
+      '<div>' +
+        '<h2 class="tm-name">' + esc(d.name) + '</h2>' +
+        (meta.length ? '<div class="tm-meta">' + meta.join(' · ') + '</div>' : '') +
+        '<div class="tm-tags">' + (region ? '<span class="tm-tag">' + esc(region) + '</span>' : '') + '</div>' +
+      '</div>' +
+      '<div class="tm-roster-block"><div class="tm-meta">Roster</div>' + rosterHtml + '</div>' +
+      '</section>';
+  }
+
+  function kpis(d) {
+    var s = d.summary || {};
+    var form = Array.isArray(s.last5) ? s.last5.filter(function (r) { return r === 'W' || r === 'L' || r === 'D'; }) : [];
+    var formHtml = form.length ? form.map(function (r) {
+      return '<i class="tm-tag ' + resultClass(r) + '">' + r + '</i>';
+    }).join('') : '—';
+    return '<section class="tm-kpis" aria-label="Team record">' +
+      '<div class="tm-kpi"><b>' + num(s.events != null ? s.events : (d.events || []).length) + '</b><span>Events</span></div>' +
+      '<div class="tm-kpi"><b>' + record(s.seriesW, s.seriesL) + '</b><span>Series</span></div>' +
+      '<div class="tm-kpi"><b>' + record(s.mapsW, s.mapsL) + '</b><span>Maps</span></div>' +
+      '<div class="tm-kpi"><b>' + (has(s.winRate) ? s.winRate + '%' : '—') + '</b><span>Win rate</span></div>' +
+      '<div class="tm-kpi"><b>' + formHtml + '</b><span>Last 5</span></div>' +
+      '</section>';
+  }
+
+  function nextCard(d) {
+    var live = d.live || null;
+    var m = live || d.next || null;
+    if (!m) return '';
+    var aName = m.a || '';
+    var bName = m.b || '';
+    var round = m.name || m.stage || '';
+    var score = '';
+    if (live && has(m.sa) && has(m.sb)) score = m.sa + ' – ' + m.sb;
+    var eventLink = m.eventId
+      ? '<a href="' + esc(eventHref(m.eventId)) + '">' + esc(m.eventName || 'Event') + '</a>'
+      : esc(m.eventName || 'Event');
+    var when = live ? '' : fmtWhen(m);
+    return '<section class="tm-next' + (live ? ' live' : '') + '" aria-label="' + (live ? 'Live match' : 'Next match') + '">' +
+      '<div class="tm-next-label">' + (live ? 'Live now' : 'Next match') + '</div>' +
+      '<div class="tm-next-teams">' +
+        '<a href="' + esc(teamHref(aName)) + '">' + crest(aName, 22) + '<strong>' + esc(aName || 'TBD') + '</strong></a>' +
+        (score ? '<b class="tm-score">' + esc(score) + '</b>' : '<span class="tm-score">vs</span>') +
+        '<a href="' + esc(teamHref(bName)) + '">' + crest(bName, 22) + '<strong>' + esc(bName || 'TBD') + '</strong></a>' +
+      '</div>' +
+      '<div class="tm-next-meta">' + eventLink +
+        (round ? ' · ' + esc(round) : '') +
+        (when ? ' · ' + esc(when) : '') +
+      '</div>' +
+      '</section>';
+  }
+
+  function resultsCard(d) {
+    var all = Array.isArray(d.recent) ? d.recent.slice() : (Array.isArray(d.matches) ? d.matches.filter(function (m) { return m.state === 'final'; }) : []);
+    var rows = all.slice(0, 25);
+    if (!rows.length) {
+      return '<section class="tm-card"><h2>Recent results</h2><p class="tm-empty">No finished matches for this team in the database.</p></section>';
+    }
+    var body = rows.map(function (m) {
+      var result = resultOf(m);
+      var cls = resultClass(result);
+      var opponent = m.opponent || '';
+      var event = m.eventId
+        ? '<a href="' + esc(eventHref(m.eventId)) + '">' + esc(m.eventName || 'Event') + '</a>'
+        : esc(m.eventName || '—');
+      return '<tr class="tm-row ' + cls + '">' +
+        '<td>' + esc(fmtDate(m.date)) + '</td>' +
+        '<td>' + event + '</td>' +
+        '<td>' + esc(m.name || m.stage || '—') + '</td>' +
+        '<td>' + (opponent ? '<a href="' + esc(teamHref(opponent)) + '">' + esc(opponent) + '</a>' : '—') + '</td>' +
+        '<td class="tm-score">' + esc(fmtScore(m)) + '</td>' +
+        '<td><span class="tm-tag ' + cls + '">' + (result || '—') + '</span></td>' +
+        '</tr>';
+    }).join('');
+    return '<section class="tm-card"><h2>Recent results</h2>' +
+      '<table class="tm-results" aria-label="Recent results">' +
+      '<thead><tr><th>Date</th><th>Event</th><th>Round</th><th>Opponent</th><th>Score</th><th>Result</th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table>' +
+      (all.length > 25 ? '<p class="tm-meta">Showing the 25 most recent results. Older results are on the event pages.</p>' : '') +
+      '</section>';
+  }
+
+  function eventsCard(d) {
+    var events = (Array.isArray(d.events) ? d.events.slice() : []).sort(function (a, b) {
+      return String(b.start || '').localeCompare(String(a.start || ''));
+    });
+    if (!events.length) {
+      return '<section class="tm-card"><h2>Events</h2><p class="tm-empty">No events for this team in the database.</p></section>';
+    }
+    var body = events.map(function (e) {
+      var event = e.id
+        ? '<a href="' + esc(eventHref(e.id)) + '">' + esc(e.name || 'Event') + '</a>'
+        : esc(e.name || '—');
+      var place = e.place != null && e.place !== '' ? String(e.place) : '—';
+      return '<tr class="tm-row">' +
+        '<td>' + esc(e.season || '—') + '</td>' +
+        '<td>' + event + '</td>' +
+        '<td>' + esc(place) + '</td>' +
+        '<td>' + record(e.seriesW, e.seriesL) + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<section class="tm-card"><h2>Events</h2>' +
+      '<table class="tm-events" aria-label="Events">' +
+      '<thead><tr><th>Season</th><th>Event</th><th>Place</th><th>Series</th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table></section>';
+  }
+
+  function renderTeam(raw) {
+    var d = null;
+    if (DATA && typeof DATA.resolve === 'function') {
+      try { d = DATA.resolve(raw); } catch (e) {}
+    }
+    if (!d || (!d.team && !(Array.isArray(d.events) && d.events.length))) return renderUnknown(raw);
+    document.title = (d.name || raw) + ' — Road To Pro';
+    var html = hero(d, raw) + kpis(d) + nextCard(d) +
+      '<div class="tm-grid">' + resultsCard(d) + eventsCard(d) + '</div>';
+    $('#tmContent').innerHTML = html;
+  }
+
+  function renderUnknown(raw) {
+    var name = String(raw || '').trim();
+    if (!name) return renderPicker();
+    document.title = name + ' — Road To Pro';
+    $('#tmContent').innerHTML = '<section class="tm-hero">' +
+      '<div class="tm-crest">' + crest(name, 72) + '</div>' +
+      '<div><h2 class="tm-name">' + esc(name) + '</h2>' +
+      '<div class="tm-meta">Team details not found</div></div>' +
+      '</section>' +
+      '<p class="tm-empty">No matches in the database for this team. Check the spelling or search for another team.</p>';
+  }
+
+  function popularTeams() {
+    var out = [], seen = {};
+    function add(name, region) {
+      if (!name) return;
+      var team = window.TEAM_BY_NAME && window.TEAM_BY_NAME.get(name);
+      var canonical = team ? team.name : name;
+      if (seen[norm(canonical)]) return;
+      seen[norm(canonical)] = true;
+      out.push({ name: canonical, region: (team && team.region) || region || '' });
+    }
+    var events = (window.RL_TOURNAMENTS && window.RL_TOURNAMENTS.events) || [];
+    events.slice().sort(function (a, b) { return String(b.start || '').localeCompare(String(a.start || '')); }).forEach(function (e) {
+      if (out.length >= 16) return;
+      if (e.status === 'live' || e.status === 'upcoming' || (e.start && Number(String(e.start).slice(0, 4)) >= new Date().getFullYear())) {
+        (e.teamList || []).forEach(function (t) { if (out.length < 16) add(t && t.name, t && t.country); });
+      }
+    });
+    if (out.length < 8) {
+      (window.TEAMS || []).filter(function (t) { return t.real; }).forEach(function (t) { if (out.length < 16) add(t.name); });
+    }
+    return out.slice(0, 16);
+  }
+
+  function renderPicker() {
+    document.title = 'Teams — Road To Pro';
+    var teams = popularTeams();
+    var list = teams.length ? teams.map(function (t) {
+      return '<a class="tm-tag" href="' + esc(teamHref(t.name)) + '">' + crest(t.name, 18) + '<span>' + esc(t.name) + '</span>' +
+        (t.region ? '<small>' + esc(t.region) + '</small>' : '') + '</a>';
+    }).join('') : '<p class="tm-empty">No teams are available.</p>';
+    $('#tmContent').innerHTML = '<section class="tm-card"><h2 class="tm-name">Choose a team</h2>' +
+      '<p class="tm-meta">Search for any team on the page, or pick one of the current teams.</p>' +
+      '<div class="tm-tags">' + list + '</div></section>';
+  }
+
+  function initSearch() {
+    var form = $('#tmSearchForm');
+    var input = $('#tmSearchInput');
+    var box = $('#tmSuggest');
+    if (!form || !input || !box) return;
+    if (!DATA || typeof DATA.search !== 'function') {
+      input.disabled = true;
+      input.placeholder = 'Team search unavailable';
+      return;
+    }
+    var active = -1;
+    function close() {
+      box.hidden = true;
+      box.innerHTML = '';
+      input.setAttribute('aria-expanded', 'false');
+      active = -1;
+    }
+    function show() {
+      var q = input.value.trim();
+      if (!q) { close(); return; }
+      var list = [];
+      try { list = DATA.search(q, 8) || []; } catch (e) { list = []; }
+      if (!list.length) {
+        box.innerHTML = '<span class="tm-meta">No matching teams.</span>';
+      } else {
+        box.innerHTML = list.map(function (t) {
+          return '<a href="' + esc(teamHref(t.name)) + '" role="option" aria-selected="false">' +
+            crest(t.name, 18) + '<span>' + esc(t.name) + '</span>' +
+            (t.region ? '<small>' + esc(t.region) + '</small>' : '') + '</a>';
+        }).join('');
+      }
+      box.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      active = -1;
+    }
+    input.addEventListener('input', show);
+    input.addEventListener('focus', show);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown') {
+        var first = box.querySelector('a');
+        if (first) { e.preventDefault(); first.focus(); }
+      }
+    });
+    box.addEventListener('keydown', function (e) {
+      var links = Array.prototype.slice.call(box.querySelectorAll('a'));
+      var at = links.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' && at >= 0) {
+        e.preventDefault();
+        if (links[at + 1]) links[at + 1].focus();
+      } else if (e.key === 'ArrowUp' && at >= 0) {
+        e.preventDefault();
+        if (links[at - 1]) links[at - 1].focus();
+        else input.focus();
+      } else if (e.key === 'Escape') {
+        close();
+        input.focus();
+      }
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = input.value.trim();
+      if (!q) { input.focus(); return; }
+      var first = null;
+      try { first = (DATA.search(q, 1) || [])[0]; } catch (err) {}
+      window.location.href = first ? teamHref(first.name) : teamHref(q);
+    });
+    document.addEventListener('click', function (e) {
+      if (!form.contains(e.target)) close();
+    });
+    box.addEventListener('click', function () { close(); });
+  }
+
+  function boot() {
+    initSearch();
+    var raw = '';
+    try { raw = new URLSearchParams(window.location.search).get('name') || ''; } catch (e) {}
+    raw = raw.trim();
+    if (!DATA) {
+      document.title = 'Team — Road To Pro';
+      $('#tmContent').innerHTML = '<div class="tm-empty"><h2 class="tm-name">Team data did not load</h2>' +
+        '<p>The team database script is missing. Reload the page, or return to <a href="/tournaments">tournaments</a>.</p></div>';
+      return;
+    }
+    if (!raw) renderPicker();
+    else renderTeam(raw);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

@@ -386,6 +386,7 @@
     if (close) close.focus({ preventScroll: true });
   }
   function closeDrawer() {
+    stopNextClock();
     state.open = null;
     $('#tpxScrim').hidden = true;
     $('#tpxDrawer').hidden = true;
@@ -394,6 +395,105 @@
     state.trigger = null;
   }
   function openEventById(id) { openEvent(id); }
+
+  /* ------------------------------ next match banner ------------------------------ */
+  var NEXT_TIMER = null;
+
+  function teamPageHref(name) {
+    var t = TEAM_BY_NAME.get(name);
+    return '/team/?name=' + encodeURIComponent(t ? t.name : name);
+  }
+
+  function teamLink(name, extra) {
+    var text = name || 'TBD';
+    if (!name) return esc(text);
+    return '<a class="tpx-teamlink' + (extra ? ' ' + extra : '') + '" href="' + esc(teamPageHref(name)) + '">' + esc(text) + '</a>';
+  }
+
+  function matchTime(m) {
+    if (m.at) {
+      var t = new Date(m.at).getTime();
+      if (isFinite(t)) return t;
+    }
+    var d = dayTime(m.date);
+    if (!isNaN(d)) return d + 86399000; // a date without a time runs to the end of that day
+    return NaN;
+  }
+
+  function bannerMatch(ev) {
+    if (!ev || ev.status === 'completed') return null;
+    var pool = ev.matches.filter(function (m) {
+      return m && !m.ph && m.a && m.b && !m.pa && !m.pb;
+    });
+    var live = pool.filter(function (m) { return matchState(m, ev) === 'live'; }).sort(function (a, b) {
+      var ta = matchTime(a), tb = matchTime(b);
+      if (isNaN(ta) && isNaN(tb)) return 0;
+      if (isNaN(ta)) return 1;
+      if (isNaN(tb)) return -1;
+      return ta - tb;
+    });
+    if (live.length) return { m: live[0], live: true };
+    var now = Date.now();
+    var scheduled = pool.filter(function (m) { return matchState(m, ev) === 'scheduled'; })
+      .map(function (m, i) { return { m: m, t: matchTime(m), i: i }; })
+      .sort(function (a, b) {
+        if (isNaN(a.t) && isNaN(b.t)) return a.i - b.i;
+        if (isNaN(a.t)) return 1;
+        if (isNaN(b.t)) return -1;
+        return a.t - b.t || a.i - b.i;
+      });
+    var next = scheduled.filter(function (x) { return isNaN(x.t) || x.t >= now - 3 * 3600000; })[0];
+    return next ? { m: next.m, live: false } : null;
+  }
+
+  function nextBanner(ev) {
+    var pick = bannerMatch(ev);
+    if (!pick) return '';
+    var m = pick.m, live = pick.live;
+    var idx = ev.matches.indexOf(m);
+    var a = '<a class="tpx-next-team" data-team="' + esc(m.a) + '" href="' + esc(teamPageHref(m.a)) + '">' + crest(m.a, 18) + '<span>' + esc(m.a) + '</span></a>';
+    var b = '<a class="tpx-next-team" data-team="' + esc(m.b) + '" href="' + esc(teamPageHref(m.b)) + '">' + crest(m.b, 18) + '<span>' + esc(m.b) + '</span></a>';
+    var scored = live && (has(m.sa) || has(m.sb));
+    var score = scored ? '<span class="tpx-next-score">' + (m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb) + '</span>' : '';
+    var atMs = m.at ? new Date(m.at).getTime() : NaN;
+    var stamp = !live && isFinite(atMs) ? atMs : NaN;
+    var clock = live ? '' : (isFinite(stamp)
+      ? '<span class="tpx-next-clock" id="tpxNextClock" data-at="' + stamp + '">Starts in ' + countdownText(stamp - Date.now()) + '</span>'
+      : '<span class="tpx-next-clock" id="tpxNextClock">Start time unknown</span>');
+    var when = live ? '' : fmtWhen(m.at, m.date);
+    var sub = (when ? '<span>' + esc(when) + '</span>' : '') + clock;
+    return '<div class="tpx-next' + (live ? ' live' : '') + '" id="tpxNext" role="region" aria-label="Next match" data-team-a="' + esc(m.a) + '" data-team-b="' + esc(m.b) + '">' +
+      '<div class="tpx-next-rail"><span class="tpx-next-tag">' + (live ? 'LIVE NOW' : 'NEXT MATCH') + '</span>' +
+        '<span class="tpx-next-round">' + esc(m.name || 'Match') + (m.type ? ' · ' + esc(m.type) : '') + '</span></div>' +
+      '<div class="tpx-next-main"><div class="tpx-next-pair">' + a + '<span class="tpx-next-vs">vs</span>' + b + score + '</div>' +
+        (sub ? '<div class="tpx-next-when">' + sub + '</div>' : '') + '</div>' +
+      '<button type="button" class="tpx-next-open" data-next-open="' + idx + '">Match details</button>' +
+      '</div>';
+  }
+
+  function stopNextClock() {
+    if (NEXT_TIMER) { clearInterval(NEXT_TIMER); NEXT_TIMER = null; }
+  }
+
+  function startNextClock() {
+    stopNextClock();
+    var el = $('#tpxNextClock');
+    if (!el) return;
+    var at = Number(el.dataset.at);
+    if (!isFinite(at) || !at) return;
+    function tick() {
+      if (!document.body.contains(el)) { stopNextClock(); return; }
+      var left = at - Date.now();
+      if (left <= 0) {
+        el.textContent = 'Starting soon';
+        stopNextClock();
+        return;
+      }
+      el.textContent = 'Starts in ' + countdownText(left);
+    }
+    tick();
+    NEXT_TIMER = setInterval(tick, 1000);
+  }
 
   function sourceLink(ev) {
     if (!ev.source) return '';
@@ -417,7 +517,9 @@
       ['Runner-up', ev.runnerUp || 'Unknown']
     ];
     var html = '<div class="tpx-kv">' + rows.map(function (r) {
-      return '<div><span>' + esc(r[0]) + '</span><b' + (r[1] === 'Unknown' ? ' class="unknown"' : '') + '>' + esc(r[1]) + '</b></div>';
+      var isTeam = r[0] === 'Champion' || r[0] === 'Runner-up';
+      var value = isTeam && r[1] !== 'Unknown' ? teamLink(r[1]) : esc(r[1]);
+      return '<div><span>' + esc(r[0]) + '</span><b' + (r[1] === 'Unknown' ? ' class="unknown"' : '') + '>' + value + '</b></div>';
     }).join('') + '</div>';
     if (ev.stages.length) {
       html += '<h3 class="tpx-h3">Stages</h3><ul class="tpx-stagelist">' + ev.stages.map(function (s) {
@@ -451,7 +553,7 @@
       rows.map(function (r) {
         var gw = has(r.gw) ? r.gw : 0, gl = has(r.gl) ? r.gl : 0;
         var d = gw - gl;
-        return '<tr><td><span class="tpx-teamcell">' + crest(r.team, 16) + '<span>' + esc(r.team) + '</span></span></td>' +
+        return '<tr><td><span class="tpx-teamcell">' + crest(r.team, 16) + '<span>' + teamLink(r.team) + '</span></span></td>' +
           '<td class="num">' + (has(r.w) ? r.w : '—') + '</td>' +
           '<td class="num">' + (has(r.l) ? r.l : '—') + '</td>' +
           '<td class="num">' + (d > 0 ? '+' + d : d) + '</td>' +
@@ -599,7 +701,7 @@
     if (!ev.placements.length) return '';
     return '<table class="tpx-stable"><thead><tr><th>Place</th><th>Team</th></tr></thead><tbody>' +
       ev.placements.map(function (p) {
-        return '<tr><td class="tpx-place">' + esc(p.place) + '</td><td><span class="tpx-teamcell">' + crest(p.team, 16) + '<span>' + esc(p.team) + '</span></span></td></tr>';
+        return '<tr><td class="tpx-place">' + esc(p.place) + '</td><td><span class="tpx-teamcell">' + crest(p.team, 16) + '<span>' + teamLink(p.team) + '</span></span></td></tr>';
       }).join('') + '</tbody></table>';
   }
 
@@ -910,9 +1012,9 @@
         '<div class="tpx-mvkicker">' + esc(ev.name) + (m.stage ? ' · ' + esc(m.stage) : '') + '</div>' +
         '<button type="button" class="tpx-x" id="tpxMClose" aria-label="Close match">×</button></div>' +
       '<div class="tpx-mvscore">' +
-        '<div class="tpx-mvteam">' + crestNow(m.a, 44) + '<b>' + esc(m.a || 'TBD') + '</b></div>' +
+        '<div class="tpx-mvteam">' + crestNow(m.a, 44) + '<b>' + teamLink(m.a) + '</b></div>' +
         '<div class="tpx-mvmid"><div class="tpx-mvnum">' + score + '</div><div class="tpx-mvstate">' + label + '</div></div>' +
-        '<div class="tpx-mvteam">' + crestNow(m.b, 44) + '<b>' + esc(m.b || 'TBD') + '</b></div></div>' +
+        '<div class="tpx-mvteam">' + crestNow(m.b, 44) + '<b>' + teamLink(m.b) + '</b></div></div>' +
       '<div class="tpx-mvmeta"><span>' + esc(m.name || 'Match') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
         '<span>' + esc(st === 'scheduled' ? fmtWhen(m.at, m.date) : (m.date ? fmtDay(m.date) : 'Date unknown')) + '</span>' +
         '<span class="tpx-mclock" id="tpxMClock"></span>' + winner + sourceLink(ev) + '</div></div>' +
@@ -1063,7 +1165,7 @@
   function renderTeams(ev) {
     if (ev.teamList.length) {
       return '<div class="tpx-teams">' + ev.teamList.map(function (t) {
-        return '<div class="tpx-teamcard">' + crest(t.name, 26) + '<div><b>' + esc(t.name) + '</b>' +
+        return '<div class="tpx-teamcard">' + crest(t.name, 26) + '<div><b>' + teamLink(t.name) + '</b>' +
           (t.country ? '<small>' + flag(t.country) + ' ' + esc(t.country) + '</small>' : '') + '</div></div>';
       }).join('') + '</div>';
     }
@@ -1073,6 +1175,7 @@
   }
 
   function renderDrawer(ev) {
+    stopNextClock();
     var stageCount = stagesWithRows(ev).length;
     var tabs = [['overview', 'Overview']];
     if (stageCount) tabs.push(['standings', 'Standings']);
@@ -1097,10 +1200,12 @@
         '<span>' + (has(ev.teams) ? ev.teams + ' teams' : 'Team count unknown') + '</span>' +
         '<span>' + ev.matches.length + ' matches</span>' + sourceLink(ev) +
       '</div>' +
+      nextBanner(ev) +
       '<div class="tpx-tabs" role="tablist">' + tabs.map(function (t) {
         return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '" aria-selected="' + (state.tab === t[0]) + '">' + t[1] + (t[0] === 'standings' && stageCount ? ' <small>' + stageCount + '</small>' : '') + '</button>';
       }).join('') + '</div>' +
       '<div class="tpx-dbody">' + body + '</div>';
+    startNextClock();
   }
 
   /* ------------------------------ CSV ------------------------------ */
@@ -1383,6 +1488,13 @@
         return;
       }
       if (e.target.id === 'tpxClose' || e.target.closest('#tpxClose')) { closeDrawer(); return; }
+      var nb = e.target.closest('[data-next-open]');
+      if (nb) {
+        var nev = EVENTS.find(function (x) { return x.id === state.open; });
+        var nm = nev && nev.matches[Number(nb.dataset.nextOpen)];
+        if (nm) openMatch(nev, nm, nb);
+        return;
+      }
       var mr = e.target.closest('[data-m]');
       if (mr) {
         var ev = EVENTS.find(function (x) { return x.id === state.open; });
@@ -1433,6 +1545,11 @@
   render();
   bind();
   paintUpdated();
+  (function () {
+    var id = '';
+    try { id = new URLSearchParams(location.search).get('event') || ''; } catch (e) {}
+    if (id && EVENTS.some(function (e) { return e.id === id; })) openEventById(id);
+  })();
   refreshLive();
   EVENTS.filter(function (e) { return e.status !== 'completed' && e.src === 'blast'; }).forEach(loadBrackets);
   setInterval(refreshLive, 60000);
