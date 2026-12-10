@@ -195,35 +195,36 @@
     var sw = Math.max(1, Math.round(selection.w * vw));
     var sh = Math.max(1, Math.round(selection.h * vh));
     var scale = Math.max(2, Math.min(6, 360 / Math.max(1, sw)));
-    var pad = 14;
     var out = document.createElement('canvas');
-    out.width = Math.round(sw * scale) + pad * 2;
-    out.height = Math.round(sh * scale) + pad * 2;
+    out.width = Math.round(sw * scale);
+    out.height = Math.round(sh * scale);
     var c = out.getContext('2d');
-    c.fillStyle = '#fff';
-    c.fillRect(0, 0, out.width, out.height);
     c.imageSmoothingEnabled = true;
     var source = mode === 'image' ? image : video;
-    c.drawImage(source, sx, sy, sw, sh, pad, pad, out.width - pad * 2, out.height - pad * 2);
-
-    // Grayscale and invert only when the crop is mostly dark. That gives OCR
-    // black digits on a white page for the usual dark scoreboard.
-    var pixels = c.getImageData(0, 0, out.width, out.height);
-    var d = pixels.data, total = 0;
-    for (var i = 0; i < d.length; i += 4) total += (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114);
-    var dark = total / (d.length / 4) < 128;
-    for (var j = 0; j < d.length; j += 4) {
-      var g = d[j] * .299 + d[j + 1] * .587 + d[j + 2] * .114;
-      var v = g > 150 ? 255 : g < 95 ? 0 : Math.round((g - 95) * 255 / 55);
-      if (dark) v = 255 - v;
-      d[j] = d[j + 1] = d[j + 2] = v;
-    }
-    c.putImageData(pixels, 0, 0);
+    c.drawImage(source, sx, sy, sw, sh, 0, 0, out.width, out.height);
     return out;
   }
 
-  function parseScore(text) {
-    var digits = String(text || '').replace(/\D/g, '');
+  function parseScore(data) {
+    var text = String(data && data.text || '');
+    var words = data && Array.isArray(data.words) ? data.words : [];
+    // A scoreboard can have the match clock between the two scores. Pick the
+    // outer single digits, not the digits in the clock.
+    var singles = words.map(function (w) {
+      var t = String(w && w.text || '').trim();
+      var box = w && w.bbox;
+      return { text: t, x: box && typeof box.x0 === 'number' ? box.x0 : 0, h: box && typeof box.y1 === 'number' ? box.y1 - box.y0 : 0 };
+    }).filter(function (w) { return /^[0-9]$/.test(w.text) && w.h > 0; });
+    if (singles.length >= 2) {
+      var tallest = 0;
+      singles.forEach(function (w) { if (w.h > tallest) tallest = w.h; });
+      singles = singles.filter(function (w) { return w.h >= tallest * .55; });
+      singles.sort(function (a, b) { return a.x - b.x; });
+      if (singles.length >= 2) {
+        return singles[0].text + '–' + singles[singles.length - 1].text;
+      }
+    }
+    var digits = text.replace(/\D/g, '');
     if (digits.length < 2) return '';
     return digits.charAt(0) + '–' + digits.charAt(1);
   }
@@ -231,7 +232,7 @@
   function addResult(seconds, result) {
     var data = result && result.data ? result.data : result;
     var raw = String(data && data.text || '').replace(/\s+/g, ' ').trim();
-    var score = parseScore(raw);
+    var score = parseScore(data);
     var conf = data && typeof data.confidence === 'number' ? Math.round(data.confidence) : null;
     var row = { t: seconds, text: raw, score: score, confidence: conf };
     results.push(row);
@@ -426,6 +427,13 @@
     video.onerror = function () { setStatus('Could not open this video. Try MP4 or WebM.', true); };
     video.load();
   });
+
+  function startLiveDraw() {
+    stopLiveDraw();
+    liveTimer = setInterval(function () {
+      if (mode === 'capture' && stream) drawVideo();
+    }, 250);
+  }
 
   function stopLiveDraw() {
     if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
