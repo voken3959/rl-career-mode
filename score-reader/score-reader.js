@@ -12,6 +12,7 @@
   var frame = $('#srFrame');
   var boxLeft = $('#srBoxLeft');
   var boxRight = $('#srBoxRight');
+  var boxTimer = $('#srBoxTimer');
   var controls = $('#srControls');
   var readBtn = $('#srRead');
   var cancelBtn = $('#srCancel');
@@ -32,7 +33,7 @@
   var objectUrl = '';
   var stream = null;
   var liveTimer = null;
-  var selections = { left: null, right: null }; // fractions of the frame: x, y, w, h
+  var selections = { left: null, right: null, timer: null }; // fractions of the frame: x, y, w, h
   var activeSide = 'left';
   var drag = null;
   var worker = null;
@@ -51,7 +52,7 @@
   }
 
   function updateReadState() {
-    readBtn.disabled = !mode || !selections.left || !selections.right || busy;
+    readBtn.disabled = !mode || !selections.left || !selections.right || !selections.timer || busy;
     cancelBtn.hidden = !busy;
     readBtn.hidden = busy;
   }
@@ -79,10 +80,11 @@
     video.load();
     image = null;
     mode = '';
-    selections = { left: null, right: null };
+    selections = { left: null, right: null, timer: null };
     activeSide = 'left';
     boxLeft.hidden = true;
     boxRight.hidden = true;
+    boxTimer.hidden = true;
     stage.hidden = true;
     controls.hidden = true;
     readBtn.disabled = true;
@@ -138,6 +140,7 @@
   function setBoxes() {
     placeBox(boxLeft, selections.left);
     placeBox(boxRight, selections.right);
+    placeBox(boxTimer, selections.timer);
   }
 
   function pointOf(e) {
@@ -151,9 +154,9 @@
   canvas.addEventListener('pointerdown', function (e) {
     if (!mode || busy) return;
     e.preventDefault();
-    // A new drag starts both boxes again, so a bad pair is easy to replace.
-    if (selections.left && selections.right) {
-      selections = { left: null, right: null };
+    // A new drag starts all boxes again, so a bad set is easy to replace.
+    if (selections.left && selections.right && selections.timer) {
+      selections = { left: null, right: null, timer: null };
       activeSide = 'left';
       setBoxes();
     }
@@ -184,12 +187,12 @@
       selections[side] = null;
       setBoxes();
       setStatus('Drag a larger box around the score.');
-    } else if (selections.left && selections.right) {
+    } else if (selections.left && selections.right && selections.timer) {
       activeSide = 'left';
-      setStatus('Both scores selected. Press Read score.');
+      setStatus('All three boxes selected. Press Read score.');
     } else {
-      activeSide = selections.left ? 'right' : 'left';
-      setStatus(selections.left ? 'Left score selected. Draw the right score.' : 'Right score selected. Draw the left score.');
+      activeSide = !selections.left ? 'left' : !selections.right ? 'right' : 'timer';
+      setStatus(!selections.left ? 'Draw the left score.' : !selections.right ? 'Left score selected. Draw the right score.' : 'Both scores selected. Draw the clock.');
     }
     updateReadState();
   });
@@ -254,33 +257,50 @@
     return side === 'left' ? digits.charAt(0) : digits.charAt(digits.length - 1);
   }
 
-  function readSides(w) {
-    var left = makeCrop('left'), right = makeCrop('right');
-    if (!left || !right) return Promise.reject(new Error('The selected box is empty.'));
+  function timerText(result) {
+    var data = dataOf(result);
+    if (!data) return '';
+    var text = String(data.text || '').replace(/\s+/g, '').replace(/\+/g, '');
+    var match = text.match(/(\d{1,2}):(\d{2})/);
+    if (match) return match[1] + ':' + match[2];
+    var digits = text.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length <= 2) return '0:' + ('0' + digits).slice(-2);
+    return String(Number(digits.slice(0, -2))) + ':' + digits.slice(-2);
+  }
+
+  function readBoxes(w) {
+    var left = makeCrop('left'), right = makeCrop('right'), timer = makeCrop('timer');
+    if (!left || !right || !timer) return Promise.reject(new Error('A selected box is empty.'));
     return w.recognize(left).then(function (a) {
       return w.recognize(right).then(function (b) {
-        return { left: a, right: b };
+        return w.recognize(timer).then(function (c) {
+          return { left: a, right: b, timer: c };
+        });
       });
     });
   }
 
   function addResult(seconds, pair) {
-    var leftData = dataOf(pair && pair.left), rightData = dataOf(pair && pair.right);
+    var leftData = dataOf(pair && pair.left), rightData = dataOf(pair && pair.right), timerData = dataOf(pair && pair.timer);
     var leftText = String(leftData && leftData.text || '').replace(/\s+/g, ' ').trim();
     var rightText = String(rightData && rightData.text || '').replace(/\s+/g, ' ').trim();
-    var raw = [leftText, rightText].filter(Boolean).join(' | ');
+    var timerRaw = String(timerData && timerData.text || '').replace(/\s+/g, ' ').trim();
+    var raw = [leftText, rightText, timerRaw].filter(Boolean).join(' | ');
     var left = sideDigit(pair && pair.left, 'left');
     var right = sideDigit(pair && pair.right, 'right');
     var score = left !== '' && right !== '' ? left + '–' + right : '';
-    var confs = [leftData, rightData].map(function (d) {
+    var timer = timerText(pair && pair.timer);
+    var confs = [leftData, rightData, timerData].map(function (d) {
       return d && typeof d.confidence === 'number' ? Math.round(d.confidence) : null;
     }).filter(function (c) { return c != null; });
     var conf = confs.length ? Math.min.apply(null, confs) : null;
-    var row = { t: seconds, text: raw, score: score, confidence: conf };
+    var row = { t: seconds, text: raw, score: score, timer: timer, confidence: conf };
     results.push(row);
     var tr = document.createElement('tr');
     tr.innerHTML = '<td>' + timeLabel(seconds) + '</td>' +
       '<td><b>' + (score || '—') + '</b></td>' +
+      '<td>' + (timer || '—') + '</td>' +
       '<td>' + esc(raw || '—') + '</td>' +
       '<td class="num">' + (conf == null ? '—' : conf + '%') + '</td>';
     if (mode === 'video') {
@@ -292,8 +312,10 @@
     tableBody.appendChild(tr);
     resultsHost.hidden = false;
     var best = results.filter(function (r) { return r.score; }).slice(-1)[0];
+    var lastTimer = results.filter(function (r) { return r.timer; }).slice(-1)[0];
     summary.textContent = results.length + ' reading' + (results.length === 1 ? '' : 's') +
       (best ? ' · latest score ' + best.score : '') +
+      (lastTimer ? ' · timer ' + lastTimer.timer : '') +
       (conf == null ? '' : ' · last confidence ' + conf + '%');
   }
 
@@ -314,7 +336,7 @@
     }).then(function (w) {
       return w.setParameters({
         tessedit_pageseg_mode: '8',
-        tessedit_char_whitelist: '0123456789'
+        tessedit_char_whitelist: '0123456789:'
       }).then(function () {
         worker = w;
         return w;
@@ -349,7 +371,7 @@
         seekTo(t).then(function () {
           drawVideo();
           timeEl.textContent = timeLabel(t);
-          return readSides(w);
+          return readBoxes(w);
         }).then(function (pair) {
           if (cancelled) return;
           addResult(t, pair);
@@ -384,7 +406,7 @@
           return;
         }
         drawVideo();
-        readSides(w).then(function (pair) {
+        readBoxes(w).then(function (pair) {
           if (cancelled || !stream) return;
           addResult((Date.now() - captureStarted) / 1000, pair);
           timeEl.textContent = timeLabel((Date.now() - captureStarted) / 1000);
@@ -405,14 +427,14 @@
 
   readBtn.addEventListener('click', function () {
     if (busy) return;
-    if (!selections.left || !selections.right) { setStatus('Draw a box on each score first.', true); return; }
+    if (!selections.left || !selections.right || !selections.timer) { setStatus('Draw a box on each score and on the clock first.', true); return; }
     if (mode === 'video') startVideoRead();
     else if (mode === 'capture') startCaptureRead();
     else if (mode === 'image') {
       setBusy(true);
       resetResults();
       ensureWorker().then(function (w) {
-        return readSides(w);
+        return readBoxes(w);
       }).then(function (pair) {
         addResult(0, pair);
         setBusy(false);
@@ -535,9 +557,9 @@
 
   $('#srCsv').addEventListener('click', function () {
     if (!results.length) return;
-    var lines = [['Seconds', 'Score', 'OCR text', 'Confidence']];
+    var lines = [['Seconds', 'Score', 'Timer', 'OCR text', 'Confidence']];
     results.forEach(function (r) {
-      lines.push([r.t.toFixed(1), r.score, r.text, r.confidence == null ? '' : r.confidence]);
+      lines.push([r.t.toFixed(1), r.score, r.timer, r.text, r.confidence == null ? '' : r.confidence]);
     });
     var csv = lines.map(function (row) {
       return row.map(function (v) {

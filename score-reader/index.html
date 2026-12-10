@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/ui.css?v=5" />
   <link rel="stylesheet" href="/clean.css?v=8" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
-  <link rel="stylesheet" href="/score-reader/score-reader.css?v=2" />
+  <link rel="stylesheet" href="/score-reader/score-reader.css?v=3" />
 </head>
 <body data-page="score-reader">
   <header class="topbar">
@@ -28,7 +28,7 @@
     <div class="sr-head">
       <div class="rd-kicker">Beta tool · runs in your browser</div>
       <h1 class="page-title">Read a scoreboard</h1>
-      <p class="sr-lede">Upload a clip, or capture the Twitch window. Draw one box on each score. The page reads both boxes with OCR and shows a timeline. Video never leaves this device.</p>
+      <p class="sr-lede">Upload a clip, or capture the Twitch window. Draw one box on each score and one on the clock. The page reads all three boxes with OCR and shows a timeline. Video never leaves this device.</p>
     </div>
 
     <section class="sr-card">
@@ -48,10 +48,11 @@
           <canvas id="srCanvas"></canvas>
           <div class="sr-box left" id="srBoxLeft" hidden></div>
           <div class="sr-box right" id="srBoxRight" hidden></div>
+          <div class="sr-box timer" id="srBoxTimer" hidden></div>
         </div>
         <div class="sr-under">
           <span id="srTime">0:00</span>
-          <span class="sr-tip">Draw a box on the left score, then on the right score. The clock is not read.</span>
+          <span class="sr-tip">Draw a box on the left score, the right score, then the clock.</span>
         </div>
       </div>
 
@@ -73,7 +74,7 @@
         </div>
         <div class="sr-table-wrap">
           <table class="sr-table" id="srTable">
-            <thead><tr><th>Time</th><th>Score</th><th>OCR text</th><th class="num">Confidence</th></tr></thead>
+            <thead><tr><th>Time</th><th>Score</th><th>Timer</th><th>OCR text</th><th class="num">Confidence</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -85,7 +86,7 @@
         <ol>
           <li>For a Twitch stream, press <b>Capture screen</b> and pick the Twitch tab or window. Keep that window visible.</li>
           <li>For a recording, choose the video file. It stays on this computer.</li>
-          <li>Draw a box on the left score. Then draw a second box on the right score. This keeps the clock out of the reading.</li>
+          <li>Draw a box on the left score, a second box on the right score, then a third box on the clock. Each box is read alone.</li>
           <li>Set the sample step and press <b>Read score</b>.</li>
         </ol>
         <p>OCR can miss numbers during animations, replays and ads. This tool shows the raw text and confidence so you can check each reading. It is a test, not the official score.</p>
@@ -94,6 +95,6 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-  <script src="/score-reader/score-reader.js?v=11"></script>
+  <script src="/score-reader/score-reader.js?v=12"></script>
 </body>
 </html>
