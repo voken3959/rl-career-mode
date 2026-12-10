@@ -36,8 +36,13 @@
     return window.crestSvg ? window.crestSvg(t, size || 20) : '';
   }
   function seasonLabel(s) { return String(s || '').replace(/^RLCS\s*/, ''); }
+  // Old splits use a letter or a season number ("RLCS X", "RLCS Season 9"), not a year.
   function seasonSort(s) {
-    var m = /(\d{4})(?:-(\d{2}))?/.exec(String(s || ''));
+    var t = String(s || '');
+    if (/^RLCS\s*X$/i.test(t)) return 2020.5;
+    var sm = /^RLCS\s*Season\s*(\d+)/i.exec(t);
+    if (sm) return ({ 1: 2016.2, 2: 2016.8, 3: 2017.2, 4: 2017.7, 5: 2018.2, 6: 2018.8, 7: 2019.3, 8: 2019.8, 9: 2020.1 })[Number(sm[1])] || 2016;
+    var m = /(\d{4})(?:-(\d{2}))?/.exec(t);
     return m ? Number(m[1]) + (m[2] ? 0.5 : 0) : 0;
   }
   function pct(list, value) {

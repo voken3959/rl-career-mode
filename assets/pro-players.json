@@ -1,20 +1,20 @@
 {
   "meta": {
     "updated": "2026-12-10",
-    "version": "bdd94aad765d",
+    "version": "c1a7a8a1afbd",
     "rosterAsOf": "10 Dec 2026",
     "players": 218,
     "withStats": 167,
-    "withHistory": 215,
-    "estimatedHistory": 3,
+    "withHistory": 216,
+    "estimatedHistory": 2,
     "sources": [
       "BLAST.tv career stats",
       "Rocket Draft RLCS history and overalls",
       "Live ranked MMR (PsyNet)"
     ],
     "withMmr": 206,
-    "mmrSource": "Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)",
-    "withoutMmr": 12
+    "withoutMmr": 12,
+    "mmrSource": "Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)"
   },
   "players": {
     "2Piece": {
@@ -104,6 +104,7 @@
       ],
       "blastId": "3e36ab2d-9942-4e25-b67c-98ce4f30cd99",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1100,
         "twos": 2484,
@@ -111,9 +112,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 88,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Abdullah": {
       "name": "Abdullah",
@@ -197,6 +197,7 @@
       ],
       "blastId": "4ae938b9-4ff1-4ad5-9ff2-649620e4c3f3",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1437,
         "twos": 2286,
@@ -204,9 +205,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "accro": {
       "name": "accro",
@@ -285,6 +285,7 @@
       ],
       "blastId": "f09dfb0a-517d-4597-8304-6e739d0ead06",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1213,
         "twos": 2405,
@@ -292,9 +293,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Ahduhm": {
       "name": "Ahduhm",
@@ -366,6 +366,7 @@
       ],
       "blastId": "185607ff-2c4e-4a5d-93e7-6e56f0af8ae5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1410,
         "twos": 2189,
@@ -373,9 +374,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "ajg": {
       "name": "ajg",
@@ -396,7 +396,7 @@
         "Offense": 77,
         "Defense": 82,
         "Mechanics": 80,
-        "Consistency": 87,
+        "Consistency": 84,
         "Experience": 92,
         "Clutch": 82
       },
@@ -438,7 +438,7 @@
           "shooting": 13,
           "rating": 34,
           "games": 75,
-          "stability": 66
+          "stability": 34
         }
       },
       "history": [
@@ -466,10 +466,26 @@
           "season": "RLCS 2021-22",
           "team": "Complexity Gaming",
           "overall": 86
+        },
+        {
+          "season": "RLCS X",
+          "team": "True Neutral",
+          "overall": 85
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Three Point Shooters",
+          "overall": 75
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "Monos",
+          "overall": 76
         }
       ],
       "blastId": "f70397af-fc5c-4d46-ac18-016e2e6cb948",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1231,
         "twos": 2485,
@@ -477,9 +493,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Alxx": {
       "name": "Alxx",
@@ -511,6 +526,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1564,
         "twos": 2408,
@@ -518,9 +534,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "Andy": {
       "name": "Andy",
@@ -599,6 +614,7 @@
       ],
       "blastId": "fe6a60ac-d7b6-4749-a6f7-109c481383b5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1217,
         "twos": 2116,
@@ -606,9 +622,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "Aqua": {
       "name": "Aqua",
@@ -685,6 +700,7 @@
       ],
       "blastId": "4048853e-a7da-4cec-ac3f-af6926c4dabe",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 999,
         "twos": 2204,
@@ -692,9 +708,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "archie": {
       "name": "archie",
@@ -756,7 +771,7 @@
           "shooting": 59,
           "rating": 70,
           "games": 92,
-          "stability": 66
+          "stability": 67
         }
       },
       "history": [
@@ -789,10 +804,16 @@
           "season": "RLCS 2021-22",
           "team": "SMPR Esports",
           "overall": 92
+        },
+        {
+          "season": "RLCS X",
+          "team": "Top Blokes",
+          "overall": 87
         }
       ],
       "blastId": "0aeceb74-f231-4693-8dab-225756cf77be",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1100,
         "twos": 2285,
@@ -800,9 +821,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "aris": {
       "name": "aris",
@@ -877,6 +897,7 @@
       ],
       "blastId": "6218f5d8-9013-448d-a6a6-1fb2d04e7552",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1177,
         "twos": 2232,
@@ -884,9 +905,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "Atomic": {
       "name": "Atomic",
@@ -950,7 +970,7 @@
           "shooting": 35,
           "rating": 76,
           "games": 99,
-          "stability": 66
+          "stability": 58
         }
       },
       "history": [
@@ -983,10 +1003,21 @@
           "season": "RLCS 2021-22",
           "team": "Team Envy",
           "overall": 93
+        },
+        {
+          "season": "RLCS X",
+          "team": "Team Envy",
+          "overall": 88
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Ghost Gaming",
+          "overall": 89
         }
       ],
       "blastId": "e1a84715-9f0b-4630-b57c-bd79be8d73bb",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1171,
         "twos": 2201,
@@ -994,9 +1025,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 93,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "AtomiK": {
       "name": "AtomiK",
@@ -1014,12 +1044,12 @@
       "pot": 86,
       "peak": 86,
       "attrs": {
-        "Offense": 83,
-        "Defense": 85,
-        "Mechanics": 84,
+        "Offense": 84,
+        "Defense": 86,
+        "Mechanics": 85,
         "Consistency": 86,
-        "Experience": 86,
-        "Clutch": 84
+        "Experience": 87,
+        "Clutch": 85
       },
       "stats": {
         "games": 877,
@@ -1059,7 +1089,7 @@
           "shooting": 45,
           "rating": 77,
           "games": 80,
-          "stability": 93
+          "stability": 79
         }
       },
       "history": [
@@ -1087,10 +1117,16 @@
           "season": "RLCS 2021-22",
           "team": "Luminosity Gaming",
           "overall": 85
+        },
+        {
+          "season": "RLCS X",
+          "team": "Team Queso",
+          "overall": 82
         }
       ],
       "blastId": "56d7bc6f-b281-4598-84b3-53a771dd27b5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1283,
         "twos": 2550,
@@ -1098,9 +1134,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Atow.": {
       "name": "Atow.",
@@ -1201,6 +1236,7 @@
       ],
       "blastId": "bdfcb8fc-3cc8-4c56-9160-293b8e81b716",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1636,
         "twos": 2559,
@@ -1208,9 +1244,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 95,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "AztraL": {
       "name": "AztraL",
@@ -1227,12 +1262,12 @@
       "pot": 93,
       "peak": 93,
       "attrs": {
-        "Offense": 80,
-        "Defense": 83,
-        "Mechanics": 80,
+        "Offense": 79,
+        "Defense": 82,
+        "Mechanics": 79,
         "Consistency": 84,
-        "Experience": 90,
-        "Clutch": 84
+        "Experience": 89,
+        "Clutch": 83
       },
       "stats": {
         "games": 607,
@@ -1272,7 +1307,7 @@
           "shooting": 33,
           "rating": 42,
           "games": 60,
-          "stability": 38
+          "stability": 44
         }
       },
       "history": [
@@ -1290,10 +1325,26 @@
           "season": "RLCS 2021-22",
           "team": "Karmine Corp",
           "overall": 89
+        },
+        {
+          "season": "RLCS X",
+          "team": "Solary",
+          "overall": 87
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Dignitas",
+          "overall": 93
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "Dignitas",
+          "overall": 91
         }
       ],
       "blastId": "e78733cf-f984-41e4-802d-ac187fe466d8",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1297,
         "twos": 2308,
@@ -1301,9 +1352,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Aztromick": {
       "name": "Aztromick",
@@ -1399,10 +1449,16 @@
           "season": "RLCS 2021-22",
           "team": "The Club",
           "overall": 83
+        },
+        {
+          "season": "RLCS X",
+          "team": "Rebel",
+          "overall": 84
         }
       ],
       "blastId": "82ff268b-c83d-43cd-b03b-c2c12941b6cf",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1394,
         "twos": 2125,
@@ -1410,9 +1466,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "B2seL": {
       "name": "B2seL",
@@ -1489,6 +1544,7 @@
       ],
       "blastId": "e3b466de-0551-4b32-9908-21af9855336b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1350,
         "twos": 2093,
@@ -1496,9 +1552,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "ballerrees": {
       "name": "ballerrees",
@@ -1579,6 +1634,7 @@
       ],
       "blastId": "d2df86d9-7c52-4e49-a28b-2168cf6698a1",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1100,
         "twos": 1963,
@@ -1586,9 +1642,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 75,
       "ovrBase": 77,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 75
     },
     "bananahead": {
       "name": "bananahead",
@@ -1689,6 +1744,7 @@
       ],
       "blastId": "d2d21d25-330d-486a-abca-4219e394ecfc",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1310,
         "twos": 2403,
@@ -1696,9 +1752,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Bang": {
       "name": "Bang",
@@ -1730,6 +1785,7 @@
       ],
       "blastId": "7ca3a1c2-2338-471c-8a2a-274d3b37bc4a",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1309,
         "twos": 2045,
@@ -1737,9 +1793,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "BeastMode": {
       "name": "BeastMode",
@@ -1760,7 +1815,7 @@
         "Offense": 90,
         "Defense": 88,
         "Mechanics": 91,
-        "Consistency": 93,
+        "Consistency": 92,
         "Experience": 96,
         "Clutch": 93
       },
@@ -1802,7 +1857,7 @@
           "shooting": 53,
           "rating": 83,
           "games": 96,
-          "stability": 77
+          "stability": 66
         }
       },
       "history": [
@@ -1835,10 +1890,16 @@
           "season": "RLCS 2021-22",
           "team": "Version1",
           "overall": 90
+        },
+        {
+          "season": "RLCS X",
+          "team": "Shopify Rebellion",
+          "overall": 88
         }
       ],
       "blastId": "00affd39-07d3-4627-a9dd-259181170329",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1462,
         "twos": 2498,
@@ -1846,9 +1907,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89,
       "ovrBase": 92,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 89
     },
     "beasty": {
       "name": "beasty",
@@ -1920,6 +1980,7 @@
       ],
       "blastId": "215e8f4c-6906-4972-972f-b542a4892f19",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1307,
         "twos": 2025,
@@ -1927,9 +1988,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "Bemmz": {
       "name": "Bemmz",
@@ -2029,6 +2089,7 @@
       ],
       "blastId": "a7a670c6-27bf-4f43-9af1-6889ed91d2c7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1434,
         "twos": 2370,
@@ -2036,9 +2097,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "bibbaba": {
       "name": "bibbaba",
@@ -2115,6 +2175,7 @@
       ],
       "blastId": "a66eb506-efea-4227-b502-a7ce137de8cd",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1456,
         "twos": 2362,
@@ -2122,9 +2183,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Brainiac": {
       "name": "Brainiac",
@@ -2156,7 +2216,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 79,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -2191,6 +2250,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1305,
         "twos": 1959,
@@ -2198,9 +2258,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "Burn": {
       "name": "Burn",
@@ -2281,6 +2340,7 @@
       ],
       "blastId": "ed8b484c-fd23-4777-9658-9f6665d7a96b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1195,
         "twos": 1859,
@@ -2288,9 +2348,8 @@
         "rank": "Grand Champion IV",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 74,
       "ovrBase": 76,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 74
     },
     "caard": {
       "name": "caard",
@@ -2308,7 +2367,7 @@
         "Offense": 81,
         "Defense": 78,
         "Mechanics": 77,
-        "Consistency": 73,
+        "Consistency": 74,
         "Experience": 79,
         "Clutch": 78
       },
@@ -2350,7 +2409,7 @@
           "shooting": 87,
           "rating": 75,
           "games": 27,
-          "stability": 18
+          "stability": 35
         }
       },
       "history": [
@@ -2378,10 +2437,31 @@
           "season": "RLCS 2021-22",
           "team": "FURIA",
           "overall": 89
+        },
+        {
+          "season": "RLCS X",
+          "team": "FURIA",
+          "overall": 84
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Ellevens Esports",
+          "overall": 85
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "Lowkey Esports",
+          "overall": 84
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "Lowkey Esports",
+          "overall": 83
         }
       ],
       "blastId": "40a66c81-1efd-4d3d-8fa3-9dd6599623b3",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1322,
         "twos": 1965,
@@ -2389,9 +2469,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "caleb.": {
       "name": "caleb.",
@@ -2472,6 +2551,7 @@
       ],
       "blastId": "2732f3d1-aba5-4596-bcef-5e8e73521498",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1339,
         "twos": 2266,
@@ -2479,9 +2559,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Catalysm": {
       "name": "Catalysm",
@@ -2545,7 +2624,7 @@
           "shooting": 46,
           "rating": 78,
           "games": 79,
-          "stability": 87
+          "stability": 88
         }
       },
       "history": [
@@ -2573,10 +2652,16 @@
           "season": "RLCS 2021-22",
           "team": "Evil Geniuses",
           "overall": 82
+        },
+        {
+          "season": "RLCS X",
+          "team": "German Amigos",
+          "overall": 82
         }
       ],
       "blastId": "a343eb5c-e03e-4af3-82d0-cb86ff7cc698",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1100,
         "twos": 2360,
@@ -2584,9 +2669,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "CHEESE.": {
       "name": "CHEESE.",
@@ -2678,6 +2762,7 @@
       ],
       "blastId": "e1ebe968-4c50-4702-bbf5-d6980df77bbc",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1493,
         "twos": 2513,
@@ -2685,9 +2770,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 88,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "Chippy": {
       "name": "Chippy",
@@ -2719,6 +2803,7 @@
       ],
       "blastId": "80ad0109-9b93-4270-b80e-111ba62a823c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1354,
         "twos": 2136,
@@ -2726,9 +2811,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "Chronic": {
       "name": "Chronic",
@@ -2822,6 +2906,7 @@
       ],
       "blastId": "7ac21d10-9136-49bf-8b86-e17ba6f2fd2e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1375,
         "twos": 2505,
@@ -2829,9 +2914,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "Cofam": {
       "name": "Cofam",
@@ -2863,7 +2947,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 78,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -2898,6 +2981,7 @@
       ],
       "blastId": "db28951f-49f1-48db-9bff-ac9453584f8d",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1225,
         "twos": 1962,
@@ -2905,9 +2989,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "creamz": {
       "name": "creamz",
@@ -2981,6 +3064,7 @@
       ],
       "blastId": "501527d5-289c-4a62-a42b-ff3ad5c93615",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1386,
         "twos": 2154,
@@ -2988,9 +3072,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Crispy": {
       "name": "Crispy",
@@ -3062,6 +3145,7 @@
       ],
       "blastId": "7a90e95c-62fb-42e5-93ed-355d126218e6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1295,
         "twos": 2216,
@@ -3069,9 +3153,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "crn": {
       "name": "crn",
@@ -3156,6 +3239,7 @@
       ],
       "blastId": "77147137-d4ff-4884-b923-79d966357504",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1374,
         "twos": 2541,
@@ -3163,9 +3247,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "crr": {
       "name": "crr",
@@ -3264,6 +3347,7 @@
       ],
       "blastId": "de63d930-95f5-4eea-b771-418c71cb6e3c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1473,
         "twos": 2393,
@@ -3271,9 +3355,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "Daniel": {
       "name": "Daniel",
@@ -3373,6 +3456,7 @@
       ],
       "blastId": "f701932c-774d-4987-a379-8cfa74950427",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1322,
         "twos": 2514,
@@ -3380,9 +3464,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 93,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "dappdapp": {
       "name": "dappdapp",
@@ -3414,7 +3497,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 80,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -3455,10 +3537,21 @@
           "season": "RLCS 2022-23",
           "team": "Ruby",
           "overall": 79
+        },
+        {
+          "season": "RLCS X",
+          "team": "Out of Skill",
+          "overall": 76
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "FantasyDeath",
+          "overall": 72
         }
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1100,
         "twos": 2007,
@@ -3466,9 +3559,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "Davitrox": {
       "name": "Davitrox",
@@ -3528,7 +3620,7 @@
           "shooting": 60,
           "rating": 27,
           "games": 51,
-          "stability": 63
+          "stability": 64
         }
       },
       "history": [
@@ -3551,10 +3643,16 @@
           "season": "RLCS 2022-23",
           "team": "Exeed",
           "overall": 80
+        },
+        {
+          "season": "RLCS X",
+          "team": "Out of Skill",
+          "overall": 77
         }
       ],
       "blastId": "b4710603-6f0c-4b63-b38c-de366ad69b65",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1325,
         "twos": 1998,
@@ -3562,9 +3660,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 78,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 78
     },
     "Deliivery": {
       "name": "Deliivery",
@@ -3636,6 +3733,7 @@
       ],
       "blastId": "20f41f77-6600-4605-a39a-8ba9e8521029",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1208,
         "twos": 2041,
@@ -3643,9 +3741,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "diaz": {
       "name": "diaz",
@@ -3734,6 +3831,7 @@
       ],
       "blastId": "55217698-3791-4d7a-aad0-62cd488aaa5e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1482,
         "twos": 2708,
@@ -3741,9 +3839,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93,
       "ovrBase": 92,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 93
     },
     "dj.": {
       "name": "dj.",
@@ -3775,7 +3872,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 78,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -3870,6 +3966,7 @@
       ],
       "blastId": "42ff6fe2-8ed6-4009-b686-739bbcf24dbe",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1164,
         "twos": 2391,
@@ -3877,9 +3974,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "dralii": {
       "name": "dralii",
@@ -3969,6 +4065,7 @@
       ],
       "blastId": "237a2673-159a-45a5-bcf9-dd6878c8e052",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1660,
         "twos": 2636,
@@ -3976,9 +4073,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93,
       "ovrBase": 94,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 93
     },
     "DrKnown": {
       "name": "DrKnown",
@@ -4020,6 +4116,7 @@
       ],
       "blastId": "769ff3d6-515e-4820-ad6e-a18985b60bb5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1544,
         "twos": 2332,
@@ -4027,9 +4124,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "droppz": {
       "name": "droppz",
@@ -4049,7 +4145,7 @@
         "Offense": 82,
         "Defense": 78,
         "Mechanics": 82,
-        "Consistency": 86,
+        "Consistency": 85,
         "Experience": 90,
         "Clutch": 86
       },
@@ -4091,7 +4187,7 @@
           "shooting": 42,
           "rating": 70,
           "games": 77,
-          "stability": 69
+          "stability": 53
         }
       },
       "history": [
@@ -4119,10 +4215,21 @@
           "season": "RLCS 2021-22",
           "team": "Elevate",
           "overall": 80
+        },
+        {
+          "season": "RLCS X",
+          "team": "Chromax",
+          "overall": 75
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Poison Bullets",
+          "overall": 79
         }
       ],
       "blastId": "6140674f-8e1c-4814-8563-869f31f8fba2",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1300,
         "twos": 2291,
@@ -4130,9 +4237,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "drufinho": {
       "name": "drufinho",
@@ -4151,12 +4257,12 @@
       "pot": 88,
       "peak": 88,
       "attrs": {
-        "Offense": 88,
-        "Defense": 81,
-        "Mechanics": 86,
+        "Offense": 89,
+        "Defense": 82,
+        "Mechanics": 87,
         "Consistency": 89,
-        "Experience": 92,
-        "Clutch": 90
+        "Experience": 93,
+        "Clutch": 91
       },
       "stats": {
         "games": 1225,
@@ -4196,7 +4302,7 @@
           "shooting": 77,
           "rating": 90,
           "games": 95,
-          "stability": 79
+          "stability": 63
         }
       },
       "history": [
@@ -4229,10 +4335,16 @@
           "season": "RLCS 2021-22",
           "team": "Noble esports",
           "overall": 84
+        },
+        {
+          "season": "RLCS X",
+          "team": "PDHM Gaming",
+          "overall": 81
         }
       ],
       "blastId": "e6b9b7ef-3ebf-48cb-b057-1b27425b4170",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1310,
         "twos": 2478,
@@ -4240,9 +4352,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 88,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "dvo": {
       "name": "dvo",
@@ -4314,6 +4425,7 @@
       ],
       "blastId": "e45f5339-a8ef-4033-a5ae-efc705c83ac0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1427,
         "twos": 2480,
@@ -4321,9 +4433,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 89
     },
     "ejby": {
       "name": "ejby",
@@ -4400,6 +4511,7 @@
       ],
       "blastId": "6fca4b50-dc6f-46a3-b897-8dbfe38642ca",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1297,
         "twos": 2294,
@@ -4407,9 +4519,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Encore": {
       "name": "Encore",
@@ -4441,7 +4552,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 78,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -4476,6 +4586,7 @@
       ],
       "blastId": "15732987-8a84-492a-9d38-c687001aa44e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1100,
         "twos": 2251,
@@ -4483,9 +4594,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "Eris": {
       "name": "Eris",
@@ -4557,6 +4667,7 @@
       ],
       "blastId": "73ecdd22-14a5-4622-a193-c9f8c789f630",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1292,
         "twos": 2255,
@@ -4564,9 +4675,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Evoh": {
       "name": "Evoh",
@@ -4650,6 +4760,7 @@
       ],
       "blastId": "82c40c84-3be6-49ed-8b4f-bbc0889fcff6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1644,
         "twos": 2409,
@@ -4657,9 +4768,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 90
     },
     "ExoTiiK": {
       "name": "ExoTiiK",
@@ -4681,7 +4791,7 @@
         "Offense": 93,
         "Defense": 85,
         "Mechanics": 87,
-        "Consistency": 92,
+        "Consistency": 90,
         "Experience": 97,
         "Clutch": 94
       },
@@ -4723,7 +4833,7 @@
           "shooting": 81,
           "rating": 81,
           "games": 93,
-          "stability": 60
+          "stability": 31
         }
       },
       "history": [
@@ -4756,10 +4866,16 @@
           "season": "RLCS 2021-22",
           "team": "SMPR Esports",
           "overall": 86
+        },
+        {
+          "season": "RLCS X",
+          "team": "Solary",
+          "overall": 81
         }
       ],
       "blastId": "a2953484-9351-41bd-ad5d-3884f61b3be0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1503,
         "twos": 2410,
@@ -4767,9 +4883,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 91,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Fairy Peak!": {
       "name": "Fairy Peak!",
@@ -4831,7 +4946,7 @@
           "shooting": 4,
           "rating": 16,
           "games": 30,
-          "stability": 50
+          "stability": 41
         }
       },
       "history": [
@@ -4844,10 +4959,46 @@
           "season": "RLCS 2021-22",
           "team": "Team Vitality",
           "overall": 87
+        },
+        {
+          "season": "RLCS X",
+          "team": "Team Vitality",
+          "overall": 87
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Team Vitality",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "Team Vitality",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "Team Vitality",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 5",
+          "team": "Team Vitality",
+          "overall": 87
+        },
+        {
+          "season": "RLCS Season 4",
+          "team": "Mock-It eSports",
+          "overall": 87
+        },
+        {
+          "season": "RLCS Season 3",
+          "team": "Mock-It eSports",
+          "overall": 89
         }
       ],
       "blastId": "972521d3-02e6-455e-b2db-b05fff99398e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1406,
         "twos": 2428,
@@ -4855,9 +5006,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Ferraz": {
       "name": "Ferraz",
@@ -4889,7 +5039,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 79,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -4956,7 +5105,7 @@
           "shooting": 80,
           "rating": 92,
           "games": 89,
-          "stability": 81
+          "stability": 77
         }
       },
       "history": [
@@ -4989,10 +5138,21 @@
           "season": "RLCS 2021-22",
           "team": "Renegades",
           "overall": 84
+        },
+        {
+          "season": "RLCS X",
+          "team": "Renegades",
+          "overall": 85
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Mindfreak",
+          "overall": 82
         }
       ],
       "blastId": "91b51aa6-d31a-489c-b0d9-5993b23bac2f",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1025,
         "twos": 2350,
@@ -5000,9 +5160,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "Fibérr": {
       "name": "Fibérr",
@@ -5021,12 +5180,12 @@
       "pot": 82,
       "peak": 82,
       "attrs": {
-        "Offense": 85,
-        "Defense": 72,
-        "Mechanics": 78,
+        "Offense": 86,
+        "Defense": 73,
+        "Mechanics": 79,
         "Consistency": 86,
-        "Experience": 84,
-        "Clutch": 85
+        "Experience": 85,
+        "Clutch": 86
       },
       "stats": {
         "games": 916,
@@ -5066,7 +5225,7 @@
           "shooting": 88,
           "rating": 89,
           "games": 80,
-          "stability": 100
+          "stability": 94
         }
       },
       "history": [
@@ -5094,10 +5253,16 @@
           "season": "RLCS 2022-23",
           "team": "Ground Zero Gaming",
           "overall": 82
+        },
+        {
+          "season": "RLCS X",
+          "team": "LG Dire Wolves",
+          "overall": 81
         }
       ],
       "blastId": "f23f0d62-92b2-441e-a6e5-d22cb3d5519f",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1074,
         "twos": 2225,
@@ -5105,9 +5270,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "Firstkiller": {
       "name": "Firstkiller",
@@ -5171,7 +5335,7 @@
           "shooting": 66,
           "rating": 95,
           "games": 98,
-          "stability": 67
+          "stability": 70
         }
       },
       "history": [
@@ -5204,10 +5368,16 @@
           "season": "RLCS 2021-22",
           "team": "FaZe Clan",
           "overall": 96
+        },
+        {
+          "season": "RLCS X",
+          "team": "Rogue",
+          "overall": 93
         }
       ],
       "blastId": "fe0f5f32-14ba-4d9d-96f1-9d6b34cfafcd",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1433,
         "twos": 2564,
@@ -5215,9 +5385,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90,
       "ovrBase": 94,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 90
     },
     "Fiv3Up": {
       "name": "Fiv3Up",
@@ -5294,6 +5463,7 @@
       ],
       "blastId": "01b343b9-cbf6-4a04-bae0-2a93d8d42d02",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1421,
         "twos": 2375,
@@ -5301,9 +5471,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "flexx": {
       "name": "flexx",
@@ -5335,6 +5504,7 @@
       ],
       "blastId": "03f4452b-6bec-40cf-995e-ea0364814d12",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1336,
         "twos": 2246,
@@ -5342,9 +5512,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Flitz": {
       "name": "Flitz",
@@ -5416,6 +5585,7 @@
       ],
       "blastId": "7074a1dd-214e-4efa-8726-e63a2e0ad1e9",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1253,
         "twos": 1877,
@@ -5423,9 +5593,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 76
     },
     "frosty": {
       "name": "frosty",
@@ -5499,6 +5668,7 @@
       ],
       "blastId": "3c15e4c9-192b-4426-8b0c-6c5f702582f1",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1374,
         "twos": 2460,
@@ -5506,9 +5676,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "furlashh": {
       "name": "furlashh",
@@ -5594,6 +5763,7 @@
       ],
       "blastId": "0dcc03e2-321e-487a-ab4a-4d7632bf4f7c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1142,
         "twos": 1904,
@@ -5601,9 +5771,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 75,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 75
     },
     "Gawfs": {
       "name": "Gawfs",
@@ -5675,6 +5844,7 @@
       ],
       "blastId": "1b0b9137-3353-4935-8ef7-28364be7237e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1305,
         "twos": 2316,
@@ -5682,9 +5852,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "gear": {
       "name": "gear",
@@ -5717,6 +5886,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1242,
         "twos": 1992,
@@ -5724,9 +5894,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "Ghaazi": {
       "name": "Ghaazi",
@@ -5810,6 +5979,7 @@
       ],
       "blastId": "e78e151f-fde7-4fae-9302-91e286524a10",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1536,
         "twos": 2577,
@@ -5817,9 +5987,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 92,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 92
     },
     "GiuK": {
       "name": "GiuK",
@@ -5896,6 +6065,7 @@
       ],
       "blastId": "aed21f16-5bf5-48ef-9649-58d7d8fc4d60",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1623,
         "twos": 2482,
@@ -5903,9 +6073,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 92,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 92
     },
     "Glowz": {
       "name": "Glowz",
@@ -5937,6 +6106,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1314,
         "twos": 2150,
@@ -5944,9 +6114,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "Growlii": {
       "name": "Growlii",
@@ -6025,6 +6194,7 @@
       ],
       "blastId": "1f330767-9b63-433d-ba78-a08caed17f4c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1377,
         "twos": 2295,
@@ -6032,9 +6202,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "gunz": {
       "name": "gunz",
@@ -6119,6 +6288,7 @@
       ],
       "blastId": "79415262-89ac-4a2e-9dd0-66526f4a6fee",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1394,
         "twos": 2294,
@@ -6126,9 +6296,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "gus": {
       "name": "gus",
@@ -6219,6 +6388,7 @@
       ],
       "blastId": "058148d1-cc6c-485a-a794-eded7ca76914",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1431,
         "twos": 2425,
@@ -6226,9 +6396,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Gyro.": {
       "name": "Gyro.",
@@ -6243,12 +6412,12 @@
       "pot": 86,
       "peak": 86,
       "attrs": {
-        "Offense": 76,
-        "Defense": 80,
-        "Mechanics": 77,
-        "Consistency": 85,
-        "Experience": 85,
-        "Clutch": 76
+        "Offense": 77,
+        "Defense": 81,
+        "Mechanics": 78,
+        "Consistency": 84,
+        "Experience": 86,
+        "Clutch": 77
       },
       "stats": {
         "games": 528,
@@ -6288,7 +6457,7 @@
           "shooting": 18,
           "rating": 15,
           "games": 55,
-          "stability": 84
+          "stability": 63
         }
       },
       "history": [
@@ -6306,10 +6475,21 @@
           "season": "RLCS 2021-22",
           "team": "Rogue",
           "overall": 82
+        },
+        {
+          "season": "RLCS X",
+          "team": "FaZe Clan",
+          "overall": 82
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "The Peeps",
+          "overall": 86
         }
       ],
       "blastId": "4203112d-2eb9-4e65-b983-c67823f77abe",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1179,
         "twos": 2048,
@@ -6317,9 +6497,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "hazo": {
       "name": "hazo",
@@ -6391,6 +6570,7 @@
       ],
       "blastId": "28b96465-620a-45d7-85fb-258a615e6f18",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1358,
         "twos": 2263,
@@ -6398,9 +6578,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Hmod": {
       "name": "Hmod",
@@ -6432,6 +6611,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1203,
         "twos": 2218,
@@ -6439,9 +6619,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "hntr": {
       "name": "hntr",
@@ -6536,6 +6715,7 @@
       ],
       "blastId": "a1653fbc-752f-4ca9-88a4-52b1a8a97ae2",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1144,
         "twos": 2269,
@@ -6543,9 +6723,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Hyderr": {
       "name": "Hyderr",
@@ -6617,6 +6796,7 @@
       ],
       "blastId": "48fd0769-b6cc-46d9-a3b4-6913f9ceb0ca",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1433,
         "twos": 2397,
@@ -6624,9 +6804,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Iguinn": {
       "name": "Iguinn",
@@ -6658,6 +6837,7 @@
       ],
       "blastId": "9d26b2ac-49af-402d-ac19-1e56cbfd17b9",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1239,
         "twos": 1660,
@@ -6665,9 +6845,8 @@
         "rank": "Grand Champion III",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 72,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 72
     },
     "Impoh": {
       "name": "Impoh",
@@ -6739,6 +6918,7 @@
       ],
       "blastId": "d7382966-796a-4889-95fe-179ebdf0772c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1268,
         "twos": 2009,
@@ -6746,9 +6926,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "iSL6Nii": {
       "name": "iSL6Nii",
@@ -6780,6 +6959,7 @@
       ],
       "blastId": "55265ccf-113a-48ce-a206-1c7e85155ca6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1308,
         "twos": 2151,
@@ -6787,9 +6967,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "isRakan": {
       "name": "isRakan",
@@ -6821,6 +7000,7 @@
       ],
       "blastId": "3f3de26d-df80-4cb5-83f9-6160c89a207f",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1207,
         "twos": 2224,
@@ -6828,9 +7008,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "ivan": {
       "name": "ivan",
@@ -6862,7 +7041,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 82,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -6886,7 +7064,7 @@
         "Offense": 88,
         "Defense": 87,
         "Mechanics": 88,
-        "Consistency": 91,
+        "Consistency": 90,
         "Experience": 94,
         "Clutch": 89
       },
@@ -6928,7 +7106,7 @@
           "shooting": 39,
           "rating": 72,
           "games": 91,
-          "stability": 78
+          "stability": 77
         }
       },
       "history": [
@@ -6961,10 +7139,16 @@
           "season": "RLCS 2021-22",
           "team": "Dignitas",
           "overall": 86
+        },
+        {
+          "season": "RLCS X",
+          "team": "Dignitas",
+          "overall": 86
         }
       ],
       "blastId": "8293d96a-acc0-4c2b-a00c-ec02e2e5d176",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1567,
         "twos": 2462,
@@ -6972,9 +7156,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Joyo": {
       "name": "Joyo",
@@ -7073,6 +7256,7 @@
       ],
       "blastId": "08615517-4cdf-4c20-8767-4750e0fdfbc7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1318,
         "twos": 2397,
@@ -7080,9 +7264,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "JSM": {
       "name": "JSM",
@@ -7114,6 +7297,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1298,
         "twos": 2171,
@@ -7121,9 +7305,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "juice": {
       "name": "juice",
@@ -7195,6 +7378,7 @@
       ],
       "blastId": "e8c8dca7-64e3-45b1-b4ad-26ec4b586010",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1425,
         "twos": 2367,
@@ -7202,9 +7386,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "juicy": {
       "name": "juicy",
@@ -7298,6 +7481,7 @@
       ],
       "blastId": "20db9284-5618-412d-99eb-dbe65789d368",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1610,
         "twos": 2607,
@@ -7305,9 +7489,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 93
     },
     "justin.": {
       "name": "justin.",
@@ -7319,27 +7502,82 @@
       "role": "All-Round",
       "tags": [],
       "ovr": 88,
-      "pot": 88,
-      "peak": 87,
+      "pot": 95,
+      "peak": 95,
       "attrs": {
-        "Offense": 87,
-        "Defense": 87,
-        "Mechanics": 87,
-        "Consistency": 87,
-        "Experience": 87,
-        "Clutch": 87
+        "Offense": 88,
+        "Defense": 88,
+        "Mechanics": 88,
+        "Consistency": 88,
+        "Experience": 88,
+        "Clutch": 88
       },
       "stats": null,
       "history": [
         {
           "season": "RLCS 2027",
           "team": "FUT Esports",
-          "overall": 88,
-          "estimated": true
+          "overall": 88
+        },
+        {
+          "season": "RLCS 2026",
+          "team": "Gen.G Mobil1 Racing",
+          "overall": 86
+        },
+        {
+          "season": "RLCS 2025",
+          "team": "Gen.G Mobil1 Racing",
+          "overall": 87
+        },
+        {
+          "season": "RLCS 2024",
+          "team": "Shopify Rebellion",
+          "overall": 87
+        },
+        {
+          "season": "RLCS 2022-23",
+          "team": "NRG",
+          "overall": 87
+        },
+        {
+          "season": "RLCS 2021-22",
+          "team": "NRG",
+          "overall": 90
+        },
+        {
+          "season": "RLCS X",
+          "team": "NRG",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "NRG",
+          "overall": 93
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "NRG",
+          "overall": 95
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "NRG",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 6",
+          "team": "NRG",
+          "overall": 92
+        },
+        {
+          "season": "RLCS Season 5",
+          "team": "NRG",
+          "overall": 92
         }
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1389,
         "twos": 2373,
@@ -7347,9 +7585,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
-      "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "ovrBase": 88,
+      "mmrOvr": 88
     },
     "justuszzz": {
       "name": "justuszzz",
@@ -7421,6 +7658,7 @@
       ],
       "blastId": "ca4fc058-5db3-4425-9bb2-b0dc12e44792",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1376,
         "twos": 2245,
@@ -7428,9 +7666,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "JWeyts": {
       "name": "JWeyts",
@@ -7502,6 +7739,7 @@
       ],
       "blastId": "9aea297c-e3ae-45b8-8b4b-b3f325aeac20",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1279,
         "twos": 2345,
@@ -7509,9 +7747,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "kadely": {
       "name": "kadely",
@@ -7543,6 +7780,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1295,
         "twos": 2196,
@@ -7550,9 +7788,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Kaydop": {
       "name": "Kaydop",
@@ -7572,7 +7809,7 @@
         "Offense": 77,
         "Defense": 83,
         "Mechanics": 76,
-        "Consistency": 81,
+        "Consistency": 78,
         "Experience": 89,
         "Clutch": 76
       },
@@ -7614,7 +7851,7 @@
           "shooting": 19,
           "rating": 11,
           "games": 43,
-          "stability": 50
+          "stability": 19
         }
       },
       "history": [
@@ -7627,10 +7864,56 @@
           "season": "RLCS 2021-22",
           "team": "Team Vitality",
           "overall": 88
+        },
+        {
+          "season": "RLCS X",
+          "team": "Team Vitality",
+          "overall": 87
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Team Vitality",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "Team Vitality",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "Team Vitality",
+          "overall": 93
+        },
+        {
+          "season": "RLCS Season 6",
+          "team": "Dignitas",
+          "overall": 95
+        },
+        {
+          "season": "RLCS Season 5",
+          "team": "Dignitas",
+          "overall": 96
+        },
+        {
+          "season": "RLCS Season 4",
+          "team": "Gale Force eSports",
+          "overall": 96
+        },
+        {
+          "season": "RLCS Season 3",
+          "team": "Mock-It eSports",
+          "overall": 91
+        },
+        {
+          "season": "RLCS Season 2",
+          "team": "Precision Z",
+          "overall": 84
         }
       ],
       "blastId": "46e8094b-f1fb-4435-86af-d2539a6b8d3a",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1307,
         "twos": 2150,
@@ -7638,9 +7921,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "Kevin": {
       "name": "Kevin",
@@ -7730,6 +8012,7 @@
       ],
       "blastId": "06309c4d-d976-4800-bfde-ba5ae6a6b4c1",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1179,
         "twos": 2140,
@@ -7737,9 +8020,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "Kevinacho": {
       "name": "Kevinacho",
@@ -7816,6 +8098,7 @@
       ],
       "blastId": "2976f682-69e4-4198-b43d-b5bf1e7f0cdf",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1340,
         "twos": 2056,
@@ -7823,9 +8106,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "Kiileerrz": {
       "name": "Kiileerrz",
@@ -7926,6 +8208,7 @@
       ],
       "blastId": "3e2798c8-2d6c-4df0-8664-13bc5094a18b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1392,
         "twos": 2528,
@@ -7933,9 +8216,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 94,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Kiroxsinho": {
       "name": "Kiroxsinho",
@@ -7967,7 +8249,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 80,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -8062,6 +8343,7 @@
       ],
       "blastId": "5f1af14b-2e0b-4025-b47a-b8772abe428d",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1395,
         "twos": 2162,
@@ -8069,9 +8351,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "KnS": {
       "name": "KnS",
@@ -8163,6 +8444,7 @@
       ],
       "blastId": "a4dabf64-5dc7-4d92-aa81-33773c895ec0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1334,
         "twos": 2113,
@@ -8170,9 +8452,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "kv1": {
       "name": "kv1",
@@ -8273,6 +8554,7 @@
       ],
       "blastId": "fe0a4d6a-a7f0-41b9-8c09-c84e9350dba2",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1537,
         "twos": 2422,
@@ -8280,9 +8562,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 88,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "LeoDkn": {
       "name": "LeoDkn",
@@ -8299,12 +8580,12 @@
       "pot": 81,
       "peak": 81,
       "attrs": {
-        "Offense": 76,
-        "Defense": 82,
-        "Mechanics": 78,
-        "Consistency": 84,
-        "Experience": 85,
-        "Clutch": 79
+        "Offense": 77,
+        "Defense": 83,
+        "Mechanics": 79,
+        "Consistency": 82,
+        "Experience": 86,
+        "Clutch": 80
       },
       "stats": {
         "games": 710,
@@ -8344,7 +8625,7 @@
           "shooting": 52,
           "rating": 36,
           "games": 66,
-          "stability": 72
+          "stability": 50
         }
       },
       "history": [
@@ -8362,10 +8643,21 @@
           "season": "RLCS 2022-23",
           "team": "Ruby",
           "overall": 77
+        },
+        {
+          "season": "RLCS X",
+          "team": "PDHM Gaming",
+          "overall": 79
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "FantasyDeath",
+          "overall": 72
         }
       ],
       "blastId": "dbcbddcc-25f0-4fc6-9e28-7e7600c703c1",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1266,
         "twos": 2013,
@@ -8373,9 +8665,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 79
     },
     "life": {
       "name": "life",
@@ -8452,6 +8743,7 @@
       ],
       "blastId": "70d8a56a-05d2-42de-ad85-64c128c41c4e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1480,
         "twos": 2507,
@@ -8459,9 +8751,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "Lj.": {
       "name": "Lj.",
@@ -8553,6 +8844,7 @@
       ],
       "blastId": "cf5b8e88-513b-410c-86e9-94e1b76a293c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1256,
         "twos": 2485,
@@ -8560,9 +8852,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Lostt": {
       "name": "Lostt",
@@ -8581,12 +8872,12 @@
       "pot": 89,
       "peak": 89,
       "attrs": {
-        "Offense": 88,
-        "Defense": 86,
-        "Mechanics": 88,
-        "Consistency": 89,
-        "Experience": 91,
-        "Clutch": 90
+        "Offense": 89,
+        "Defense": 87,
+        "Mechanics": 89,
+        "Consistency": 87,
+        "Experience": 92,
+        "Clutch": 91
       },
       "stats": {
         "games": 1137,
@@ -8626,7 +8917,7 @@
           "shooting": 54,
           "rating": 89,
           "games": 90,
-          "stability": 81
+          "stability": 50
         }
       },
       "history": [
@@ -8659,10 +8950,16 @@
           "season": "RLCS 2021-22",
           "team": "The Club",
           "overall": 86
+        },
+        {
+          "season": "RLCS X",
+          "team": "Out of Skill",
+          "overall": 80
         }
       ],
       "blastId": "6b44d980-1035-41ec-9e3f-1c32796dfde5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1423,
         "twos": 2469,
@@ -8670,9 +8967,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "M0nkey M00n": {
       "name": "M0nkey M00n",
@@ -8736,7 +9032,7 @@
           "shooting": 47,
           "rating": 84,
           "games": 98,
-          "stability": 72
+          "stability": 74
         }
       },
       "history": [
@@ -8769,10 +9065,16 @@
           "season": "RLCS 2021-22",
           "team": "Team BDS",
           "overall": 96
+        },
+        {
+          "season": "RLCS X",
+          "team": "Team BDS",
+          "overall": 94
         }
       ],
       "blastId": "64939dee-8171-4d67-8109-2510cb558efa",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1487,
         "twos": 2539,
@@ -8780,9 +9082,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 92,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "M6R": {
       "name": "M6R",
@@ -8814,6 +9115,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1085,
         "twos": 1970,
@@ -8821,9 +9123,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 76
     },
     "M7md": {
       "name": "M7md",
@@ -8907,6 +9208,7 @@
       ],
       "blastId": "b745b0df-a964-4e56-905f-a0fc21703a8f",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1401,
         "twos": 2157,
@@ -8914,9 +9216,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Maathzudo": {
       "name": "Maathzudo",
@@ -8948,6 +9249,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1211,
         "twos": 1892,
@@ -8955,9 +9257,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 74,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 74
     },
     "MaJicBear": {
       "name": "MaJicBear",
@@ -9020,7 +9321,7 @@
           "shooting": 23,
           "rating": 50,
           "games": 76,
-          "stability": 92
+          "stability": 88
         }
       },
       "history": [
@@ -9048,10 +9349,16 @@
           "season": "RLCS 2022-23",
           "team": "OpTic Gaming",
           "overall": 84
+        },
+        {
+          "season": "RLCS X",
+          "team": "Alpine Esports",
+          "overall": 82
         }
       ],
       "blastId": "1b04afa8-7329-4ff8-a708-8f0f79a31442",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1399,
         "twos": 2341,
@@ -9059,9 +9366,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Mat.": {
       "name": "Mat.",
@@ -9133,6 +9439,7 @@
       ],
       "blastId": "72dbcb2b-e117-4598-835f-d136399c7c16",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1501,
         "twos": 2422,
@@ -9140,9 +9447,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 89
     },
     "matter": {
       "name": "matter",
@@ -9214,6 +9520,7 @@
       ],
       "blastId": "c6c6667e-2d1e-4ac5-9726-5cebaa181aeb",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1467,
         "twos": 2357,
@@ -9221,9 +9528,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Mawkzy": {
       "name": "Mawkzy",
@@ -9260,6 +9566,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1300,
         "twos": 1438,
@@ -9267,9 +9574,8 @@
         "rank": "Grand Champion I",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 65,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 65
     },
     "Mech": {
       "name": "Mech",
@@ -9346,6 +9652,7 @@
       ],
       "blastId": "3b01d578-40ea-4b01-a2d2-01394d8822f9",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1501,
         "twos": 2333,
@@ -9353,9 +9660,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "mikan": {
       "name": "mikan",
@@ -9436,6 +9742,7 @@
       ],
       "blastId": "45f61752-642f-45aa-bb8d-4dd3f6633af7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1268,
         "twos": 1884,
@@ -9443,9 +9750,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 74,
       "ovrBase": 76,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 74
     },
     "Mikeboy": {
       "name": "Mikeboy",
@@ -9460,12 +9766,12 @@
       "pot": 82,
       "peak": 81,
       "attrs": {
-        "Offense": 79,
-        "Defense": 84,
-        "Mechanics": 80,
-        "Consistency": 83,
-        "Experience": 84,
-        "Clutch": 79
+        "Offense": 78,
+        "Defense": 83,
+        "Mechanics": 79,
+        "Consistency": 87,
+        "Experience": 83,
+        "Clutch": 78
       },
       "stats": {
         "games": 350,
@@ -9505,7 +9811,7 @@
           "shooting": 17,
           "rating": 16,
           "games": 39,
-          "stability": 50
+          "stability": 100
         }
       },
       "history": [
@@ -9518,10 +9824,16 @@
           "season": "RLCS 2022-23",
           "team": "suhhh",
           "overall": 81
+        },
+        {
+          "season": "RLCS X",
+          "team": "Rix.GG",
+          "overall": 81
         }
       ],
       "blastId": "697a5c25-00ad-4c12-8ae1-d909ea28d141",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1374,
         "twos": 2391,
@@ -9529,9 +9841,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Mimillo Sama": {
       "name": "Mimillo Sama",
@@ -9563,6 +9874,7 @@
       ],
       "blastId": "3063299b-5ebe-4d63-9046-cfce65c9099f",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1407,
         "twos": 2202,
@@ -9570,9 +9882,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "misery": {
       "name": "misery",
@@ -9649,6 +9960,7 @@
       ],
       "blastId": "5c551e6d-bc5e-4304-a821-66df5c60a352",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1340,
         "twos": 2166,
@@ -9656,9 +9968,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "mizu": {
       "name": "mizu",
@@ -9691,6 +10002,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1265,
         "twos": 1729,
@@ -9698,9 +10010,8 @@
         "rank": "Grand Champion I",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 73,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 73
     },
     "monk": {
       "name": "monk",
@@ -9772,6 +10083,7 @@
       ],
       "blastId": "5f7d055e-4958-4a03-a70b-8f2746e5c62b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1486,
         "twos": 2412,
@@ -9779,9 +10091,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "motion": {
       "name": "motion",
@@ -9853,6 +10164,7 @@
       ],
       "blastId": "2d0acf05-27b7-4138-84e4-e278fb4ac283",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1330,
         "twos": 2171,
@@ -9860,9 +10172,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Motta": {
       "name": "Motta",
@@ -9954,6 +10265,7 @@
       ],
       "blastId": "4078b487-931b-4b9a-9af3-59cc89cf18e4",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1351,
         "twos": 1857,
@@ -9961,9 +10273,8 @@
         "rank": "Grand Champion IV",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 75,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 75
     },
     "Mozzarella": {
       "name": "Mozzarella",
@@ -10035,6 +10346,7 @@
       ],
       "blastId": "351b9c10-28c7-4cce-bda9-e9f30e064301",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1425,
         "twos": 2370,
@@ -10042,9 +10354,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "mtzr": {
       "name": "mtzr",
@@ -10121,6 +10432,7 @@
       ],
       "blastId": "aed18bb0-dc30-4ac5-9712-aa83d144f1c1",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1196,
         "twos": 1439,
@@ -10128,9 +10440,8 @@
         "rank": "Grand Champion I",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 66,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 66
     },
     "Nadr": {
       "name": "Nadr",
@@ -10204,6 +10515,7 @@
       ],
       "blastId": "7df93efe-c5f9-46db-8a08-b5eb2b8d2097",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1416,
         "twos": 2301,
@@ -10211,9 +10523,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "nahuz": {
       "name": "nahuz",
@@ -10245,7 +10556,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 80,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -10338,6 +10648,7 @@
       ],
       "blastId": "0419b2b9-63f4-442a-98ce-86e2e683d74b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1844,
         "twos": 2746,
@@ -10345,9 +10656,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 97,
       "ovrBase": 93,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 97
     },
     "Nico": {
       "name": "Nico",
@@ -10424,6 +10734,7 @@
       ],
       "blastId": "97fecb0e-ad19-4436-98ce-b529c261b681",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1442,
         "twos": 2439,
@@ -10431,9 +10742,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "nmj": {
       "name": "nmj",
@@ -10465,6 +10775,7 @@
       ],
       "blastId": "7916f721-3df0-4ae2-bfba-aa22f6682588",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1471,
         "twos": 2301,
@@ -10472,9 +10783,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "noahsaki": {
       "name": "noahsaki",
@@ -10546,6 +10856,7 @@
       ],
       "blastId": "ea4f89fc-b17c-4e32-a9df-ee12597384b0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1437,
         "twos": 2302,
@@ -10553,9 +10864,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "Nolta": {
       "name": "Nolta",
@@ -10587,6 +10897,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1325,
         "twos": 2259,
@@ -10594,9 +10905,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Nuqqet": {
       "name": "Nuqqet",
@@ -10628,6 +10938,7 @@
       ],
       "blastId": "29c2e21c-e272-42bf-ace6-af6a87ad46c6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1529,
         "twos": 2329,
@@ -10635,9 +10946,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "Nush": {
       "name": "Nush",
@@ -10717,6 +11027,7 @@
       ],
       "blastId": "3a3ae3e4-428b-4ee5-a0fb-e5e96da0a00c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1536,
         "twos": 2255,
@@ -10724,9 +11035,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "Nwpo": {
       "name": "Nwpo",
@@ -10817,6 +11127,7 @@
       ],
       "blastId": "dd734e4e-2c43-4c74-a233-d928e1a8ab1b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1681,
         "twos": 2666,
@@ -10824,9 +11135,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 95,
       "ovrBase": 92,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 95
     },
     "Nxlly": {
       "name": "Nxlly",
@@ -10858,7 +11168,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 78,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -10935,6 +11244,7 @@
       ],
       "blastId": "a04c59e5-396d-40d2-9191-102d941022f6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1241,
         "twos": 2110,
@@ -10942,9 +11252,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "oaly.": {
       "name": "oaly.",
@@ -11038,6 +11347,7 @@
       ],
       "blastId": "69d6f9f3-4a75-4bce-bb75-a826e70863ef",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1261,
         "twos": 2399,
@@ -11045,9 +11355,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "oath": {
       "name": "oath",
@@ -11119,6 +11428,7 @@
       ],
       "blastId": "0cf2e5d7-07ed-4164-a926-e8e518339412",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1230,
         "twos": 2104,
@@ -11126,9 +11436,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "ops": {
       "name": "ops",
@@ -11209,6 +11518,7 @@
       ],
       "blastId": "79739e2d-195e-4498-996a-f7f6185b58bc",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1413,
         "twos": 2563,
@@ -11216,9 +11526,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 89
     },
     "osaft": {
       "name": "osaft",
@@ -11290,6 +11599,7 @@
       ],
       "blastId": "f8a8f45b-23c2-4e61-b679-fdb1ee3b831e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1564,
         "twos": 2299,
@@ -11297,9 +11607,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Oski": {
       "name": "Oski",
@@ -11400,6 +11709,7 @@
       ],
       "blastId": "60b763b9-ba26-4e6b-a69a-ac17a41536b4",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1468,
         "twos": 2672,
@@ -11407,9 +11717,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90,
       "ovrBase": 90,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 90
     },
     "pan": {
       "name": "pan",
@@ -11429,7 +11738,7 @@
         "Offense": 82,
         "Defense": 78,
         "Mechanics": 78,
-        "Consistency": 83,
+        "Consistency": 82,
         "Experience": 88,
         "Clutch": 82
       },
@@ -11471,7 +11780,7 @@
           "shooting": 50,
           "rating": 55,
           "games": 64,
-          "stability": 64
+          "stability": 50
         }
       },
       "history": [
@@ -11504,10 +11813,21 @@
           "season": "RLCS 2021-22",
           "team": "KRÜ Esports",
           "overall": 80
+        },
+        {
+          "season": "RLCS X",
+          "team": "Nocturns Gaming",
+          "overall": 73
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "Three Point Shooters",
+          "overall": 75
         }
       ],
       "blastId": "2e3093ac-0d07-4675-b8a6-22ec8b68af69",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1364,
         "twos": 2209,
@@ -11515,9 +11835,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "pengoli": {
       "name": "pengoli",
@@ -11594,6 +11913,7 @@
       ],
       "blastId": "8e66f32b-9cc6-458d-9589-c42b2c83c2a0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1148,
         "twos": 2112,
@@ -11601,9 +11921,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 78,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 78
     },
     "pIGEON": {
       "name": "pIGEON",
@@ -11675,6 +11994,7 @@
       ],
       "blastId": "59f1265d-340a-478f-a898-611f10898066",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1254,
         "twos": 2284,
@@ -11682,9 +12002,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Pisky": {
       "name": "Pisky",
@@ -11756,6 +12075,7 @@
       ],
       "blastId": "a6f4ee9d-ad7b-407d-b0b6-77bd5da79246",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1354,
         "twos": 2308,
@@ -11763,9 +12083,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "PJ": {
       "name": "PJ",
@@ -11786,7 +12105,7 @@
         "Offense": 84,
         "Defense": 73,
         "Mechanics": 81,
-        "Consistency": 83,
+        "Consistency": 84,
         "Experience": 88,
         "Clutch": 79
       },
@@ -11828,7 +12147,7 @@
           "shooting": 61,
           "rating": 36,
           "games": 52,
-          "stability": 69
+          "stability": 74
         }
       },
       "history": [
@@ -11846,10 +12165,31 @@
           "season": "RLCS 2022-23",
           "team": "Blazar",
           "overall": 77
+        },
+        {
+          "season": "RLCS X",
+          "team": "The Three Sins",
+          "overall": 80
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "The Three Sins",
+          "overall": 81
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "INTZ eSports",
+          "overall": 82
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "INTZ eSports",
+          "overall": 79
         }
       ],
       "blastId": "9dbf2efc-e8ba-4538-9f19-ef534a54dcdc",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 990,
         "twos": 1848,
@@ -11857,9 +12197,8 @@
         "rank": "Grand Champion IV",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 72,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 72
     },
     "plexi": {
       "name": "plexi",
@@ -11931,6 +12270,7 @@
       ],
       "blastId": "33f35815-1126-4e0a-b6a5-75ebfca8de1c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1366,
         "twos": 2225,
@@ -11938,9 +12278,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "PNDH": {
       "name": "PNDH",
@@ -12012,6 +12351,7 @@
       ],
       "blastId": "a86a236d-089f-469d-8ec7-6abbdaa742ef",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1411,
         "twos": 2474,
@@ -12019,9 +12359,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 90
     },
     "popo^-^": {
       "name": "popo^-^",
@@ -12053,6 +12392,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 920,
         "twos": 1619,
@@ -12060,9 +12400,8 @@
         "rank": "Grand Champion II",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 67,
       "ovrBase": 76,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 67
     },
     "prozy": {
       "name": "prozy",
@@ -12134,6 +12473,7 @@
       ],
       "blastId": "18203fc4-706a-4e6a-ad6a-1b8282c88821",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1395,
         "twos": 2482,
@@ -12141,9 +12481,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "prysm!": {
       "name": "prysm!",
@@ -12215,6 +12554,7 @@
       ],
       "blastId": "6f210dac-c5bf-45e3-b595-716109d2e0c9",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1373,
         "twos": 2345,
@@ -12222,9 +12562,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "pukis": {
       "name": "pukis",
@@ -12296,6 +12635,7 @@
       ],
       "blastId": "107e4848-cec7-4fc1-bc39-ea1d29f69607",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1262,
         "twos": 2307,
@@ -12303,9 +12643,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "pzy": {
       "name": "pzy",
@@ -12377,6 +12716,7 @@
       ],
       "blastId": "fb63eda7-77d1-4add-907d-a6257b40fd4a",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1340,
         "twos": 2186,
@@ -12384,9 +12724,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Radosin": {
       "name": "Radosin",
@@ -12480,6 +12819,7 @@
       ],
       "blastId": "ab851b32-6945-460a-a491-b5125bb2df70",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1405,
         "twos": 2504,
@@ -12487,9 +12827,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "rebmob": {
       "name": "rebmob",
@@ -12521,7 +12860,6 @@
       ],
       "blastId": "bdce2368-7dcb-4fb6-8ae7-6818b5bdc317",
       "match": "exact",
-      "ovrBase": 80,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -12596,6 +12934,7 @@
       ],
       "blastId": "fff4a3a8-d5c0-4654-9d63-ff0bbaabc8c2",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1416,
         "twos": 2185,
@@ -12603,9 +12942,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "rehzzy": {
       "name": "rehzzy",
@@ -12689,6 +13027,7 @@
       ],
       "blastId": "4b1d6d49-3cb4-4a85-b1f3-e5ef2179f8d0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1316,
         "twos": 2356,
@@ -12696,9 +13035,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Reisplasma": {
       "name": "Reisplasma",
@@ -12730,6 +13068,7 @@
       ],
       "blastId": "ed10d8f8-c66e-44f9-9abd-e8c4a17f81f6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1332,
         "twos": 2173,
@@ -12737,9 +13076,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "reshiram": {
       "name": "reshiram",
@@ -12771,6 +13109,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1253,
         "twos": 2265,
@@ -12778,9 +13117,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Resonal": {
       "name": "Resonal",
@@ -12852,6 +13190,7 @@
       ],
       "blastId": "6e5d638e-41bb-45b3-8434-f07976b6b33e",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1320,
         "twos": 2231,
@@ -12859,9 +13198,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "reveal": {
       "name": "reveal",
@@ -12946,6 +13284,7 @@
       ],
       "blastId": "caf4b6d1-4683-4f12-870a-986f3472f7e7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1425,
         "twos": 2528,
@@ -12953,9 +13292,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90,
       "ovrBase": 92,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 90
     },
     "Reysbull": {
       "name": "Reysbull",
@@ -12973,12 +13311,12 @@
       "pot": 88,
       "peak": 88,
       "attrs": {
-        "Offense": 81,
-        "Defense": 89,
-        "Mechanics": 84,
-        "Consistency": 90,
-        "Experience": 93,
-        "Clutch": 86
+        "Offense": 82,
+        "Defense": 90,
+        "Mechanics": 85,
+        "Consistency": 86,
+        "Experience": 94,
+        "Clutch": 87
       },
       "stats": {
         "games": 1083,
@@ -13018,7 +13356,7 @@
           "shooting": 14,
           "rating": 51,
           "games": 86,
-          "stability": 79
+          "stability": 28
         }
       },
       "history": [
@@ -13051,10 +13389,26 @@
           "season": "RLCS 2021-22",
           "team": "Complexity Gaming",
           "overall": 88
+        },
+        {
+          "season": "RLCS X",
+          "team": "True Neutral",
+          "overall": 84
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "True Neutral",
+          "overall": 79
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "Oxey Team",
+          "overall": 74
         }
       ],
       "blastId": "a75a30d6-c1f5-47f3-a68f-36d1c6c8fbd4",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1460,
         "twos": 2081,
@@ -13062,9 +13416,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "reyyn": {
       "name": "reyyn",
@@ -13096,6 +13449,7 @@
       ],
       "blastId": "f86f3d32-4fa8-4a4d-90e7-8dfa0b207649",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1608,
         "twos": 2310,
@@ -13103,9 +13457,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Rezears": {
       "name": "Rezears",
@@ -13197,6 +13550,7 @@
       ],
       "blastId": "3156132e-1fbc-4fda-b064-4bc72098fb29",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1512,
         "twos": 2351,
@@ -13204,9 +13558,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "rise.": {
       "name": "rise.",
@@ -13305,6 +13658,7 @@
       ],
       "blastId": "242b80cd-a1f9-4f57-9be0-efba70ead4f4",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1347,
         "twos": 2285,
@@ -13312,9 +13666,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Rmn": {
       "name": "Rmn",
@@ -13401,6 +13754,7 @@
       ],
       "blastId": "dc7d50fd-4390-4d7a-918f-eaf82baca045",
       "match": "alias",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1399,
         "twos": 2112,
@@ -13408,9 +13762,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Royales": {
       "name": "Royales",
@@ -13510,6 +13863,7 @@
       ],
       "blastId": "15f99e04-e446-419f-b6ea-7698c78432cb",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1502,
         "twos": 2286,
@@ -13517,9 +13871,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "rust ez95": {
       "name": "rust ez95",
@@ -13591,6 +13944,7 @@
       ],
       "blastId": "07bc1234-f171-4f38-a30a-3d72f639c6e8",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1397,
         "twos": 2239,
@@ -13598,9 +13952,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Rw9": {
       "name": "Rw9",
@@ -13701,6 +14054,7 @@
       ],
       "blastId": "80f94b85-e13e-4ddf-8fec-5991fa5ea95a",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1725,
         "twos": 2724,
@@ -13708,9 +14062,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 96,
       "ovrBase": 94,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 96
     },
     "Rxii": {
       "name": "Rxii",
@@ -13784,6 +14137,7 @@
       ],
       "blastId": "376eac65-d5b8-4d62-9984-c702aa96dd90",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1384,
         "twos": 2509,
@@ -13791,9 +14145,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "rysfox.": {
       "name": "rysfox.",
@@ -13865,6 +14218,7 @@
       ],
       "blastId": "867c4ab4-d34d-4e40-8fd0-80bded807d09",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1292,
         "twos": 2175,
@@ -13872,9 +14226,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "Sadness": {
       "name": "Sadness",
@@ -13895,7 +14248,7 @@
         "Offense": 80,
         "Defense": 85,
         "Mechanics": 83,
-        "Consistency": 88,
+        "Consistency": 87,
         "Experience": 91,
         "Clutch": 86
       },
@@ -13937,7 +14290,7 @@
           "shooting": 52,
           "rating": 64,
           "games": 87,
-          "stability": 68
+          "stability": 64
         }
       },
       "history": [
@@ -13970,10 +14323,16 @@
           "season": "RLCS 2021-22",
           "team": "Team Secret",
           "overall": 82
+        },
+        {
+          "season": "RLCS X",
+          "team": "PDHM Gaming",
+          "overall": 80
         }
       ],
       "blastId": "09d23780-53b4-44df-b188-20e4b7a7f0ed",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1276,
         "twos": 2164,
@@ -13981,9 +14340,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "scythe": {
       "name": "scythe",
@@ -14015,6 +14373,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1388,
         "twos": 2377,
@@ -14022,9 +14381,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Seikoo": {
       "name": "Seikoo",
@@ -14123,6 +14481,7 @@
       ],
       "blastId": "24e8dac6-626d-4402-a1f7-86fc02328a61",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1442,
         "twos": 2474,
@@ -14130,9 +14489,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 90,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "shadi": {
       "name": "shadi",
@@ -14164,6 +14522,7 @@
       ],
       "blastId": "69eb4fe6-bfc7-4031-ad3c-18cde9b011a6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1706,
         "twos": 2317,
@@ -14171,9 +14530,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 89
     },
     "Shadow": {
       "name": "Shadow",
@@ -14205,6 +14563,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1217,
         "twos": 2000,
@@ -14212,9 +14571,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "shila": {
       "name": "shila",
@@ -14286,6 +14644,7 @@
       ],
       "blastId": "f1d6ceca-3dc4-490b-a8a2-88bf2a2dc1c7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1354,
         "twos": 2187,
@@ -14293,9 +14652,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "sml.": {
       "name": "sml.",
@@ -14327,7 +14685,6 @@
       ],
       "blastId": null,
       "match": "none",
-      "ovrBase": 78,
       "ratingBasis": "career",
       "mmr": null,
       "mmrOvr": null
@@ -14347,12 +14704,12 @@
       "pot": 82,
       "peak": 82,
       "attrs": {
-        "Offense": 73,
-        "Defense": 85,
-        "Mechanics": 74,
-        "Consistency": 83,
-        "Experience": 82,
-        "Clutch": 77
+        "Offense": 74,
+        "Defense": 86,
+        "Mechanics": 75,
+        "Consistency": 80,
+        "Experience": 83,
+        "Clutch": 78
       },
       "stats": {
         "games": 637,
@@ -14392,7 +14749,7 @@
           "shooting": 15,
           "rating": 33,
           "games": 62,
-          "stability": 84
+          "stability": 42
         }
       },
       "history": [
@@ -14410,10 +14767,21 @@
           "season": "RLCS 2021-22",
           "team": "eRa",
           "overall": 81
+        },
+        {
+          "season": "RLCS X",
+          "team": "Rebel",
+          "overall": 82
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "FantasyDeath",
+          "overall": 72
         }
       ],
       "blastId": "ac19a03b-652d-4a31-9e80-3fdea51af8ca",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1142,
         "twos": 1977,
@@ -14421,9 +14789,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 76
     },
     "solar": {
       "name": "solar",
@@ -14495,6 +14862,7 @@
       ],
       "blastId": "b30fde4a-ed97-49a4-b358-9ec12de43a69",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1429,
         "twos": 2423,
@@ -14502,9 +14870,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "sosa": {
       "name": "sosa",
@@ -14566,7 +14933,7 @@
           "shooting": 92,
           "rating": 54,
           "games": 51,
-          "stability": 59
+          "stability": 63
         }
       },
       "history": [
@@ -14589,10 +14956,16 @@
           "season": "RLCS 2022-23",
           "team": "KOI",
           "overall": 80
+        },
+        {
+          "season": "RLCS X",
+          "team": "Pittsburgh Knights",
+          "overall": 82
         }
       ],
       "blastId": "5d3c16bc-1260-4fdc-ac2e-5aa66dc16d4a",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1322,
         "twos": 2229,
@@ -14600,9 +14973,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Speed": {
       "name": "Speed",
@@ -14620,7 +14992,7 @@
         "Offense": 79,
         "Defense": 88,
         "Mechanics": 80,
-        "Consistency": 83,
+        "Consistency": 84,
         "Experience": 87,
         "Clutch": 79
       },
@@ -14662,7 +15034,7 @@
           "shooting": 9,
           "rating": 11,
           "games": 37,
-          "stability": 50
+          "stability": 57
         }
       },
       "history": [
@@ -14670,10 +15042,31 @@
           "season": "RLCS 2027",
           "team": "lsf",
           "overall": 82
+        },
+        {
+          "season": "RLCS X",
+          "team": "Team Liquid",
+          "overall": 82
+        },
+        {
+          "season": "RLCS Season 9",
+          "team": "mousesports",
+          "overall": 87
+        },
+        {
+          "season": "RLCS Season 8",
+          "team": "mousesports",
+          "overall": 88
+        },
+        {
+          "season": "RLCS Season 7",
+          "team": "The Bricks",
+          "overall": 88
         }
       ],
       "blastId": "40fc5d98-ace9-49af-8215-025634e713b7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1218,
         "twos": 2195,
@@ -14681,9 +15074,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 80
     },
     "Sphinx": {
       "name": "Sphinx",
@@ -14774,6 +15166,7 @@
       ],
       "blastId": "6ec610dd-65ac-4665-9133-7ca401892266",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1259,
         "twos": 2346,
@@ -14781,9 +15174,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "SQQP": {
       "name": "SQQP",
@@ -14862,6 +15254,7 @@
       ],
       "blastId": "13c5dbdd-499b-4a14-b6fe-1334bbcdf494",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1233,
         "twos": 2371,
@@ -14869,9 +15262,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "Stizzy": {
       "name": "Stizzy",
@@ -14953,6 +15345,7 @@
       ],
       "blastId": "edfcd470-317a-4548-a7d5-9654bd1c138c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1573,
         "twos": 2537,
@@ -14960,9 +15353,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "sucoo": {
       "name": "sucoo",
@@ -15041,6 +15433,7 @@
       ],
       "blastId": "d3ac0e4a-1d72-46aa-9010-9e3facdcfa4b",
       "match": "alias",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1459,
         "twos": 2337,
@@ -15048,9 +15441,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 85,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "Suspect": {
       "name": "Suspect",
@@ -15135,6 +15527,7 @@
       ],
       "blastId": "7b486c81-ddc0-4e70-a1a9-52945fb27727",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1285,
         "twos": 2213,
@@ -15142,9 +15535,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Sweaty": {
       "name": "Sweaty",
@@ -15235,6 +15627,7 @@
       ],
       "blastId": "c4cf60f5-7dc4-4187-8940-bd3bf2c302f3",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1420,
         "twos": 2256,
@@ -15242,9 +15635,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 77,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "swiftt": {
       "name": "swiftt",
@@ -15331,6 +15723,7 @@
       ],
       "blastId": "4a35f3a5-5924-45cd-93f6-b70f4f0d848c",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1478,
         "twos": 2439,
@@ -15338,9 +15731,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 88,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "T7LM": {
       "name": "T7LM",
@@ -15424,6 +15816,7 @@
       ],
       "blastId": "63a4a6d3-8569-477b-b772-a0ad6b71c358",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1362,
         "twos": 2166,
@@ -15431,9 +15824,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "Tawk": {
       "name": "Tawk",
@@ -15512,6 +15904,7 @@
       ],
       "blastId": "4fe446c4-55b3-4639-b52b-ef2f6a4f61e6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1337,
         "twos": 2471,
@@ -15519,9 +15912,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "TehQoz": {
       "name": "TehQoz",
@@ -15607,6 +15999,7 @@
       ],
       "blastId": "3c2da927-5cf4-4193-9e12-a41a949433b7",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1435,
         "twos": 2430,
@@ -15614,9 +16007,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "TempoH": {
       "name": "TempoH",
@@ -15688,6 +16080,7 @@
       ],
       "blastId": "375e7970-1e6d-4432-a87d-d3b632481804",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1446,
         "twos": 2512,
@@ -15695,9 +16088,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 89
     },
     "tms": {
       "name": "tms",
@@ -15769,6 +16161,7 @@
       ],
       "blastId": "bf621fff-e19d-4427-b39b-0805c1261237",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1487,
         "twos": 2253,
@@ -15776,9 +16169,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "Tomio": {
       "name": "Tomio",
@@ -15810,6 +16202,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1250,
         "twos": 2028,
@@ -15817,9 +16210,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 77
     },
     "Tox": {
       "name": "Tox",
@@ -15882,7 +16274,7 @@
           "shooting": 39,
           "rating": 39,
           "games": 74,
-          "stability": 93
+          "stability": 92
         }
       },
       "history": [
@@ -15910,10 +16302,16 @@
           "season": "RLCS 2021-22",
           "team": "Luminosity Gaming",
           "overall": 84
+        },
+        {
+          "season": "RLCS X",
+          "team": "SK Gaming",
+          "overall": 85
         }
       ],
       "blastId": "017e8e0e-f3dc-442b-8ba6-981f7912e7be",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1282,
         "twos": 2501,
@@ -15921,9 +16319,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 88
     },
     "Toxiic": {
       "name": "Toxiic",
@@ -15995,6 +16392,7 @@
       ],
       "blastId": "c8d4aaeb-c525-4b3c-8a00-6077fb5ef5f5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1574,
         "twos": 2301,
@@ -16002,9 +16400,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 83,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "trk511": {
       "name": "trk511",
@@ -16105,6 +16502,7 @@
       ],
       "blastId": "ec09b1a1-3201-4b20-9964-3b16fd71278b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1537,
         "twos": 2727,
@@ -16112,9 +16510,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 94,
       "ovrBase": 91,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 94
     },
     "Trook": {
       "name": "Trook",
@@ -16193,6 +16590,7 @@
       ],
       "blastId": "c4138468-db50-45ef-8737-e5c42ba2b8bd",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1440,
         "twos": 2578,
@@ -16200,9 +16598,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 86,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "Twiz": {
       "name": "Twiz",
@@ -16287,6 +16684,7 @@
       ],
       "blastId": "76b892ee-b3b3-4c72-9971-03ed152e4b92",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1281,
         "twos": 2246,
@@ -16294,9 +16692,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84,
       "ovrBase": 81,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 84
     },
     "UmBroken": {
       "name": "UmBroken",
@@ -16388,6 +16785,7 @@
       ],
       "blastId": "0d9d45f9-85f7-41c0-9938-6bfbded93d46",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1276,
         "twos": 1911,
@@ -16395,9 +16793,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 76
     },
     "Vatira": {
       "name": "Vatira",
@@ -16497,6 +16894,7 @@
       ],
       "blastId": "f7933072-6eac-43d9-9365-143e57f932f8",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1639,
         "twos": 2643,
@@ -16504,9 +16902,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 92,
       "ovrBase": 94,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 92
     },
     "vFbi": {
       "name": "vFbi",
@@ -16538,6 +16935,7 @@
       ],
       "blastId": "ea0629db-8497-4cd6-b5c3-9dacb94e2ba4",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1496,
         "twos": 2237,
@@ -16545,9 +16943,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "ViitiN": {
       "name": "ViitiN",
@@ -16619,6 +17016,7 @@
       ],
       "blastId": "50379f56-47eb-4bb0-a0ff-cf2738b09754",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1288,
         "twos": 2204,
@@ -16626,9 +17024,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 82
     },
     "Viktor": {
       "name": "Viktor",
@@ -16660,6 +17057,7 @@
       ],
       "blastId": "fa4ef0b3-c04f-4987-b388-c00d79176bf1",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1395,
         "twos": 2216,
@@ -16667,9 +17065,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "vorce": {
       "name": "vorce",
@@ -16701,6 +17098,7 @@
       ],
       "blastId": null,
       "match": "none",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1435,
         "twos": 2300,
@@ -16708,9 +17106,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "Wahvey": {
       "name": "Wahvey",
@@ -16794,6 +17191,7 @@
       ],
       "blastId": "c444bb57-84f3-43b1-94b7-197ba493236b",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1595,
         "twos": 2571,
@@ -16801,9 +17199,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91,
       "ovrBase": 88,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 91
     },
     "Willie": {
       "name": "Willie",
@@ -16875,6 +17272,7 @@
       ],
       "blastId": "cb254e30-c69c-4add-9f11-7448b84cd78a",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1427,
         "twos": 2283,
@@ -16882,9 +17280,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 78,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "wistyy": {
       "name": "wistyy",
@@ -16980,6 +17377,7 @@
       ],
       "blastId": "63a877f1-d0bf-4734-aa4c-63c67478c8ad",
       "match": "alias",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1314,
         "twos": 2336,
@@ -16987,9 +17385,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83,
       "ovrBase": 87,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 83
     },
     "Wozyen": {
       "name": "Wozyen",
@@ -17061,6 +17458,7 @@
       ],
       "blastId": "0614a028-3efb-466c-9398-fa715a6c8cb6",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1391,
         "twos": 2464,
@@ -17068,9 +17466,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 86
     },
     "xpurt": {
       "name": "xpurt",
@@ -17144,6 +17541,7 @@
       ],
       "blastId": "e806d2e0-3658-4257-bfb7-72d55c2f8ac5",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1394,
         "twos": 2383,
@@ -17151,9 +17549,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87,
       "ovrBase": 82,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 87
     },
     "yanxnz": {
       "name": "yanxnz",
@@ -17175,7 +17572,7 @@
         "Offense": 90,
         "Defense": 81,
         "Mechanics": 88,
-        "Consistency": 91,
+        "Consistency": 90,
         "Experience": 94,
         "Clutch": 93
       },
@@ -17217,7 +17614,7 @@
           "shooting": 63,
           "rating": 91,
           "games": 92,
-          "stability": 77
+          "stability": 70
         }
       },
       "history": [
@@ -17250,10 +17647,16 @@
           "season": "RLCS 2021-22",
           "team": "FURIA",
           "overall": 93
+        },
+        {
+          "season": "RLCS X",
+          "team": "Rebel",
+          "overall": 87
         }
       ],
       "blastId": "d64be276-ec87-442a-b9aa-299bded889df",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1514,
         "twos": 2663,
@@ -17261,9 +17664,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93,
       "ovrBase": 89,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 93
     },
     "yujin": {
       "name": "yujin",
@@ -17342,6 +17744,7 @@
       ],
       "blastId": "cae4a032-c8b4-4845-aed9-0df78b02abb0",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1302,
         "twos": 2340,
@@ -17349,9 +17752,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 84,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "Zach": {
       "name": "Zach",
@@ -17435,6 +17837,7 @@
       ],
       "blastId": "8e5cec4e-01c8-4723-b574-99d336c19bc2",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1636,
         "twos": 2693,
@@ -17442,9 +17845,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93,
       "ovrBase": 93,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 93
     },
     "Zamberg": {
       "name": "Zamberg",
@@ -17476,6 +17878,7 @@
       ],
       "blastId": "2b9778d1-b878-4a56-8c44-703c132a45eb",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1387,
         "twos": 2276,
@@ -17483,9 +17886,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85,
       "ovrBase": 80,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 85
     },
     "zeeph": {
       "name": "zeeph",
@@ -17517,6 +17919,7 @@
       ],
       "blastId": "6d2b1c35-531d-49c7-8914-6ace60b25094",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1358,
         "twos": 2032,
@@ -17524,9 +17927,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81,
       "ovrBase": 79,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 81
     },
     "zen": {
       "name": "zen",
@@ -17622,6 +18024,7 @@
       ],
       "blastId": "0f1c26cc-73e9-4d5f-8436-ce9a7c0213ab",
       "match": "exact",
+      "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1661,
         "twos": 2743,
@@ -17629,9 +18032,8 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 95,
       "ovrBase": 96,
-      "ratingBasis": "mmr+career"
+      "mmrOvr": 95
     }
   }
 }

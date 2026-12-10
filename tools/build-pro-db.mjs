@@ -159,7 +159,7 @@ rdSlugs.forEach(slug => {
   if (!rdBySlug.has(k)) rdBySlug.set(k, []);
   rdBySlug.get(k).push(slug);
 });
-const RD_ALIAS = { ghaazi: 'ghaazi0', sucoo: 'suco', wistyy: 'wisty', shadow: 'shadow-br', fiberr: 'fiberr' };
+const RD_ALIAS = { ghaazi: 'ghaazi0', sucoo: 'suco', wistyy: 'wisty', shadow: 'shadow-br', fiberr: 'fiberr', justin: 'jstn' };
 console.log(rdSlugs.length + ' Rocket Draft player pages');
 
 function rdSlugFor(name) {
@@ -171,6 +171,17 @@ function rdSlugFor(name) {
   return list.find(s => norm(s) === key) || list[0];
 }
 
+// Rocket Draft names old splits by letter or season number ("RLCS X", "RLCS Season 9"),
+// so a plain year lookup is not enough to keep the table in time order.
+function seasonRank(label) {
+  const s = String(label || '');
+  if (/^RLCS\s*X$/i.test(s)) return 2020.5;
+  const sm = /^RLCS\s*Season\s*(\d+)/i.exec(s);
+  if (sm) return ({ 1: 2016.2, 2: 2016.8, 3: 2017.2, 4: 2017.7, 5: 2018.2, 6: 2018.8, 7: 2019.3, 8: 2019.8, 9: 2020.1 })[Number(sm[1])] || 2016;
+  const ym = /(\d{4})/.exec(s);
+  return ym ? Number(ym[1]) : 0;
+}
+
 function parseRocketDraft(html) {
   if (!html) return null;
   const peak = Number((/Peak overall<\/p><p[^>]*>(\d+)<\/p>/.exec(html) || [])[1]) || null;
@@ -179,7 +190,7 @@ function parseRocketDraft(html) {
   const history = [];
   for (const row of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
     const body = row[1];
-    const seasonM = /<a[^>]*href="\/rlcs\/(20[0-9-]+)"[^>]*>([\s\S]*?)<\/a>/.exec(body);
+    const seasonM = /<a[^>]*href="\/rlcs\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/.exec(body);
     if (!seasonM) continue;
     const teamM = /<a[^>]*href="\/rlcs\/teams\/[^"]+"[^>]*>([\s\S]*?)<\/a>/.exec(body);
     const overallM = /<td class="display[^>]*>(\d+)<\/td>/.exec(body);
@@ -192,7 +203,7 @@ function parseRocketDraft(html) {
   }
   const seen = new Set();
   const unique = history.filter(h => { if (seen.has(h.season)) return false; seen.add(h.season); return true; });
-  unique.sort((a, b) => b.season.localeCompare(a.season, 'en', { numeric: true }));
+  unique.sort((a, b) => seasonRank(b.season) - seasonRank(a.season));
   return { peak, seasons, country, history: unique };
 }
 
