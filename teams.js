@@ -76,7 +76,7 @@
     { name: "FURIA", slug: "furia", region: "SAM", req: 3020, players: ["yanxnz", "swiftt", "kv1"], coach: "BRUNOVISQUII" },
     { name: "FaZe Clan", slug: "faze-clan", region: "SAM", req: 2860, players: ["Lostt", "Bemmz", "crn"], coach: "michi" },
     { name: "MIBR", slug: "mibr", region: "SAM", req: 2770, players: ["Reysbull", "Aztromick", "Sadness"], coach: "pekitas" },
-    { name: "Project Conquerors", slug: "project-conquerors", region: "SAM", req: 2770, players: ["droppz", "sucoo", "wistyy"], coach: "STL" },
+    { name: "PCS Stride", slug: "project-conquerors", region: "SAM", req: 2770, players: ["droppz", "sucoo", "wistyy"], coach: "STL" },
     { name: "Novadrift", slug: "novadrift", region: "SAM", req: 2550, players: ["KnS", "Kevinacho", "Rmn"] },
     { name: "BS+COMPETITION", slug: "bs-competition", region: "SAM", req: 2500, players: ["klaus", "LeoDkn", "pan"], coach: "Kaoshi" },
     { name: "T18 Esports", slug: "t18-esports", region: "SAM", req: 2440, players: ["misery", "UmBroken", "ViitiN"] },
@@ -372,5 +372,7 @@
   window.TEAM_TIERS = TIERS;
   window.TEAMS = teams;
   window.TEAM_BY_NAME = new Map(teams.map(t => [t.name, t]));
+  // Old names that saved games may still use.
+  window.TEAM_BY_NAME.set('Project Conquerors', window.TEAM_BY_NAME.get('PCS Stride'));
   window.DIAMOND_MIN = TIERS[0].min;
 })();
