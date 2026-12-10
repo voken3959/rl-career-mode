@@ -160,10 +160,20 @@ html body.tpx-lock { overflow: hidden; }
 .tpx-stable .tpx-place { color: var(--u-accent-hi); font-weight: 700; width: 48px; }
 .tpx-emptybox { padding: 20px 0; color: var(--u-dim); font-size: 13.5px; line-height: 1.5; }
 
-.tpx-bstage { margin-bottom: 8px; }
-.tpx-bgroup { margin-bottom: 12px; }
-.tpx-blabel { margin: 0 0 5px; color: var(--u-mute); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.tpx-bstage { margin-bottom: 18px; }
+.tpx-bstage .tpx-h3 small { margin-left: 6px; color: var(--u-mute); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.tpx-drawer.tpx-wide { width: min(1040px, 94vw); }
+.tpx-bhint { margin: 0 0 8px; color: var(--u-mute); font-size: 11.5px; }
+.tpx-bscroll { overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: thin; }
+.tpx-bside { min-width: max-content; margin-bottom: 18px; }
+.tpx-bside:last-child { margin-bottom: 0; }
+.tpx-bside h4 { margin: 0 0 8px; color: var(--u-accent-hi); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tpx-bcols { display: flex; align-items: stretch; gap: 28px; min-width: max-content; }
+.tpx-bcol { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; min-width: 210px; }
+.tpx-bcol .tpx-bmatch { margin-bottom: 0; }
+.tpx-blabel { margin: 0 0 2px; color: var(--u-mute); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
 .tpx-bmatch { padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--u-line); border-radius: 10px; background: var(--u-s1); }
+.tpx-bwhen { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--u-line); color: var(--u-accent-hi); font-size: 11px; font-variant-numeric: tabular-nums; }
 .tpx-bname { margin-bottom: 4px; color: var(--u-dim); font-size: 11.5px; }
 .tpx-bname small { color: var(--u-mute); }
 .tpx-bteam { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 13px; color: var(--u-dim); }
@@ -223,7 +233,7 @@ html body.tpx-lock { overflow: hidden; }
   .tpx-teams { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
-  .tpx-drawer { width: 100%; border-left: 0; }
+  .tpx-drawer, .tpx-drawer.tpx-wide { width: 100%; border-left: 0; }
   .tpx-dhead { padding: 16px 16px 10px; }
   .tpx-dmeta, .tpx-dbody { padding-left: 16px; padding-right: 16px; }
   .tpx-dhead h2 { font-size: 22px; }

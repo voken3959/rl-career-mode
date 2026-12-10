@@ -209,15 +209,18 @@ for (let i = 0; i < picked.length; i++) {
     const winner = p.sa != null && p.sb != null && p.sa !== p.sb ? (p.sa > p.sb ? 'a' : 'b') : '';
     if (!teamMap.has(p.a.id)) teamMap.set(p.a.id, { name: p.a.name, short: '', country: '' });
     if (!teamMap.has(p.b.id)) teamMap.set(p.b.id, { name: p.b.name, short: '', country: '' });
+    // BLAST sends 0-0 for a match that has not been played. That is not a score.
+    const unplayed = p.sa === 0 && p.sb === 0;
     matches.push({
       stage: m.stageName || '',
       name: m.matchName || '',
       type: m.matchType || '',
       date: day(m.scheduledAt),
+      at: m.scheduledAt || '',
       a: p.a.name,
       b: p.b.name,
-      sa: p.sa,
-      sb: p.sb,
+      sa: unplayed ? null : p.sa,
+      sb: unplayed ? null : p.sb,
       winner,
       stageIndex: Number.isFinite(m.stageIndex) ? m.stageIndex : 0,
       matchIndex: Number.isFinite(m.matchIndex) ? m.matchIndex : 0

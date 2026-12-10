@@ -48,6 +48,15 @@
     var d = new Date(t);
     return d.getDate() + ' ' + MONTHS[d.getMonth()] + (withYear === false ? '' : ' ' + d.getFullYear());
   }
+  function fmtWhen(at, date) {
+    var d = at ? new Date(at) : null;
+    if (d && !isNaN(d.getTime())) {
+      try {
+        return d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+      } catch (e) {}
+    }
+    return fmtDay(date);
+  }
   function fmtRange(start, end) {
     var a = dayTime(start), b = dayTime(end);
     if (isNaN(a) && isNaN(b)) return 'Unknown';
@@ -114,6 +123,7 @@
       name: m.name || '',
       type: m.type || '',
       date: dateOnly(m.date),
+      at: m.at || '',
       a: m.a || '',
       b: m.b || '',
       sa: has(m.sa) ? m.sa : null,
@@ -425,23 +435,68 @@
       '<p class="tpx-note">Series record, built from match scores. Ties are split by game difference.</p>';
   }
 
-  function roundGroup(name) {
+  function roundInfo(name) {
     var n = String(name || '');
-    if (/grand final/i.test(n)) return 'Grand Final';
-    if (/\bUB\b|upper/i.test(n)) return 'Upper bracket';
-    if (/\bLB\b|lower/i.test(n)) return 'Lower bracket';
-    if (/group|round robin|swiss/i.test(n)) return 'Group stage';
-    if (/final/i.test(n)) return 'Final';
-    return 'Other rounds';
+    var side = 'main';
+    if (/grand final|decider/i.test(n)) side = 'final';
+    else if (/\bLB\b|lower bracket/i.test(n)) side = 'lower';
+    else if (/\bUB\b|upper bracket/i.test(n)) side = 'upper';
+    var label;
+    if (side === 'final') label = 'Grand Final';
+    else {
+      var rm = /round\s*(\d+)/i.exec(n);
+      if (rm) label = 'Round ' + rm[1];
+      else if (/quarter/i.test(n)) label = 'Quarter-finals';
+      else if (/semi/i.test(n)) label = 'Semi-finals';
+      else if (/prelim/i.test(n)) label = 'Preliminary final';
+      else if (/qualifying/i.test(n)) label = 'Qualifying final';
+      else if (/elimination/i.test(n)) label = 'Elimination final';
+      else if (/3rd|third/i.test(n)) label = 'Third place';
+      else if (/\bfinal\b/i.test(n)) label = 'Final';
+      else label = 'Other matches';
+    }
+    return { side: side, label: label };
+  }
+
+  function bracketRounds(matches, hasSides, format) {
+    var rounds = [], map = {};
+    // Some 8-team single-elimination playoffs only label their matches "Match #1".
+    // The order is always 4 quarter-finals, 2 semi-finals, then the final.
+    var inferred = null;
+    if (matches.length === 7 && /^single-elim-8/i.test(format || '') &&
+        !matches.some(function (m) { return roundInfo(m.name).label !== 'Other matches'; })) {
+      inferred = ['Quarter-finals', 'Quarter-finals', 'Quarter-finals', 'Quarter-finals', 'Semi-finals', 'Semi-finals', 'Final'];
+    }
+    matches.forEach(function (m, i) {
+      var info = inferred ? { side: 'main', label: inferred[i] } : roundInfo(m.name);
+      var side = info.side;
+      if (hasSides && side === 'main' && /quarter|semi|final/i.test(m.name)) side = 'upper';
+      var key = side + '|' + info.label;
+      if (!map[key]) { map[key] = { side: side, label: info.label, min: i, matches: [] }; rounds.push(map[key]); }
+      map[key].matches.push(m);
+    });
+    return rounds.sort(function (a, b) { return a.min - b.min; });
   }
 
   function bracketMatch(m) {
     var w = m.winner || matchWinner(m);
+    var played = has(m.sa) && has(m.sb);
     return '<div class="tpx-bmatch">' +
       '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span><b>' + (has(m.sa) ? m.sa : '–') + '</b></div>' +
-      '<div class="tpx-bteam' + (w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span><b>' + (has(m.sb) ? m.sb : '–') + '</b></div>' +
+      '<div class="tpx-bteam' + (played && w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span>' + (played ? '<b>' + m.sa + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (played && w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span>' + (played ? '<b>' + m.sb + '</b>' : '') + '</div>' +
+      (!played ? '<div class="tpx-bwhen">' + esc(fmtWhen(m.at, m.date)) + '</div>' : '') +
       '</div>';
+  }
+
+  function bracketColumns(rounds) {
+    return '<div class="tpx-bcols">' + rounds.map(function (r) {
+      return '<div class="tpx-bcol"><div class="tpx-blabel">' + esc(r.label) + '</div>' + r.matches.map(bracketMatch).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function sideSection(title, rounds) {
+    return '<section class="tpx-bside">' + (title ? '<h4>' + esc(title) + '</h4>' : '') + bracketColumns(rounds) + '</section>';
   }
 
   function placementsTable(ev) {
@@ -458,21 +513,48 @@
       return p ? '<p class="tpx-note">Only the published placements are known for this event.</p>' + p
         : '<p class="tpx-emptybox">No bracket data published for this event.</p>';
     }
+    var tableStages = {};
+    ev.standings.forEach(function (s) { tableStages[s.stage] = true; });
+    var formats = {};
+    ev.stages.forEach(function (s) { formats[s.name] = s.format || ''; });
     var stages = {};
-    ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
+    ev.matches.forEach(function (m) {
+      var name = m.stage || 'Results';
+      if (tableStages[name] || /swiss|round.?robin/i.test(formats[name] || '') || /tiebreak/i.test(name)) return;
+      (stages[name] = stages[name] || []).push(m);
+    });
     var order = (ev.stages || []).map(function (s) { return s.name; }).filter(function (n) { return stages[n]; });
     Object.keys(stages).forEach(function (n) { if (order.indexOf(n) === -1) order.push(n); });
+    if (!order.length) {
+      return '<p class="tpx-emptybox">This event uses group tables, not a knockout bracket. Open the Standings tab.</p>';
+    }
     return order.map(function (stageName) {
-      var groups = {};
-      stages[stageName].forEach(function (m) { var k = roundGroup(m.name); (groups[k] = groups[k] || []).push(m); });
-      var keys = ['Group stage', 'Upper bracket', 'Lower bracket', 'Final', 'Grand Final', 'Other rounds'].filter(function (k) { return groups[k]; });
-      Object.keys(groups).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); });
-      return '<div class="tpx-bstage"><h3 class="tpx-h3">' + esc(stageName) + '</h3>' +
-        keys.map(function (k) {
-          return '<div class="tpx-bgroup"><div class="tpx-blabel">' + esc(k) + '</div>' +
-            groups[k].map(bracketMatch).join('') + '</div>';
-        }).join('') + '</div>';
+      var rounds = bracketRounds(stages[stageName], stageHasSides(stages[stageName]), formats[stageName]);
+      var hasSides = rounds.some(function (r) { return r.side === 'upper'; }) && rounds.some(function (r) { return r.side === 'lower'; });
+      var html = '';
+      if (hasSides) {
+        var upper = rounds.filter(function (r) { return r.side === 'upper'; });
+        var lower = rounds.filter(function (r) { return r.side === 'lower'; });
+        var main = rounds.filter(function (r) { return r.side === 'main'; });
+        var finals = rounds.filter(function (r) { return r.side === 'final'; });
+        if (upper.length) html += sideSection('Upper bracket', upper);
+        if (lower.length) html += sideSection('Lower bracket', lower);
+        if (main.length) html += sideSection('Other matches', main);
+        if (finals.length) html += sideSection('Grand Final', finals);
+      } else {
+        html += sideSection('', rounds);
+      }
+      var unnamed = rounds.every(function (r) { return r.label === 'Other matches'; });
+      return '<div class="tpx-bstage"><h3 class="tpx-h3">' + esc(stageName) +
+        (formats[stageName] ? ' <small>' + esc(formats[stageName]) + '</small>' : '') + '</h3>' +
+        (unnamed ? '<p class="tpx-note">The source does not publish round names for this stage, so the matches are shown in order.</p>' : '') +
+        (rounds.length > 2 ? '<p class="tpx-bhint">Scroll sideways to see the later rounds.</p>' : '') +
+        '<div class="tpx-bscroll">' + html + '</div></div>';
     }).join('');
+  }
+
+  function stageHasSides(matches) {
+    return matches.some(function (m) { return /\bUB\b|\bLB\b|upper bracket|lower bracket/i.test(m.name || ''); });
   }
 
   function renderMatches(ev) {
@@ -483,7 +565,7 @@
       return '<h3 class="tpx-h3">' + esc(name) + '</h3><div class="tpx-mlist">' + stages[name].map(function (m) {
         var w = m.winner || matchWinner(m);
         var played = has(m.sa) && has(m.sb);
-        var meta = '<div class="tpx-mmeta"><span>' + esc(m.date ? fmtDay(m.date) : 'Date unknown') + '</span>' +
+        var meta = '<div class="tpx-mmeta"><span>' + esc(played ? (m.date ? fmtDay(m.date) : 'Date unknown') : fmtWhen(m.at, m.date)) + '</span>' +
           '<span>' + esc(m.name || '') + (m.type ? ' · ' + esc(m.type) : '') + '</span></div>';
         if (!played) {
           return '<div class="tpx-mrow">' + meta +
@@ -523,6 +605,7 @@
       : state.tab === 'matches' ? renderMatches(ev)
       : state.tab === 'teams' ? renderTeams(ev)
       : renderOverview(ev);
+    $('#tpxDrawer').classList.toggle('tpx-wide', state.tab === 'bracket');
     $('#tpxDrawer').innerHTML =
       '<div class="tpx-dhead">' +
         '<div class="tpx-dtitle"><div class="tpx-dkicker">' + esc(ev.season) + ' · ' + esc(ev.region) + '</div>' +
