@@ -26,11 +26,11 @@
   // The real pro organisations of the RLCS 2027 Club Championship (Kick-Off, London, 9-13 Dec 2026). Order is roughly how strong
   // they are; req is the MMR a player needs to sign. Rosters are only filled in where they were announced or reported by
   // several outlets (pro-gamer.gg 28 Nov 2026, Sheep Esports, esports.gg). Everything else says "not announced" instead of guessing.
-  const ROSTERS_AS_OF = '3 Dec 2026';
+  const ROSTERS_AS_OF = '10 Dec 2026';
   const DOMAINS = {'team-falcons': ['falcons.gg'], 'spacestation-gaming': ['spacestation.gg', 'spacestationgaming.com'], 'karmine-corp': ['karminecorp.fr'], 'fut-esports': ['futesports.com', 'fut.gg'], 'gentle-mates': ['gentlemates.com', 'gentlemates.gg'], 'team-vitality': ['vitality.gg'], 'nrg': ['nrg.gg'], 'gen-g-mobil1-racing': ['geng.gg'], 'shopify-rebellion': ['shopifyrebellion.gg', 'rebellion.gg'], 'twisted-minds': ['twistedminds.gg', 'twistedminds.sa'], 'ninjas-in-pyjamas': ['nip.gg'], 'all-gamers-global': ['allgamers.gg'], 'manchester-city-esports': ['mancity.com'], 'furia': ['furia.gg'], 'faze-clan': ['fazeclan.com'], 'wildcard': ['wildcard.gg'], 'pwr': ['pwr.gg', 'pwrgg.com'], 'geekay-esports': ['geekay.com'], 'team-heretics': ['heretics.gg'], 'wolves-esports': ['wolves.gg'], 'pioneers': ['pioneers.gg'], 'm80': ['m80.gg'], 'pcs-stride': ['g2esports.com']};
-  // Every team on the RLCS 2027 season roster list (rocketdraft.app/rlcs/2027), 71 teams. Requirements come from the roster's average rating.
+  // Every team on the RLCS 2027 season roster list (rocketdraft.app/rlcs/2027), 72 teams. Requirements come from the roster's average rating.
   const REAL = [
-    { name: "Gentle Mates", slug: "gentle-mates", region: "EU", req: 3580, players: ["zen", "Atow.", "Vatira"] },
+    { name: "Gentle Mates", slug: "gentle-mates", region: "EU", req: 3580, players: ["zen", "Atow.", "Vatira"], coach: "Ferra" },
     { name: "Team Vitality", slug: "team-vitality", region: "EU", req: 3300, players: ["nass", "Oski", "diaz"], coach: "Eversax" },
     { name: "All Gamers Global", slug: "all-gamers-global", region: "EU", req: 2940, players: ["archie", "Joyo", "oaly."], coach: "eekso" },
     { name: "Geekay Esports", slug: "geekay-esports", region: "EU", req: 2910, players: ["juicy", "Seikoo", "mtzr"], coach: "Kassio" },
@@ -38,22 +38,23 @@
     { name: "Ninjas in Pyjamas", slug: "ninjas-in-pyjamas", region: "EU", req: 2830, players: ["crr", "Stizzy", "prozy"], coach: "violentpanda" },
     { name: "Karmine Corp", slug: "karmine-corp", region: "EU", req: 2770, players: ["M0nkey M00n", "reyyn", "bibbaba"], coach: "Extra" },
     { name: "Manchester City Esports", slug: "manchester-city-esports", region: "EU", req: 2660, players: ["accro", "TempoH", "rise."], coach: "n0ah" },
-    { name: "GMT", slug: "gmt", region: "EU", req: 2550, players: ["Growlii", "motion", "Toxiic"] },
-    { name: "NTO", slug: "nto", region: "EU", req: 2580, players: ["Tox", "osaft", "Nico"], coach: "Kasper" },
+    { name: "Pirate Token", slug: "pirate-token", region: "EU", req: 2550, players: ["Growlii", "motion", "Toxiic"] },
+    { name: "BIG", slug: "big", region: "EU", req: 2580, players: ["Tox", "osaft", "Nico"], coach: "Kasper" },
     { name: "Radosin Corp", slug: "radosin-corp", region: "EU", req: 2550, players: ["ejby", "Radosin", "Mozzarella"] },
     { name: "Team Heretics", slug: "team-heretics", region: "EU", req: 2610, players: ["AtomiK", "ajg", "dorito"], coach: "Braan." },
     { name: "GRR", slug: "grr", region: "EU", req: 2530, players: ["Gawfs", "Rxii", "rysfox."], coach: "BatOu" },
     { name: "Hey, its me, its joshyv.", slug: "hey-its-me-its-joshyv", region: "EU", req: 2420, players: ["AztraL", "rebmob", "vorce"] },
     { name: "Frites Esports Club", slug: "frites-esports-club", region: "EU", req: 2360, players: ["JWeyts", "Wozyen", "Kiroxsinho"] },
     { name: "OGC FC", slug: "ogc-fc", region: "EU", req: 2330, players: ["Zamberg", "flexx", "Viktor"] },
-    { name: "RMH", slug: "rmh", region: "EU", req: 2360, players: ["Hyderr", "Mikeboy", "rust ez95"] },
-    { name: "BLG Doran", slug: "blg-doran", region: "EU", req: 2250, players: ["Pisky", "Mat.", "GiuK"] },
+    { name: "RMH EZ", slug: "rmh-ez", region: "EU", req: 2360, players: ["Hyderr", "Mikeboy", "rust ez95"] },
+    { name: "TheCollector", slug: "thecollector", region: "EU", req: 2250, players: ["Pisky", "Mat.", "GiuK"] },
     { name: "Detect Esports", slug: "detect-esports", region: "EU", req: 2250, players: ["shila", "Nuqqet", "Brainiac"] },
     { name: "Rotation Station", slug: "rotation-station", region: "EU", req: 2250, players: ["Chippy", "Mimillo Sama", "noahsaki"] },
     { name: "WLT Gaming", slug: "wlt-gaming", region: "EU", req: 2250, players: ["reeho!", "pukis", "prysm!"] },
     { name: "CKA", slug: "cka", region: "EU", req: 2170, players: ["Nxlly", "kadely", "Cofam"] },
     { name: "joseadores", slug: "joseadores", region: "EU", req: 2170, players: ["Energizer", "sml.", "dj."] },
     { name: "Oxalys Bunch", slug: "oxalys-bunch", region: "EU", req: 2170, players: ["Nolta", "Tomio", "Encore"] },
+    { name: "Kaydop Corp", slug: "kaydop-corp", region: "EU", req: 2360, players: ["Fairy Peak!", "Kaydop", "Mawkzy"] },
     { name: "Shopify Rebellion", slug: "shopify-rebellion", region: "NA", req: 3440, players: ["Firstkiller", "Daniel", "Atomic"], coach: "Satthew" },
     { name: "Gen.G Mobil1 Racing", slug: "gen-g-mobil1-racing", region: "NA", req: 3110, players: ["BeastMode", "Tawk", "Chronic"], coach: "ApparentlyJack" },
     { name: "Spacestation Gaming", slug: "spacestation-gaming", region: "NA", req: 3080, players: ["Zach", "reveal", "solar"], coach: "Xp\u00e9re" },
@@ -70,20 +71,20 @@
     { name: "Playhouse", slug: "playhouse", region: "NA", req: 2420, players: ["juice", "monk", "dappdapp"] },
     { name: "Fortnite Flick", slug: "fortnite-flick", region: "NA", req: 2330, players: ["Andy", "Flitz", "Gyro."] },
     { name: "PASSION FC", slug: "passion-fc", region: "NA", req: 2360, players: ["life", "Mech", "plexi"] },
-    { name: "RPC", slug: "rpc", region: "NA", req: 2360, players: ["creamz", "pIGEON", "Resonal"] },
+    { name: "Team Silenced", slug: "team-silenced", region: "NA", req: 2360, players: ["creamz", "pIGEON", "Resonal"] },
     { name: "Gulp", slug: "gulp", region: "NA", req: 2280, players: ["aris", "Eris", "Impoh"] },
     { name: "Space Bound Cowboys", slug: "space-bound-cowboys", region: "NA", req: 2190, players: ["beasty", "pzy", "reshiram"], coach: "hvcluc" },
     { name: "FURIA", slug: "furia", region: "SAM", req: 3020, players: ["yanxnz", "swiftt", "kv1"], coach: "BRUNOVISQUII" },
     { name: "FaZe Clan", slug: "faze-clan", region: "SAM", req: 2860, players: ["Lostt", "Bemmz", "crn"], coach: "michi" },
     { name: "MIBR", slug: "mibr", region: "SAM", req: 2770, players: ["Reysbull", "Aztromick", "Sadness"], coach: "pekitas" },
     { name: "PCS Stride", slug: "project-conquerors", region: "SAM", req: 2770, players: ["droppz", "sucoo", "wistyy"], coach: "STL" },
-    { name: "Novadrift", slug: "novadrift", region: "SAM", req: 2550, players: ["KnS", "Kevinacho", "Rmn"] },
+    { name: "True Neutral", slug: "true-neutral", region: "SAM", req: 2550, players: ["KnS", "Kevinacho", "Rmn"] },
     { name: "BS+COMPETITION", slug: "bs-competition", region: "SAM", req: 2500, players: ["klaus", "LeoDkn", "pan"], coach: "Kaoshi" },
     { name: "T18 Esports", slug: "t18-esports", region: "SAM", req: 2440, players: ["misery", "UmBroken", "ViitiN"] },
     { name: "Arrogantchi", slug: "arrogantchi", region: "SAM", req: 2330, players: ["courtz", "Maathzudo", "nahuz"] },
     { name: "Dynasty", slug: "dynasty", region: "SAM", req: 2250, players: ["Ferraz", "Iguinn", "zeeph"] },
     { name: "parmiticos", slug: "parmiticos", region: "SAM", req: 2250, players: ["caard", "Deliivery", "snipjz"] },
-    { name: "Top Pombo Models", slug: "top-pombo-models", region: "SAM", req: 2280, players: ["Davitrox", "PJ", "Reisplasma"] },
+    { name: "Finishers Esports", slug: "finishers-esports", region: "SAM", req: 2280, players: ["Davitrox", "PJ", "Reisplasma"] },
     { name: "AVID Esports", slug: "avid-esports", region: "SAM", req: 2190, players: ["davinsano", "brunozyy", "Shadow"], coach: "chelona" },
     { name: "PWR", slug: "pwr", region: "OCE", req: 2550, players: ["Fever", "gus", "Fibérr"], coach: "kin99" },
     { name: "Wildcard", slug: "wildcard", region: "OCE", req: 2550, players: ["bananahead", "hntr", "caleb."], coach: "JKnaps" },
@@ -375,5 +376,12 @@
   // Old names that saved games may still use.
   window.TEAM_BY_NAME.set('Project Conquerors', window.TEAM_BY_NAME.get('PCS Stride'));
   window.TEAM_BY_NAME.set('NOT', window.TEAM_BY_NAME.get('Team Vision'));
+  window.TEAM_BY_NAME.set('GMT', window.TEAM_BY_NAME.get('Pirate Token'));
+  window.TEAM_BY_NAME.set('NTO', window.TEAM_BY_NAME.get('BIG'));
+  window.TEAM_BY_NAME.set('RMH', window.TEAM_BY_NAME.get('RMH EZ'));
+  window.TEAM_BY_NAME.set('BLG Doran', window.TEAM_BY_NAME.get('TheCollector'));
+  window.TEAM_BY_NAME.set('RPC', window.TEAM_BY_NAME.get('Team Silenced'));
+  window.TEAM_BY_NAME.set('Novadrift', window.TEAM_BY_NAME.get('True Neutral'));
+  window.TEAM_BY_NAME.set('Top Pombo Models', window.TEAM_BY_NAME.get('Finishers Esports'));
   window.DIAMOND_MIN = TIERS[0].min;
 })();
