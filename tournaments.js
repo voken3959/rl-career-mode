@@ -578,7 +578,7 @@
 
   function bracketColumns(rounds, ev) {
     return '<div class="tpx-bcols">' + rounds.map(function (r) {
-      return '<div class="tpx-bcol"><div class="tpx-blabel">' + esc(r.label) + '</div>' + r.matches.map(function (m) { return bracketMatch(m, ev); }).join('') + '</div>';
+      return '<div class="tpx-bcol"><div class="tpx-blabel">' + esc(r.label) + (r.ph ? ' <span class="tpx-bflag">Projected</span>' : '') + '</div>' + r.matches.map(function (m) { return bracketMatch(m, ev); }).join('') + '</div>';
     }).join('') + '</div>';
   }
 
