@@ -418,6 +418,7 @@
   /* ------------------------------ next match banner ------------------------------ */
   var NEXT_TIMER = null;
   var NEXT_RETRY = null;
+  var REFRESH_TIMER = null;
 
   function teamPageHref(name) {
     var t = TEAM_BY_NAME.get(name);
@@ -1280,10 +1281,12 @@
     if (c) c.focus({ preventScroll: true });
     startMatchClock(ev, m);
     loadMatchStats(ev, m);
+    scheduleRefresh();
   }
 
   function closeMatch() {
     stopMatchClock();
+    scheduleRefresh();
     var was = MATCH_VIEW;
     MATCH_VIEW = null;
     var host = $('#tpxMatch');
@@ -1373,7 +1376,7 @@
     if (state.updated) {
       el.textContent = 'Scores updated ' + new Date(state.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } else {
-      el.textContent = 'Live scores update every 15 seconds';
+      el.textContent = 'Live scores update every few seconds';
     }
   }
 
@@ -1553,7 +1556,19 @@
     return out.join('|');
   }
 
+  // Poll BLAST quickly while a match is open, and slower on the list pages.
   function refreshLive() {
+    if (REFRESH_TIMER) { clearTimeout(REFRESH_TIMER); REFRESH_TIMER = null; }
+    Promise.resolve(pollLive()).then(scheduleRefresh, scheduleRefresh);
+  }
+
+  function scheduleRefresh() {
+    if (REFRESH_TIMER) clearTimeout(REFRESH_TIMER);
+    var wait = document.visibilityState === 'hidden' ? 30000 : (MATCH_VIEW ? 5000 : 15000);
+    REFRESH_TIMER = setTimeout(refreshLive, wait);
+  }
+
+  function pollLive() {
     // The date can cross while the page is open, so work out live status again on every poll.
     EVENTS.forEach(function (e) { if (e.src === 'blast') e.status = statusOf(e); });
     if (document.visibilityState === 'hidden') return;
@@ -1726,7 +1741,6 @@
   })();
   refreshLive();
   EVENTS.filter(function (e) { return e.status !== 'completed' && e.src === 'blast'; }).forEach(loadBrackets);
-  setInterval(refreshLive, 15000);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') refreshLive();
   });
