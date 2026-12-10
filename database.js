@@ -32,7 +32,7 @@
     catch (e) { return String(code).toUpperCase(); }
   }
   function crest(name, size) {
-    var t = TEAM_BY_NAME.get(name) || { name: name, short: String(name).slice(0, 2), color: 'hsl(210 35% 42%)' };
+    var t = TEAM_BY_NAME.get(name) || { name: name, short: String(name).slice(0, 2), color: 'hsl(210 35% 42%)', real: true };
     return window.crestSvg ? window.crestSvg(t, size || 20) : '';
   }
   function seasonLabel(s) { return String(s || '').replace(/^RLCS\s*/, ''); }

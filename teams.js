@@ -334,6 +334,11 @@
       const alt = String(team.name || '').replace(/"/g, '') + ' logo';
       return '<img class="club-logo" src="' + logo + '" width="' + px + '" height="' + px + '" alt="' + alt + '" loading="lazy" decoding="async">';
     }
+    // Real RLCS teams without a badge use the standard Rocket League mark.
+    // Fictional clubs keep their generated crest.
+    if (team.real) {
+      return '<img class="club-logo rl-fallback" src="/assets/rl-default.png" width="' + px + '" height="' + px + '" alt="Rocket League" loading="lazy" decoding="async" style="object-fit:contain">';
+    }
     const h = hash(team.name);
     const hue = parseInt((/hsl\((\d+)/.exec(team.color) || [0, h % 360])[1], 10);
     const a = team.tier && /^#/.test(team.color) ? team.color : 'hsl(' + hue + ' 62% 48%)';
