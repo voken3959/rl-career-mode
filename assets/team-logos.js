@@ -37,6 +37,7 @@ window.TEAM_LOGOS = {
  "team-falcons": "webp",
  "team-heretics": "webp",
  "team-silenced": "webp",
+ "team-vision": "png",
  "team-vitality": "webp",
  "true-neutral": "webp",
  "twisted-minds": "webp",

@@ -90,7 +90,7 @@
     { name: "Wildcard", slug: "wildcard", region: "OCE", req: 2550, players: ["bananahead", "hntr", "caleb."], coach: "JKnaps" },
     { name: "Team Falcons", slug: "team-falcons", region: "MENA", req: 3490, players: ["Rw9", "Kiileerrz", "dralii"] },
     { name: "Twisted Minds", slug: "twisted-minds", region: "MENA", req: 3080, players: ["Nwpo", "trk511", "Ghaazi"], coach: "icreepy" },
-    { name: "Team Vision", slug: "team-vision", region: "MENA", req: 2770, players: ["Nush", "Trook", "ops"] },
+    { name: "Team Vision", slug: "team-vision", region: "MENA", req: 2770, players: ["Nush", "Trook", "ops"], logoFit: "cover", logoPosition: "top" },
     { name: "5Head", slug: "5head", region: "MENA", req: 2640, players: ["Abdullah", "DrKnown", "M7md"] },
     { name: "b3den nsme", slug: "b3den-nsme", region: "MENA", req: 2420, players: ["Glowz", "JSM", "M6R"] },
     { name: "Team X", slug: "team-x", region: "MENA", req: 2420, players: ["Suspect", "T7LM", "Twiz"] },
@@ -269,7 +269,8 @@
       name: r.name, slug: r.slug, short: shortOf(r.name), req: r.req, ...statsFor(r.req, 0),
       color: 'hsl(' + Math.floor(hash(r.name) % 360) + ' 70% 58%)',
       desc: 'Current RLCS 2027 team.', tier: 'pro', region: r.region,
-      real: true, players: r.players, coach: r.coach || '', sub: r.sub || '', domains: DOMAINS[r.slug] || []
+      real: true, players: r.players, coach: r.coach || '', sub: r.sub || '', domains: DOMAINS[r.slug] || [],
+      logoFit: r.logoFit || '', logoPosition: r.logoPosition || ''
     });
   });
 
@@ -332,7 +333,8 @@
     const logo = logoSrc(team);
     if (logo) {
       const alt = String(team.name || '').replace(/"/g, '') + ' logo';
-      return '<img class="club-logo" src="' + logo + '" width="' + px + '" height="' + px + '" alt="' + alt + '" loading="lazy" decoding="async">';
+      const fit = team.logoFit ? ' style="object-fit:' + team.logoFit + ';object-position:' + (team.logoPosition || 'center') + '"' : '';
+      return '<img class="club-logo" src="' + logo + '" width="' + px + '" height="' + px + '" alt="' + alt + '" loading="lazy" decoding="async"' + fit + '>';
     }
     // Real RLCS teams without a badge use the standard Rocket League mark.
     // Fictional clubs keep their generated crest.
