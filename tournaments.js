@@ -503,12 +503,77 @@
     var live = st === 'live';
     var w = done ? (m.winner || matchWinner(m)) : '';
     var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
-    return '<div class="tpx-bmatch">' +
+    var ph = !!m.ph;
+    return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : '') + '">' +
       '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
-      (!done ? '<div class="tpx-bwhen">' + (live ? 'Live now · ' : '') + esc(fmtWhen(m.at, m.date)) + '</div>' : '') +
+      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (ph ? ' tpx-tbd' : '') + '"><span>' + (ph ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (ph ? ' tpx-tbd' : '') + '"><span>' + (ph ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
+      (!done ? '<div class="tpx-bwhen">' + (ph ? 'To be decided' : (live ? 'Live now · ' : '') + esc(fmtWhen(m.at, m.date))) + '</div>' : '') +
       '</div>';
+  }
+
+  function placeholderSource(round, i) {
+    var label = round.label;
+    if (/round/i.test(label)) return 'Winner from ' + label + ' match ' + (i + 1);
+    if (round.matches.length === 1) return 'Winner from ' + label;
+    var one = label.replace(/s$/, '').replace(/-final$/i, '-Final');
+    return 'Winner from ' + one + ' ' + (i + 1);
+  }
+
+  function placeholderRound(side, label, prev) {
+    var count = Math.ceil(prev.matches.length / 2);
+    var matches = [];
+    for (var i = 0; i < count; i++) {
+      matches.push({
+        name: label,
+        a: placeholderSource(prev, i * 2),
+        b: placeholderSource(prev, i * 2 + 1),
+        ph: true
+      });
+    }
+    return { side: side, label: label, min: 1e6, matches: matches, ph: true };
+  }
+
+  function nextRoundLabel(side, prev, size) {
+    if (size === 1) return side === 'lower' ? 'Lower Final' : side === 'upper' ? 'Upper Final' : 'Final';
+    var num = /(\d+)/.exec(prev.label);
+    if (num && /round/i.test(prev.label)) return 'Round ' + (Number(num[1]) + 1);
+    if (size === 2) return 'Semi-finals';
+    if (size === 4) return 'Quarter-finals';
+    return 'Round ' + (num ? Number(num[1]) + 1 : 2);
+  }
+
+  // The feed only publishes rounds that have been drawn. Add the later rounds from the
+  // results so far, with placeholder names instead of invented teams or dates.
+  function completeBracket(rounds, ev, format) {
+    if (ev.status === 'completed' || /no-final|round.?robin|swiss/i.test(format || '')) return rounds;
+    if (rounds.every(function (r) { return r.label === 'Other matches'; })) return rounds;
+    var hasSides = rounds.some(function (r) { return r.side === 'upper'; }) && rounds.some(function (r) { return r.side === 'lower'; });
+    var groups = hasSides
+      ? [rounds.filter(function (r) { return r.side === 'upper'; }), rounds.filter(function (r) { return r.side === 'lower'; })]
+      : [rounds.slice()];
+    var lastOf = [];
+    groups.forEach(function (group, gi) {
+      if (!group.length) { lastOf.push(null); return; }
+      var side = hasSides ? (gi === 0 ? 'upper' : 'lower') : 'main';
+      var last = group[group.length - 1];
+      var guard = 0;
+      while (last.matches.length > 1 && guard++ < 8) {
+        var label = nextRoundLabel(side, last, Math.ceil(last.matches.length / 2));
+        last = placeholderRound(side, label, last);
+        rounds.push(last);
+        group.push(last);
+      }
+      lastOf.push(last);
+    });
+    if (hasSides && lastOf[0] && lastOf[1] && lastOf[0].matches.length === 1 && lastOf[1].matches.length === 1 &&
+        !rounds.some(function (r) { return r.side === 'final'; })) {
+      rounds.push({
+        side: 'final', label: 'Grand Final', min: 1e6, ph: true,
+        matches: [{ name: 'Grand Final', a: placeholderSource(lastOf[0], 0), b: placeholderSource(lastOf[1], 0), ph: true }]
+      });
+    }
+    return rounds;
   }
 
   function bracketColumns(rounds, ev) {
@@ -551,7 +616,8 @@
       return '<p class="tpx-emptybox">This event uses group tables, not a knockout bracket. Open the Standings tab.</p>';
     }
     return order.map(function (stageName) {
-      var rounds = bracketRounds(stages[stageName], stageHasSides(stages[stageName]), formats[stageName]);
+      var rounds = completeBracket(bracketRounds(stages[stageName], stageHasSides(stages[stageName]), formats[stageName]), ev, formats[stageName]);
+      var projected = rounds.some(function (r) { return r.ph; });
       var hasSides = rounds.some(function (r) { return r.side === 'upper'; }) && rounds.some(function (r) { return r.side === 'lower'; });
       var html = '';
       if (hasSides) {
@@ -571,7 +637,9 @@
         (formats[stageName] ? ' <small>' + esc(formats[stageName]) + '</small>' : '') + '</h3>' +
         (unnamed ? '<p class="tpx-note">The source does not publish round names for this stage, so the matches are shown in order.</p>' : '') +
         (rounds.length > 2 ? '<p class="tpx-bhint">Scroll sideways to see the later rounds.</p>' : '') +
-        '<div class="tpx-bscroll">' + html + '</div></div>';
+        '<div class="tpx-bscroll">' + html + '</div>' +
+        (projected ? '<p class="tpx-note">The later rounds are projected from the published results. The source has not scheduled them yet, so they show where each team will come from.</p>' : '') +
+        '</div>';
     }).join('');
   }
 
