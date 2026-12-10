@@ -19,3 +19,5 @@ node_modules/
 package-lock.json
 tools/debug-player.html
 tools/fetch-logos.log
+
+tools/.cache-tournaments/

@@ -52,3 +52,26 @@ Reload the site afterwards (and commit the new files in `assets/` if you want th
 ## MMR without any script automation
 
 If tracker.gg keeps showing its "verify you are human" loop, use your normal Chrome instead: open https://rocketleague.tracker.network/, press F12, open the Console tab, paste the contents of `tools/mmr-console.js` and press Enter. When it finishes it downloads `pro-mmr.json`; move that file into `assets/`.
+
+## Tournament database
+
+Two scripts build the tournament pages. Both use plain HTTPS and need no browser and no secrets.
+
+```
+node tools/build-tournaments.mjs            # cached run
+node tools/build-tournaments.mjs --refresh  # ignore the cache and fetch again
+node tools/build-rlcs-history.mjs           # Wikipedia finals
+```
+
+- **BLAST.tv public API** (`https://api.blast.tv/v2/...`) is the source for every RLCS event from October 2021 to the present, including events that have not started yet. For each event it reads the stages, the team list and every match with its score. The script computes round-robin and Swiss group records from those results and takes the champion and runner-up from the Grand Final. It does not invent a placement, a score or a prize.
+- **Wikipedia** (`en.wikipedia.org` API) is the source for the season finals from 2016 to 2019 (Seasons 1 to 8). It reads the winner, the runner-up, the dates, the venue and the prize pool only when the article states them. Season 9 had no final (cancelled in 2020), and RLCS X ended with regional majors and no world final.
+- **The honest gap:** the early regional events (2016 to 2021) are not complete. Liquipedia has them, but it blocks requests from cloud servers (HTTP 429), so this project cannot read it from a runner or CI. The historic file covers the season finals only. Do not fill the gap with guesses.
+
+Outputs:
+
+- `assets/tournaments.json` and `assets/tournaments.js` (`window.RL_TOURNAMENTS`) — the BLAST events with stages, teams, matches and group records.
+- `assets/rlcs-history.json` and `assets/rlcs-history.js` (`window.RLCS_HISTORY`) — the early season finals.
+
+BLAST replies are cached in `tools/.cache-tournaments/`. The cache is only a speed-up; `--refresh` ignores it. The history script takes the live Wikipedia reply each run. A missing value stays `null`, an empty string or "Unknown" in the page. The scripts never guess.
+
+**Automatic updates:** `.github/workflows/update-tournaments.yml` runs both scripts every day at 05:23 UTC, and by hand from the Actions tab. It commits only the four data files to `main`, so Vercel redeploys with the new events and scores. It needs no secrets. It does not force-push.

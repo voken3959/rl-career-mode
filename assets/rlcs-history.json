@@ -1,0 +1,209 @@
+{
+  "generated": "2026-12-10",
+  "source": "Wikipedia",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series",
+  "coverage": "2016-08 to 2019-12 (RLCS world finals, Seasons 1-8)",
+  "coverageNote": "Wikipedia lists the world finals only. The Season 9 final (2020) was cancelled and RLCS X (2020-21) ended with regional majors and no world final, so those seasons have no event row here. Events from October 2021 onward come from the BLAST.tv dataset.",
+  "events": [
+    {
+      "id": "rlcs-season-1-finals",
+      "name": "RLCS Season 1 Finals",
+      "season": "Season 1",
+      "start": "2016-08-06",
+      "end": "2016-08-07",
+      "region": "Global",
+      "location": "Los Angeles",
+      "prize": "$55,000",
+      "teams": null,
+      "status": "completed",
+      "champion": "iBUYPOWER Cosmic",
+      "runnerUp": "FlipSid3 Tactics",
+      "placements": [
+        {
+          "place": "1",
+          "team": "iBUYPOWER Cosmic"
+        },
+        {
+          "place": "2",
+          "team": "FlipSid3 Tactics"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-2-finals",
+      "name": "RLCS Season 2 Finals",
+      "season": "Season 2",
+      "start": "2016-12-03",
+      "end": "2016-12-04",
+      "region": "Global",
+      "location": "Amsterdam",
+      "prize": "$125,000",
+      "teams": null,
+      "status": "completed",
+      "champion": "FlipSid3 Tactics",
+      "runnerUp": "Mock-It eSports EU",
+      "placements": [
+        {
+          "place": "1",
+          "team": "FlipSid3 Tactics"
+        },
+        {
+          "place": "2",
+          "team": "Mock-It eSports EU"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-3-finals",
+      "name": "RLCS Season 3 Finals",
+      "season": "Season 3",
+      "start": "2017-06-02",
+      "end": "2017-06-04",
+      "region": "Global",
+      "location": "Los Angeles",
+      "prize": "$300,000",
+      "teams": null,
+      "status": "completed",
+      "champion": "Northern Gaming",
+      "runnerUp": "Mock-It eSports EU",
+      "placements": [
+        {
+          "place": "1",
+          "team": "Northern Gaming"
+        },
+        {
+          "place": "2",
+          "team": "Mock-It eSports EU"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-4-finals",
+      "name": "RLCS Season 4 Finals",
+      "season": "Season 4",
+      "start": "2017-11-12",
+      "end": "2017-11-14",
+      "region": "Global",
+      "location": "Washington, D.C.",
+      "prize": null,
+      "teams": null,
+      "status": "completed",
+      "champion": "Gale Force eSports",
+      "runnerUp": "Method",
+      "placements": [
+        {
+          "place": "1",
+          "team": "Gale Force eSports"
+        },
+        {
+          "place": "2",
+          "team": "Method"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-5-finals",
+      "name": "RLCS Season 5 Finals",
+      "season": "Season 5",
+      "start": "2018-06-08",
+      "end": "2018-06-10",
+      "region": "Global",
+      "location": "London",
+      "prize": null,
+      "teams": null,
+      "status": "completed",
+      "champion": "Dignitas",
+      "runnerUp": "NRG Esports",
+      "placements": [
+        {
+          "place": "1",
+          "team": "Dignitas"
+        },
+        {
+          "place": "2",
+          "team": "NRG Esports"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-6-finals",
+      "name": "RLCS Season 6 Finals",
+      "season": "Season 6",
+      "start": "2018-11-09",
+      "end": "2018-11-11",
+      "region": "Global",
+      "location": "Las Vegas",
+      "prize": null,
+      "teams": null,
+      "status": "completed",
+      "champion": "Cloud9",
+      "runnerUp": "Dignitas",
+      "placements": [
+        {
+          "place": "1",
+          "team": "Cloud9"
+        },
+        {
+          "place": "2",
+          "team": "Dignitas"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-7-finals",
+      "name": "RLCS Season 7 Finals",
+      "season": "Season 7",
+      "start": "2019-06-21",
+      "end": "2019-06-23",
+      "region": "Global",
+      "location": "Newark",
+      "prize": null,
+      "teams": null,
+      "status": "completed",
+      "champion": "Renault Vitality",
+      "runnerUp": "G2 Esports",
+      "placements": [
+        {
+          "place": "1",
+          "team": "Renault Vitality"
+        },
+        {
+          "place": "2",
+          "team": "G2 Esports"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    },
+    {
+      "id": "rlcs-season-8-finals",
+      "name": "RLCS Season 8 Finals",
+      "season": "Season 8",
+      "start": "2019-12-13",
+      "end": "2019-12-15",
+      "region": "Global",
+      "location": "Madrid",
+      "prize": null,
+      "teams": null,
+      "status": "completed",
+      "champion": "NRG Esports",
+      "runnerUp": "Renault Vitality",
+      "placements": [
+        {
+          "place": "1",
+          "team": "NRG Esports"
+        },
+        {
+          "place": "2",
+          "team": "Renault Vitality"
+        }
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rocket_League_Championship_Series"
+    }
+  ]
+}

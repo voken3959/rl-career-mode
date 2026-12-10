@@ -1,0 +1,658 @@
+/* Tournaments page: every RLCS event we can source, with standings and results.
+   Data comes from BLAST.tv (2021 onward) and Wikipedia (2016-2021 season finals).
+   The page never invents a value: a missing field shows Unknown or a dash. */
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var TEAM_BY_NAME = window.TEAM_BY_NAME || new Map();
+  var BLAST = window.RL_TOURNAMENTS || { events: [] };
+  var HIST = window.RLCS_HISTORY || { events: [] };
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var TODAY = new Date();
+  var TODAY_T = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()).getTime();
+
+  /* ------------------------------ helpers ------------------------------ */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) { return Number(v).toLocaleString('en-US'); }
+  function has(v) { return typeof v === 'number' && isFinite(v); }
+  function flag(code) {
+    var c = String(code || '').toLowerCase();
+    return /^[a-z]{2}$/.test(c)
+      ? '<img class="tpx-flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy">'
+      : '';
+  }
+  function crest(name, size) {
+    var t = TEAM_BY_NAME.get(name) || { name: name, short: String(name || '?').slice(0, 2), color: 'hsl(210 35% 42%)' };
+    try { return window.crestSvg ? window.crestSvg(t, size || 18) : ''; } catch (e) { return ''; }
+  }
+  function dateOnly(v) {
+    var m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v || ''));
+    return m ? m[1] : '';
+  }
+  function dayTime(v) {
+    var s = dateOnly(v);
+    if (!s) return NaN;
+    var p = s.split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getTime();
+  }
+  function fmtDay(v, withYear) {
+    var t = dayTime(v);
+    if (isNaN(t)) return 'Unknown';
+    var d = new Date(t);
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + (withYear === false ? '' : ' ' + d.getFullYear());
+  }
+  function fmtRange(start, end) {
+    var a = dayTime(start), b = dayTime(end);
+    if (isNaN(a) && isNaN(b)) return 'Unknown';
+    if (isNaN(b) || end === start) return fmtDay(start);
+    var da = new Date(a), db = new Date(b);
+    if (da.getFullYear() !== db.getFullYear()) return fmtDay(start) + ' – ' + fmtDay(end);
+    if (da.getMonth() !== db.getMonth()) return da.getDate() + ' ' + MONTHS[da.getMonth()] + ' – ' + fmtDay(end);
+    return da.getDate() + '–' + fmtDay(end);
+  }
+  function parsePrize(v) {
+    if (!v) return null;
+    var m = String(v).replace(/,/g, '').match(/([\d.]+)/);
+    if (!m) return null;
+    var n = Number(m[1]);
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function fmtMoney(n) {
+    if (!has(n)) return 'Unknown';
+    if (n >= 1e6) return '$' + (n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return '$' + (n / 1e3).toFixed(n % 1e3 === 0 ? 0 : 1).replace(/\.0$/, '') + 'K';
+    return '$' + num(n);
+  }
+  function seasonRank(s) {
+    var t = String(s || '');
+    if (/^RLCS\s*X$/i.test(t)) return 2020.5;
+    var sm = /Season\s*(\d+)/i.exec(t);
+    if (sm) return ({ 1: 2016.2, 2: 2016.8, 3: 2017.2, 4: 2017.7, 5: 2018.2, 6: 2018.8, 7: 2019.3, 8: 2019.8, 9: 2020.1 })[Number(sm[1])] || 2016;
+    var ym = /(\d{4})/.exec(t);
+    return ym ? Number(ym[1]) : 0;
+  }
+  function inferRegion(name) {
+    var m = /\b(EU|NA|SAM|MENA|OCE|APAC|SSA)\b/.exec(String(name || ''));
+    return m ? m[1] : '';
+  }
+  function typeOf(name) {
+    var n = String(name || '');
+    if (/world championship|\bworlds\b/i.test(n)) return 'Worlds';
+    if (/\bmajor\b/i.test(n)) return 'Major';
+    if (/\bopen\b/i.test(n)) return 'Open';
+    if (/regional|\blcq\b|last chance|qualif|tiebreak/i.test(n)) return 'Regional';
+    return 'Other';
+  }
+  function statusOf(e) {
+    var s = dayTime(e.start), en = dayTime(e.end || e.start);
+    if (isNaN(s)) return 'completed';
+    if (TODAY_T < s) return 'upcoming';
+    if (!isNaN(en) && TODAY_T > en) return 'completed';
+    return 'live';
+  }
+  function hasResults(e) {
+    if (e.placements && e.placements.length) return true;
+    return e.matches.some(function (m) { return has(m.sa) && has(m.sb); });
+  }
+  function matchWinner(m) {
+    if (!has(m.sa) || !has(m.sb)) return '';
+    if (m.sa === m.sb) return '';
+    return m.sa > m.sb ? 'a' : 'b';
+  }
+
+  /* ------------------------------ data ------------------------------ */
+  function normMatch(m) {
+    return {
+      stage: m.stage || '',
+      name: m.name || '',
+      type: m.type || '',
+      date: dateOnly(m.date),
+      a: m.a || '',
+      b: m.b || '',
+      sa: has(m.sa) ? m.sa : null,
+      sb: has(m.sb) ? m.sb : null,
+      winner: m.winner || matchWinner(m)
+    };
+  }
+
+  function normEvent(e, src) {
+    var ev = {
+      id: e.id || '',
+      name: e.name || 'Unknown event',
+      season: e.season || ((/(\d{4})/.exec(String(e.name || '')) || [])[1] || 'Unknown'),
+      start: dateOnly(e.start),
+      end: dateOnly(e.end || e.start),
+      region: e.region || inferRegion(e.name) || 'Global',
+      location: e.location || '',
+      prize: e.prize || null,
+      teams: has(e.teams) ? e.teams : (e.teamList && e.teamList.length ? e.teamList.length : null),
+      champion: e.champion || null,
+      runnerUp: e.runnerUp || null,
+      placements: Array.isArray(e.placements) ? e.placements : [],
+      stages: Array.isArray(e.stages) ? e.stages : [],
+      teamList: Array.isArray(e.teamList) ? e.teamList : [],
+      standings: Array.isArray(e.standings) ? e.standings : [],
+      matches: (Array.isArray(e.matches) ? e.matches : []).map(normMatch),
+      source: e.source || '',
+      src: src
+    };
+    // Always derive the status from the dates, so a stale data file cannot show "Live now" forever.
+    ev.status = statusOf(ev);
+    return ev;
+  }
+
+  var EVENTS = [];
+  (BLAST.events || []).forEach(function (e) { EVENTS.push(normEvent(e, 'blast')); });
+  (HIST.events || []).forEach(function (e) { EVENTS.push(normEvent(e, 'wiki')); });
+  EVENTS = EVENTS.filter(function (e) { return e.name && e.name !== 'Unknown event'; });
+  EVENTS.sort(function (a, b) {
+    var ta = dayTime(a.start), tb = dayTime(b.start);
+    if (isNaN(ta) && isNaN(tb)) return a.name.localeCompare(b.name);
+    if (isNaN(ta)) return 1;
+    if (isNaN(tb)) return -1;
+    return tb - ta || a.name.localeCompare(b.name);
+  });
+
+  var SEASONS = [];
+  (function () {
+    var seen = {};
+    EVENTS.forEach(function (e) {
+      var k = String(e.season);
+      if (!seen[k]) { seen[k] = 0; SEASONS.push(k); }
+      seen[k]++;
+    });
+    SEASONS.sort(function (a, b) { return seasonRank(b) - seasonRank(a); });
+  })();
+  var REGIONS = [];
+  (function () {
+    var seen = {};
+    EVENTS.forEach(function (e) { seen[e.region] = (seen[e.region] || 0) + 1; });
+    REGIONS = Object.keys(seen).sort(function (a, b) {
+      if (a === 'Global') return -1;
+      if (b === 'Global') return 1;
+      return seen[b] - seen[a] || a.localeCompare(b);
+    }).map(function (k) { return { id: k, n: seen[k] }; });
+  })();
+  var TYPES = ['Worlds', 'Major', 'Open', 'Regional', 'Other'];
+
+  /* ------------------------------ state ------------------------------ */
+  var state = {
+    q: '', season: 'all', region: 'all', type: 'all',
+    sort: 'date', dir: -1,
+    open: null, tab: 'overview', stage: 0, trigger: null
+  };
+
+  /* ------------------------------ KPIs ------------------------------ */
+  function renderKpis() {
+    var matches = 0, prize = 0, anyPrize = false;
+    EVENTS.forEach(function (e) {
+      matches += e.matches.filter(function (m) { return has(m.sa) && has(m.sb); }).length;
+      var p = parsePrize(e.prize);
+      if (p) { prize += p; anyPrize = true; }
+    });
+    $('#tpxKpiEvents').textContent = num(EVENTS.length);
+    $('#tpxKpiSeasons').textContent = num(SEASONS.length);
+    $('#tpxKpiMatches').textContent = num(matches);
+    $('#tpxKpiPrize').textContent = anyPrize ? fmtMoney(prize) : 'Unknown';
+  }
+
+  /* ------------------------------ upcoming ------------------------------ */
+  function renderUpcoming() {
+    var up = EVENTS.filter(function (e) { return e.status === 'upcoming' || e.status === 'live'; })
+      .sort(function (a, b) { return (dayTime(a.start) || 0) - (dayTime(b.start) || 0); });
+    var wrap = $('#tpxUpcoming');
+    wrap.hidden = false;
+    if (!up.length) {
+      $('#tpxUpCount').textContent = '0 events';
+      $('#tpxUpRail').innerHTML = '<p class="tpx-upempty">No future events are published yet. The daily data check adds new BLAST events when they are announced.</p>';
+      return;
+    }
+    $('#tpxUpCount').textContent = up.length + (up.length === 1 ? ' event' : ' events');
+    $('#tpxUpRail').innerHTML = up.slice(0, 14).map(function (e) {
+      var t = dayTime(e.start);
+      var days = isNaN(t) ? NaN : Math.ceil((t - TODAY_T) / 86400000);
+      var when = e.status === 'live' ? 'Live now' : isNaN(days) ? 'Date unknown' : days <= 0 ? 'Today' : 'In ' + days + (days === 1 ? ' day' : ' days');
+      return '<button type="button" class="tpx-upcard' + (e.status === 'live' ? ' live' : '') + '" data-open="' + esc(e.id) + '">' +
+        '<div class="tpx-upwhen">' + (e.status === 'live' ? '<span class="tpx-live">Live</span>' : esc(when)) + '</div>' +
+        '<div class="tpx-upname">' + esc(e.name) + '</div>' +
+        '<div class="tpx-upmeta">' + esc(fmtRange(e.start, e.end)) + '</div>' +
+        '<div class="tpx-upfoot"><span class="tag">' + esc(e.region) + '</span>' +
+        '<span>' + (has(e.teams) ? e.teams + ' teams' : 'Teams unknown') + '</span>' +
+        '<span>' + (e.prize ? esc(e.prize) : 'Prize unknown') + '</span></div>' +
+        '</button>';
+    }).join('');
+  }
+
+  /* ------------------------------ filters ------------------------------ */
+  function renderChips() {
+    var regions = [{ id: 'all', label: 'All regions', n: EVENTS.length }].concat(REGIONS.map(function (r) {
+      return { id: r.id, label: r.id, n: r.n };
+    }));
+    $('#tpxRegions').innerHTML = regions.map(function (r) {
+      return '<button type="button" class="tpx-chip' + (state.region === r.id ? ' on' : '') + '" data-region="' + esc(r.id) + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
+    }).join('');
+    var counts = {};
+    EVENTS.forEach(function (e) { var t = typeOf(e.name); counts[t] = (counts[t] || 0) + 1; });
+    var types = [{ id: 'all', label: 'All types', n: EVENTS.length }].concat(TYPES.filter(function (t) { return counts[t]; }).map(function (t) {
+      return { id: t, label: t, n: counts[t] };
+    }));
+    $('#tpxTypes').innerHTML = types.map(function (t) {
+      return '<button type="button" class="tpx-chip' + (state.type === t.id ? ' on' : '') + '" data-type="' + esc(t.id) + '">' + esc(t.label) + ' <small>' + t.n + '</small></button>';
+    }).join('');
+  }
+
+  function renderSeasons() {
+    var sel = $('#tpxSeason');
+    sel.innerHTML = '<option value="all">All seasons</option>' + SEASONS.map(function (s) {
+      return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+    }).join('');
+    sel.value = SEASONS.indexOf(state.season) !== -1 ? state.season : 'all';
+  }
+
+  function matchesFilters(e) {
+    if (state.season !== 'all' && String(e.season) !== state.season) return false;
+    if (state.region !== 'all' && e.region !== state.region) return false;
+    if (state.type !== 'all' && typeOf(e.name) !== state.type) return false;
+    var q = state.q.trim().toLowerCase();
+    if (!q) return true;
+    var hay = [e.name, e.season, e.region, e.location, e.champion, e.runnerUp]
+      .concat(e.teamList.map(function (t) { return t.name; }))
+      .join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function sortEvents(list) {
+    return list.slice().sort(function (a, b) {
+      var va, vb;
+      switch (state.sort) {
+        case 'name': va = a.name.toLowerCase(); vb = b.name.toLowerCase(); break;
+        case 'teams': va = has(a.teams) ? a.teams : null; vb = has(b.teams) ? b.teams : null; break;
+        case 'prize': va = parsePrize(a.prize); vb = parsePrize(b.prize); break;
+        default:
+          va = dayTime(a.start); vb = dayTime(b.start);
+          if (isNaN(va)) va = null;
+          if (isNaN(vb)) vb = null;
+      }
+      if (va == null && vb == null) return a.name.localeCompare(b.name);
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (typeof va === 'string') return state.dir * va.localeCompare(vb) || a.name.localeCompare(b.name);
+      return state.dir * (va - vb) || a.name.localeCompare(b.name);
+    });
+  }
+
+  function filtered() { return sortEvents(EVENTS.filter(matchesFilters)); }
+
+  /* ------------------------------ table ------------------------------ */
+  function headCell(key, label, cls) {
+    var on = state.sort === key;
+    return '<th class="' + (cls || '') + (on ? ' on' : '') + '">' +
+      '<button type="button" data-sortkey="' + key + '">' + esc(label) + (on ? ' <span class="arrow">' + (state.dir === -1 ? '▼' : '▲') + '</span>' : '') + '</button></th>';
+  }
+
+  function championCell(e) {
+    if (!e.champion) return '<span class="unknown">—</span>';
+    return '<span class="tpx-teamcell">' + crest(e.champion, 16) + '<span>' + esc(e.champion) + '</span></span>';
+  }
+
+  function renderTable() {
+    var rows = filtered();
+    $('#tpxHead').innerHTML = '<tr><th class="tpx-rank">#</th>' +
+      headCell('name', 'Event', 'tpx-namecol') +
+      '<th class="tpx-seasoncol">Season</th>' +
+      headCell('date', 'Dates', 'tpx-datecol') +
+      '<th class="tpx-regioncol">Region</th>' +
+      headCell('teams', 'Teams', 'num tpx-teamscol') +
+      headCell('prize', 'Prize', 'num tpx-prizecol') +
+      '<th class="tpx-champcol">Champion</th></tr>';
+    $('#tpxBody').innerHTML = rows.map(function (e, i) {
+      var sub = e.status === 'upcoming' ? 'Upcoming' : e.status === 'live' ? 'Live now' :
+        (e.stages.length ? e.stages.length + (e.stages.length === 1 ? ' stage' : ' stages') : (hasResults(e) ? 'Final result' : 'No match data'));
+      return '<tr data-open="' + esc(e.id) + '" tabindex="0" role="button">' +
+        '<td class="tpx-rank">' + (i + 1) + '</td>' +
+        '<td class="tpx-namecol"><span class="tpx-evname">' + esc(e.name) + (e.status === 'live' ? ' <span class="tpx-live">Live</span>' : '') + '</span><span class="tpx-evsub">' + esc(sub) + '</span>' +
+        '<span class="tpx-evmore">' + esc(fmtRange(e.start, e.end)) + (e.champion ? ' · ' + esc(e.champion) : '') + '</span></td>' +
+        '<td class="tpx-seasoncol">' + esc(e.season) + '</td>' +
+        '<td class="tpx-datecol">' + esc(fmtRange(e.start, e.end)) + '</td>' +
+        '<td class="tpx-regioncol"><span class="tag">' + esc(e.region) + '</span></td>' +
+        '<td class="num tpx-teamscol">' + (has(e.teams) ? e.teams : '<span class="unknown">—</span>') + '</td>' +
+        '<td class="num tpx-prizecol">' + (e.prize ? esc(e.prize) : '<span class="unknown">—</span>') + '</td>' +
+        '<td class="tpx-champcol">' + championCell(e) + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#tpxEmpty').hidden = rows.length > 0;
+    $('#tpxCount').textContent = rows.length + ' of ' + EVENTS.length + ' events';
+  }
+
+  function render() {
+    renderChips();
+    renderTable();
+  }
+
+  /* ------------------------------ drawer ------------------------------ */
+  function openEvent(id) {
+    var ev = EVENTS.find(function (e) { return e.id === id; });
+    if (!ev) return;
+    state.open = id;
+    state.tab = 'overview';
+    state.stage = 0;
+    renderDrawer(ev);
+    $('#tpxScrim').hidden = false;
+    $('#tpxDrawer').hidden = false;
+    document.body.classList.add('tpx-lock');
+    var close = $('#tpxClose');
+    if (close) close.focus({ preventScroll: true });
+  }
+  function closeDrawer() {
+    state.open = null;
+    $('#tpxScrim').hidden = true;
+    $('#tpxDrawer').hidden = true;
+    document.body.classList.remove('tpx-lock');
+    if (state.trigger && document.contains(state.trigger)) state.trigger.focus();
+    state.trigger = null;
+  }
+  function openEventById(id) { openEvent(id); }
+
+  function sourceLink(ev) {
+    if (!ev.source) return '';
+    var label = ev.src === 'wiki' ? 'Wikipedia' : 'BLAST.tv';
+    return '<a class="tpx-src" href="' + esc(ev.source) + '" target="_blank" rel="noopener">' + label + ' ↗</a>';
+  }
+
+  function stagesWithRows(ev) {
+    return ev.standings.filter(function (s) { return s && s.rows && s.rows.length; });
+  }
+
+  function renderOverview(ev) {
+    var rows = [
+      ['Season', ev.season || 'Unknown'],
+      ['Dates', fmtRange(ev.start, ev.end)],
+      ['Region', ev.region || 'Unknown'],
+      ['Location', ev.location || 'Unknown'],
+      ['Teams', has(ev.teams) ? String(ev.teams) : 'Unknown'],
+      ['Prize pool', ev.prize || 'Unknown'],
+      ['Champion', ev.champion || 'Unknown'],
+      ['Runner-up', ev.runnerUp || 'Unknown']
+    ];
+    var html = '<div class="tpx-kv">' + rows.map(function (r) {
+      return '<div><span>' + esc(r[0]) + '</span><b' + (r[1] === 'Unknown' ? ' class="unknown"' : '') + '>' + esc(r[1]) + '</b></div>';
+    }).join('') + '</div>';
+    if (ev.stages.length) {
+      html += '<h3 class="tpx-h3">Stages</h3><ul class="tpx-stagelist">' + ev.stages.map(function (s) {
+        return '<li><b>' + esc(s.name || 'Stage') + '</b><span>' + esc(s.format || '') + '</span>' +
+          (s.start ? '<small>' + esc(fmtRange(s.start, s.end || s.start)) + '</small>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    if (!ev.matches.length && !ev.placements.length) {
+      html += '<p class="tpx-note">No match data published for this event. Only the header facts are shown.</p>';
+    }
+    html += '<div class="tpx-srcline">Source: ' + (sourceLink(ev) || 'Unknown') + '</div>';
+    return html;
+  }
+
+  function renderStandings(ev) {
+    var stages = stagesWithRows(ev);
+    if (!stages.length) {
+      return '<p class="tpx-emptybox">No group standings published for this event. Open the Bracket or Matches tab for its results.</p>';
+    }
+    if (state.stage >= stages.length) state.stage = 0;
+    var sel = stages.length > 1 ? '<label class="tpx-stagesel">Stage <select id="tpxStageSel">' +
+      stages.map(function (s, i) {
+        return '<option value="' + i + '"' + (i === state.stage ? ' selected' : '') + '>' + esc(s.stage || 'Stage ' + (i + 1)) + '</option>';
+      }).join('') + '</select></label>' : '';
+    var st = stages[state.stage];
+    var rows = st.rows.slice().sort(function (a, b) {
+      var da = (a.gw || 0) - (a.gl || 0), db = (b.gw || 0) - (b.gl || 0);
+      return (b.w || 0) - (a.w || 0) || db - da || (b.gw || 0) - (a.gw || 0) || String(a.team).localeCompare(String(b.team));
+    });
+    return sel + '<table class="tpx-stable"><thead><tr><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">Diff</th><th class="num">Games</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var gw = has(r.gw) ? r.gw : 0, gl = has(r.gl) ? r.gl : 0;
+        var d = gw - gl;
+        return '<tr><td><span class="tpx-teamcell">' + crest(r.team, 16) + '<span>' + esc(r.team) + '</span></span></td>' +
+          '<td class="num">' + (has(r.w) ? r.w : '—') + '</td>' +
+          '<td class="num">' + (has(r.l) ? r.l : '—') + '</td>' +
+          '<td class="num">' + (d > 0 ? '+' + d : d) + '</td>' +
+          '<td class="num tpx-games">' + gw + '–' + gl + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="tpx-note">Series record, built from match scores. Ties are split by game difference.</p>';
+  }
+
+  function roundGroup(name) {
+    var n = String(name || '');
+    if (/grand final/i.test(n)) return 'Grand Final';
+    if (/\bUB\b|upper/i.test(n)) return 'Upper bracket';
+    if (/\bLB\b|lower/i.test(n)) return 'Lower bracket';
+    if (/group|round robin|swiss/i.test(n)) return 'Group stage';
+    if (/final/i.test(n)) return 'Final';
+    return 'Other rounds';
+  }
+
+  function bracketMatch(m) {
+    var w = m.winner || matchWinner(m);
+    return '<div class="tpx-bmatch">' +
+      '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span><b>' + (has(m.sa) ? m.sa : '–') + '</b></div>' +
+      '<div class="tpx-bteam' + (w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span><b>' + (has(m.sb) ? m.sb : '–') + '</b></div>' +
+      '</div>';
+  }
+
+  function placementsTable(ev) {
+    if (!ev.placements.length) return '';
+    return '<table class="tpx-stable"><thead><tr><th>Place</th><th>Team</th></tr></thead><tbody>' +
+      ev.placements.map(function (p) {
+        return '<tr><td class="tpx-place">' + esc(p.place) + '</td><td><span class="tpx-teamcell">' + crest(p.team, 16) + '<span>' + esc(p.team) + '</span></span></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function renderBracket(ev) {
+    if (!ev.matches.length) {
+      var p = placementsTable(ev);
+      return p ? '<p class="tpx-note">Only the published placements are known for this event.</p>' + p
+        : '<p class="tpx-emptybox">No bracket data published for this event.</p>';
+    }
+    var stages = {};
+    ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
+    var order = (ev.stages || []).map(function (s) { return s.name; }).filter(function (n) { return stages[n]; });
+    Object.keys(stages).forEach(function (n) { if (order.indexOf(n) === -1) order.push(n); });
+    return order.map(function (stageName) {
+      var groups = {};
+      stages[stageName].forEach(function (m) { var k = roundGroup(m.name); (groups[k] = groups[k] || []).push(m); });
+      var keys = ['Group stage', 'Upper bracket', 'Lower bracket', 'Final', 'Grand Final', 'Other rounds'].filter(function (k) { return groups[k]; });
+      Object.keys(groups).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); });
+      return '<div class="tpx-bstage"><h3 class="tpx-h3">' + esc(stageName) + '</h3>' +
+        keys.map(function (k) {
+          return '<div class="tpx-bgroup"><div class="tpx-blabel">' + esc(k) + '</div>' +
+            groups[k].map(bracketMatch).join('') + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  function renderMatches(ev) {
+    if (!ev.matches.length) return '<p class="tpx-emptybox">No match data published for this event.</p>';
+    var stages = {};
+    ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
+    return Object.keys(stages).map(function (name) {
+      return '<h3 class="tpx-h3">' + esc(name) + '</h3><div class="tpx-mlist">' + stages[name].map(function (m) {
+        var w = m.winner || matchWinner(m);
+        var played = has(m.sa) && has(m.sb);
+        var meta = '<div class="tpx-mmeta"><span>' + esc(m.date ? fmtDay(m.date) : 'Date unknown') + '</span>' +
+          '<span>' + esc(m.name || '') + (m.type ? ' · ' + esc(m.type) : '') + '</span></div>';
+        if (!played) {
+          return '<div class="tpx-mrow">' + meta +
+            '<div class="tpx-mteams"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span></div>' +
+            '<div class="tpx-mteams"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span></div>' +
+            '</div>';
+        }
+        return '<div class="tpx-mrow">' + meta +
+          '<div class="tpx-mteams' + (w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span><b>' + m.sa + '</b></div>' +
+          '<div class="tpx-mteams' + (w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span><b>' + m.sb + '</b></div>' +
+          '</div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  function renderTeams(ev) {
+    if (ev.teamList.length) {
+      return '<div class="tpx-teams">' + ev.teamList.map(function (t) {
+        return '<div class="tpx-teamcard">' + crest(t.name, 26) + '<div><b>' + esc(t.name) + '</b>' +
+          (t.country ? '<small>' + flag(t.country) + ' ' + esc(t.country) + '</small>' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    var p = placementsTable(ev);
+    if (p) return '<p class="tpx-note">The source lists placements, not the full team field.</p>' + p;
+    return '<p class="tpx-emptybox">No team list published for this event.</p>';
+  }
+
+  function renderDrawer(ev) {
+    var stageCount = stagesWithRows(ev).length;
+    var tabs = [['overview', 'Overview']];
+    if (stageCount) tabs.push(['standings', 'Standings']);
+    tabs.push(['bracket', 'Bracket']);
+    if (ev.matches.length) tabs.push(['matches', 'Matches']);
+    tabs.push(['teams', 'Teams']);
+    var body = state.tab === 'standings' ? renderStandings(ev)
+      : state.tab === 'bracket' ? renderBracket(ev)
+      : state.tab === 'matches' ? renderMatches(ev)
+      : state.tab === 'teams' ? renderTeams(ev)
+      : renderOverview(ev);
+    $('#tpxDrawer').innerHTML =
+      '<div class="tpx-dhead">' +
+        '<div class="tpx-dtitle"><div class="tpx-dkicker">' + esc(ev.season) + ' · ' + esc(ev.region) + '</div>' +
+        '<h2>' + esc(ev.name) + '</h2><p>' + esc(fmtRange(ev.start, ev.end)) + (ev.location ? ' · ' + esc(ev.location) : '') + '</p></div>' +
+        '<button type="button" class="tpx-x" id="tpxClose" aria-label="Close">×</button>' +
+      '</div>' +
+      '<div class="tpx-dmeta">' +
+        '<span class="tag">' + esc(ev.status === 'live' ? 'Live' : ev.status === 'upcoming' ? 'Upcoming' : 'Completed') + '</span>' +
+        (ev.prize ? '<span>' + esc(ev.prize) + '</span>' : '<span class="unknown">Prize unknown</span>') +
+        '<span>' + (has(ev.teams) ? ev.teams + ' teams' : 'Team count unknown') + '</span>' +
+        '<span>' + ev.matches.length + ' matches</span>' + sourceLink(ev) +
+      '</div>' +
+      '<div class="tpx-tabs" role="tablist">' + tabs.map(function (t) {
+        return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '" aria-selected="' + (state.tab === t[0]) + '">' + t[1] + (t[0] === 'standings' && stageCount ? ' <small>' + stageCount + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="tpx-dbody">' + body + '</div>';
+  }
+
+  /* ------------------------------ CSV ------------------------------ */
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCsv() {
+    var rows = filtered();
+    var lines = [['Event', 'Season', 'Start', 'End', 'Region', 'Teams', 'Prize', 'Champion', 'Runner-up', 'Source']];
+    rows.forEach(function (e) {
+      lines.push([e.name, e.season, e.start, e.end, e.region, has(e.teams) ? e.teams : '', e.prize || '', e.champion || '', e.runnerUp || '', e.source]);
+    });
+    var csv = lines.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rlcs-tournaments.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ------------------------------ events ------------------------------ */
+  function bind() {
+    $('#tpxSearch').addEventListener('input', function (e) { state.q = e.target.value; render(); });
+    $('#tpxSeason').addEventListener('change', function (e) { state.season = e.target.value; render(); });
+    $('#tpxReset').addEventListener('click', function () {
+      state.q = ''; state.season = 'all'; state.region = 'all'; state.type = 'all';
+      state.sort = 'date'; state.dir = -1;
+      $('#tpxSearch').value = '';
+      renderSeasons();
+      render();
+    });
+    $('#tpxCsv').addEventListener('click', exportCsv);
+
+    $('#tpxRegions').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-region]');
+      if (!b) return;
+      state.region = b.dataset.region;
+      render();
+    });
+    $('#tpxTypes').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-type]');
+      if (!b) return;
+      state.type = b.dataset.type;
+      render();
+    });
+
+    $('#tpxTable').addEventListener('click', function (e) {
+      var sortBtn = e.target.closest('[data-sortkey]');
+      if (sortBtn) {
+        var k = sortBtn.dataset.sortkey;
+        if (state.sort === k) state.dir = -state.dir;
+        else { state.sort = k; state.dir = k === 'name' ? 1 : -1; }
+        renderTable();
+        return;
+      }
+      var row = e.target.closest('[data-open]');
+      if (row) { state.trigger = row; openEvent(row.dataset.open); }
+    });
+    $('#tpxTable').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var row = e.target.closest('tr[data-open]');
+      if (!row) return;
+      e.preventDefault();
+      openEvent(row.dataset.open);
+    });
+
+    $('#tpxUpRail').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-open]');
+      if (b) { state.trigger = b; openEventById(b.dataset.open); }
+    });
+
+    $('#tpxDrawer').addEventListener('click', function (e) {
+      var tab = e.target.closest('[data-tab]');
+      if (tab) {
+        if (tab.getAttribute('aria-disabled') === 'true') return;
+        state.tab = tab.dataset.tab;
+        state.stage = 0;
+        renderDrawer(EVENTS.find(function (x) { return x.id === state.open; }));
+        return;
+      }
+      if (e.target.id === 'tpxClose' || e.target.closest('#tpxClose')) closeDrawer();
+    });
+    $('#tpxDrawer').addEventListener('change', function (e) {
+      if (e.target.id === 'tpxStageSel') {
+        state.stage = Number(e.target.value) || 0;
+        renderDrawer(EVENTS.find(function (x) { return x.id === state.open; }));
+      }
+    });
+    $('#tpxScrim').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.open) { closeDrawer(); return; }
+      if (e.key !== 'Tab' || !state.open) return;
+      var f = $$('#tpxDrawer button, #tpxDrawer a, #tpxDrawer select, #tpxDrawer [tabindex]')
+        .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
+  /* ------------------------------ start ------------------------------ */
+  renderKpis();
+  renderSeasons();
+  renderUpcoming();
+  render();
+  bind();
+
+  if (!EVENTS.length) {
+    $('#tpxEmpty').hidden = false;
+    $('#tpxEmpty').textContent = 'Tournament data is not available yet.';
+  }
+})();
