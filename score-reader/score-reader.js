@@ -10,7 +10,8 @@
   var ctx = canvas.getContext('2d');
   var stage = $('#srStage');
   var frame = $('#srFrame');
-  var box = $('#srBox');
+  var boxLeft = $('#srBoxLeft');
+  var boxRight = $('#srBoxRight');
   var controls = $('#srControls');
   var readBtn = $('#srRead');
   var cancelBtn = $('#srCancel');
@@ -31,7 +32,8 @@
   var objectUrl = '';
   var stream = null;
   var liveTimer = null;
-  var selection = null;       // fractions of the frame: x, y, w, h
+  var selections = { left: null, right: null }; // fractions of the frame: x, y, w, h
+  var activeSide = 'left';
   var drag = null;
   var worker = null;
   var busy = false;
@@ -49,7 +51,7 @@
   }
 
   function updateReadState() {
-    readBtn.disabled = !mode || !selection || busy;
+    readBtn.disabled = !mode || !selections.left || !selections.right || busy;
     cancelBtn.hidden = !busy;
     readBtn.hidden = busy;
   }
@@ -77,8 +79,10 @@
     video.load();
     image = null;
     mode = '';
-    selection = null;
-    box.hidden = true;
+    selections = { left: null, right: null };
+    activeSide = 'left';
+    boxLeft.hidden = true;
+    boxRight.hidden = true;
     stage.hidden = true;
     controls.hidden = true;
     readBtn.disabled = true;
@@ -122,13 +126,18 @@
     return m + ':' + ('0' + (s % 60)).slice(-2);
   }
 
-  function setBox() {
-    if (!selection || selection.w < .005 || selection.h < .005) { box.hidden = true; return; }
-    box.hidden = false;
-    box.style.left = selection.x * 100 + '%';
-    box.style.top = selection.y * 100 + '%';
-    box.style.width = selection.w * 100 + '%';
-    box.style.height = selection.h * 100 + '%';
+  function placeBox(el, selection) {
+    if (!selection || selection.w < .005 || selection.h < .005) { el.hidden = true; return; }
+    el.hidden = false;
+    el.style.left = selection.x * 100 + '%';
+    el.style.top = selection.y * 100 + '%';
+    el.style.width = selection.w * 100 + '%';
+    el.style.height = selection.h * 100 + '%';
+  }
+
+  function setBoxes() {
+    placeBox(boxLeft, selections.left);
+    placeBox(boxRight, selections.right);
   }
 
   function pointOf(e) {
@@ -142,32 +151,45 @@
   canvas.addEventListener('pointerdown', function (e) {
     if (!mode || busy) return;
     e.preventDefault();
-    drag = pointOf(e);
-    selection = { x: drag.x, y: drag.y, w: 0, h: 0 };
+    // A new drag starts both boxes again, so a bad pair is easy to replace.
+    if (selections.left && selections.right) {
+      selections = { left: null, right: null };
+      activeSide = 'left';
+      setBoxes();
+    }
+    var p = pointOf(e);
+    drag = { x: p.x, y: p.y, side: activeSide };
+    selections[activeSide] = { x: p.x, y: p.y, w: 0, h: 0 };
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    setBox();
+    setBoxes();
   });
   canvas.addEventListener('pointermove', function (e) {
     if (!drag) return;
     e.preventDefault();
     var p = pointOf(e);
-    selection = {
+    selections[drag.side] = {
       x: Math.min(drag.x, p.x),
       y: Math.min(drag.y, p.y),
       w: Math.abs(p.x - drag.x),
       h: Math.abs(p.y - drag.y)
     };
-    setBox();
+    setBoxes();
   });
   canvas.addEventListener('pointerup', function (e) {
     if (!drag) return;
+    var side = drag.side;
     drag = null;
-    if (!selection || selection.w < .005 || selection.h < .005) {
-      selection = null;
-      box.hidden = true;
+    var sel = selections[side];
+    if (!sel || sel.w < .005 || sel.h < .005) {
+      selections[side] = null;
+      setBoxes();
       setStatus('Drag a larger box around the score.');
+    } else if (selections.left && selections.right) {
+      activeSide = 'left';
+      setStatus('Both scores selected. Press Read score.');
     } else {
-      setStatus('Box selected. Press Read score.');
+      activeSide = selections.left ? 'right' : 'left';
+      setStatus(selections.left ? 'Left score selected. Draw the right score.' : 'Right score selected. Draw the left score.');
     }
     updateReadState();
   });
@@ -185,7 +207,8 @@
     });
   }
 
-  function makeCrop() {
+  function makeCrop(side) {
+    var selection = selections[side];
     if (!selection) return null;
     var vw = mode === 'image' ? image.naturalWidth : video.videoWidth;
     var vh = mode === 'image' ? image.naturalHeight : video.videoHeight;
@@ -205,35 +228,54 @@
     return out;
   }
 
-  function parseScore(data) {
-    var text = String(data && data.text || '');
-    var words = data && Array.isArray(data.words) ? data.words : [];
-    // A scoreboard can have the match clock between the two scores. Pick the
-    // outer single digits, not the digits in the clock.
+  function dataOf(result) {
+    return result && result.data ? result.data : result;
+  }
+
+  function sideDigit(result, side) {
+    var data = dataOf(result);
+    if (!data) return '';
+    var text = String(data.text || '');
+    var words = Array.isArray(data.words) ? data.words : [];
     var singles = words.map(function (w) {
       var t = String(w && w.text || '').trim();
       var box = w && w.bbox;
       return { text: t, x: box && typeof box.x0 === 'number' ? box.x0 : 0, h: box && typeof box.y1 === 'number' ? box.y1 - box.y0 : 0 };
     }).filter(function (w) { return /^[0-9]$/.test(w.text) && w.h > 0; });
-    if (singles.length >= 2) {
+    if (singles.length) {
       var tallest = 0;
       singles.forEach(function (w) { if (w.h > tallest) tallest = w.h; });
-      singles = singles.filter(function (w) { return w.h >= tallest * .55; });
-      singles.sort(function (a, b) { return a.x - b.x; });
-      if (singles.length >= 2) {
-        return singles[0].text + '–' + singles[singles.length - 1].text;
-      }
+      var tall = singles.filter(function (w) { return w.h >= tallest * .85; });
+      tall.sort(function (a, b) { return a.x - b.x; });
+      return side === 'left' ? tall[0].text : tall[tall.length - 1].text;
     }
     var digits = text.replace(/\D/g, '');
-    if (digits.length < 2) return '';
-    return digits.charAt(0) + '–' + digits.charAt(1);
+    if (!digits) return '';
+    return side === 'left' ? digits.charAt(0) : digits.charAt(digits.length - 1);
   }
 
-  function addResult(seconds, result) {
-    var data = result && result.data ? result.data : result;
-    var raw = String(data && data.text || '').replace(/\s+/g, ' ').trim();
-    var score = parseScore(data);
-    var conf = data && typeof data.confidence === 'number' ? Math.round(data.confidence) : null;
+  function readSides(w) {
+    var left = makeCrop('left'), right = makeCrop('right');
+    if (!left || !right) return Promise.reject(new Error('The selected box is empty.'));
+    return w.recognize(left).then(function (a) {
+      return w.recognize(right).then(function (b) {
+        return { left: a, right: b };
+      });
+    });
+  }
+
+  function addResult(seconds, pair) {
+    var leftData = dataOf(pair && pair.left), rightData = dataOf(pair && pair.right);
+    var leftText = String(leftData && leftData.text || '').replace(/\s+/g, ' ').trim();
+    var rightText = String(rightData && rightData.text || '').replace(/\s+/g, ' ').trim();
+    var raw = [leftText, rightText].filter(Boolean).join(' | ');
+    var left = sideDigit(pair && pair.left, 'left');
+    var right = sideDigit(pair && pair.right, 'right');
+    var score = left !== '' && right !== '' ? left + '–' + right : '';
+    var confs = [leftData, rightData].map(function (d) {
+      return d && typeof d.confidence === 'number' ? Math.round(d.confidence) : null;
+    }).filter(function (c) { return c != null; });
+    var conf = confs.length ? Math.min.apply(null, confs) : null;
     var row = { t: seconds, text: raw, score: score, confidence: conf };
     results.push(row);
     var tr = document.createElement('tr');
@@ -271,8 +313,8 @@
       }
     }).then(function (w) {
       return w.setParameters({
-        tessedit_pageseg_mode: '7',
-        tessedit_char_whitelist: '0123456789-–— '
+        tessedit_pageseg_mode: '8',
+        tessedit_char_whitelist: '0123456789'
       }).then(function () {
         worker = w;
         return w;
@@ -307,12 +349,10 @@
         seekTo(t).then(function () {
           drawVideo();
           timeEl.textContent = timeLabel(t);
-          var crop = makeCrop();
-          if (!crop) throw new Error('The selected box is empty.');
-          return w.recognize(crop);
-        }).then(function (data) {
+          return readSides(w);
+        }).then(function (pair) {
           if (cancelled) return;
-          addResult(t, data);
+          addResult(t, pair);
           i++;
           setProgress(i / times.length);
           setStatus('Read ' + i + ' of ' + times.length + ' frames.');
@@ -344,11 +384,9 @@
           return;
         }
         drawVideo();
-        var crop = makeCrop();
-        if (!crop) { setBusy(false); setStatus('The selected box is empty.', true); return; }
-        w.recognize(crop).then(function (data) {
+        readSides(w).then(function (pair) {
           if (cancelled || !stream) return;
-          addResult((Date.now() - captureStarted) / 1000, data);
+          addResult((Date.now() - captureStarted) / 1000, pair);
           timeEl.textContent = timeLabel((Date.now() - captureStarted) / 1000);
           setStatus('Live. ' + results.length + ' readings. Next in ' + step + 's.');
           setTimeout(next, step * 1000);
@@ -367,17 +405,16 @@
 
   readBtn.addEventListener('click', function () {
     if (busy) return;
-    if (!selection) { setStatus('Draw a box around the score first.', true); return; }
+    if (!selections.left || !selections.right) { setStatus('Draw a box on each score first.', true); return; }
     if (mode === 'video') startVideoRead();
     else if (mode === 'capture') startCaptureRead();
     else if (mode === 'image') {
       setBusy(true);
       resetResults();
-      var crop = makeCrop();
       ensureWorker().then(function (w) {
-        return w.recognize(crop);
-      }).then(function (data) {
-        addResult(0, data);
+        return readSides(w);
+      }).then(function (pair) {
+        addResult(0, pair);
         setBusy(false);
         setStatus('Done. One image read.');
         setProgress(1);
