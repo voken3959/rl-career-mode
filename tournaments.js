@@ -138,6 +138,20 @@
     return scored ? 'final' : 'scheduled';
   }
 
+  // A match only needs score checks from 30 minutes before the start until 4 hours after.
+  var SOON_MS = 30 * 60000;
+  function matchNearNow(m) {
+    if (!m || m.ph || !m.a || !m.b) return false;
+    var t = m.at ? new Date(m.at).getTime() : NaN;
+    if (!isFinite(t)) {
+      // No start time: treat a match dated today as active.
+      var d = dayTime(m.date);
+      return !isNaN(d) && d === TODAY_T;
+    }
+    var now = Date.now();
+    return t <= now + SOON_MS && t >= now - 4 * 3600000;
+  }
+
   /* ------------------------------ data ------------------------------ */
   function sidFor(stage, name) {
     var raw = String(stage || '') + '|' + String(name || '');
@@ -1074,6 +1088,7 @@
   }
 
   function syncMatchScore(ev, m, r) {
+    if (!matchNearNow(m)) return;
     var ts = r.teams || [];
     if (ts.length < 2 || !ts[0].team || !ts[1].team) return;
     var a = ts[0].team.name, b = ts[1].team.name;
@@ -1421,6 +1436,9 @@
     raw.forEach(function (r) {
       var ts = r.teams || [];
       if (ts.length < 2 || !ts[0].team || !ts[1].team) return;
+      // Do not take a score for a match that starts more than 30 minutes from now.
+      var startMs = r.scheduledAt ? new Date(r.scheduledAt).getTime() : NaN;
+      if (isFinite(startMs) && startMs > Date.now() + SOON_MS) return;
       var key = r.stageName + '|' + r.matchName;
       var m = by[key];
       if (!m) {
@@ -1572,8 +1590,16 @@
     // The date can cross while the page is open, so work out live status again on every poll.
     EVENTS.forEach(function (e) { if (e.src === 'blast') e.status = statusOf(e); });
     if (document.visibilityState === 'hidden') return;
-    var live = EVENTS.filter(function (e) { return e.status === 'live' && e.src === 'blast'; });
-    if (!live.length) { paintUpdated(); return; }
+    // Only events with a match that is starting soon or in progress are checked.
+    var live = EVENTS.filter(function (e) {
+      return e.status === 'live' && e.src === 'blast' && e.matches.some(matchNearNow);
+    });
+    if (!live.length) {
+      paintUpdated();
+      // No scores to fetch, but the banner must still follow the clock.
+      if (state.open) rerenderNextBanner();
+      return;
+    }
     var before = liveSignature();
     var ok = false;
     Promise.all(live.map(function (ev) {
