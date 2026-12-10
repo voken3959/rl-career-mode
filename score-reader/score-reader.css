@@ -82,27 +82,7 @@ body[data-page="score-reader"] .brand { text-decoration: none; color: inherit; }
   background: rgba(243, 178, 113, .12);
   pointer-events: none;
 }
-.sr-box::before {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: var(--u-accent-hi);
-  color: var(--u-on);
-  font: 700 10px/1.4 system-ui, sans-serif;
-}
-.sr-box.left::before { content: "L"; }
-.sr-box.right {
-  border-color: #7fd1ff;
-  background: rgba(127, 209, 255, .12);
-}
-.sr-box.right::before { content: "R"; background: #7fd1ff; color: #041018; }
-.sr-box.timer {
-  border-color: #9be28f;
-  background: rgba(155, 226, 143, .12);
-}
-.sr-box.timer::before { content: "T"; background: #9be28f; color: #061806; }
+
 .sr-under { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 2px 0; color: var(--u-mute); font-size: 12px; }
 .sr-tip { color: var(--u-dim); }
 

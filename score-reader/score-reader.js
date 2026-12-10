@@ -10,9 +10,7 @@
   var ctx = canvas.getContext('2d');
   var stage = $('#srStage');
   var frame = $('#srFrame');
-  var boxLeft = $('#srBoxLeft');
-  var boxRight = $('#srBoxRight');
-  var boxTimer = $('#srBoxTimer');
+  var box = $('#srBox');
   var controls = $('#srControls');
   var readBtn = $('#srRead');
   var cancelBtn = $('#srCancel');
@@ -33,8 +31,7 @@
   var objectUrl = '';
   var stream = null;
   var liveTimer = null;
-  var selections = { left: null, right: null, timer: null }; // fractions of the frame: x, y, w, h
-  var activeSide = 'left';
+  var selection = null;       // fractions of the frame: x, y, w, h
   var drag = null;
   var worker = null;
   var busy = false;
@@ -52,7 +49,7 @@
   }
 
   function updateReadState() {
-    readBtn.disabled = !mode || !selections.left || !selections.right || !selections.timer || busy;
+    readBtn.disabled = !mode || !selection || busy;
     cancelBtn.hidden = !busy;
     readBtn.hidden = busy;
   }
@@ -80,11 +77,8 @@
     video.load();
     image = null;
     mode = '';
-    selections = { left: null, right: null, timer: null };
-    activeSide = 'left';
-    boxLeft.hidden = true;
-    boxRight.hidden = true;
-    boxTimer.hidden = true;
+    selection = null;
+    box.hidden = true;
     stage.hidden = true;
     controls.hidden = true;
     readBtn.disabled = true;
@@ -128,19 +122,13 @@
     return m + ':' + ('0' + (s % 60)).slice(-2);
   }
 
-  function placeBox(el, selection) {
-    if (!selection || selection.w < .005 || selection.h < .005) { el.hidden = true; return; }
-    el.hidden = false;
-    el.style.left = selection.x * 100 + '%';
-    el.style.top = selection.y * 100 + '%';
-    el.style.width = selection.w * 100 + '%';
-    el.style.height = selection.h * 100 + '%';
-  }
-
-  function setBoxes() {
-    placeBox(boxLeft, selections.left);
-    placeBox(boxRight, selections.right);
-    placeBox(boxTimer, selections.timer);
+  function setBox() {
+    if (!selection || selection.w < .005 || selection.h < .005) { box.hidden = true; return; }
+    box.hidden = false;
+    box.style.left = selection.x * 100 + '%';
+    box.style.top = selection.y * 100 + '%';
+    box.style.width = selection.w * 100 + '%';
+    box.style.height = selection.h * 100 + '%';
   }
 
   function pointOf(e) {
@@ -154,45 +142,32 @@
   canvas.addEventListener('pointerdown', function (e) {
     if (!mode || busy) return;
     e.preventDefault();
-    // A new drag starts all boxes again, so a bad set is easy to replace.
-    if (selections.left && selections.right && selections.timer) {
-      selections = { left: null, right: null, timer: null };
-      activeSide = 'left';
-      setBoxes();
-    }
-    var p = pointOf(e);
-    drag = { x: p.x, y: p.y, side: activeSide };
-    selections[activeSide] = { x: p.x, y: p.y, w: 0, h: 0 };
+    drag = pointOf(e);
+    selection = { x: drag.x, y: drag.y, w: 0, h: 0 };
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    setBoxes();
+    setBox();
   });
   canvas.addEventListener('pointermove', function (e) {
     if (!drag) return;
     e.preventDefault();
     var p = pointOf(e);
-    selections[drag.side] = {
+    selection = {
       x: Math.min(drag.x, p.x),
       y: Math.min(drag.y, p.y),
       w: Math.abs(p.x - drag.x),
       h: Math.abs(p.y - drag.y)
     };
-    setBoxes();
+    setBox();
   });
   canvas.addEventListener('pointerup', function (e) {
     if (!drag) return;
-    var side = drag.side;
     drag = null;
-    var sel = selections[side];
-    if (!sel || sel.w < .005 || sel.h < .005) {
-      selections[side] = null;
-      setBoxes();
-      setStatus('Drag a larger box around the score.');
-    } else if (selections.left && selections.right && selections.timer) {
-      activeSide = 'left';
-      setStatus('All three boxes selected. Press Read score.');
+    if (!selection || selection.w < .005 || selection.h < .005) {
+      selection = null;
+      box.hidden = true;
+      setStatus('Drag a larger box around the scoreboard.');
     } else {
-      activeSide = !selections.left ? 'left' : !selections.right ? 'right' : 'timer';
-      setStatus(!selections.left ? 'Draw the left score.' : !selections.right ? 'Left score selected. Draw the right score.' : 'Both scores selected. Draw the clock.');
+      setStatus('Box selected. Press Read score.');
     }
     updateReadState();
   });
@@ -210,16 +185,16 @@
     });
   }
 
-  function makeCrop(side) {
-    var selection = selections[side];
-    if (!selection) return null;
+  function makeCrop(sel) {
+    var boxSel = sel || selection;
+    if (!boxSel) return null;
     var vw = mode === 'image' ? image.naturalWidth : video.videoWidth;
     var vh = mode === 'image' ? image.naturalHeight : video.videoHeight;
     if (!vw || !vh) return null;
-    var sx = Math.max(0, Math.round(selection.x * vw));
-    var sy = Math.max(0, Math.round(selection.y * vh));
-    var sw = Math.max(1, Math.round(selection.w * vw));
-    var sh = Math.max(1, Math.round(selection.h * vh));
+    var sx = Math.max(0, Math.round(boxSel.x * vw));
+    var sy = Math.max(0, Math.round(boxSel.y * vh));
+    var sw = Math.max(1, Math.round(boxSel.w * vw));
+    var sh = Math.max(1, Math.round(boxSel.h * vh));
     var scale = Math.max(2, Math.min(6, 360 / Math.max(1, sw)));
     var out = document.createElement('canvas');
     out.width = Math.round(sw * scale);
@@ -235,7 +210,7 @@
     return result && result.data ? result.data : result;
   }
 
-  function sideDigit(result, side) {
+  function sideDigit(result, edge) {
     var data = dataOf(result);
     if (!data) return '';
     var text = String(data.text || '');
@@ -250,48 +225,161 @@
       singles.forEach(function (w) { if (w.h > tallest) tallest = w.h; });
       var tall = singles.filter(function (w) { return w.h >= tallest * .85; });
       tall.sort(function (a, b) { return a.x - b.x; });
-      return side === 'left' ? tall[0].text : tall[tall.length - 1].text;
+      return edge === 'left' ? tall[0].text : tall[tall.length - 1].text;
     }
     var digits = text.replace(/\D/g, '');
     if (!digits) return '';
-    return side === 'left' ? digits.charAt(0) : digits.charAt(digits.length - 1);
+    return edge === 'left' ? digits.charAt(0) : digits.charAt(digits.length - 1);
   }
 
-  function timerText(result) {
-    var data = dataOf(result);
-    if (!data) return '';
-    var text = String(data.text || '').replace(/\s+/g, '').replace(/\+/g, '');
-    var match = text.match(/(\d{1,2}):(\d{2})/);
+  function timerValue(text) {
+    var clean = String(text || '').replace(/\s+/g, '').replace(/\+/g, '');
+    var match = clean.match(/(\d{1,2})[:.,](\d{2})/);
     if (match) return match[1] + ':' + match[2];
-    var digits = text.replace(/\D/g, '');
+    var digits = clean.replace(/\D/g, '');
     if (!digits) return '';
     if (digits.length <= 2) return '0:' + ('0' + digits).slice(-2);
     return String(Number(digits.slice(0, -2))) + ':' + digits.slice(-2);
   }
 
-  function readBoxes(w) {
-    var left = makeCrop('left'), right = makeCrop('right'), timer = makeCrop('timer');
-    if (!left || !right || !timer) return Promise.reject(new Error('A selected box is empty.'));
-    return w.recognize(left).then(function (a) {
+  function findClock(data, width) {
+    var words = data && Array.isArray(data.words) ? data.words : [];
+    var found = [];
+    words.forEach(function (w) {
+      var t = String(w && w.text || '').trim().replace(/\s+/g, '');
+      var b = w && w.bbox;
+      if (!b || !width) return;
+      var colon = /\d{1,2}[:.,]\d{2}/.test(t);
+      if (!colon && !/^\d{3,4}$/.test(t)) return;
+      var value = timerValue(t);
+      if (!value) return;
+      var mergedRight = '', mergedLeft = '';
+      var tail = t.match(/^(\d{1,2})[:.,](\d{2})(\d)$/);
+      var head = t.match(/^(\d)(\d{1,2})[:.,](\d{2})$/);
+      if (tail) { value = tail[1] + ':' + tail[2]; mergedRight = tail[3]; }
+      else if (head) { value = head[2] + ':' + head[3]; mergedLeft = head[1]; }
+      found.push({
+        text: value,
+        x0: b.x0,
+        x1: b.x1,
+        center: (b.x0 + b.x1) / 2 / width,
+        strong: colon,
+        right: mergedRight,
+        left: mergedLeft
+      });
+    });
+    if (!found.length) return null;
+    var near = found.filter(function (c) {
+      return c.strong || (c.center >= .25 && c.center <= .75);
+    });
+    if (!near.length) near = found;
+    near.sort(function (a, b) {
+      return (b.strong - a.strong) || (Math.abs(a.center - .5) - Math.abs(b.center - .5));
+    });
+    return near[0];
+  }
+
+  function scoreFromFull(data, clock) {
+    var words = data && Array.isArray(data.words) ? data.words : [];
+    var singles = words.map(function (w) {
+      var t = String(w && w.text || '').trim();
+      var b = w && w.bbox;
+      return { text: t, x0: b ? b.x0 : 0, x1: b ? b.x1 : 0, h: b ? b.y1 - b.y0 : 0 };
+    }).filter(function (w) { return /^[0-9]$/.test(w.text) && w.h > 0; });
+    if (!singles.length && !clock.left && !clock.right) return '';
+    var tallest = 0;
+    singles.forEach(function (w) { if (w.h > tallest) tallest = w.h; });
+    var tall = singles.filter(function (w) { return w.h >= tallest * .55; });
+    var left = tall.filter(function (w) { return w.x1 <= clock.x0 + 4; }).sort(function (a, b) { return a.x0 - b.x0; }).pop();
+    var right = tall.filter(function (w) { return w.x0 >= clock.x1 - 4; }).sort(function (a, b) { return a.x0 - b.x0; })[0];
+    if (!left && clock.left) left = { text: clock.left };
+    if (!right && clock.right) right = { text: clock.right };
+    if (left && right) return left.text + '–' + right.text;
+    // If one side is merged into the clock word, remove the clock and use the
+    // two remaining digits.
+    var rest = String(data && data.text || '').replace(clock.text, '').replace(/\D/g, '');
+    return rest.length === 2 ? rest.charAt(0) + '–' + rest.charAt(1) : '';
+  }
+
+  function boardScore(data) {
+    var words = data && Array.isArray(data.words) ? data.words : [];
+    var singles = words.map(function (w) {
+      var t = String(w && w.text || '').trim();
+      var b = w && w.bbox;
+      return { text: t, x: b && typeof b.x0 === 'number' ? b.x0 : 0, h: b && typeof b.y1 === 'number' ? b.y1 - b.y0 : 0 };
+    }).filter(function (w) { return /^[0-9]$/.test(w.text) && w.h > 0; });
+    if (singles.length >= 2) {
+      var tallest = 0;
+      singles.forEach(function (w) { if (w.h > tallest) tallest = w.h; });
+      var tall = singles.filter(function (w) { return w.h >= tallest * .55; });
+      tall.sort(function (a, b) { return a.x - b.x; });
+      if (tall.length >= 2) return tall[0].text + '–' + tall[tall.length - 1].text;
+    }
+    return '';
+  }
+
+  function readHalves(w, fullRes) {
+    var leftSel = { x: selection.x, y: selection.y, w: selection.w * .55, h: selection.h };
+    var rightSel = { x: selection.x + selection.w * .45, y: selection.y, w: selection.w * .55, h: selection.h };
+    var left = makeCrop(leftSel), right = makeCrop(rightSel);
+    if (!left || !right) return { full: fullRes, fallback: boardScore(dataOf(fullRes)), timerText: '' };
+    return w.setParameters({ tessedit_pageseg_mode: '8', tessedit_char_whitelist: '0123456789:' }).then(function () {
+      return w.recognize(left);
+    }).then(function (a) {
       return w.recognize(right).then(function (b) {
-        return w.recognize(timer).then(function (c) {
-          return { left: a, right: b, timer: c };
+        return { left: a, right: b, full: fullRes, timerText: '' };
+      });
+    });
+  }
+
+  function readBoard(w) {
+    var full = makeCrop();
+    if (!full) return Promise.reject(new Error('The selected box is empty.'));
+    return w.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '0123456789:' }).then(function () {
+      return w.recognize(full);
+    }).then(function (fullRes) {
+      var data = dataOf(fullRes);
+      var clock = findClock(data, full.width);
+      if (!clock) {
+        // Some captures lose the colon and join all digits: 1 0:31 3 -> 10313.
+        var joined = String(data && data.text || '').replace(/\D/g, '');
+        if (joined.length >= 4 && joined.length <= 6) {
+          return {
+            full: fullRes,
+            score: joined.charAt(0) + '–' + joined.charAt(joined.length - 1),
+            timerText: timerValue(joined.slice(1, -1))
+          };
+        }
+        return readHalves(w, fullRes);
+      }
+      var direct = scoreFromFull(data, clock);
+      if (direct) return { full: fullRes, score: direct, timerText: clock.text };
+      var x0 = Math.max(0, clock.x0 / full.width), x1 = Math.min(1, clock.x1 / full.width);
+      var leftSel = { x: selection.x, y: selection.y, w: Math.max(.005, selection.w * x0), h: selection.h };
+      var rightSel = { x: selection.x + selection.w * x1, y: selection.y, w: Math.max(.005, selection.w * (1 - x1)), h: selection.h };
+      var leftCrop = makeCrop(leftSel), rightCrop = makeCrop(rightSel);
+      if (!leftCrop || !rightCrop) return { full: fullRes, fallback: boardScore(data), timerText: clock.text };
+      return w.setParameters({ tessedit_pageseg_mode: '8', tessedit_char_whitelist: '0123456789:' }).then(function () {
+        return w.recognize(leftCrop);
+      }).then(function (a) {
+        return w.recognize(rightCrop).then(function (b) {
+          return { left: a, right: b, full: fullRes, timerText: clock.text };
         });
       });
     });
   }
 
   function addResult(seconds, pair) {
-    var leftData = dataOf(pair && pair.left), rightData = dataOf(pair && pair.right), timerData = dataOf(pair && pair.timer);
+    var fullData = dataOf(pair && pair.full), leftData = dataOf(pair && pair.left), rightData = dataOf(pair && pair.right);
+    var fullText = String(fullData && fullData.text || '').replace(/\s+/g, ' ').trim();
     var leftText = String(leftData && leftData.text || '').replace(/\s+/g, ' ').trim();
     var rightText = String(rightData && rightData.text || '').replace(/\s+/g, ' ').trim();
-    var timerRaw = String(timerData && timerData.text || '').replace(/\s+/g, ' ').trim();
-    var raw = [leftText, rightText, timerRaw].filter(Boolean).join(' | ');
-    var left = sideDigit(pair && pair.left, 'left');
-    var right = sideDigit(pair && pair.right, 'right');
-    var score = left !== '' && right !== '' ? left + '–' + right : '';
-    var timer = timerText(pair && pair.timer);
-    var confs = [leftData, rightData, timerData].map(function (d) {
+    var raw = fullText || [leftText, rightText].filter(Boolean).join(' | ');
+    var left = pair && pair.left ? sideDigit(pair.left, 'right') : '';
+    var right = pair && pair.right ? sideDigit(pair.right, 'left') : '';
+    var score = pair && pair.score ? pair.score : left !== '' && right !== '' ? left + '–' + right : (pair && pair.fallback || '');
+    var timer = String(pair && pair.timerText || '');
+    var confs = [fullData, leftData, rightData].map(function (d) {
       return d && typeof d.confidence === 'number' ? Math.round(d.confidence) : null;
     }).filter(function (c) { return c != null; });
     var conf = confs.length ? Math.min.apply(null, confs) : null;
@@ -371,7 +459,7 @@
         seekTo(t).then(function () {
           drawVideo();
           timeEl.textContent = timeLabel(t);
-          return readBoxes(w);
+          return readBoard(w);
         }).then(function (pair) {
           if (cancelled) return;
           addResult(t, pair);
@@ -406,7 +494,7 @@
           return;
         }
         drawVideo();
-        readBoxes(w).then(function (pair) {
+        readBoard(w).then(function (pair) {
           if (cancelled || !stream) return;
           addResult((Date.now() - captureStarted) / 1000, pair);
           timeEl.textContent = timeLabel((Date.now() - captureStarted) / 1000);
@@ -427,14 +515,14 @@
 
   readBtn.addEventListener('click', function () {
     if (busy) return;
-    if (!selections.left || !selections.right || !selections.timer) { setStatus('Draw a box on each score and on the clock first.', true); return; }
+    if (!selection) { setStatus('Draw a box around the scoreboard first.', true); return; }
     if (mode === 'video') startVideoRead();
     else if (mode === 'capture') startCaptureRead();
     else if (mode === 'image') {
       setBusy(true);
       resetResults();
       ensureWorker().then(function (w) {
-        return readBoxes(w);
+        return readBoard(w);
       }).then(function (pair) {
         addResult(0, pair);
         setBusy(false);

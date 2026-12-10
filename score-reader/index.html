@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/ui.css?v=5" />
   <link rel="stylesheet" href="/clean.css?v=8" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
-  <link rel="stylesheet" href="/score-reader/score-reader.css?v=3" />
+  <link rel="stylesheet" href="/score-reader/score-reader.css?v=4" />
 </head>
 <body data-page="score-reader">
   <header class="topbar">
@@ -28,7 +28,7 @@
     <div class="sr-head">
       <div class="rd-kicker">Beta tool · runs in your browser</div>
       <h1 class="page-title">Read a scoreboard</h1>
-      <p class="sr-lede">Upload a clip, or capture the Twitch window. Draw one box on each score and one on the clock. The page reads all three boxes with OCR and shows a timeline. Video never leaves this device.</p>
+      <p class="sr-lede">Upload a clip, or capture the Twitch window. Draw one box around the scoreboard. The page reads the two scores and the clock with OCR and shows a timeline. Video never leaves this device.</p>
     </div>
 
     <section class="sr-card">
@@ -46,13 +46,11 @@
         <div class="sr-frame" id="srFrame">
           <video id="srVideo" playsinline muted></video>
           <canvas id="srCanvas"></canvas>
-          <div class="sr-box left" id="srBoxLeft" hidden></div>
-          <div class="sr-box right" id="srBoxRight" hidden></div>
-          <div class="sr-box timer" id="srBoxTimer" hidden></div>
+          <div class="sr-box" id="srBox" hidden></div>
         </div>
         <div class="sr-under">
           <span id="srTime">0:00</span>
-          <span class="sr-tip">Draw a box on the left score, the right score, then the clock.</span>
+          <span class="sr-tip">Drag one box around the scores and the clock.</span>
         </div>
       </div>
 
@@ -86,7 +84,7 @@
         <ol>
           <li>For a Twitch stream, press <b>Capture screen</b> and pick the Twitch tab or window. Keep that window visible.</li>
           <li>For a recording, choose the video file. It stays on this computer.</li>
-          <li>Draw a box on the left score, a second box on the right score, then a third box on the clock. Each box is read alone.</li>
+          <li>Draw one box around the scores and the clock. The page finds the clock, then reads the score on each side.</li>
           <li>Set the sample step and press <b>Read score</b>.</li>
         </ol>
         <p>OCR can miss numbers during animations, replays and ads. This tool shows the raw text and confidence so you can check each reading. It is a test, not the official score.</p>
@@ -95,6 +93,6 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-  <script src="/score-reader/score-reader.js?v=12"></script>
+  <script src="/score-reader/score-reader.js?v=23"></script>
 </body>
 </html>
