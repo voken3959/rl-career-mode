@@ -131,7 +131,8 @@
       var t = m.at ? new Date(m.at).getTime() : NaN;
       if (!isNaN(t)) {
         var mins = (Date.now() - t) / 60000;
-        if (mins >= 5 && mins <= 180) return 'live';
+        // From one minute after the start time a match counts as live, even at 0-0.
+        if (mins >= 1 && mins <= 180) return 'live';
       }
     }
     return scored ? 'final' : 'scheduled';
@@ -416,6 +417,7 @@
 
   /* ------------------------------ next match banner ------------------------------ */
   var NEXT_TIMER = null;
+  var NEXT_RETRY = null;
 
   function teamPageHref(name) {
     var t = TEAM_BY_NAME.get(name);
@@ -460,7 +462,8 @@
         if (isNaN(b.t)) return -1;
         return a.t - b.t || a.i - b.i;
       });
-    var next = scheduled.filter(function (x) { return isNaN(x.t) || x.t >= now - 3 * 3600000; })[0];
+    // Only a match that has not started yet, or started in the last 10 minutes, is "next".
+    var next = scheduled.filter(function (x) { return isNaN(x.t) || x.t >= now - 10 * 60000; })[0];
     return next ? { m: next.m, live: false } : null;
   }
 
@@ -491,6 +494,7 @@
 
   function stopNextClock() {
     if (NEXT_TIMER) { clearInterval(NEXT_TIMER); NEXT_TIMER = null; }
+    if (NEXT_RETRY) { clearTimeout(NEXT_RETRY); NEXT_RETRY = null; }
   }
 
   function startNextClock() {
@@ -503,14 +507,32 @@
       if (!document.body.contains(el)) { stopNextClock(); return; }
       var left = at - Date.now();
       if (left <= 0) {
-        el.textContent = 'Starting soon';
+        el.textContent = 'Starting now';
         stopNextClock();
+        // Work out the banner again, so it switches to live without a page reload.
+        NEXT_RETRY = setTimeout(function () {
+          NEXT_RETRY = null;
+          if (document.body.contains(el)) rerenderNextBanner();
+        }, 15000);
         return;
       }
       el.textContent = 'Starts in ' + countdownText(left);
     }
     tick();
     NEXT_TIMER = setInterval(tick, 1000);
+  }
+
+  function rerenderNextBanner() {
+    var ev = EVENTS.find(function (x) { return x.id === state.open; });
+    if (!ev) return;
+    var old = $('#tpxNext');
+    if (!old) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = nextBanner(ev);
+    var fresh = tmp.firstElementChild;
+    if (!fresh) { old.remove(); return; }
+    old.replaceWith(fresh);
+    startNextClock();
   }
 
   function sourceLink(ev) {
@@ -1344,9 +1366,9 @@
     var el = $('#tpxUpdated');
     if (!el) return;
     if (state.updated) {
-      el.textContent = 'Scores updated ' + new Date(state.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      el.textContent = 'Scores updated ' + new Date(state.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } else {
-      el.textContent = 'Live scores refresh every minute';
+      el.textContent = 'Live scores update every 15 seconds';
     }
   }
 
@@ -1513,12 +1535,26 @@
     });
   }
 
+  // A short fingerprint of the live data. The page only redraws when it changes.
+  function liveSignature() {
+    var out = [];
+    EVENTS.forEach(function (ev) {
+      if (ev.src !== 'blast' || ev.status === 'completed') return;
+      out.push(ev.id + ':' + ev.status);
+      ev.matches.forEach(function (m) {
+        out.push([m.sid, m.sa, m.sb, m.winner, m.at, matchState(m, ev)].join('/'));
+      });
+    });
+    return out.join('|');
+  }
+
   function refreshLive() {
-    // The date can cross while the page is open, so work out live status again each minute.
+    // The date can cross while the page is open, so work out live status again on every poll.
     EVENTS.forEach(function (e) { if (e.src === 'blast') e.status = statusOf(e); });
     if (document.visibilityState === 'hidden') return;
     var live = EVENTS.filter(function (e) { return e.status === 'live' && e.src === 'blast'; });
     if (!live.length) { paintUpdated(); return; }
+    var before = liveSignature();
     var ok = false;
     Promise.all(live.map(function (ev) {
       return fetch('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' })
@@ -1535,9 +1571,10 @@
         .catch(function () {});
     })).then(function () {
       if (!ok) { paintUpdated(); return; }
-      var keep = snapshotScroll();
       state.updated = Date.now();
       paintUpdated();
+      if (liveSignature() === before) return;
+      var keep = snapshotScroll();
       render();
       renderUpcoming();
       if (state.open) {
@@ -1684,7 +1721,7 @@
   })();
   refreshLive();
   EVENTS.filter(function (e) { return e.status !== 'completed' && e.src === 'blast'; }).forEach(loadBrackets);
-  setInterval(refreshLive, 60000);
+  setInterval(refreshLive, 15000);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') refreshLive();
   });
