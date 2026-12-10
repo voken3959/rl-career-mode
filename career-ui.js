@@ -6,7 +6,7 @@
   const {
     esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, monthLength, ord, clamp,
     crest, regionName, teamOf, regionTeams, teamRating, wageBill, staffCost, weeklyIncome, upkeep,
-    statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext
+    statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf
   } = H;
 
   const DIFF = RD.DIFFS;
@@ -79,7 +79,7 @@
     const nav = [
       ['hq', 'HQ'], ['squad', 'Squad'], ['market', 'Market'], ['training', 'Training'], ['more', 'More']
     ];
-    const on = name => view === 'profile' ? name === (RD.profileBack === 'market' ? 'market' : 'squad') : name === 'more' ? ['more', 'finances', 'board', 'calendar', 'ops', 'inbox'].includes(view) : view === name;
+    const on = name => view === 'profile' ? name === ({ market: 'market', training: 'training', hq: 'hq', live: 'hq', matchday: 'hq', review: 'hq', inbox: 'more', finances: 'more', board: 'more', calendar: 'more', more: 'more' }[RD.profileBack] || 'squad') : name === 'more' ? ['more', 'finances', 'board', 'calendar', 'ops', 'inbox'].includes(view) : view === name;
     return '<div class="rd">' +
       '<header class="rd-top">' +
         '<button class="rd-icon" data-action="career" data-act="exit" title="Exit to menu" aria-label="Exit to menu">‹</button>' +
@@ -281,10 +281,10 @@
       '<div class="rd-grid">' + tiles.map(tile).join('') + '</div>' +
       '<div class="rd-cols">' +
         '<section class="rd-card"><h2 class="rd-card-h">Season goal <span>' + esc('RLCS ' + (2026 + C.season)) + '</span></h2>' +
-          '<div class="rd-goal"><div><span class="rd-tag hot">Target</span><b>' + esc(goal.label) + '</b><small>' + esc(goal.text) + '</small></div><div class="rd-goalbar"><i style="width:' + goal.pct + '%"></i></div></div>' +
+          '<div class="rd-goal"><div><span class="rd-tag hot">Target</span><b>' + linkText(goal.label) + '</b><small>' + linkText(goal.text) + '</small></div><div class="rd-goalbar"><i style="width:' + goal.pct + '%"></i></div></div>' +
           '<div class="rd-goal"><div><span class="rd-tag">Stretch</span><b>Win Worlds</b><small>' + (C.best.worlds < 99 ? ord(C.best.worlds) + ' at Worlds' : 'Worlds still open') + '</small></div></div>' +
           '<div class="rd-goal mini"><span>Money</span><b>' + esc(moneyGoal.label.replace('Keep net transfer spending within ', 'Net spend limit ')) + '</b><em>' + ((C.transfer.in - C.transfer.out) <= moneyGoal.limit ? 'On track' : 'Over') + '</em></div>' +
-          '<div class="rd-goal mini"><span>Squad</span><b>' + esc(squadGoal.label) + '</b><em>' + (squadGoal.keep.every(n => C.players.some(p => p.name === n)) ? 'On track' : 'At risk') + '</em></div>' +
+          '<div class="rd-goal mini"><span>Squad</span><b>' + linkText(squadGoal.label) + '</b><em>' + (squadGoal.keep.every(n => C.players.some(p => p.name === n)) ? 'On track' : 'At risk') + '</em></div>' +
         '</section>' +
         '<section class="rd-card"><h2 class="rd-card-h">Inbox <span class="' + (unread ? 'hot' : '') + '">' + unread + ' unread · <button class="rd-link" data-action="career" data-act="full-feed">View all</button></span></h2>' +
           (C.inbox || []).slice(0, 4).map((m, i) => '<button class="rd-inboxrow ' + (m.read ? '' : 'unread') + '" data-action="career" data-act="inbox" data-i="' + i + '"><b>' + esc(m.title) + '</b><small>' + esc(m.from) + ' · ' + fmtDate(m.day) + '</small></button>').join('') +
@@ -296,7 +296,7 @@
         '</section>' +
       '</div>' +
       '<section class="rd-card newsroom"><h2 class="rd-card-h">Newsroom <span>' + (C.news || []).length + '</span></h2>' +
-        (C.news || []).slice(0, 4).map((n, i) => '<article class="rd-news ' + (i === 0 ? 'top' : '') + '"><span class="rd-tag">' + esc(n.tag) + '</span><b>' + esc(n.title) + '</b><small>' + fmtDate(n.day) + ' · ' + esc(n.body) + '</small></article>').join('') +
+        (C.news || []).slice(0, 4).map((n, i) => '<article class="rd-news ' + (i === 0 ? 'top' : '') + '"><span class="rd-tag">' + esc(n.tag) + '</span><b>' + linkText(n.title) + '</b><small>' + fmtDate(n.day) + ' · ' + linkText(n.body) + '</small></article>').join('') +
       '</section>' +
     '</div>';
   }
@@ -373,12 +373,77 @@
 
   /* ------------------------------ player profile ------------------------------ */
 
+  // Any player name can open a profile. Squad and market players use their id; anyone else (opponents, other pros)
+  // is rebuilt from their team with the same seed the match used, so the numbers match what was played.
+  function refId(name, team, seed) { return 'ref::' + (seed || 'live|' + team) + '::' + team + '::' + name; }
+  function pidFor(name, team, seed) {
+    const C = RD.C;
+    if (!C || !name) return null;
+    if (!team || team === C.org) {
+      const own = (C.players || []).find(p => p.name === name);
+      if (own) return own.id;
+      if (!team && C.market) for (const k of ['free', 'signed']) { const m = (C.market[k] || []).find(p => p.name === name); if (m) return m.id; }
+      return team ? null : null;
+    }
+    return refId(name, team, seed);
+  }
+  function who(name, team, seed) {
+    const id = pidFor(name, team, seed);
+    return id ? '<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(id) + '">' + esc(name) + '</button>' : esc(name);
+  }
+  // Escapes text and turns the names of current squad players inside it into profile links.
+  function linkText(str) {
+    const C = RD.C, text = String(str == null ? '' : str);
+    let out = esc(text);
+    const parts = [];
+    (C && C.players ? C.players.slice() : []).sort((a, b) => b.name.length - a.name.length).forEach(p => {
+      const e = esc(p.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (!e) return;
+      out = out.replace(new RegExp('(?<![\\w])' + e + '(?![\\w])', 'g'), () => { parts.push(p); return '\u0001' + (parts.length - 1) + '\u0001'; });
+    });
+    return out.replace(/\u0001(\d+)\u0001/g, (_, i) => '<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(parts[+i].id) + '">' + esc(parts[+i].name) + '</button>');
+  }
+
+  const refCache = new Map();
   function findPlayer(id) {
     const C = RD.C;
+    if (String(id).indexOf('ref::') === 0) {
+      if (refCache.has(id)) return refCache.get(id);
+      const bits = String(id).split('::');
+      const t = teamOf(bits[2]);
+      const p = t ? squadOf(t, bits[1]).find(x => x.name === bits.slice(3).join('::')) : null;
+      if (p) { p.external = true; p.team = bits[2]; p.seed = bits[1]; }
+      if (refCache.size > 200) refCache.clear();
+      refCache.set(id, p || null);
+      return p || null;
+    }
     const lists = [C.players || []];
     if (C.market) ['free', 'signed'].forEach(k => lists.push(C.market[k] || []));
     for (const l of lists) { const p = l.find(x => String(x.id) === String(id)); if (p) return p; }
     return null;
+  }
+
+  let POOL = null;
+  function proPool() {
+    if (POOL) return POOL;
+    POOL = [];
+    (window.TEAMS || []).filter(t => t.real).forEach(t => {
+      const seed = 'pro|' + t.name;
+      squadOf(t, seed).forEach(p => POOL.push({ p, team: t.name, region: t.region, seed }));
+    });
+    return POOL;
+  }
+  let PRO_MMR = null;
+  function proMmr() {
+    if (PRO_MMR) return PRO_MMR;
+    PRO_MMR = {};
+    try {
+      fetch('/assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { PRO_MMR = j || {}; if (RD.view === 'profile' && RD.draw) RD.draw(); }).catch(() => {});
+    } catch (e) { /* offline */ }
+    return PRO_MMR;
+  }
+  function countryName(code) {
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(String(code).toUpperCase()); } catch (e) { return String(code).toUpperCase(); }
   }
 
   function radarSvg(p, avg) {
@@ -411,68 +476,236 @@
     if (v('Defense') >= p.ovr + 6) t.push(['Last line', 'Saves what others cannot']);
     if (p.age <= 20 && p.pot - p.ovr >= 8) t.push(['Rising star', 'Could be one of the best in the region']);
     if (p.age >= 29) t.push(['Veteran', 'Decline can set in any season']);
-    return { top, low, traits: t.slice(0, 4) };
+    return { top, low, traits: t.slice(0, 4), sorted };
   }
 
   function meter(label, value, cls, note) {
     return '<div class="rd-meter"><div class="rd-meter-h"><span>' + label + '</span><b>' + note + '</b></div><div class="rd-bar ' + (cls || '') + '"><i style="width:' + Math.max(2, Math.min(100, value)) + '%"></i></div></div>';
   }
 
+  const GRADES = [[90, 'S', 'gold'], [84, 'A', 'pos'], [78, 'B', ''], [72, 'C', ''], [66, 'D', 'neg'], [0, 'E', 'neg']];
+  const gradeOf = v => GRADES.find(g => v >= g[0]);
+  const ATTR_STRONG = { Offense: 'Creates and finishes chances', Defense: 'Reads shots and clears danger', Mechanics: 'Wins aerials and 50/50s', Consistency: 'Rarely has a bad series', Experience: 'Calm in rotations and big moments', Clutch: 'Delivers in deciders' };
+  const ATTR_WEAK = { Offense: 'Struggles to threaten the goal', Defense: 'Leaks goals under pressure', Mechanics: 'Loses mechanical duels', Consistency: 'Form swings from series to series', Experience: 'Still learning rotations', Clutch: 'Tightens up in elimination games' };
+  const ROLE_FIT = { Striker: 'Best in the front role, first to the ball', Anchor: 'Best as last man back', Mechanical: 'Best as the high-risk playmaker', 'Ice Cold': 'Best as the steady link in the middle', 'Veteran Mind': 'Best as the team’s shot-caller', 'Clutch Player': 'Best saved for the big series', 'All-Around': 'Fits any role in the rotation' };
+
+  const sum = (rows, k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
+  const per = (n, g, d) => g ? (n / g).toFixed(d == null ? 2 : d) : '—';
+  const pct = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
+  const gamePoints = r => (r.goals || 0) * 100 + (r.assists || 0) * 50 + (r.saves || 0) * 50 + (r.shots || 0) * 20;
+
+  function kv(label, value) { return '<div class="rd-dbrow"><span>' + label + '</span><b>' + value + '</b></div>'; }
+  function dtable(head, rows, cls) {
+    const left = head.map((h, i) => i === 0 || ['Club', 'Team', 'Archetype'].indexOf(h) >= 0);
+    return '<div class="rd-dwrap"><table class="rd-dtable ' + (cls || '') + '"><thead><tr>' + head.map((h, i) => '<th' + (left[i] ? '' : ' class="n"') + '>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr class="' + (r.cls || '') + '">' + r.cells.map((c, i) => '<td' + (left[i] ? '' : ' class="n"') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  function card(title, note, body, cls) { return '<section class="rd-card ' + (cls || '') + '"><div class="rd-card-h">' + title + (note ? ' <span>' + note + '</span>' : '') + '</div>' + body + '</section>'; }
+
+  function ovrChart(points, projected) {
+    const all = points.concat(projected);
+    if (all.length < 2) return '<p class="rd-note">The chart fills in after a full season with this player.</p>';
+    const W = 360, Hh = 130, padX = 26, padY = 18;
+    const lo = Math.min.apply(null, all.map(x => x.ovr)) - 3, hi = Math.max.apply(null, all.map(x => x.ovr)) + 3;
+    const xs = i => padX + i * (W - padX * 2) / Math.max(1, all.length - 1);
+    const ys = v => padY + (hi - v) * (Hh - padY * 2) / Math.max(1, hi - lo);
+    const line = arr => arr.map((x, i) => (i ? 'L' : 'M') + xs(all.indexOf(x)).toFixed(1) + ' ' + ys(x.ovr).toFixed(1)).join(' ');
+    const bridge = points.length && projected.length ? [points[points.length - 1]].concat(projected) : [];
+    return '<svg class="rd-chart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Overall rating by season">' +
+      [0, 1, 2].map(i => '<line class="grid" x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (padY + i * (Hh - padY * 2) / 2).toFixed(1) + '" y2="' + (padY + i * (Hh - padY * 2) / 2).toFixed(1) + '"/>').join('') +
+      (bridge.length ? '<path class="proj" d="' + line(bridge) + '"/>' : '') +
+      (points.length > 1 ? '<path class="real" d="' + line(points) + '"/>' : '') +
+      all.map((x, i) => '<circle class="' + (projected.includes(x) ? 'pdot' : 'rdot') + '" cx="' + xs(i).toFixed(1) + '" cy="' + ys(x.ovr).toFixed(1) + '" r="3.6"/><text x="' + xs(i).toFixed(1) + '" y="' + (ys(x.ovr) - 8).toFixed(1) + '" text-anchor="middle">' + x.ovr + '</text>' +
+        '<text class="ax" x="' + xs(i).toFixed(1) + '" y="' + (Hh - 3) + '" text-anchor="middle">S' + x.season + '</text>').join('') +
+      '</svg>';
+  }
+
+  const PROFILE_TABS = [['overview', 'Overview'], ['stats', 'Stats'], ['history', 'History'], ['contract', 'Contract'], ['scouting', 'Scouting']];
+  const BACK_LABEL = { market: 'Market', squad: 'Squad', hq: 'HQ', live: 'Live match', matchday: 'Matchday', review: 'Season review', training: 'Training', finances: 'Finances', board: 'Board', inbox: 'Inbox', more: 'More', calendar: 'Calendar' };
+
   function profileHtml() {
     const C = RD.C;
     const p = findPlayer(RD.profileId);
-    const back = '<button class="rd-link rd-back" data-action="career" data-act="profile-back">‹ ' + (RD.profileBack === 'market' ? 'Market' : 'Squad') + '</button>';
+    const back = '<button class="rd-link rd-back" data-action="career" data-act="profile-back">‹ ' + (RD.profileDepth ? 'Previous profile' : (BACK_LABEL[RD.profileBack] || 'Back')) + '</button>';
     if (!p) return '<div class="rd-page">' + back + '<p class="rd-empty">This player is no longer available.</p></div>';
+    proMmr();
+    const A = RD.ATTRS;
     const mine = C.players.some(x => x.id === p.id);
-    const st = statusOf(p), d = daysToNext(p), A = RD.ATTRS;
-    const squad = C.players.filter(x => x.id !== p.id);
-    const avg = squad.length ? A.map(a => squad.reduce((s, x) => s + x.attrs[a], 0) / squad.length) : null;
+    const ext = !!p.external;
+    const teamName = mine ? C.org : ext ? p.team : (p.origin && p.origin !== 'Free agent' ? p.origin : '');
+    const st = statusOf(p), d = daysToNext(p);
     const T = traitsOf(p);
-    const s = p.stats;
-    const per = (n, g) => g ? (n / g).toFixed(2) : '—';
-    const rank = a => { const all = C.players.map(x => x.attrs[a]).sort((x, y) => y - x); const r = all.indexOf(p.attrs[a]) + 1; return mine && r ? '#' + r : ''; };
-    const form = s.games ? clamp(Math.round((s.rating - 5) * 25), 5, 100) : 50, morale = clamp(Math.round(p.morale), 0, 100);
+    const s = p.stats || {};
+    const tab = PROFILE_TABS.some(t => t[0] === RD.profileTab) ? RD.profileTab : 'overview';
+    const pool = proPool();
+    const poolSelf = pool.find(x => x.p.name === p.name);
+    const isPro = !!poolSelf || (window.PRO_NATS && Object.prototype.hasOwnProperty.call(window.PRO_NATS, p.name));
+    const teamObj = teamName ? teamOf(teamName) : null;
+    const region = mine ? C.region : (teamObj && teamObj.region) || (poolSelf && poolSelf.region) || '';
+    const squadMates = mine ? C.players.filter(x => x.id !== p.id) : [];
+    const avg = squadMates.length ? A.map(a => squadMates.reduce((t, x) => t + x.attrs[a], 0) / squadMates.length) : null;
+    const form = s.games ? clamp(Math.round((s.rating - 5) * 25), 5, 100) : 50, morale = clamp(Math.round(p.morale == null ? 70 : p.morale), 0, 100);
     const formLabel = !s.games ? 'No games yet' : form >= 70 ? 'On fire' : form >= 55 ? 'Good' : form >= 40 ? 'Steady' : 'Cold';
     const moraleLabel = morale >= 80 ? 'Happy' : morale >= 60 ? 'Content' : morale >= 40 ? 'Uneasy' : 'Unhappy';
-    const origin = p.origin && p.origin !== 'Free agent' ? p.origin : '';
-    const role = mine ? (p.starter ? 'Starter' : 'Reserve') : (p.origin === 'Free agent' ? 'Free agent' : 'Signed to ' + esc(p.origin));
+    const role = mine ? (p.starter ? 'Starter' : 'Reserve') : ext ? 'Signed to ' + esc(teamName) : (p.origin === 'Free agent' ? 'Free agent' : 'Signed to ' + esc(p.origin));
+    const growth = p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next OVR in about ' + d + (d === 1 ? ' day' : ' days');
     const acts = mine
       ? '<button class="rd-btn" data-action="career" data-act="squad-start" data-id="' + esc(p.id) + '">' + (p.starter ? 'Move to bench' : 'Make starter') + '</button><button class="rd-btn" data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew contract</button><button class="rd-btn" data-action="career" data-act="sell" data-id="' + esc(p.id) + '">Sell</button><button class="rd-btn danger" data-action="career" data-act="release" data-id="' + esc(p.id) + '">Release</button>'
+      : ext ? '<p class="rd-note">Playing for ' + esc(teamName) + '. Their contract is not for sale in this window.</p>'
       : '<button class="rd-btn primary" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.origin === 'Free agent' ? 'Sign for ' + money(p.wage) + ' / week' : 'Bid ' + money(p.fee || H.valueOf(p.ovr))) + '</button>';
-    const growth = p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next OVR in about ' + d + (d === 1 ? ' day' : ' days');
-    return '<div class="rd-page rd-profile">' + back +
-      '<section class="rd-phero">' +
-        '<div class="rd-phero-ovr"><b>' + p.ovr + '</b><span>OVR</span></div>' +
-        '<div class="rd-phero-main">' +
-          '<h1 class="rd-h1">' + esc(p.name) + '</h1>' +
-          '<p class="rd-sub">' + (p.nat ? flag(p.nat) + ' ' : '') + p.age + ' years · ' + esc(p.archetype) + ' · ' + role + '</p>' +
-          '<div class="rd-ptags"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span>' + T.traits.map(t => '<span class="rd-tag" title="' + esc(t[1]) + '">' + t[0] + '</span>').join('') + '</div>' +
-        '</div>' +
-        '<div class="rd-phero-pot"><span>Potential</span><b>' + p.pot + '</b><small>' + growth + '</small></div>' +
-      '</section>' +
-      '<div class="rd-pgrid">' +
-        '<section class="rd-card"><div class="rd-card-h">Attributes <span>' + (avg ? 'Grey: squad average' : '') + '</span></div>' +
-          '<div class="rd-pattr">' + radarSvg(p, avg) + '<div class="rd-pattr-list">' +
-            A.slice().sort((a, b) => p.attrs[b] - p.attrs[a]).map(a => '<div class="rd-pa"><span>' + a + '</span><div class="rd-bar"><i style="width:' + Math.round((p.attrs[a] - 30) / 0.7) + '%"></i></div><b>' + Math.round(p.attrs[a]) + '</b><em>' + rank(a) + '</em></div>').join('') +
-          '</div></div>' +
-          '<p class="rd-note">Best at ' + T.top.toLowerCase() + ', weakest at ' + T.low.toLowerCase() + '.</p>' +
-        '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">Condition</div><div class="rd-pcond">' +
-          meter('Form', form, !s.games || form >= 55 ? '' : 'low', formLabel) +
-          meter('Morale', morale, morale >= 60 ? '' : 'low', moraleLabel) +
+
+    /* ---------- shared numbers ---------- */
+    const seasons = (p.career || []).concat([{ season: C.season, club: C.org, current: true, ovr: p.ovr, pot: p.pot, age: p.age, wage: p.wage, ...s }]);
+    const played = seasons.filter(r => r.games || r.current);
+    const tot = { series: sum(seasons, 'series'), games: sum(seasons, 'games'), goals: sum(seasons, 'goals'), assists: sum(seasons, 'assists'), saves: sum(seasons, 'saves'), shots: sum(seasons, 'shots'), mvp: sum(seasons, 'mvp'), wins: sum(seasons, 'wins'), gameWins: sum(seasons, 'gameWins') };
+    tot.rating = tot.games ? seasons.reduce((t, r) => t + (r.rating || 0) * (r.games || 0), 0) / tot.games : 0;
+    const rankIn = (metric, list) => {
+      if (!mine) return '';
+      const rows = list.filter(x => x.stats && x.stats.games).sort((a, b) => metric(b) - metric(a));
+      const i = rows.findIndex(x => x.id === p.id);
+      return i >= 0 ? '#' + (i + 1) + ' of ' + rows.length : '';
+    };
+    const myPG = fn => { const g = s.games || 0; return g ? fn(s) / g : 0; };
+
+    /* ---------- hero ---------- */
+    const hero = '<section class="rd-phero">' +
+      '<div class="rd-phero-ovr"><b>' + p.ovr + '</b><span>OVR</span></div>' +
+      '<div class="rd-phero-main">' +
+        '<h1 class="rd-h1">' + esc(p.name) + '</h1>' +
+        '<p class="rd-sub">' + (p.nat ? flag(p.nat) + ' ' : '') + (teamName ? '<span class="rd-pteam">' + crest(teamName, 22) + esc(teamName) + '</span> · ' : '') + p.age + ' years · ' + esc(p.archetype) + ' · ' + role + '</p>' +
+        '<div class="rd-ptags"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span>' + (isPro ? '<span class="rd-tag hot">Pro</span>' : '') + T.traits.map(t => '<span class="rd-tag" title="' + esc(t[1]) + '">' + t[0] + '</span>').join('') + '</div>' +
+      '</div>' +
+      '<div class="rd-phero-pot"><span>Potential</span><b>' + p.pot + '</b><small>' + growth + '</small></div>' +
+    '</section>';
+    const tabs = '<div class="rd-ptabs" role="tablist">' + PROFILE_TABS.map(t => '<button role="tab" class="' + (t[0] === tab ? 'on' : '') + '" aria-selected="' + (t[0] === tab) + '" data-action="career" data-act="ptab" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+
+    /* ---------- overview ---------- */
+    const mm = PRO_MMR && PRO_MMR[p.name];
+    const mmrRank = mm ? Object.values(PRO_MMR).filter(x => x.mmr > mm.mmr).length + 1 : 0;
+    const joined = mine ? (p.joined ? 'Season ' + p.joined.season + ' · from ' + esc(p.joined.from) + (p.joined.fee ? ' · ' + money(p.joined.fee) : '') : 'Original squad') : '';
+    const file = card('Player file', '', '<div class="rd-db">' +
+      kv('Handle', esc(p.name)) +
+      kv('Nationality', p.nat ? flag(p.nat) + ' ' + esc(countryName(p.nat)) : 'Not announced') +
+      kv('Age', p.age + ' years') +
+      kv('Team', teamName ? crest(teamName, 20) + ' ' + esc(teamName) : 'Free agent') +
+      (region ? kv('Region', esc(regionName(region))) : '') +
+      kv('Role', role) +
+      kv('Archetype', esc(p.archetype) + ' · ' + esc(ROLE_FIT[p.archetype] || '')) +
+      kv('Development', st.label.charAt(0) + st.label.slice(1).toLowerCase()) +
+      kv('Player type', isPro ? 'Real pro' : 'Generated player') +
+      (mine ? kv('Joined', joined) : '') +
+      (mine ? kv('Squad number', '#' + (C.players.indexOf(p) + 1)) : '') +
+    '</div>');
+    const ranked = mm
+      ? card('Ranked profile', 'Real data', '<div class="rd-db">' +
+          kv('Rank', esc(mm.rank)) + kv('MMR', Number(mm.mmr).toLocaleString('en-US')) + kv('Playlist', esc(mm.playlist)) +
+          kv('Platform', esc(String(mm.platform).charAt(0).toUpperCase() + String(mm.platform).slice(1))) + kv('Account', esc(mm.handle)) +
+          kv('Among pros', '#' + mmrRank + ' of ' + Object.keys(PRO_MMR).length) +
+        '</div><p class="rd-note">Ranked MMR pulled from tracker data. It does not change the in-game rating.</p>')
+      : '';
+    const rate = (v, label) => v >= 90 ? 'Elite' : v >= 84 ? 'Excellent' : v >= 78 ? 'Strong' : v >= 72 ? 'Solid' : v >= 66 ? 'Weak' : 'Poor';
+    const attrs = card('Attributes', avg ? 'Grey outline: squad average' : '',
+      '<div class="rd-pattr">' + radarSvg(p, avg) + '<div class="rd-pattr-list">' +
+        T.sorted.map(a => { const g = gradeOf(Math.round(p.attrs[a])); const r = mine ? (() => { const all = C.players.map(x => x.attrs[a]).sort((x, y) => y - x); return '#' + (all.indexOf(p.attrs[a]) + 1); })() : ''; return '<div class="rd-pa"><span>' + a + '</span><div class="rd-bar"><i style="width:' + Math.round((p.attrs[a] - 30) / 0.7) + '%"></i></div><b>' + Math.round(p.attrs[a]) + '</b><em class="g ' + g[2] + '" title="' + rate(p.attrs[a]) + '">' + g[1] + '</em><em>' + r + '</em></div>'; }).join('') +
+      '</div></div><p class="rd-note">Best at ' + T.top.toLowerCase() + ', weakest at ' + T.low.toLowerCase() + '. Grades: S 90+, A 84+, B 78+, C 72+.</p>');
+    const condition = mine
+      ? card('Condition', '', '<div class="rd-pcond">' +
+          meter('Form', form, !s.games || form >= 55 ? '' : 'low', formLabel) + meter('Morale', morale, morale >= 60 ? '' : 'low', moraleLabel) +
           meter('Growth to next OVR', Math.round((p.prog || 0) * 100), '', growth) +
           meter('Reach potential', Math.round(100 * (p.ovr - 40) / Math.max(1, p.pot - 40)), '', p.ovr + ' of ' + p.pot) +
-        '</div></section>' +
-        '<section class="rd-card"><div class="rd-card-h">Season stats</div><div class="rd-pstats">' +
-          [['Series', s.series], ['Games', s.games], ['Goals', s.goals], ['Assists', s.assists], ['Saves', s.saves], ['MVP', s.mvp], ['Goals / game', per(s.goals, s.games)], ['Rating', s.rating ? s.rating.toFixed(1) : '—']].map(x => '<div><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('') +
-        '</div>' + (s.games ? '' : '<p class="rd-note">No games played this season yet.</p>') + '</section>' +
-        '<section class="rd-card"><div class="rd-card-h">Contract</div><div class="rd-pcontract">' +
-          '<div><span>Wage</span><b>' + money(p.wage) + ' / week</b></div>' +
-          '<div><span>Runs until</span><b>Season ' + p.until + '</b></div>' +
-          '<div><span>Market value</span><b>' + money(H.valueOf(p.ovr)) + '</b></div>' +
-          (origin ? '<div><span>Joined from</span><b>' + esc(origin) + '</b></div>' : '') +
-        '</div><div class="rd-pacts-row">' + acts + '</div></section>' +
-      '</div></div>';
+        '</div>')
+      : card('Development', '', '<div class="rd-pcond">' + meter('Reach potential', Math.round(100 * (p.ovr - 40) / Math.max(1, p.pot - 40)), '', p.ovr + ' of ' + p.pot) + '</div><p class="rd-note">Form and morale are tracked for your own squad.</p>');
+    const strong = T.sorted.slice(0, 2), weak = T.sorted.slice(-2).reverse();
+    const report = card('Scouting report', '',
+      '<div class="rd-report"><div><h4>Strengths</h4>' + strong.map(a => '<p><b>' + a + ' ' + Math.round(p.attrs[a]) + '</b>' + ATTR_STRONG[a] + '</p>').join('') + '</div>' +
+      '<div><h4>Weaknesses</h4>' + weak.map(a => '<p><b>' + a + ' ' + Math.round(p.attrs[a]) + '</b>' + ATTR_WEAK[a] + '</p>').join('') + '</div></div>' +
+      '<p class="rd-note">' + esc(ROLE_FIT[p.archetype] || '') + '.' + (T.traits.length ? ' ' + T.traits.map(t => esc(t[0]) + ': ' + esc(t[1].toLowerCase())).join('. ') + '.' : '') + '</p>');
+
+    /* ---------- stats ---------- */
+    const cur = s;
+    const seasonTable = dtable(['Series', 'Games', 'Goals', 'Assists', 'Saves', 'Shots', 'MVP', 'Rating'], [{ cells: [cur.series || 0, cur.games || 0, cur.goals || 0, cur.assists || 0, cur.saves || 0, cur.shots || 0, cur.mvp || 0, cur.rating ? cur.rating.toFixed(2) : '—'] }]);
+    const rates = [
+      ['Goals', per(cur.goals, cur.games), tot.games ? per(tot.goals, tot.games) : '—', rankIn(x => x.stats.goals / x.stats.games, C.players)],
+      ['Assists', per(cur.assists, cur.games), per(tot.assists, tot.games), rankIn(x => x.stats.assists / x.stats.games, C.players)],
+      ['Saves', per(cur.saves, cur.games), per(tot.saves, tot.games), rankIn(x => x.stats.saves / x.stats.games, C.players)],
+      ['Shots', per(cur.shots || 0, cur.games), per(tot.shots, tot.games), rankIn(x => (x.stats.shots || 0) / x.stats.games, C.players)],
+      ['Shooting accuracy', pct(cur.goals || 0, cur.shots || 0), pct(tot.goals, tot.shots), ''],
+      ['Score', cur.games ? Math.round(gamePoints(cur) / cur.games) : '—', tot.games ? Math.round(gamePoints(tot) / tot.games) : '—', rankIn(x => gamePoints(x.stats) / x.stats.games, C.players)],
+      ['Series win rate', pct(cur.wins || 0, cur.series || 0), pct(tot.wins, tot.series), ''],
+      ['Game win rate', pct(cur.gameWins || 0, cur.games || 0), pct(tot.gameWins, tot.games), ''],
+      ['MVP rate (per series)', pct(cur.mvp || 0, cur.series || 0), pct(tot.mvp, tot.series), '']
+    ];
+    const rateTable = dtable(['Per game', 'This season', 'Career', 'Squad rank'], rates.map(r => ({ cells: r })));
+    const recentRows = (p.recent || []).map(r => ({ cls: r.won ? 'w' : 'l', cells: [esc(r.opp || '—') + '<small>' + esc(r.event || '') + (r.season ? ' · S' + r.season : '') + '</small>', '<em class="res ' + (r.won ? 'pos' : 'neg') + '">' + (r.won ? 'W' : 'L') + ' ' + r.score[0] + '–' + r.score[1] + '</em>', r.goals, r.assists, r.saves, r.shots, (r.rating || 0).toFixed(1) + (r.mvp ? ' <span class="mvp">MVP</span>' : '')] }));
+    const recent = recentRows.length ? dtable(['Opponent', 'Result', 'G', 'A', 'Sv', 'Sh', 'Rating'], recentRows, 'recent') : '<p class="rd-empty">No series played yet.</p>';
+    const vs = mine && C.players.length > 1
+      ? dtable(['Player', 'OVR', 'Games', 'G / gm', 'A / gm', 'Sv / gm', 'Rating'], C.players.map(x => ({ cls: x.id === p.id ? 'me' : '', cells: [who(x.name), x.ovr, x.stats.games || 0, per(x.stats.goals, x.stats.games), per(x.stats.assists, x.stats.games), per(x.stats.saves, x.stats.games), x.stats.rating ? x.stats.rating.toFixed(2) : '—'] })))
+      : '';
+    const statsTab = !mine
+      ? card('Stats', '', '<p class="rd-empty">Stats are tracked for players at your club. Sign or scout this player to start a record.</p>')
+      : '<div class="rd-pgrid">' + card('This season', 'Season ' + C.season, seasonTable + (cur.games ? '' : '<p class="rd-note">No games played this season yet.</p>')) +
+          card('Rates', 'Season and career', rateTable) +
+          card('Recent series', 'Last ' + Math.min(12, (p.recent || []).length || 0), recent, 'wide') +
+          (vs ? card('Compared with the squad', '', vs, 'wide') : '') + '</div>';
+
+    /* ---------- history ---------- */
+    const careerRows = seasons.map(r => ({ cls: r.current ? 'me' : '', cells: ['S' + r.season + (r.current ? ' <small>now</small>' : ''), esc(r.club || C.org), r.age || '—', r.ovr, r.series || 0, r.games || 0, r.goals || 0, r.assists || 0, r.saves || 0, r.mvp || 0, r.rating ? Number(r.rating).toFixed(2) : '—'] }));
+    careerRows.push({ cls: 'tot', cells: ['Career', '', '', '', tot.series, tot.games, tot.goals, tot.assists, tot.saves, tot.mvp, tot.rating ? tot.rating.toFixed(2) : '—'] });
+    const careerTable = dtable(['Season', 'Club', 'Age', 'OVR', 'Series', 'Games', 'G', 'A', 'Sv', 'MVP', 'Rating'], careerRows);
+    const hist = (p.career || []).map(r => ({ season: r.season, ovr: r.ovr })).concat([{ season: C.season, ovr: p.ovr }]);
+    const proj = [1, 2, 3].reduce((acc, i) => { const prev = acc.length ? acc[acc.length - 1] : { ovr: p.ovr, age: p.age, season: C.season }; const age = prev.age + 1; const gr = age <= 20 ? 2 : age <= 23 ? 1 : age <= 26 ? 0 : -1; acc.push({ season: C.season + i, age, ovr: clamp(prev.ovr + gr, 40, 99) }); return acc; }, []);
+    const miles = [['Goals', tot.goals, [25, 50, 100, 250, 500]], ['Assists', tot.assists, [25, 50, 100, 250]], ['Saves', tot.saves, [50, 100, 250, 500]], ['Series played', tot.series, [10, 25, 50, 100]], ['MVP awards', tot.mvp, [3, 10, 25, 50]]];
+    const milestones = '<div class="rd-miles">' + miles.map(m => { const next = m[2].find(x => x > m[1]); const done = m[2].filter(x => x <= m[1]).pop(); return '<div><span>' + m[0] + '</span><b>' + m[1] + '</b><div class="rd-bar"><i style="width:' + (next ? Math.round(m[1] / next * 100) : 100) + '%"></i></div><small>' + (next ? next - m[1] + ' to ' + next : 'All milestones reached') + (done ? ' · reached ' + done : '') + '</small></div>'; }).join('') + '</div>';
+    const logRows = (p.log || []).length
+      ? '<div class="rd-timeline">' + p.log.map(l => '<div><span>S' + l.season + ' · ' + fmtDate(l.day) + '</span><p>' + esc(l.text) + '</p></div>').join('') + '</div>'
+      : '<p class="rd-empty">Nothing logged yet. Signings, renewals and rating changes appear here.</p>';
+    const historyTab = !mine
+      ? card('History', '', '<p class="rd-empty">Career records are kept for players at your club.</p>' + (p.origin && p.origin !== 'Free agent' ? '<div class="rd-db">' + kv('Current team', esc(p.origin)) + '</div>' : ''))
+      : '<div class="rd-pgrid">' + card('Career totals', played.length + (played.length === 1 ? ' season' : ' seasons'), careerTable, 'wide') +
+          card('Overall by season', 'Dashed: ageing only, before training', ovrChart(hist, proj)) +
+          card('Milestones', '', milestones) +
+          card('Career log', '', logRows, 'wide') + '</div>';
+
+    /* ---------- contract ---------- */
+    const bill = wageBill();
+    const expect = H.wageFor(p.ovr);
+    const releaseCost = Math.round(p.wage * Math.max(1, p.until - C.season) / 100) * 100 * 2;
+    const wageRank = mine ? '#' + (C.players.slice().sort((a, b) => b.wage - a.wage).findIndex(x => x.id === p.id) + 1) + ' of ' + C.players.length : '';
+    const contractRows = mine
+      ? kv('Weekly wage', money(p.wage)) + kv('Annual cost', money(p.wage * 52)) + kv('Contract runs until', 'Season ' + p.until) + kv('Seasons left', Math.max(0, p.until - C.season + 1)) +
+        kv('Share of wage bill', pct(p.wage, bill)) + kv('Wage rank in squad', wageRank) + kv('Fair wage for ' + p.ovr + ' OVR', money(expect) + ' <small class="' + (p.wage <= expect ? 'pos' : 'neg') + '">' + (p.wage <= expect ? 'under' : 'over') + ' by ' + Math.abs(Math.round((p.wage / Math.max(1, expect) - 1) * 100)) + '%</small>') +
+        kv('Market value', money(H.valueOf(p.ovr))) + kv('Release pay-off', money(releaseCost)) + kv('Joined', joined)
+      : kv('Estimated weekly wage', money(p.wage || expect)) + kv('Estimated value', money(H.valueOf(p.ovr))) + kv('Team', teamName ? esc(teamName) : 'Free agent') + (p.fee ? kv('Asking fee', money(p.fee)) : '') + (p.until ? kv('Contract runs until', 'Season ' + p.until) : kv('Contract', 'Not public'));
+    const contractTab = '<div class="rd-pgrid">' + card('Contract', mine ? '' : 'Estimate', '<div class="rd-db">' + contractRows + '</div>') +
+      card('Actions', '', '<div class="rd-pacts-row">' + acts + '</div>') + '</div>';
+
+    /* ---------- scouting ---------- */
+    const rest = pool.filter(x => x.p.name !== p.name);
+    const worldRank = rest.filter(x => x.p.ovr > p.ovr).length + 1;
+    const regionList = rest.filter(x => region && x.region === region);
+    const regionRank = regionList.filter(x => x.p.ovr > p.ovr).length + 1;
+    const meanOf = (list, a) => list.length ? list.reduce((t, x) => t + x.p.attrs[a], 0) / list.length : 0;
+    const league = dtable(['Attribute', 'Player', 'Pro average', 'Difference', 'Percentile'], A.map(a => {
+      const m = meanOf(rest, a), diff = p.attrs[a] - m, below = rest.filter(x => x.p.attrs[a] < p.attrs[a]).length;
+      return { cells: [a, Math.round(p.attrs[a]), Math.round(m), '<em class="' + (diff >= 0 ? 'pos' : 'neg') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + '</em>', Math.round(below / Math.max(1, rest.length) * 100) + 'th'] };
+    }));
+    const ranks = '<div class="rd-db">' + kv('World rank by OVR', '#' + worldRank + ' of ' + (rest.length + 1)) + (region ? kv(esc(regionName(region)) + ' rank', '#' + regionRank + ' of ' + (regionList.length + 1)) : '') + kv('Age group', p.age <= 20 ? 'Prospect' : p.age <= 24 ? 'Young' : p.age <= 28 ? 'Prime' : 'Veteran') + '</div>';
+    const outlook = dtable(['Season', 'Age', 'Expected OVR', 'Change'], [{ cls: 'me', cells: ['S' + C.season + ' <small>now</small>', p.age, p.ovr, '—'] }].concat(proj.map((r, i) => ({ cells: ['S' + r.season, r.age, r.ovr, (r.ovr - (i ? proj[i - 1].ovr : p.ovr) >= 0 ? '+' : '') + (r.ovr - (i ? proj[i - 1].ovr : p.ovr))] })))) + '<p class="rd-note">Ageing only. Training, coaching and potential (' + p.pot + ') can lift this.</p>';
+    const dist = x => Math.sqrt(A.reduce((t, a) => t + Math.pow(p.attrs[a] - x.attrs[a], 2), 0) / A.length) + Math.abs(p.age - (x.age || p.age)) * 0.4;
+    const cands = [];
+    rest.forEach(x => { if (!(mine && x.team === C.org)) cands.push({ p: x.p, team: x.team, id: refId(x.p.name, x.team, x.seed) }); });
+    if (C.market) ['free', 'signed'].forEach(k => (C.market[k] || []).forEach(x => { if (x.name !== p.name && !C.players.some(y => y.name === x.name)) cands.push({ p: x, team: x.origin === 'Free agent' ? '' : x.origin, id: x.id }); }));
+    const seen = new Set();
+    const similar = cands.map(c => ({ ...c, dist: dist(c.p) })).sort((a, b) => a.dist - b.dist).filter(c => { if (seen.has(c.p.name)) return false; seen.add(c.p.name); return true; }).slice(0, 6);
+    const simTable = dtable(['Player', 'Team', 'Age', 'OVR', 'Match'], similar.map(c => ({ cells: ['<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(c.id) + '">' + esc(c.p.name) + '</button>', c.team ? esc(c.team) : 'Free agent', c.p.age || '—', c.p.ovr, clamp(Math.round(100 - c.dist * 4), 0, 99) + '%'] })));
+    const mates = mine ? C.players.filter(x => x.id !== p.id).map(x => ({ p: x, id: x.id })) : (teamObj ? squadOf(teamObj, p.seed || 'live|' + teamName).filter(x => x.name !== p.name).map(x => ({ p: x, id: refId(x.name, teamName, p.seed || 'live|' + teamName) })) : []);
+    const matesTable = mates.length ? dtable(['Teammate', 'Age', 'OVR', 'Archetype'], mates.map(m => ({ cells: ['<button class="rd-namelink" data-action="career" data-act="profile" data-id="' + esc(m.id) + '">' + esc(m.p.name) + '</button>', m.p.age, m.p.ovr, esc(m.p.archetype)] }))) : '<p class="rd-empty">No teammates.</p>';
+    const scoutTab = '<div class="rd-pgrid">' + card('Rankings', 'Against ' + (rest.length + 1) + ' pros', ranks + league) + card('Outlook', 'Next three seasons', outlook) +
+      card('Similar players', 'Closest attribute profile', simTable) + card('Teammates', teamName ? esc(teamName) : '', matesTable) + '</div>';
+
+    const body = tab === 'stats' ? statsTab : tab === 'history' ? historyTab : tab === 'contract' ? contractTab : tab === 'scouting' ? scoutTab
+      : '<div class="rd-pgrid">' + file + attrs + condition + (ranked || report) + (ranked ? report : '') + card('Season so far', mine ? 'Season ' + C.season : '', mine ? seasonTable : '<p class="rd-empty">Stats are tracked for players at your club.</p>') + card('Actions', '', '<div class="rd-pacts-row">' + acts + '</div>') + '</div>';
+    return '<div class="rd-page rd-profile">' + back + hero + tabs + body + '</div>';
   }
 
   function playerCard(p) {
@@ -495,7 +728,7 @@
     const rows = C.players.slice().sort((a, b) => b.stats.goals - a.stats.goals).slice(0, 5);
     return '<section class="rd-card"><div class="rd-card-h">Season stats</div>' +
       (C.seasonStats.series ? '<div class="rd-table"><div class="rd-statrow head"><span>Player</span><span>Series</span><span>G</span><span>A</span><span>SV</span><span>Rating</span></div>' +
-        rows.map(p => '<div class="rd-statrow"><span>' + esc(p.name) + '</span><span>' + p.stats.series + '</span><span>' + p.stats.goals + '</span><span>' + p.stats.assists + '</span><span>' + p.stats.saves + '</span><span>' + (p.stats.rating ? p.stats.rating.toFixed(1) : '—') + '</span></div>').join('') + '</div>'
+        rows.map(p => '<div class="rd-statrow"><span>' + who(p.name) + '</span><span>' + p.stats.series + '</span><span>' + p.stats.goals + '</span><span>' + p.stats.assists + '</span><span>' + p.stats.saves + '</span><span>' + (p.stats.rating ? p.stats.rating.toFixed(1) : '—') + '</span></div>').join('') + '</div>'
         : '<p class="rd-empty">No series played yet this season.</p>') +
     '</section>';
   }
@@ -566,7 +799,7 @@
         '<div class="rd-planrow"><span>Scrims</span><div class="rd-chips">' + scrims.map(o => '<button class="' + (t.scrims === o[0] ? 'on' : '') + '" data-action="career" data-act="train" data-field="scrims" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<p class="rd-note">' + esc(objectives.find(o => o[0] === t.objective)[2]) + ' · ' + esc(intensities.find(o => o[0] === t.intensity)[2]) + ' · ' + esc(scrims.find(o => o[0] === t.scrims)[2]) + '.</p>' +
       '</section>' +
-      '<section class="rd-card"><div class="rd-card-h">Squad growth</div><div class="rd-growlist">' + C.players.map(p => { const st = statusOf(p); const d = daysToNext(p); return '<div class="rd-grow"><div><b>' + esc(p.name) + '</b><small>' + p.age + 'y · POT ' + p.pot + '</small></div><span class="rd-tag">' + st.label + '</span><div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div><small>' + (p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next in ' + d + 'd') + '</small></div>'; }).join('') + '</div></section>' +
+      '<section class="rd-card"><div class="rd-card-h">Squad growth</div><div class="rd-growlist">' + C.players.map(p => { const st = statusOf(p); const d = daysToNext(p); return '<div class="rd-grow"><div><b>' + who(p.name) + '</b><small>' + p.age + 'y · POT ' + p.pot + '</small></div><span class="rd-tag">' + st.label + '</span><div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div><small>' + (p.ovr >= p.pot ? 'At potential' : d > 900 ? 'Declining' : 'Next in ' + d + 'd') + '</small></div>'; }).join('') + '</div></section>' +
       attributesHtml() +
       '<section class="rd-card"><div class="rd-card-h">Matchday <span>Plan before every series</span></div><p class="rd-note">Open the next event from HQ or the calendar. Pick a play style and three starters; the coach tags the plan he would use.</p></section>' +
     '</div>';
@@ -636,7 +869,7 @@
         '</section>' +
       '</div>' +
       '<section class="rd-card"><div class="rd-card-h">Movements</div><div class="rd-table">' +
-        (C.news || []).filter(n => ['Transfer', 'Finance', 'Club'].includes(n.tag)).slice(0, 8).map(n => '<div class="rd-move"><span>' + fmtDate(n.day) + '</span><b>' + esc(n.title) + '</b><small>' + esc(n.body) + '</small></div>').join('') +
+        (C.news || []).filter(n => ['Transfer', 'Finance', 'Club'].includes(n.tag)).slice(0, 8).map(n => '<div class="rd-move"><span>' + fmtDate(n.day) + '</span><b>' + linkText(n.title) + '</b><small>' + linkText(n.body) + '</small></div>').join('') +
       '</div></section>' +
     '</div>';
   }
@@ -654,7 +887,7 @@
       '<div class="rd-cols">' +
         '<section class="rd-card"><div class="rd-card-h">What needs fixing</div>' + boardIssues() + '</section>' +
         '<section class="rd-card"><div class="rd-card-h">The board’s mandate</div>' +
-          goals.slice(1).map(g => '<div class="rd-mandate"><span>' + g.kind + '</span><b>' + esc(g.label) + '</b><small>' + (g.kind === 'MONEY' ? money(C.transfer.in - C.transfer.out) + ' spent net so far' : g.keep.filter(n => C.players.some(p => p.name === n)).length + ' of ' + g.keep.length + ' still at the club') + '</small><em class="' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'ok' : 'bad') + '">' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'On track' : 'At risk') + '</em></div>').join('') +
+          goals.slice(1).map(g => '<div class="rd-mandate"><span>' + g.kind + '</span><b>' + linkText(g.label) + '</b><small>' + (g.kind === 'MONEY' ? money(C.transfer.in - C.transfer.out) + ' spent net so far' : g.keep.filter(n => C.players.some(p => p.name === n)).length + ' of ' + g.keep.length + ' still at the club') + '</small><em class="' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'ok' : 'bad') + '">' + ((g.kind === 'MONEY' ? C.transfer.in - C.transfer.out <= g.limit : g.keep.every(n => C.players.some(p => p.name === n))) ? 'On track' : 'At risk') + '</em></div>').join('') +
         '</section>' +
         '<section class="rd-card"><div class="rd-card-h">Confidence</div><div class="rd-bar big"><i style="width:' + b.confidence + '%"></i></div><p class="rd-note">Below 40 the board warns you. Below 25, after a warning, it sets an ultimatum.</p>' +
           '<div class="rd-stand"><span>Standing</span><b>' + (C.mode === 'found' ? 'New club' : (H.regionRank ? H.regionRank(C.org) : '—') <= 2 ? 'Elite' : 'Mid-table') + '</b></div>' +
@@ -762,6 +995,13 @@
     return '<div class="rd-page match">' +
       '<div class="rd-matchhead"><span class="rd-tag hot">' + (ev.type === 'worlds' ? 'World Championship' : ev.type === 'major' ? 'Major' : ev.type === 'regional' ? 'Regional' : 'Cup') + '</span><h1 class="rd-h1">' + esc(ev.name) + '</h1><p class="rd-sub">Round ' + (C.match.round + 1) + ' of ' + C.match.opponents.length + ' · best of ' + ((ev.type === 'major' || ev.type === 'worlds') ? 7 : 5) + '</p></div>' +
       '<div class="rd-versus"><div class="rd-vteam">' + crest(C.org, 72) + '<b>' + esc(C.org) + '</b><small>Rating ' + rating + '</small></div><span class="rd-vs">VS</span><div class="rd-vteam">' + crest(opp.name, 72) + '<b>' + esc(opp.name) + '</b><small>Rating ' + opp.rating + ' · ' + esc(opp.style.name) + '</small></div></div>' +
+      (function () {
+        const ot = teamOf(opp.name);
+        if (!ot) return '';
+        const lineup = squadOf(ot, 'live|' + opp.name).slice(0, 3);
+        return '<section class="rd-card"><div class="rd-card-h">Their lineup <span>' + esc(opp.name) + '</span></div><div class="rd-lineup">' +
+          lineup.map(q => '<div><b>' + who(q.name, opp.name) + '</b><small>' + (q.nat ? flag(q.nat) + ' ' : '') + q.age + 'y · ' + esc(q.archetype) + '</small><em>' + q.ovr + '<i>OVR</i></em></div>').join('') + '</div></section>';
+      })() +
       '<section class="rd-card"><div class="rd-card-h">Your plan <span>The coach tags the plan he would use</span></div>' +
         '<div class="rd-planrow"><span>Play style</span><div class="rd-chips">' + Object.values(STYLE).map(s => '<button class="' + (C.match.plan.style === s.id ? 'on' : '') + '" data-action="career" data-act="style" data-id="' + s.id + '">' + s.name + '</button>').join('') + '</div></div>' +
         '<div class="rd-planrow"><span>Starters</span><div class="rd-chips">' + C.players.map(p => '<button class="' + (C.match.plan.starters.includes(p.id) ? 'on' : '') + '" data-action="career" data-act="starter" data-id="' + esc(p.id) + '">' + esc(p.name) + ' · ' + p.ovr + '</button>').join('') + '</div></div>' +
@@ -781,12 +1021,12 @@
     const ev = C.events.find(e => e.id === m.eventId);
     const champion = m.placement === 1;
     const mvpOurs = r.mvp && (r.box || []).some(b => b.id === r.mvp.id);
-    const mvpLabel = r.mvp ? 'MVP ' + esc(r.mvp.name) + (mvpOurs ? '' : ' · ' + esc(r.mvp.team || r.opponent)) : 'MVP —';
+    const mvpLabel = r.mvp ? 'MVP ' + who(r.mvp.name, mvpOurs ? RD.C.org : (r.mvp.team || r.opponent)) + (mvpOurs ? '' : ' · ' + esc(r.mvp.team || r.opponent)) : 'MVP —';
     return '<div class="rd-page match">' +
       '<div class="rd-resultbanner ' + (champion ? 'win' : 'loss') + '"><span>' + (champion ? 'Champions' : 'Series lost') + '</span><b>' + r.score[0] + ' – ' + r.score[1] + '</b><small>' + esc(ev ? ev.name : '') + ' · vs ' + esc(r.opponent) + '</small></div>' +
       '<section class="rd-card"><div class="rd-card-h">Series games</div><div class="rd-games">' + r.games.map((g, i) => '<div class="rd-game"><span>Game ' + (i + 1) + '</span><b class="' + (g.win ? 'pos' : 'neg') + '">' + g.a + ' – ' + g.b + '</b><small>' + (g.ot ? 'Overtime' : '') + '</small></div>').join('') + '</div></section>' +
       '<section class="rd-card"><div class="rd-card-h">Box score <span>' + mvpLabel + '</span></div><div class="rd-table"><div class="rd-statrow head"><span>Player</span><span>G</span><span>A</span><span>SV</span><span>Rating</span></div>' +
-        r.box.map(b => '<div class="rd-statrow"><span>' + esc(b.name) + '</span><span>' + b.goals + '</span><span>' + b.assists + '</span><span>' + b.saves + '</span><span class="' + (b.rating >= 8 ? 'pos' : '') + '">' + b.rating.toFixed(1) + '</span></div>').join('') + '</div></section>' +
+        r.box.map(b => '<div class="rd-statrow"><span>' + who(b.name) + '</span><span>' + b.goals + '</span><span>' + b.assists + '</span><span>' + b.saves + '</span><span class="' + (b.rating >= 8 ? 'pos' : '') + '">' + b.rating.toFixed(1) + '</span></div>').join('') + '</div></section>' +
       '<div class="rd-rewards"><div><span>Points</span><b>+' + pointsFor(C.events.find(e => e.id === m.eventId) || { size: 16, type: 'regional' }, m.placement) + '</b></div><div><span>Prize</span><b>' + money(prizeFor(C.events.find(e => e.id === m.eventId) || { prize: 100000 }, m.placement)) + '</b></div><div><span>Confidence</span><b>' + Math.round(C.board.confidence) + '/100</b></div></div>' +
       '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="back-hq">Back to hq</button></div>' +
     '</div>';
@@ -808,10 +1048,13 @@
   }
   function liveEventHtml(e) {
     const goal = e.type === 'GOAL';
+    const C0 = RD.C, m0 = C0 && C0.match, o0 = m0 && m0.opponents ? m0.opponents[m0.round] : null;
+    const tm = e.team === 1 ? (o0 ? o0.name : '') : C0.org;
+    const nm = n => who(n, tm);
     const label = goal ? 'GOAL' : e.type;
     const body = goal
-      ? '<b class="who">' + esc(e.player) + '</b>' + (e.assist ? ' <span>assist ' + esc(e.assist) + '</span>' : '') + ' <b class="sc">' + e.score[0] + '–' + e.score[1] + '</b>'
-      : esc(e.player) + ' ' + (e.type === 'SAVE' ? 'makes the save' : 'gets a shot away');
+      ? '<b class="who">' + nm(e.player) + '</b>' + (e.assist ? ' <span>assist ' + nm(e.assist) + '</span>' : '') + ' <b class="sc">' + e.score[0] + '–' + e.score[1] + '</b>'
+      : nm(e.player) + ' ' + (e.type === 'SAVE' ? 'makes the save' : 'gets a shot away');
     const cell = '<div class="cell"><em>' + label + '</em><div>' + body + '</div></div>';
     const side = e.team === 1 ? 1 : 0;
     return '<div class="rd-live-event t' + side + (goal ? ' goal' : '') + '">' + (side ? '<span class="gap"></span>' : cell) + '<time>' + liveClock(e.clock) + '</time>' + (side ? cell : '<span class="gap"></span>') + '</div>';
@@ -826,7 +1069,7 @@
   }
   function liveBoxTable(rows, title, mvp) {
     return '<div class="rd-live-boxhead">' + esc(title) + '</div><table class="rd-live-box"><thead><tr><th>Player</th><th>G</th><th>A</th><th>Sv</th><th>Sh</th><th>Rtg</th></tr></thead><tbody>' +
-      (rows || []).map(r => '<tr><td>' + esc(r.name) + (mvp && mvp.name === r.name ? '<span class="mvp">MVP</span>' : '') + '</td><td>' + r.goals + '</td><td>' + r.assists + '</td><td>' + r.saves + '</td><td>' + r.shots + '</td><td>' + Number(r.rating || 0).toFixed(1) + '</td></tr>').join('') +
+      (rows || []).map(r => '<tr><td>' + who(r.name, title) + (mvp && mvp.name === r.name ? '<span class="mvp">MVP</span>' : '') + '</td><td>' + r.goals + '</td><td>' + r.assists + '</td><td>' + r.saves + '</td><td>' + r.shots + '</td><td>' + Number(r.rating || 0).toFixed(1) + '</td></tr>').join('') +
       '</tbody></table>';
   }
   function liveMomentsHtml(L) {
@@ -837,7 +1080,7 @@
       const finalGame = i === (L.script || []).length - 1;
       const decisive = finalGame && ((g.win && last.team === 0) || (!g.win && last.team === 1));
       const verb = decisive ? ' scores the decider' : ' scores late';
-      return '<div><b>G' + (i + 1) + '</b>' + esc(last.player) + verb + ', ' + liveClock(last.clock) + '.</div>';
+      return '<div><b>G' + (i + 1) + '</b>' + who(last.player, last.team === 1 ? ((RD.C.match.opponents[RD.C.match.round] || {}).name || '') : RD.C.org) + verb + ', ' + liveClock(last.clock) + '.</div>';
     }).filter(Boolean).slice(-3);
     return lines.length ? '<div class="rd-live-moments">' + lines.join('') + '</div>' : '';
   }
@@ -898,7 +1141,7 @@
       return '<section class="rd-card"><div class="rd-card-h">YOUR PLAYERS</div>' + tabs + liveBoxTable(livePlayerBox(C, m, L, tab), C.org, null) + '</section>';
     }
     return '<section class="rd-card"><div class="rd-card-h">YOUR PLAYERS <span>Live</span></div><div class="rd-live-roster">' +
-      (L.ourRoster || []).map(p => '<div><b>' + esc(p.name) + '</b><em>' + Math.round(p.ovr) + ' OVR</em></div>').join('') +
+      (L.ourRoster || []).map(p => '<div><b>' + who(p.name) + '</b><em>' + Math.round(p.ovr) + ' OVR</em></div>').join('') +
       '</div><p class="rd-note" style="margin-top:10px">Series stats fill in when the series ends.</p></section>';
   }
   function liveFieldHtml(C, m) {
@@ -944,8 +1187,8 @@
     const score = done ? res.score : L.score;
     const type = ev.type === 'worlds' ? 'WORLD CHAMPIONSHIP' : ev.type === 'major' ? 'MAJOR' : ev.type === 'regional' ? 'REGIONAL' : ev.type === 'inv' ? 'INVITATIONAL' : 'CUP';
     const round = liveRoundName(m.opponents.length, m.round);
-    const roster = (L.ourRoster || []).map(p => p.name).join(' · ');
-    const oppRoster = (L.oppRoster || []).map(p => p.name).join(' · ');
+    const roster = (L.ourRoster || []).map(p => who(p.name)).join(' · ');
+    const oppRoster = (L.oppRoster || []).map(p => who(p.name, opp.name)).join(' · ');
     const gameLabel = done ? 'MATCH CENTER' : 'GAME ' + (L.index + 1);
     const clock = done ? '=' : liveClock(L.clock);
     const controls = '<div class="rd-live-controls">' +
@@ -962,14 +1205,14 @@
     const verdict = finalWin ? (clean ? 'A CLEAN SWEEP' : 'SERIES CLOSED OUT') : (clean ? 'SWEPT AWAY' : 'SERIES LOST');
     const result = '<div class="rd-live-result ' + (finalWin ? 'win' : 'loss') + '"><div class="rd-live-result-head"><b>' + esc(C.org) + (finalWin ? ' TAKE THE SERIES' : ' ARE OUT') + '</b><span>' + verdict + '</span></div>' +
       '<p>' + (finalWin ? 'Your team closes it out with room to spare.' : 'The run ends here. The next event is on the calendar.') + '</p>' +
-      '<div class="rd-live-mvp">Player of the series: <b>' + esc(res.mvp ? res.mvp.name : '—') + '</b></div>' +
+      '<div class="rd-live-mvp">Player of the series: <b>' + (res.mvp ? who(res.mvp.name, res.won ? C.org : opp.name) : '—') + '</b></div>' +
       '<div class="rd-live-advance">' + (finalWin ? (m.round + 1 < m.opponents.length ? 'THROUGH TO THE NEXT ROUND' : 'CHAMPIONS') : 'OUT OF THE EVENT') + '</div></div>';
     const board = '<section class="rd-live-match">' +
       '<div class="rd-live-round"><span>' + round + ' · BEST OF ' + (L.bo || 5) + '</span>' + (done ? '' : '<span class="live">● LIVE</span>') + '</div>' +
       '<div class="rd-live-board">' +
-        '<div class="rd-live-team home">' + crest(C.org, 56) + '<div><b>' + esc(C.org) + '</b><small>' + esc(roster) + '</small></div></div>' +
+        '<div class="rd-live-team home">' + crest(C.org, 56) + '<div><b>' + esc(C.org) + '</b><small>' + roster + '</small></div></div>' +
         '<div class="rd-live-score"><span class="rd-live-game" data-live-game>' + gameLabel + '</span><div class="rd-live-nums"><b data-live-a>' + score[0] + '</b><span class="' + (done ? 'eq' : '') + '" data-live-clock>' + clock + '</span><b data-live-b>' + score[1] + '</b></div>' + (done ? '' : '<span class="rd-live-series" data-live-series>SERIES ' + L.a + '–' + L.b + '</span>') + '</div>' +
-        '<div class="rd-live-team right">' + crest(opp.name, 56) + '<div><b>' + esc(opp.name) + '</b><small>' + esc(oppRoster) + '</small></div></div>' +
+        '<div class="rd-live-team right">' + crest(opp.name, 56) + '<div><b>' + esc(opp.name) + '</b><small>' + oppRoster + '</small></div></div>' +
       '</div>' +
       '<div class="rd-live-pills" data-live-pills>' + pills + '</div>' +
       (done ? result : feed) +

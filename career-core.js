@@ -182,7 +182,7 @@
       starter: !!extra.starter,
       form: 0, morale: 70 + rnd(seed + 'morale', -8, 12), prog: rnd(seed + 'prog', 0, 0.55),
       nat: extra.nat != null ? extra.nat : (knownNat == null ? ['us', 'ca', 'gb', 'fr', 'de', 'es', 'se', 'br', 'ar', 'au', 'jp', 'kr', 'sa', 'za'][rnd(seed + 'nat', 0, 13)] : knownNat),
-      stats: { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 }
+      stats: { series: 0, games: 0, goals: 0, assists: 0, saves: 0, shots: 0, mvp: 0, rating: 0, wins: 0, gameWins: 0 }
     };
     p.ovr = meanAttr(p);
     p.archetype = archetypeOf(p);
@@ -813,6 +813,12 @@
       p.stats.goals += row.goals;
       p.stats.assists += row.assists;
       p.stats.saves += row.saves;
+      p.stats.shots = (p.stats.shots || 0) + (row.shots || 0);
+      if (res.won) p.stats.wins = (p.stats.wins || 0) + 1;
+      p.stats.gameWins = (p.stats.gameWins || 0) + res.score[0];
+      const evNow = C.match && C.events ? C.events.find(e => e.id === C.match.eventId) : null;
+      (p.recent = p.recent || []).unshift({ season: C.season, day: C.day, event: evNow ? evNow.name : '', opp: res.opponent, won: !!res.won, score: [res.score[0], res.score[1]], goals: row.goals, assists: row.assists, saves: row.saves, shots: row.shots || 0, rating: row.rating, mvp: !!(res.mvp && res.mvp.id === p.id) });
+      p.recent.length = Math.min(p.recent.length, 12);
       p.stats.rating = +((p.stats.rating * (p.stats.games - res.games.length) + row.rating * res.games.length) / Math.max(1, p.stats.games)).toFixed(2);
       if (res.mvp && res.mvp.id === p.id && res.won) { p.stats.mvp++; C.seasonStats.mvps++; }
     }
@@ -917,7 +923,7 @@
       bo, need: Math.ceil(bo / 2), a: 0, b: 0, index: 0, nextEvent: 0, elapsed: 0, clock: 300,
       score: [0, 0], feed: [], games: [], script,
       box: boxes.box, oppBox: boxes.oppBox, gameBoxes: boxes.games,
-      ourRoster: ourPlayers.map(p => ({ name: p.name, ovr: p.ovr })),
+      ourRoster: ourPlayers.map(p => ({ id: p.id, name: p.name, ovr: p.ovr })),
       oppRoster: oppPlayers.map(p => ({ name: p.name, ovr: p.ovr })),
       result: { ...res, box: boxes.box, mvp },
       speed: 1, paused: false, done: false, phase: 'play', hold: 0, breakT: 0, saveT: 0, boxTab: -1
@@ -982,7 +988,7 @@
     const games = L.result.games.map((g, i) => L.games[i] ? { ...L.games[i] } : { ...g });
     const res = { ...L.result, games, score: [L.a, L.b], won: L.a > L.b, box: L.box, mvp: L.result.mvp };
     C.match.results.push({ opponent: opp.name, ...res });
-    recordSeries(res);
+    recordSeries({ ...res, opponent: opp.name });
     C.match.last = { ...res, opponent: opp.name };
     L.result = res;
     save(); draw();
@@ -1058,7 +1064,7 @@
       const opp = match.opponents[match.round];
       const res = simulateSeries(opp, ev, match.plan, true);
       match.results.push({ opponent: opp.name, ...res });
-      recordSeries(res);
+      recordSeries({ ...res, opponent: opp.name });
       last = { ...res, opponent: opp.name };
       if (!res.won) { place = placementFor(ev.size, match.round, false); break; }
       if (match.round + 1 >= match.opponents.length) { place = 1; break; }
@@ -1261,6 +1267,12 @@
     return result;
   }
 
+  function logPlayer(p, text) {
+    if (!p) return;
+    (p.log = p.log || []).unshift({ season: C.season, day: C.day, text });
+    p.log.length = Math.min(p.log.length, 30);
+  }
+
   function nextSeason() {
     if (!C) return;
     const review = C.history[C.history.length - 1] || null;
@@ -1277,14 +1289,17 @@
     C.seasonStats = emptySeasonStats();
     C.transfer = { in: 0, out: 0 };
     C.players.forEach(p => {
+      (p.career = p.career || []).push({ season: C.season - 1, club: C.org, age: p.age, ovr: p.ovr, pot: p.pot, wage: p.wage, series: p.stats.series, games: p.stats.games, goals: p.stats.goals, assists: p.stats.assists, saves: p.stats.saves, shots: p.stats.shots || 0, mvp: p.stats.mvp, rating: p.stats.rating, wins: p.stats.wins || 0, gameWins: p.stats.gameWins || 0 });
+      const ovrBefore = p.ovr;
       p.age++;
       const growth = p.age <= 20 ? 2 : p.age <= 23 ? 1 : p.age <= 26 ? 0 : -1;
       p.ovr = clamp(p.ovr + growth, 40, 99);
       p.pot = clamp(Math.max(p.pot, p.ovr), 40, 99);
       p.attrs = attrsFor(p.id + 'season' + C.season, p.ovr);
       p.archetype = archetypeOf(p);
-      p.stats = { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 };
+      p.stats = { series: 0, games: 0, goals: 0, assists: 0, saves: 0, shots: 0, mvp: 0, rating: 0, wins: 0, gameWins: 0 };
       p.until = p.until || C.season;
+      if (p.ovr !== ovrBefore) logPlayer(p, 'Season ' + C.season + ': overall ' + (p.ovr > ovrBefore ? 'rose' : 'fell') + ' from ' + ovrBefore + ' to ' + p.ovr);
     });
     const replacementRating = clamp(teamRating() - 2, 55, 94);
     const keep = C.players.filter(p => p.until >= C.season);
@@ -1320,9 +1335,9 @@
 
   /* ------------------------------ actions ------------------------------ */
 
-  let profileId = null, profileBack = 'squad';
+  let profileId = null, profileBack = 'squad', profileTab = 'overview', profileStack = [];
   function setView(v) {
-    if (C && C.match && C.match.live && v !== 'live') {
+    if (C && C.match && C.match.live && v !== 'live' && v !== 'profile') {
       if (window.showToast) window.showToast('Finish the live series first.', 'warn');
       return;
     }
@@ -1416,7 +1431,8 @@
       delete C.coach.isCoach;
     } else {
       if (C.players.length >= MAX_SQUAD) { if (window.showToast) window.showToast('Your squad is full (' + MAX_SQUAD + ').', 'warn'); return; }
-      C.players.push({ ...p, wage, until: C.season + years - 1, starter: C.players.filter(x => x.starter).length < 3, fee: 0, origin: C.org });
+      C.players.push({ ...p, wage, until: C.season + years - 1, starter: C.players.filter(x => x.starter).length < 3, fee: 0, origin: C.org, joined: { season: C.season, day: C.day, from: p.origin || 'Free agent', fee } });
+      logPlayer(C.players[C.players.length - 1], 'Signed from ' + (p.origin || 'free agency') + (fee ? ' for ' + fullMoney(fee) : ' on a free') + ', ' + fullMoney(wage) + ' a week until season ' + (C.season + years - 1));
     }
           C.cash -= fee;
     if (fee) C.transfer.in += fee;
@@ -1444,7 +1460,7 @@
         const years = Number((document.getElementById('rdYears') || {}).value) || 2;
         if (window.closeModal) window.closeModal();
         if (wage < ask * 0.95) { if (window.showToast) window.showToast(p.name + ' wants about ' + fullMoney(ask) + ' a week.', 'warn'); return; }
-        p.wage = wage; p.until = Math.max(p.until, C.season) + years; save(); draw();
+        p.wage = wage; p.until = Math.max(p.until, C.season) + years; logPlayer(p, 'Contract renewed: ' + fullMoney(wage) + ' a week until season ' + p.until); save(); draw();
         if (window.showToast) window.showToast(p.name + ' signed until season ' + p.until + '.', 'success');
       } }]
     });
@@ -1641,8 +1657,16 @@
       if (p) offerFor(p);
       return;
     }
-    if (act === 'profile') { profileId = el.dataset.id; profileBack = view === 'profile' ? profileBack : view; setView('profile'); return; }
-    if (act === 'profile-back') { setView(profileBack || 'squad'); return; }
+    if (act === 'profile') {
+      if (view === 'profile') { if (profileId && profileId !== el.dataset.id) profileStack.push(profileId); }
+      else { profileStack = []; profileBack = view; }
+      profileId = el.dataset.id; profileTab = 'overview'; setView('profile'); return;
+    }
+    if (act === 'profile-back') {
+      if (profileStack.length) { profileId = profileStack.pop(); profileTab = 'overview'; draw(); return; }
+      setView(profileBack || 'squad'); return;
+    }
+    if (act === 'ptab') { profileTab = el.dataset.tab || 'overview'; draw(); return; }
     if (act === 'renew') { renew(el.dataset.id); return; }
     if (act === 'release') { release(el.dataset.id); return; }
     if (act === 'sell') { sell(el.dataset.id); return; }
@@ -1676,7 +1700,7 @@
   window.RD = {
     get C() { return C; }, get view() { return view; }, get setup() { return setup; }, get slot() { return slot; },
     set view(v) { view = v; },
-    get profileId() { return profileId; }, set profileId(v) { profileId = v; }, get profileBack() { return profileBack; },
+    get profileId() { return profileId; }, set profileId(v) { profileId = v; }, get profileTab() { return profileTab; }, get profileDepth() { return profileStack.length; }, get profileBack() { return profileBack; },
     set slot(v) { slot = v; },
     REGIONS, DIFFS, STYLES, ATTRS, NATIONS, STAFF, CUPS, SPONSORS, SEASON_DAYS, MAX_SQUAD,
     helpers: { esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, dayIndexFromMonthStart, monthLength, ord, clamp, hash, rnd, pick, crest, regionName, teamOf, regionTeams, regionPool, regionRank, ovrOf, wageFor, valueOf, teamRating, wageBill, staffCost, weeklyIncome, upkeep, statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf },
