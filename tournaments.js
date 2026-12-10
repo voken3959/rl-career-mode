@@ -13,6 +13,8 @@
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var TODAY = new Date();
   var TODAY_T = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()).getTime();
+  var EVENT_PAGE = document.body.classList.contains('tpx-eventpage');
+  var PENDING_MATCH = '';
 
   /* ------------------------------ helpers ------------------------------ */
   function esc(v) {
@@ -136,10 +138,19 @@
   }
 
   /* ------------------------------ data ------------------------------ */
+  function sidFor(stage, name) {
+    var raw = String(stage || '') + '|' + String(name || '');
+    var base = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 56) || 'match';
+    var h = 2166136261;
+    for (var i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return base + '-' + (h >>> 0).toString(36);
+  }
+
   function normMatch(m) {
     return {
       stage: m.stage || '',
       name: m.name || '',
+      sid: m.sid || sidFor(m.stage, m.name),
       type: m.type || '',
       date: dateOnly(m.date),
       at: m.at || '',
@@ -378,15 +389,18 @@
     state.open = id;
     state.tab = 'overview';
     state.stage = 0;
+    if (EVENT_PAGE) document.title = ev.name + ' — Road To Pro';
     renderDrawer(ev);
     $('#tpxScrim').hidden = false;
     $('#tpxDrawer').hidden = false;
     document.body.classList.add('tpx-lock');
     var close = $('#tpxClose');
     if (close) close.focus({ preventScroll: true });
+    openPendingMatch(ev);
   }
   function closeDrawer() {
     stopNextClock();
+    if (EVENT_PAGE) { window.location.href = '/tournaments'; return; }
     state.open = null;
     $('#tpxScrim').hidden = true;
     $('#tpxDrawer').hidden = true;
@@ -395,6 +409,10 @@
     state.trigger = null;
   }
   function openEventById(id) { openEvent(id); }
+  function goEvent(id) {
+    if (!id) return;
+    window.location.href = '/tournament/?id=' + encodeURIComponent(id);
+  }
 
   /* ------------------------------ next match banner ------------------------------ */
   var NEXT_TIMER = null;
@@ -1017,7 +1035,8 @@
         '<div class="tpx-mvteam">' + crestNow(m.b, 44) + '<b>' + teamLink(m.b) + '</b></div></div>' +
       '<div class="tpx-mvmeta"><span>' + esc(m.name || 'Match') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
         '<span>' + esc(st === 'scheduled' ? fmtWhen(m.at, m.date) : (m.date ? fmtDay(m.date) : 'Date unknown')) + '</span>' +
-        '<span class="tpx-mclock" id="tpxMClock"></span>' + winner + sourceLink(ev) + '</div></div>' +
+        '<span class="tpx-mclock" id="tpxMClock"></span>' + winner +
+        '<button type="button" class="tpx-mcopy" id="tpxMShare">Copy link</button>' + sourceLink(ev) + '</div></div>' +
       '<div class="tpx-mvbody"><div id="tpxMStats" class="tpx-mloading">Loading match stats…</div></div>';
   }
 
@@ -1140,9 +1159,41 @@
     });
   }
 
+  function matchUrl(ev, m) {
+    return location.origin + '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
+  }
+
+  function setMatchUrl(ev, m) {
+    if (!EVENT_PAGE || !history.replaceState) return;
+    try { history.replaceState(null, '', '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '')); } catch (e) {}
+  }
+
+  function copyMatchLink(ev, m, btn) {
+    var url = matchUrl(ev, m);
+    function done() {
+      if (!btn) return;
+      btn.textContent = 'Copied';
+      setTimeout(function () { if (btn) btn.textContent = 'Copy link'; }, 1600);
+    }
+    function fallback() { window.prompt('Copy this match link', url); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  function openPendingMatch(ev) {
+    if (!PENDING_MATCH || !ev) return;
+    var m = ev.matches.find(function (x) { return x.sid === PENDING_MATCH; });
+    if (!m || !m.a || !m.b || m.pa || m.pb) return;
+    PENDING_MATCH = '';
+    openMatch(ev, m, null);
+  }
+
   function openMatch(ev, m, trigger) {
     if (!m || m.ph) return;
     MATCH_VIEW = { ev: ev, m: m, trigger: trigger || null };
+    setMatchUrl(ev, m);
+    if (EVENT_PAGE) document.title = (m.a && m.b ? m.a + ' vs ' + m.b + ' — ' : '') + ev.name + ' — Road To Pro';
     var host = $('#tpxMatch');
     host.innerHTML = matchShell(ev, m);
     host.hidden = false;
@@ -1159,6 +1210,10 @@
     var host = $('#tpxMatch');
     host.hidden = true;
     host.innerHTML = '';
+    if (EVENT_PAGE && was && was.ev) {
+      setMatchUrl(was.ev, null);
+      document.title = was.ev.name + ' — Road To Pro';
+    }
     if (was && was.trigger && document.contains(was.trigger)) was.trigger.focus({ preventScroll: true });
   }
 
@@ -1192,13 +1247,15 @@
       '<div class="tpx-dhead">' +
         '<div class="tpx-dtitle"><div class="tpx-dkicker">' + esc(ev.season) + ' · ' + esc(ev.region) + '</div>' +
         '<h2>' + esc(ev.name) + '</h2><p>' + esc(fmtRange(ev.start, ev.end)) + (ev.location ? ' · ' + esc(ev.location) : '') + '</p></div>' +
-        '<button type="button" class="tpx-x" id="tpxClose" aria-label="Close">×</button>' +
+        (EVENT_PAGE ? '<a class="tpx-eventback" href="/tournaments">← All tournaments</a>' : '<button type="button" class="tpx-x" id="tpxClose" aria-label="Close">×</button>') +
       '</div>' +
       '<div class="tpx-dmeta">' +
         '<span class="tag">' + esc(ev.status === 'live' ? 'Live' : ev.status === 'upcoming' ? 'Upcoming' : 'Completed') + '</span>' +
         (ev.prize ? '<span>' + esc(ev.prize) + '</span>' : '<span class="unknown">Prize unknown</span>') +
         '<span>' + (has(ev.teams) ? ev.teams + ' teams' : 'Team count unknown') + '</span>' +
-        '<span>' + ev.matches.length + ' matches</span>' + sourceLink(ev) +
+        '<span>' + ev.matches.length + ' matches</span>' +
+        sourceLink(ev) +
+        (EVENT_PAGE ? '' : '<a class="tpx-src tpx-permalink" href="/tournament/?id=' + encodeURIComponent(ev.id) + '" target="_blank" rel="noopener">Event page ↗</a>') +
       '</div>' +
       nextBanner(ev) +
       '<div class="tpx-tabs" role="tablist">' + tabs.map(function (t) {
@@ -1285,7 +1342,7 @@
       var key = r.stageName + '|' + r.matchName;
       var m = by[key];
       if (!m) {
-        m = { stage: r.stageName, name: r.matchName, type: r.matchType, date: '', at: '', a: '', b: '', sa: null, sb: null, winner: '' };
+        m = { stage: r.stageName, name: r.matchName, sid: sidFor(r.stageName, r.matchName), type: r.matchType, date: '', at: '', a: '', b: '', sa: null, sb: null, winner: '' };
         ev.matches.push(m);
         by[key] = m;
       }
@@ -1346,6 +1403,7 @@
       var mapped = {
         stage: stage,
         name: b.name || 'Match',
+        sid: sidFor(stage, b.name || 'Match'),
         type: b.type || '',
         date: (b.timeOfSeries || '').slice(0, 10),
         at: b.timeOfSeries || '',
@@ -1377,7 +1435,10 @@
       mergeBracket(ev, groups);
       var keep = snapshotScroll();
       render();
-      if (state.open === ev.id) renderDrawer(ev);
+      if (state.open === ev.id) {
+        renderDrawer(ev);
+        openPendingMatch(ev);
+      }
       restoreScroll(keep);
     }).catch(function () {});
   }
@@ -1463,19 +1524,19 @@
         return;
       }
       var row = e.target.closest('[data-open]');
-      if (row) { state.trigger = row; openEvent(row.dataset.open); }
+      if (row) goEvent(row.dataset.open);
     });
     $('#tpxTable').addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var row = e.target.closest('tr[data-open]');
       if (!row) return;
       e.preventDefault();
-      openEvent(row.dataset.open);
+      goEvent(row.dataset.open);
     });
 
     $('#tpxUpRail').addEventListener('click', function (e) {
       var b = e.target.closest('[data-open]');
-      if (b) { state.trigger = b; openEventById(b.dataset.open); }
+      if (b) goEvent(b.dataset.open);
     });
 
     $('#tpxDrawer').addEventListener('click', function (e) {
@@ -1512,6 +1573,11 @@
       if (m) openMatch(ev, m, el);
     });
     $('#tpxMatch').addEventListener('click', function (e) {
+      var share = e.target.closest('#tpxMShare');
+      if (share) {
+        if (MATCH_VIEW) copyMatchLink(MATCH_VIEW.ev, MATCH_VIEW.m, share);
+        return;
+      }
       if (e.target.closest('#tpxMClose') || e.target.closest('#tpxMBack')) closeMatch();
     });
     $('#tpxDrawer').addEventListener('change', function (e) {
@@ -1546,9 +1612,15 @@
   bind();
   paintUpdated();
   (function () {
-    var id = '';
-    try { id = new URLSearchParams(location.search).get('event') || ''; } catch (e) {}
+    var id = '', match = '';
+    try {
+      var qp = new URLSearchParams(location.search);
+      id = qp.get('id') || qp.get('event') || '';
+      match = qp.get('match') || '';
+    } catch (e) {}
+    PENDING_MATCH = match;
     if (id && EVENTS.some(function (e) { return e.id === id; })) openEventById(id);
+    else if (EVENT_PAGE) window.location.replace('/tournaments');
   })();
   refreshLive();
   EVENTS.filter(function (e) { return e.status !== 'completed' && e.src === 'blast'; }).forEach(loadBrackets);

@@ -37,7 +37,7 @@
     return '/team/?name=' + encodeURIComponent(name || '');
   }
   function eventHref(id) {
-    return '/tournaments?event=' + encodeURIComponent(id || '');
+    return '/tournament/?id=' + encodeURIComponent(id || '');
   }
   function dateOnly(v) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));

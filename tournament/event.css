@@ -1,0 +1,15 @@
+/* Dedicated tournament page: the event drawer is the page, so hide the list behind it. */
+body.tpx-eventpage main.tpx,
+body.tpx-eventpage .header-stats { display: none; }
+body.tpx-eventpage .tpx-scrim { display: none !important; }
+body.tpx-eventpage .tpx-drawer { animation: none; }
+body.tpx-eventpage .tpx-dhead,
+body.tpx-eventpage .tpx-dmeta,
+body.tpx-eventpage .tpx-tabs,
+body.tpx-eventpage .tpx-dbody { max-width: 1320px; }
+body.tpx-eventpage .tpx-x {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  font-size: 17px;
+}
