@@ -1414,6 +1414,7 @@ function applyLogos() {
   document.querySelectorAll('.crest[data-slug]').forEach(el => {
     const slug = el.dataset.slug;
     if (!slug) return;
+    if (el.querySelector('img[src^="/assets/logos/"]')) return; // a downloaded badge is already showing
     const known = logoCache[slug];
     if (known === 'pending') return;
     if (known) { if (known !== 'none') el.innerHTML = '<img src="' + known + '" alt="">'; return; }

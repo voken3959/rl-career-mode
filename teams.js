@@ -317,10 +317,23 @@
     return h >>> 0;
   }
 
-  // An original crest for every team, built from the team's name so it never changes: a shield, circle, hexagon, roundel or
-  // diamond, split by a stripe, chevron, hoops or a cross, with the team tag on it. Real organisations can swap in their own
-  // logo by dropping assets/logos/<slug>.png (or .svg) into the project.
+  // Real organisations show their own badge from assets/logos/<slug>.<ext> when the file exists (listed in
+  // assets/team-logos.js). Everything else gets an original crest built from the team's name so it never changes: a shield,
+  // circle, hexagon, roundel or diamond, split by a stripe, chevron, hoops or a cross, with the team tag on it.
+  function logoSrc(team) {
+    const list = window.TEAM_LOGOS;
+    if (!team || !team.real || !team.slug || !list) return '';
+    const ext = list[team.slug];
+    return ext ? '/assets/logos/' + team.slug + '.' + ext : '';
+  }
+
   function crestSvg(team, size) {
+    const px = size || 56;
+    const logo = logoSrc(team);
+    if (logo) {
+      const alt = String(team.name || '').replace(/"/g, '') + ' logo';
+      return '<img class="club-logo" src="' + logo + '" width="' + px + '" height="' + px + '" alt="' + alt + '" loading="lazy" decoding="async">';
+    }
     const h = hash(team.name);
     const hue = parseInt((/hsl\((\d+)/.exec(team.color) || [0, h % 360])[1], 10);
     const a = team.tier && /^#/.test(team.color) ? team.color : 'hsl(' + hue + ' 62% 48%)';

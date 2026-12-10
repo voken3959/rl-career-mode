@@ -27,7 +27,9 @@ node tools/fetch-pro-data.mjs logos    # team logos only
 node tools/fetch-pro-data.mjs mmr      # player MMR only
 ```
 
-- **Logos** are saved to `assets/logos/<team-slug>.webp`, which the clubs page already looks for first. They come from rocketdraft.app.
+- **Logos** are saved to `assets/logos/<team-slug>.webp`, which the clubs page already looks for first. They come from rocketdraft.app (the org badge on each team page). The run also rewrites `assets/team-logos.js`, the list that `teams.js` reads to show the badge on every screen.
+
+  Latest run: 43 of 72 real teams. The rest have no published badge on rocketdraft or Liquipedia, so they keep the generated crest. A file you add by hand is kept and wins.
 - **Countries** (`node tools/fetch-pro-data.mjs countries`) are read from each player's rocketdraft page and saved to `assets/pro-countries.json`. Flags then show next to pro names in the Manager, club rosters and the leaderboard.
 - **MMR** now comes from live Rocket League skill data, not tracker.gg. `node tools/fetch-pro-mmr.mjs` maps every pro from the BLAST player list to a Steam or Epic account (manual IDs in `tools/pro-mmr-ids.json`), then asks `https://mmr.kmdw.dev` for their 1v1, 2v2 and 3v3 MMR and their Epic name. Results are cached in `tools/.cache-mmr.json` and saved to `assets/pro-mmr.json`. `node tools/apply-mmr-ratings.mjs` rebuilds every overall from that MMR (2v2 weighs most, then 1v1 and 3v3; blend with career stats, capped at 6 points a player), and writes `assets/pro-players.json` and `.js`. Run the fetch first, then the apply script.
 

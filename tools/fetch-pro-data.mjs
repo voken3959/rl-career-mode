@@ -65,7 +65,19 @@ async function logos() {
     } catch (e) { miss.push(team.name + ' (' + e.message + ')'); }
     await sleep(700);
   }
-  console.log('\nLogos saved: ' + ok + ' of ' + teams.length);
+  // teams.js reads this list, so every screen (clubs, fixtures, news, profile) shows the real badge.
+  const have = {};
+  for (const f of fs.readdirSync(outDir)) {
+    const m = /^(.+)\.(webp|png|svg)$/i.exec(f);
+    if (!m) continue;
+    const slug = m[1], ext = m[2].toLowerCase();
+    if (!have[slug] || (ext !== 'webp' && have[slug] === 'webp')) have[slug] = ext;
+  }
+  fs.writeFileSync(path.join(root, 'assets', 'team-logos.js'),
+    '/* Real club logos that exist in assets/logos/. teams.js reads this so every screen shows the real badge.\n' +
+    '   Regenerate with: node tools/fetch-pro-data.mjs logos  (or edit by hand when you drop in your own file). */\n' +
+    'window.TEAM_LOGOS = ' + JSON.stringify(have, null, 1) + ';\n');
+  console.log('\nLogos saved: ' + ok + ' of ' + teams.length + ' (' + Object.keys(have).length + ' in assets/team-logos.js)');
   if (miss.length) console.log('No logo for:\n  ' + miss.join('\n  '));
 }
 
