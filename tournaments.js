@@ -147,7 +147,12 @@
       b: m.b || '',
       sa: has(m.sa) ? m.sa : null,
       sb: has(m.sb) ? m.sb : null,
-      winner: m.winner || matchWinner(m)
+      winner: m.winner || matchWinner(m),
+      mid: m.mid || '',
+      tidA: m.tidA || '',
+      tidB: m.tidB || '',
+      pa: !!m.pa,
+      pb: !!m.pb
     };
   }
 
@@ -369,6 +374,7 @@
   function openEvent(id) {
     var ev = EVENTS.find(function (e) { return e.id === id; });
     if (!ev) return;
+    if (ev.status !== 'completed' && ev.src === 'blast') loadBrackets(ev);
     state.open = id;
     state.tab = 'overview';
     state.stage = 0;
@@ -504,11 +510,13 @@
     var w = done ? (m.winner || matchWinner(m)) : '';
     var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
     var ph = !!m.ph;
-    var idx = ph ? -1 : ev.matches.indexOf(m);
-    return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : ' tpx-click') + '"' + (ph ? '' : ' data-m="' + idx + '" role="button" tabindex="0" aria-label="Open match details"') + '>' +
+    var tbdA = ph || m.pa || !m.a, tbdB = ph || m.pb || !m.b;
+    var openable = !ph && !!m.a && !!m.b && !m.pa && !m.pb;
+    var idx = openable ? ev.matches.indexOf(m) : -1;
+    return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : openable ? ' tpx-click' : '') + '"' + (openable ? ' data-m="' + idx + '" role="button" tabindex="0" aria-label="Open match details"' : '') + '>' +
       '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (ph ? ' tpx-tbd' : '') + '"><span>' + (ph ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (ph ? ' tpx-tbd' : '') + '"><span>' + (ph ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
       (!done ? '<div class="tpx-bwhen">' + (ph ? 'To be decided' : (live ? 'Live now · ' : '') + esc(fmtWhen(m.at, m.date))) + '</div>' : '') +
       '</div>';
   }
@@ -656,8 +664,11 @@
     ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
     return Object.keys(stages).map(function (name) {
       return '<h3 class="tpx-h3">' + esc(name) + '</h3><div class="tpx-mlist">' + stages[name].map(function (m) {
-        var mi = ev.matches.indexOf(m);
-        var open = ' data-m="' + mi + '" role="button" tabindex="0" aria-label="Open match details"';
+        var canOpen = !!m.a && !!m.b && !m.pa && !m.pb;
+        var mi = canOpen ? ev.matches.indexOf(m) : -1;
+        var open = canOpen ? ' data-m="' + mi + '" role="button" tabindex="0" aria-label="Open match details"' : '';
+        var rowCls = canOpen ? ' tpx-click' : '';
+        var tbdA = m.pa || !m.a, tbdB = m.pb || !m.b;
         var st = matchState(m, ev);
         var done = st === 'final';
         var live = st === 'live';
@@ -667,14 +678,14 @@
           '<span>' + esc(m.name || '') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
           (live ? '<span class="tpx-mlive">LIVE</span>' : '') + '</div>';
         if (!showScore) {
-          return '<div class="tpx-mrow tpx-click"' + open + '>' + meta +
-            '<div class="tpx-mteams"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span></div>' +
-            '<div class="tpx-mteams"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span></div>' +
+          return '<div class="tpx-mrow' + rowCls + '"' + open + '>' + meta +
+            '<div class="tpx-mteams' + (tbdA ? ' tpx-tbd' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span></div>' +
+            '<div class="tpx-mteams' + (tbdB ? ' tpx-tbd' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span></div>' +
             '</div>';
         }
-        return '<div class="tpx-mrow tpx-click"' + open + '>' + meta +
-          '<div class="tpx-mteams' + (w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span><b>' + m.sa + '</b></div>' +
-          '<div class="tpx-mteams' + (w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span><b>' + m.sb + '</b></div>' +
+        return '<div class="tpx-mrow' + rowCls + '"' + open + '>' + meta +
+          '<div class="tpx-mteams' + (w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span><b>' + m.sa + '</b></div>' +
+          '<div class="tpx-mteams' + (w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span><b>' + m.sb + '</b></div>' +
           '</div>';
       }).join('') + '</div>';
     }).join('');
@@ -999,6 +1010,19 @@
 
   function loadMatchStats(ev, m) {
     if (ev.src === 'wiki') { showMatchMessage('BLAST has no stats for this match.', 'Only the published result and date are known.'); return; }
+    if (m.mid) {
+      fetchStats(m.mid).then(function (data) {
+        if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+        renderMatchStats(ev, m, { teams: [
+          { team: { id: m.tidA || '', name: m.a }, score: m.sa },
+          { team: { id: m.tidB || '', name: m.b }, score: m.sb }
+        ] }, data || {});
+      }).catch(function () {
+        if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+        showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : 'Could not load stats from BLAST. Try again later.', 'Check your connection and open the match again.');
+      });
+      return;
+    }
     fetchRawEvent(ev).then(function (raw) {
       if (!Array.isArray(raw)) throw new Error('Bad event data');
       var r = findRawMatch(raw, m);
@@ -1162,8 +1186,12 @@
       }
       var a = ts[0].team.name, b = ts[1].team.name;
       var sa = ts[0].score, sb = ts[1].score;
-      if (m.a && m.a === b && m.a !== a) { var tn = a; a = b; b = tn; var sn = sa; sa = sb; sb = sn; }
+      var ta = ts[0].team.id, tb = ts[1].team.id;
+      if (m.a && m.a === b && m.a !== a) { var tn = a; a = b; b = tn; var sn = sa; sa = sb; sb = sn; var ti = ta; ta = tb; tb = ti; }
       m.a = a; m.b = b;
+      m.tidA = ta || '';
+      m.tidB = tb || '';
+      m.mid = r.matchId || m.mid || '';
       m.type = r.matchType || m.type;
       m.at = r.scheduledAt || m.at;
       m.date = (r.scheduledAt || '').slice(0, 10) || m.date;
@@ -1175,6 +1203,78 @@
     // Keep the source order (stage, then match). Sorting by start time would mix the rounds.
     recomputeStandings(ev);
     recomputeFinal(ev);
+  }
+
+  /* ------------------------------ full bracket feed ------------------------------ */
+  var BRACKET_CACHE = {};
+
+  function fetchBrackets(ev) {
+    if (!BRACKET_CACHE[ev.id]) {
+      BRACKET_CACHE[ev.id] = fetch('https://api.blast.tv/v2/games/rl/tournaments/' + encodeURIComponent(ev.id) + '/brackets', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(function (err) { delete BRACKET_CACHE[ev.id]; throw err; });
+    }
+    return BRACKET_CACHE[ev.id];
+  }
+
+  function mergeBracket(ev, groups) {
+    var all = [];
+    groups.forEach(function (g) { (g.matches || []).forEach(function (b) { all.push({ g: g, b: b }); }); });
+    var feeds = {};
+    all.forEach(function (row) {
+      ['winnerGoesTo', 'loserGoesTo'].forEach(function (kind) {
+        var target = row.b[kind];
+        if (!target || !target.seriesUUID) return;
+        var t = feeds[target.seriesUUID] || (feeds[target.seriesUUID] = {});
+        t[target.bracketPosition] = { kind: kind === 'winnerGoesTo' ? 'Winner' : 'Loser', name: row.b.name };
+      });
+    });
+    var byKey = {};
+    ev.matches.forEach(function (m) { byKey[m.stage + '|' + m.name] = m; });
+    all.forEach(function (row) {
+      var b = row.b, stage = row.g.label || row.g.tournamentName || 'Playoffs';
+      var feed = feeds[b.uuid] || {};
+      var fa = !b.teamA && feed.POSITION_A ? feed.POSITION_A : null;
+      var fb = !b.teamB && feed.POSITION_B ? feed.POSITION_B : null;
+      var done = !!b.isCompleted;
+      var played = done || b.isLive || b.teamAScore > 0 || b.teamBScore > 0;
+      var mapped = {
+        stage: stage,
+        name: b.name || 'Match',
+        type: b.type || '',
+        date: (b.timeOfSeries || '').slice(0, 10),
+        at: b.timeOfSeries || '',
+        a: b.teamA ? b.teamA.name : (fa ? fa.kind + ' from ' + fa.name : ''),
+        b: b.teamB ? b.teamB.name : (fb ? fb.kind + ' from ' + fb.name : ''),
+        sa: played ? b.teamAScore : null,
+        sb: played ? b.teamBScore : null,
+        winner: done ? (b.teamAScore > b.teamBScore ? 'a' : b.teamBScore > b.teamAScore ? 'b' : '') : '',
+        mid: b.uuid || '',
+        tidA: b.teamA ? b.teamA.uuid : '',
+        tidB: b.teamB ? b.teamB.uuid : '',
+        pa: !!fa,
+        pb: !!fb
+      };
+      var key = stage + '|' + mapped.name;
+      var old = byKey[key];
+      if (old) {
+        Object.keys(mapped).forEach(function (k) { old[k] = mapped[k]; });
+      } else {
+        ev.matches.push(mapped);
+        byKey[key] = mapped;
+      }
+    });
+  }
+
+  function loadBrackets(ev) {
+    fetchBrackets(ev).then(function (groups) {
+      if (!Array.isArray(groups)) return;
+      mergeBracket(ev, groups);
+      var keep = snapshotScroll();
+      render();
+      if (state.open === ev.id) renderDrawer(ev);
+      restoreScroll(keep);
+    }).catch(function () {});
   }
 
   function snapshotScroll() {
@@ -1334,6 +1434,7 @@
   bind();
   paintUpdated();
   refreshLive();
+  EVENTS.filter(function (e) { return e.status !== 'completed' && e.src === 'blast'; }).forEach(loadBrackets);
   setInterval(refreshLive, 60000);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') refreshLive();
