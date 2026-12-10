@@ -815,37 +815,68 @@
     return matches.some(function (m) { return /\bUB\b|\bLB\b|upper bracket|lower bracket/i.test(m.name || ''); });
   }
 
+  function timeText(at) {
+    var d = at ? new Date(at) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    try { return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+
+  function matchDateKey(m) {
+    if (m.date && /^\d{4}-\d{2}-\d{2}/.test(m.date)) return m.date.slice(0, 10);
+    var d = m.at ? new Date(m.at) : null;
+    if (d && !isNaN(d.getTime())) {
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    return '';
+  }
+
+  function matchCard(m, ev) {
+    var st = matchState(m, ev);
+    var done = st === 'final';
+    var live = st === 'live';
+    var w = done ? (m.winner || matchWinner(m)) : '';
+    var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
+    var tbdA = m.pa || !m.a, tbdB = m.pb || !m.b;
+    var canOpen = !!m.a && !!m.b && !m.pa && !m.pb;
+    var idx = canOpen ? ev.matches.indexOf(m) : -1;
+    function team(name, tbd, side, score) {
+      return '<div class="tpx-mteam2' + (showScore && w === side ? ' win' : '') + (tbd ? ' tpx-tbd' : '') + '">' +
+        (tbd ? '' : crest(name, 16)) + '<span class="name">' + esc(name || 'TBD') + '</span>' +
+        (showScore ? '<b>' + (score == null ? '–' : score) + '</b>' : '') + '</div>';
+    }
+    return '<div class="tpx-mcard' + (canOpen ? ' tpx-click' : '') + '"' +
+      (canOpen ? ' data-m="' + idx + '" role="button" tabindex="0" aria-label="Open match details"' : '') + '>' +
+      '<div class="tpx-mcard-top"><span>' + (m.stage ? '<span class="tpx-mstage">' + esc(m.stage) + '</span>' : '') + '</span>' +
+        '<span class="tpx-mtime">' + esc(timeText(m.at)) + '</span></div>' +
+      '<div class="tpx-mround">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') +
+        (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + (done ? ' <span class="tpx-m2status">Final</span>' : '') + '</div>' +
+      '<div class="tpx-mteams2">' + team(m.a, tbdA, 'a', m.sa) + team(m.b, tbdB, 'b', m.sb) + '</div>' +
+      '</div>';
+  }
+
   function renderMatches(ev) {
     if (!ev.matches.length) return '<p class="tpx-emptybox">No match data published for this event.</p>';
-    var stages = {};
-    ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
-    return Object.keys(stages).map(function (name) {
-      return '<h3 class="tpx-h3">' + esc(name) + '</h3><div class="tpx-mlist">' + stages[name].map(function (m) {
-        var canOpen = !!m.a && !!m.b && !m.pa && !m.pb;
-        var mi = canOpen ? ev.matches.indexOf(m) : -1;
-        var open = canOpen ? ' data-m="' + mi + '" role="button" tabindex="0" aria-label="Open match details"' : '';
-        var rowCls = canOpen ? ' tpx-click' : '';
-        var tbdA = m.pa || !m.a, tbdB = m.pb || !m.b;
-        var st = matchState(m, ev);
-        var done = st === 'final';
-        var live = st === 'live';
-        var w = done ? (m.winner || matchWinner(m)) : '';
-        var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
-        var meta = '<div class="tpx-mmeta"><span>' + esc(st === 'scheduled' ? fmtWhen(m.at, m.date) : (m.date ? fmtDay(m.date) : 'Date unknown')) + '</span>' +
-          '<span>' + esc(m.name || '') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
-          (live ? '<span class="tpx-mlive">LIVE</span>' : '') + '</div>';
-        if (!showScore) {
-          return '<div class="tpx-mrow' + rowCls + '"' + open + '>' + meta +
-            '<div class="tpx-mteams' + (tbdA ? ' tpx-tbd' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span></div>' +
-            '<div class="tpx-mteams' + (tbdB ? ' tpx-tbd' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span></div>' +
-            '</div>';
-        }
-        return '<div class="tpx-mrow' + rowCls + '"' + open + '>' + meta +
-          '<div class="tpx-mteams' + (w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span><b>' + m.sa + '</b></div>' +
-          '<div class="tpx-mteams' + (w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span><b>' + m.sb + '</b></div>' +
-          '</div>';
-      }).join('') + '</div>';
-    }).join('');
+    // Newest first. Matches without a start time go last.
+    var list = ev.matches.slice().sort(function (a, b) {
+      var ta = matchTime(a), tb = matchTime(b);
+      if (isNaN(ta) && isNaN(tb)) return String(b.name || '').localeCompare(String(a.name || ''));
+      if (isNaN(ta)) return 1;
+      if (isNaN(tb)) return -1;
+      return tb - ta || String(a.name || '').localeCompare(String(b.name || ''));
+    });
+    var days = [], byDay = {};
+    list.forEach(function (m) {
+      var key = matchDateKey(m);
+      if (!byDay[key]) { byDay[key] = []; days.push(key); }
+      byDay[key].push(m);
+    });
+    return '<div class="tpx-mdays">' + days.map(function (key) {
+      var rows = byDay[key];
+      return '<section class="tpx-mday"><h3 class="tpx-mdayhead">' + esc(key ? fmtDay(key) : 'Date unknown') +
+        '<small>' + rows.length + (rows.length === 1 ? ' match' : ' matches') + '</small></h3>' +
+        '<div class="tpx-mlist">' + rows.map(function (m) { return matchCard(m, ev); }).join('') + '</div></section>';
+    }).join('') + '</div>' +
+      '<p class="tpx-note">Newest match first. Times are shown in your local time. Open a match to see its game stats.</p>';
   }
 
   /* ------------------------------ match detail ------------------------------ */
