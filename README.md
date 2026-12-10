@@ -6,12 +6,14 @@ Road To Pro is a browser-based Rocket League career mode: start as a Bronze rook
 
 ## Play it
 
-Open `index.html` in a browser, or serve the folder locally:
+Open `index.html` in a browser (it is the hub), or serve the folder locally:
 
 ```bash
 python -m http.server 8000
 # then visit http://localhost:8000
 ```
+
+The hub links every section: career, player, training, matches, clubs, the pro database (leaderboard), garage, friends, achievements and settings. The career page itself lives at `/career`.
 
 No build step, no dependencies, no framework — just HTML, CSS and JavaScript.
 
@@ -40,7 +42,8 @@ A season lasts 40 weeks. When it ends, the season counter increments and your ca
 
 ## Tech
 
-- `index.html` — page structure
+- `index.html` — hub landing page that links every section
+- `career/index.html` — the manager career page
 - `styles.css` — minimal dark UI, responsive layout
 - `game.js` — all game state, simulation and rendering logic
 - `match3d.html` / `match3d.js` / `match3d.css` — the 3D match viewer (Three.js)

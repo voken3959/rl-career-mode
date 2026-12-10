@@ -131,7 +131,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Road To Pro is running at http://localhost:{PORT}/index.html  (Ctrl+C to stop)")
+    print(f"Road To Pro hub is running at http://localhost:{PORT}/index.html  (career: /career - Ctrl+C to stop)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

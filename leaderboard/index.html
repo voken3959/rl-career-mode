@@ -8,7 +8,7 @@
   <title>Leaderboard — Road To Pro</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css?v=8" />
-  <link rel="stylesheet" href="/skin.css?v=18" />
+  <link rel="stylesheet" href="/skin.css?v=19" />
   <link rel="stylesheet" href="/career.css?v=17" />
   <link rel="stylesheet" href="/ui.css?v=5" />
   <link rel="stylesheet" href="/anim.css?v=1" />
@@ -18,10 +18,10 @@
 </head>
 <body data-page="leaderboard">
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="/">
       <img class="brand-logo" src="/assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
       <span class="brand-tag">Career Mode</span>
-    </div>
+    </a>
     <div class="header-stats" id="headerStats"></div>
     <button class="icon-btn" data-action="settings" title="Settings" aria-label="Settings">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -33,6 +33,7 @@
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Main navigation">
+    <button class="tab" data-tab="hub">Hub</button>
     <button class="tab" data-tab="career">Career</button>
     <button class="tab" data-tab="dashboard">Player</button>
     <button class="tab" data-tab="training">Training</button>
@@ -58,8 +59,8 @@
   <script src="/assets/pro-players.js?v=6"></script>
   <script src="/play2d.js?v=3"></script>
   <script src="/career-core.js?v=22"></script>
-  <script src="/career-ui.js?v=29"></script>
-  <script src="/game.js?v=33"></script>
+  <script src="/career-ui.js?v=30"></script>
+  <script src="/game.js?v=34"></script>
   <script src="/manager.js?v=3"></script>
   <script src="/local-update.js"></script>
 </body>

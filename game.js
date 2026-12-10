@@ -341,7 +341,7 @@ let currentTab = document.body.dataset.page || 'career';
 // Every top-level tab is its own page: a folder with an index.html, so the URL has no .html on the end
 // (/player, /clubs, … on any static host, Vercel included).
 const PAGE_FILES = {
-  career: '/', dashboard: '/player', training: '/training', matches: '/matches',
+  hub: '/', career: '/career', dashboard: '/player', training: '/training', matches: '/matches',
   clubs: '/clubs', garage: '/garage', friends: '/friends', leaderboard: '/leaderboard',
   achievements: '/achievements', settings: '/settings'
 };
@@ -1748,7 +1748,7 @@ function handleAction(action, element) {
     case 'clubPage': clubView.page = Math.max(0, clubView.page + Number(element.dataset.dir)); refreshClubList(); break;
     case 'claim': claimContract(); break;
     case 'rest': rest(); break;
-    case 'watch3d': window.location.href = 'match3d.html?tier=' + careerTier(state.mmr); break;
+    case 'watch3d': window.location.href = '/match3d.html?tier=' + careerTier(state.mmr); break;
     case 'saveSettings': {
       const nameInput = $('#setName');
       const roleInput = $('#setRole');

@@ -539,3 +539,5 @@ html {
 #modal .input { display: block; width: 100%; margin: 4px 0 12px; padding: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #fff; font: inherit; }
 @media (max-width: 860px) { .mgr-row, .mgr-mrow { grid-template-columns: 1fr 48px; } .mgr-acts { grid-column: 1 / -1; justify-content: flex-start; } }
 .flag { width: 18px; height: 12px; margin-right: 6px; vertical-align: -1px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+
+a.brand { text-decoration: none; color: inherit; }

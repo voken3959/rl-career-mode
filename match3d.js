@@ -2625,7 +2625,9 @@ dom.speedBtn.addEventListener('click', () => {
 });
 
 dom.backBtn.addEventListener('click', () => {
-  window.location.href = 'index.html';
+  // Return to the page that opened the viewer; fall back to the hub.
+  if (history.length > 1) history.back();
+  else window.location.href = '/';
 });
 
 // Sound: the browser only starts audio after a click or key press, so unlock on the first one.
