@@ -626,10 +626,12 @@
         var lower = rounds.filter(function (r) { return r.side === 'lower'; });
         var main = rounds.filter(function (r) { return r.side === 'main'; });
         var finals = rounds.filter(function (r) { return r.side === 'final'; });
-        if (upper.length) html += sideSection('Upper bracket', upper, ev);
-        if (lower.length) html += sideSection('Lower bracket', lower, ev);
-        if (main.length) html += sideSection('Other matches', main, ev);
-        if (finals.length) html += sideSection('Grand Final', finals, ev);
+        html = '<div class="tpx-bgrid">' +
+          (upper.length ? '<section class="tpx-brow tpx-bupper"><h4>Upper bracket</h4>' + bracketColumns(upper, ev) + '</section>' : '') +
+          (lower.length ? '<section class="tpx-brow tpx-blower"><h4>Lower bracket</h4>' + bracketColumns(lower, ev) + '</section>' : '') +
+          (finals.length ? '<section class="tpx-brow tpx-bfinal"><h4>Grand Final</h4>' + bracketColumns(finals, ev) + '</section>' : '') +
+          '</div>' +
+          (main.length ? sideSection('Other matches', main, ev) : '');
       } else {
         html += sideSection('', rounds, ev);
       }
