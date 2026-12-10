@@ -10,6 +10,9 @@ training/fast/Cargo.lock
 __pycache__/
 tools/.browser-profile/
 tools/.cache-pro-db/
+tools/.cache-mmr.json
+tools/.cache-blast-players.json
+tools/fetch-mmr.log
 tools/build-pro-db.log
 tools/build-pro-db.pid
 node_modules/

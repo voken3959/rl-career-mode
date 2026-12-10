@@ -734,7 +734,7 @@ function flagOf(name) {
 }
 window.flagOf = flagOf;
 let proMmr = {}; // optional real MMR from tools/fetch-pro-data.mjs
-fetch('/assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; if (Object.keys(proMmr).length && currentTab === 'leaderboard') render(); }).catch(() => {});
+fetch('/assets/pro-mmr.json?v=2').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; if (Object.keys(proMmr).length && currentTab === 'leaderboard') render(); }).catch(() => {});
 const lbView = { filter: 'all', q: '', page: 0 };
 const LB_PAGE = 50;
 

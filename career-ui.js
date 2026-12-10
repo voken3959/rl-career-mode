@@ -438,7 +438,7 @@
     if (PRO_MMR) return PRO_MMR;
     PRO_MMR = {};
     try {
-      fetch('/assets/pro-mmr.json').then(r => r.ok ? r.json() : {}).then(j => { PRO_MMR = j || {}; if (RD.view === 'profile' && RD.draw) RD.draw(); }).catch(() => {});
+      fetch('/assets/pro-mmr.json?v=2').then(r => r.ok ? r.json() : {}).then(j => { PRO_MMR = j || {}; if (RD.view === 'profile' && RD.draw) RD.draw(); }).catch(() => {});
     } catch (e) { /* offline */ }
     return PRO_MMR;
   }
@@ -598,12 +598,15 @@
       (mine ? kv('Squad number', '#' + (C.players.indexOf(p) + 1)) : '') +
     '</div>');
     const ranked = mm
-      ? card('Ranked profile', 'Real data', '<div class="rd-db">' +
-          kv('Rank', esc(mm.rank)) + kv('MMR', Number(mm.mmr).toLocaleString('en-US')) + kv('Playlist', esc(mm.playlist)) +
-          kv('Platform', esc(String(mm.platform).charAt(0).toUpperCase() + String(mm.platform).slice(1))) + kv('Account', esc(mm.handle)) +
-          kv('Among pros', '#' + mmrRank + ' of ' + Object.keys(PRO_MMR).length) +
-        '</div><p class="rd-note">Ranked MMR pulled from tracker data. It does not change the in-game rating.</p>')
-      : '';
+      ? card('Ranked profile', 'Live', '<div class="rd-db">' +
+          kv('Rank', esc(mm.rank)) +
+          kv('2v2 MMR', Number(mm.mmr).toLocaleString('en-US')) +
+          ((mm.ones != null || mm.threes != null) ? kv('1v1 / 3v3', [mm.ones, mm.threes].map(v => v == null ? '—' : Number(v).toLocaleString('en-US')).join(' / ')) : '') +
+          kv('Platform', esc(String(mm.platform || '').charAt(0).toUpperCase() + String(mm.platform || '').slice(1))) + kv('Account', esc(mm.handle)) +
+          kv('Among pros', '#' + mmrRank + ' of ' + Object.keys(PRO_MMR).length + ' by 2v2') +
+          (mm.updated ? kv('Checked', esc(mm.updated)) : '') +
+        '</div><p class="rd-note">Live ranked MMR from the Rocket League servers. OVR weighs 2v2 most, then 1v1 and 3v3, and blends it with career stats.</p>')
+      : (isPro ? card('Ranked profile', 'No data', '<p class="rd-note">No public ranked account is linked to this player. The rating comes from career stats only.</p>') : '');
     const rate = (v, label) => v >= 90 ? 'Elite' : v >= 84 ? 'Excellent' : v >= 78 ? 'Strong' : v >= 72 ? 'Solid' : v >= 66 ? 'Weak' : 'Poor';
     const attrs = card('Attributes', avg ? 'Grey outline: squad average' : '',
       '<div class="rd-pattr">' + radarSvg(p, avg) + '<div class="rd-pattr-list">' +

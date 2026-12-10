@@ -1,0 +1,259 @@
+/* Comfy pass: a warmer, softer look for long sessions.
+   Rounder corners, gentler colour, more space, calmer type.
+   Loaded last, so it settles the earlier layers (styles -> skin -> career -> ui -> clean). */
+
+:root {
+  --u-bg: #14161b;
+  --u-s1: #1b1e25;
+  --u-s2: #22262e;
+  --u-s3: #2b303a;
+  --u-line: rgba(255, 255, 255, .055);
+  --u-line2: rgba(255, 255, 255, .12);
+  --u-text: #eceef1;
+  --u-dim: #a9b1bd;
+  --u-mute: #838c9a;
+  --u-accent: #f3b271;
+  --u-accent-hi: #ffcb98;
+  --u-on: #241a10;
+  --u-blue: #8fb2f2;
+  --u-good: #7ed3a3;
+  --u-bad: #ff8a92;
+  --u-gold: #edc07f;
+  --u-r: 14px;
+  --u-r-sm: 9px;
+  --cut: 0px;
+  --radius: 14px;
+  --accent-soft: rgba(243, 178, 113, .13);
+}
+
+/* ---------- base ---------- */
+html body {
+  background: var(--u-bg) !important;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+html body::before {
+  background:
+    radial-gradient(1100px 520px at 50% -180px, rgba(243, 178, 113, .10), transparent 70%),
+    radial-gradient(900px 520px at 100% 0, rgba(143, 178, 242, .07), transparent 70%);
+}
+html body ::selection { background: var(--u-accent); color: var(--u-on); }
+html body { scrollbar-color: var(--u-s3) transparent; }
+html body ::-webkit-scrollbar { width: 10px; height: 10px; }
+html body ::-webkit-scrollbar-thumb { background: var(--u-s3); border-radius: 999px; border: 2px solid var(--u-bg); }
+html body ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- no cut corners, no slanted type ---------- */
+html body :is(.rd-card, .card, .hero, .rd-tile, .rd-startcard, .rd-slot, .stat, .quick,
+  .playlist-card, .club-card, .attr-card, .viewer-card, .notice, .modal, .rd-phero,
+  .table-wrap, .cal-panel, .news, .mgr-grid > *) {
+  clip-path: none !important;
+  border-radius: var(--u-r);
+  transform: none;
+}
+html body :is(.btn, .rd-btn, .rd-icon, .rd-play, .rd-skip, .p2d-chip, .cal-today,
+  .rd-chips button, .rd-filters button, .rd-regions button, .mgr-tabs .chip,
+  .rd-cacts button, .rd-pacts button) {
+  transform: none !important;
+  border-radius: 10px;
+}
+html body :is(.btn, .rd-btn) :is(span, svg, i) { transform: none !important; display: inline-block; }
+html body :is(.btn, .rd-btn):hover:not(:disabled) { transform: translateY(-1px) !important; }
+html body :is(.btn, .rd-btn):active:not(:disabled) { transform: scale(.985) !important; }
+html body .btn-primary::after { display: none; }
+
+html body :is(.rd-h1, .rd-display, .page-title, h1, .hero, .rd-rating b, .rd-tile b,
+  .rd-org strong, .cal-title, .rank-name, .big-rank, .hero-rank, .stat-value, .result-title,
+  .result-score, .rankup-title, .reward-value, .rd-phero-ovr b, .rd-phero-pot b,
+  .rd-pstats b, .rd-pa b, .rd-lineup em, .rd-miles b, .rd-dtable em) {
+  font-style: normal !important;
+}
+html body :is(h1.page-title, .page-title, .rd-pagehead h1) {
+  font-family: var(--u-sans);
+  font-style: normal;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--u-text);
+}
+html body .rd :is(h1.rd-h1, .rd-h1, .rd-display) {
+  font-family: var(--u-sans);
+  font-style: normal !important;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--u-text);
+}
+html body .rd :is(h2.rd-card-h, .rd-card-h, .rd-h2, .rd-h3) {
+  font-family: var(--u-sans);
+  font-style: normal;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 16px;
+  color: var(--u-text);
+}
+html body :is(.rd-report h4, .rd-lineup em i, .card-title, .rd-h3, .rd-ptabs button) {
+  text-transform: none;
+  letter-spacing: 0;
+  font-style: normal;
+}
+html body .rd :is(.rd-tag, .tag) {
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+html body .rd :is(.rd-goal span, .rd-goal.mini span, .rd-goal em, .rd-mandate span) {
+  text-transform: none;
+  letter-spacing: 0;
+  font-style: normal;
+}
+
+/* ---------- bars: soft and readable ---------- */
+html body .topbar {
+  background: rgba(20, 22, 27, .9);
+  backdrop-filter: blur(14px) saturate(1.05);
+  padding: 14px 24px;
+}
+html body .tabs {
+  background: rgba(20, 22, 27, .92);
+  backdrop-filter: blur(14px);
+  gap: 2px;
+  padding: 0 20px;
+}
+html body :is(.tab, .rd-nav button) {
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-style: normal;
+  padding: 14px 16px 12px;
+  border-radius: 8px 8px 0 0;
+}
+html body .tab.active, html body .rd-nav button.on { font-weight: 600; }
+html body .tabs::-webkit-scrollbar { display: none; }
+
+/* ---------- buttons: friendly, roomy ---------- */
+html body :is(.btn, .rd-btn) {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 10px 18px;
+  min-height: 40px;
+  background: var(--u-s3);
+  border: 1px solid transparent;
+  color: var(--u-text);
+  border-radius: 10px;
+}
+html body :is(.btn, .rd-btn):hover:not(:disabled) { background: #353b47; color: #fff; border-color: transparent; }
+html body :is(.btn-primary, .btn-orange, .rd-btn.primary, .rd-play) {
+  background: linear-gradient(180deg, var(--u-accent-hi), var(--u-accent)) !important;
+  color: var(--u-on) !important;
+  border-color: transparent;
+}
+html body :is(.btn-primary, .btn-orange, .rd-btn.primary, .rd-play):hover:not(:disabled) {
+  background: var(--u-accent-hi) !important;
+  color: var(--u-on) !important;
+}
+html body :is(.btn-sm, .rd-btn.small, .rd-cacts button, .rd-pacts button) { min-height: 34px; padding: 7px 13px; font-size: 13.5px; }
+html body .icon-btn { width: 40px; height: 40px; border-radius: 10px; }
+html body .icon-btn:hover { background: var(--u-s2); }
+html body .tab:hover, html body .rd-nav button:hover { background: rgba(255, 255, 255, .035); }
+
+/* ---------- surfaces: soft tone, soft edge ---------- */
+html body :is(.rd-tile, .rd-card, .card) { transition: background .15s, transform .15s; }
+html body :is(.rd-tile, .playlist-card, .club-card, .attr-card, .quick, .stat) { background: var(--u-s1); }
+html body :is(.rd-tile, .rd-slot, .rd-startcard):hover { background: var(--u-s2); }
+html body .rd-tile::before { width: 3px; border-radius: 0 3px 3px 0; }
+html body .hero { padding: 30px; }
+html body .hero-chip { padding: 16px 18px; }
+html body .stat { padding: 18px 20px; border-radius: 12px; }
+html body .quick { padding: 18px 20px 19px; border-radius: 12px; }
+html body .stat-grid { gap: 14px; }
+html body .quick-actions { gap: 14px; }
+html body :is(.two-col, .three-col, .settings-grid) { gap: 20px; }
+html body .rd-pgrid { gap: 18px; }
+html body .notice { padding: 16px 18px; border-radius: 12px; border-left-width: 3px; }
+html body .viewer-card { padding: 20px 22px; border-radius: 12px; border-left-width: 3px; }
+html body .card-head { padding: 18px 20px 14px; }
+html body .card-pad { padding: 22px 24px; }
+
+/* ---------- lists: room to breathe ---------- */
+html body .match-row { padding: 14px 20px; }
+html body .rung { padding: 12px 20px; }
+html body td { padding: 12px 14px; }
+html body th { padding: 11px 14px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html body tr:hover td { background: rgba(255, 255, 255, .03); }
+html body .table-wrap { padding: 6px 10px; }
+html body :is(.progress, .rd-bar, .skill-meter) { height: 8px; border-radius: 999px; }
+html body :is(.progress-fill, .skill-meter-fill, .rd-bar i) { border-radius: 999px; }
+html body .modal { border-radius: 16px; }
+html body .modal-backdrop { background: rgba(10, 11, 14, .68); backdrop-filter: blur(6px); }
+html body .toast { border-radius: 12px; padding: 14px 16px; }
+
+/* ---------- profile screen ---------- */
+html body .rd-phero {
+  padding: 28px;
+  border-radius: 18px;
+  clip-path: none !important;
+  background:
+    linear-gradient(100deg, rgba(243, 178, 113, .14), rgba(243, 178, 113, 0) 62%),
+    var(--u-s1);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .18);
+}
+html body .rd-phero::before {
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--u-accent-hi), var(--u-accent));
+}
+html body .rd-phero-ovr b { font-size: 76px; }
+html body :is(.rd-phero-pot span, .rd-phero-ovr span) { text-transform: none; letter-spacing: .06em; }
+html body .rd-ptabs { gap: 6px; margin-bottom: 18px; }
+html body .rd-ptabs button {
+  padding: 14px 20px;
+  font: 600 15px var(--u-sans);
+  color: var(--u-dim);
+  border-radius: 8px 8px 0 0;
+  border-bottom-width: 2px;
+}
+html body .rd-ptabs button.on { color: var(--u-text); border-bottom-color: var(--u-accent); }
+html body .rd-radar .me { fill: rgba(243, 178, 113, .2); }
+html body .rd-radar .dot { fill: var(--u-accent-hi); }
+html body .rd-pa { padding: 10px 0; font-size: 14px; }
+html body .rd-pa b { font-size: 20px; }
+html body .rd-pa em.g { border-radius: 6px; }
+html body .rd-pa em.g.gold { background: var(--u-accent); color: var(--u-on); }
+html body .rd-pstats div { padding: 18px 14px; }
+html body .rd-pstats b { font-size: 28px; }
+html body .rd-pstats span { font-size: 12px; letter-spacing: 0; }
+html body .rd-dtable tr.me td { background: rgba(243, 178, 113, .1); }
+html body .rd-dbrow { padding: 12px 0; font-size: 15px; }
+html body .rd-dtable { font-size: 14px; }
+html body .rd-dtable th { padding: 10px 12px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html body .rd-dtable td { padding: 11px 12px; }
+html body .rd-report h4, html body .rd-lineup em i { font-weight: 600; font-size: 12px; }
+html body .rd-report p { font-size: 14px; line-height: 1.65; }
+html body .rd-timeline > div { padding: 12px 0; }
+html body .rd-lineup > div { padding: 16px; }
+html body .rd-miles { gap: 18px; }
+html body .rd-db, html body .rd-dwrap, html body .rd-report, html body .rd-miles,
+html body .rd-timeline, html body .rd-pcond, html body .rd-pcontract { padding-left: 22px; padding-right: 22px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 860px) {
+  html body .topbar { padding: 12px 16px; }
+  html body .tabs { padding: 0 10px; }
+  html body :is(.tab, .rd-nav button) { padding: 13px 12px 11px; font-size: 14px; }
+  html body .hero { padding: 22px; }
+  html body .rd-phero { padding: 20px 18px; border-radius: 16px; }
+  html body .rd-db, html body .rd-dwrap, html body .rd-report, html body .rd-miles,
+  html body .rd-timeline, html body .rd-pcond, html body .rd-pcontract { padding-left: 14px; padding-right: 14px; }
+}

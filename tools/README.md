@@ -29,7 +29,11 @@ node tools/fetch-pro-data.mjs mmr      # player MMR only
 
 - **Logos** are saved to `assets/logos/<team-slug>.webp`, which the clubs page already looks for first. They come from rocketdraft.app.
 - **Countries** (`node tools/fetch-pro-data.mjs countries`) are read from each player's rocketdraft page and saved to `assets/pro-countries.json`. Flags then show next to pro names in the Manager, club rosters and the leaderboard.
-- **MMR** is saved to `assets/pro-mmr.json`. Each player is looked up by name on tracker.gg and their highest ranked playlist rating is kept. When that file exists, the leaderboard shows a "Real MMR" column next to the game's own MMR.
+- **MMR** now comes from live Rocket League skill data, not tracker.gg. `node tools/fetch-pro-mmr.mjs` maps every pro from the BLAST player list to a Steam or Epic account (manual IDs in `tools/pro-mmr-ids.json`), then asks `https://mmr.kmdw.dev` for their 1v1, 2v2 and 3v3 MMR and their Epic name. Results are cached in `tools/.cache-mmr.json` and saved to `assets/pro-mmr.json`. `node tools/apply-mmr-ratings.mjs` rebuilds every overall from that MMR (2v2 weighs most, then 1v1 and 3v3; blend with career stats, capped at 6 points a player), and writes `assets/pro-players.json` and `.js`. Run the fetch first, then the apply script.
+
+- **Coverage:** 206 of 218 pros have a public ranked account. The other 12 have no Steam or Epic account linked on BLAST, Liquipedia or RL Garage; their rating stays career-based and their profile says so.
+
+- **The old tracker.gg path** (`fetch-pro-data.mjs mmr` and `tools/mmr-console.js`) still exists as a fallback, but tracker.gg blocks cloud servers with Cloudflare. Prefer the two scripts above.
 
 **MMR runs through your own Chrome**, because tracker.gg blocks plain scripts. One-time setup in the project folder: `npm i playwright` (no browser download needed). Then run the mmr command: a Chrome window opens, and if tracker.gg shows a "verify you are human" box, tick it once. Leave the window alone until it closes itself. Add `--node` to skip Chrome and use plain requests. If tracker.gg still refuses, the script stops and keeps what it already found, so you can run it again later. Names are matched exactly, so a few may match the wrong person; to fix one, add it to `tools/pro-accounts.json`:
 
