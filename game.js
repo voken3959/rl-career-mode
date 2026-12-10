@@ -734,7 +734,7 @@ function flagOf(name) {
 }
 window.flagOf = flagOf;
 let proMmr = {}; // optional real MMR from tools/fetch-pro-data.mjs
-fetch('/assets/pro-mmr.json?v=2').then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; if (Object.keys(proMmr).length && currentTab === 'leaderboard') render(); }).catch(() => {});
+fetch('/assets/pro-mmr.json?v=' + encodeURIComponent((window.PRO_PLAYERS_META && window.PRO_PLAYERS_META.version) || '2')).then(r => r.ok ? r.json() : {}).then(j => { proMmr = j || {}; if (Object.keys(proMmr).length && currentTab === 'leaderboard') render(); }).catch(() => {});
 const lbView = { filter: 'all', q: '', page: 0 };
 const LB_PAGE = 50;
 
@@ -796,7 +796,7 @@ function refreshLeaderboard() {
       '<td>' + (row.team ? esc(row.team) : '') + '</td>' +
       '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
       '<td class="num">' + formatNum(row.mmr) + '</td>' +
-      (Object.keys(proMmr).length ? '<td class="num">' + (row.pro && proMmr[row.name] ? formatNum(proMmr[row.name].mmr) : '–') + '</td>' : '') +
+      (Object.keys(proMmr).length ? '<td class="num">' + (row.pro && proMmr[row.name] ? formatNum(proMmr[row.name].mmr) : 'Unknown') + '</td>' : '') +
       '<td class="num">' + (row.you || row.pro ? '' : (state.friends.some(f => f.name === row.name)
         ? '<span class="card-note">Friends</span>'
         : '<button class="btn btn-sm" data-action="addFriend" data-name="' + esc(row.name) + '">Add friend</button>')) + '</td>' +

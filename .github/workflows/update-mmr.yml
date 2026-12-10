@@ -1,0 +1,50 @@
+# Refreshes live Rocket League ranked MMR for every pro and rebuilds the ratings.
+# Runs every day, and by hand from the Actions tab (Run workflow).
+# It needs no secrets: the data comes from the public PsyNet relay and the BLAST player list.
+name: update-mmr
+on:
+  schedule:
+    - cron: '17 4 * * *' # 04:17 UTC every day
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-mmr
+  cancel-in-progress: false
+jobs:
+  mmr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch live MMR
+        run: node tools/fetch-pro-mmr.mjs
+      - name: Rebuild ratings
+        run: node tools/apply-mmr-ratings.mjs
+      - name: Keep the run safe
+        run: |
+          node -e '
+            const m = require("./assets/pro-mmr.json");
+            const n = Object.keys(m).length;
+            console.log("MMR rows:", n);
+            if (n < 200) { console.error("Too many players lost MMR; not committing."); process.exit(1); }
+            const db = require("./assets/pro-players.json");
+            for (const p of Object.values(db.players)) {
+              if (!Number.isFinite(p.ovr) || p.ovr < 40 || p.ovr > 99) { console.error("Bad OVR for " + p.name); process.exit(1); }
+            }
+          '
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git diff --quiet -- assets/pro-mmr.json assets/pro-players.json assets/pro-players.js; then
+            echo "No MMR change today."
+            exit 0
+          fi
+          git add assets/pro-mmr.json assets/pro-players.json assets/pro-players.js
+          git commit -m "Update live ranked MMR and ratings"
+          git pull --rebase origin main
+          git push origin HEAD:main

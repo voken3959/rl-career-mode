@@ -1,7 +1,9 @@
 // Apply live ranked MMR to the pro database and rebuild ratings from it.
 // Input:  tools/.cache-mmr.json  (from node tools/fetch-pro-mmr.mjs)
 // Output: assets/pro-mmr.json, assets/pro-players.json, assets/pro-players.js
-// Rating model: 65% live 2v2 MMR curve + 35% existing BLAST-based OVR, capped at +/-8 points.
+// Rating model: 55% career OVR (ovrBase) + 45% live MMR curve, capped at +/-6 points from ovrBase.
+// ovrBase never changes, so repeated runs (the daily GitHub Action) stay stable when MMR barely moves.
+// Players with no linked ranked account keep their career OVR and are marked ratingBasis "career".
 // Usage: node tools/apply-mmr-ratings.mjs [--dry]
 
 import fs from 'fs';
@@ -14,6 +16,9 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 const cache = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/.cache-mmr.json'), 'utf8'));
 const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pro-players.json'), 'utf8'));
+// A failed fetch must never delete a row we already published.
+let prevMmr = {};
+try { prevMmr = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pro-mmr.json'), 'utf8')); } catch {}
 
 const RANKS = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Champion', 'Grand Champion'];
 function rankName(tier, division) {
@@ -50,8 +55,16 @@ let withMmr = 0, missing = [];
 for (const p of Object.values(db.players)) {
   const m = cache[p.name];
   const twos = m && m.mmr2v2;
-  if (!twos) { missing.push(p.name); continue; }
+  if (!twos) {
+    if (prevMmr[p.name] && prevMmr[p.name].mmr) { mmrFile[p.name] = prevMmr[p.name]; withMmr++; continue; }
+    missing.push(p.name);
+    p.ratingBasis = 'career';
+    p.mmr = null;
+    p.mmrOvr = null;
+    continue;
+  }
   withMmr++;
+  p.ratingBasis = 'mmr+career';
 
   const rounded = x => (x == null ? null : Math.round(x));
   mmrFile[p.name] = {
@@ -79,8 +92,9 @@ for (const p of Object.values(db.players)) {
   };
 
   const target = skillToOvr(skillZ(m));
-  const blended = 0.55 * p.ovr + 0.45 * target;
-  const capped = Math.max(p.ovr - 6, Math.min(p.ovr + 6, blended));
+  const base = p.ovrBase != null ? p.ovrBase : (p.ovrBase = p.ovr);
+  const blended = 0.55 * base + 0.45 * target;
+  const capped = Math.max(base - 6, Math.min(base + 6, blended));
   const next = Math.max(60, Math.min(99, Math.round(capped)));
   if (next !== p.ovr) movers.push({ name: p.name, from: p.ovr, to: next, twos: Math.round(twos), target: Math.round(target) });
   p.mmrOvr = Math.round(target);
@@ -98,6 +112,7 @@ movers.sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
 const meta = db.meta;
 meta.updated = TODAY;
 meta.withMmr = withMmr;
+meta.withoutMmr = missing.length;
 meta.mmrSource = 'Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)';
 meta.version = crypto.createHash('sha1').update(JSON.stringify(db.players)).digest('hex').slice(0, 12);
 if (!meta.sources.includes('Live ranked MMR (PsyNet)')) meta.sources.push('Live ranked MMR (PsyNet)');

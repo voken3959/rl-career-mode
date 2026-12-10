@@ -1,7 +1,7 @@
 {
   "meta": {
     "updated": "2026-12-10",
-    "version": "3fbad912a142",
+    "version": "bdd94aad765d",
     "rosterAsOf": "10 Dec 2026",
     "players": 218,
     "withStats": 167,
@@ -13,7 +13,8 @@
       "Live ranked MMR (PsyNet)"
     ],
     "withMmr": 206,
-    "mmrSource": "Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)"
+    "mmrSource": "Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)",
+    "withoutMmr": 12
   },
   "players": {
     "2Piece": {
@@ -110,7 +111,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 88,
+      "ratingBasis": "mmr+career"
     },
     "Abdullah": {
       "name": "Abdullah",
@@ -201,7 +204,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "accro": {
       "name": "accro",
@@ -287,7 +292,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Ahduhm": {
       "name": "Ahduhm",
@@ -366,7 +373,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "ajg": {
       "name": "ajg",
@@ -468,7 +477,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Alxx": {
       "name": "Alxx",
@@ -507,7 +518,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Andy": {
       "name": "Andy",
@@ -593,7 +606,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "Aqua": {
       "name": "Aqua",
@@ -677,7 +692,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "archie": {
       "name": "archie",
@@ -783,7 +800,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "aris": {
       "name": "aris",
@@ -865,7 +884,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "Atomic": {
       "name": "Atomic",
@@ -973,7 +994,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 93,
+      "ratingBasis": "mmr+career"
     },
     "AtomiK": {
       "name": "AtomiK",
@@ -1075,7 +1098,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "Atow.": {
       "name": "Atow.",
@@ -1183,7 +1208,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 95,
+      "ratingBasis": "mmr+career"
     },
     "AztraL": {
       "name": "AztraL",
@@ -1274,7 +1301,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Aztromick": {
       "name": "Aztromick",
@@ -1381,7 +1410,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "B2seL": {
       "name": "B2seL",
@@ -1465,7 +1496,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "ballerrees": {
       "name": "ballerrees",
@@ -1553,7 +1586,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 75
+      "mmrOvr": 75,
+      "ovrBase": 77,
+      "ratingBasis": "mmr+career"
     },
     "bananahead": {
       "name": "bananahead",
@@ -1661,7 +1696,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "Bang": {
       "name": "Bang",
@@ -1700,7 +1737,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "BeastMode": {
       "name": "BeastMode",
@@ -1807,7 +1846,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89
+      "mmrOvr": 89,
+      "ovrBase": 92,
+      "ratingBasis": "mmr+career"
     },
     "beasty": {
       "name": "beasty",
@@ -1886,7 +1927,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Bemmz": {
       "name": "Bemmz",
@@ -1993,7 +2036,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "bibbaba": {
       "name": "bibbaba",
@@ -2077,7 +2122,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Brainiac": {
       "name": "Brainiac",
@@ -2108,7 +2155,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 79,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "brunozyy": {
       "name": "brunozyy",
@@ -2147,7 +2198,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Burn": {
       "name": "Burn",
@@ -2235,7 +2288,9 @@
         "rank": "Grand Champion IV",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 74
+      "mmrOvr": 74,
+      "ovrBase": 76,
+      "ratingBasis": "mmr+career"
     },
     "caard": {
       "name": "caard",
@@ -2334,7 +2389,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "caleb.": {
       "name": "caleb.",
@@ -2422,7 +2479,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Catalysm": {
       "name": "Catalysm",
@@ -2525,7 +2584,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "CHEESE.": {
       "name": "CHEESE.",
@@ -2624,7 +2685,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 88,
+      "ratingBasis": "mmr+career"
     },
     "Chippy": {
       "name": "Chippy",
@@ -2663,7 +2726,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Chronic": {
       "name": "Chronic",
@@ -2764,7 +2829,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "Cofam": {
       "name": "Cofam",
@@ -2795,7 +2862,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 78,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "courtz": {
       "name": "courtz",
@@ -2834,7 +2905,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "creamz": {
       "name": "creamz",
@@ -2915,7 +2988,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Crispy": {
       "name": "Crispy",
@@ -2994,7 +3069,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "crn": {
       "name": "crn",
@@ -3086,7 +3163,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "crr": {
       "name": "crr",
@@ -3192,7 +3271,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "Daniel": {
       "name": "Daniel",
@@ -3299,7 +3380,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 93,
+      "ratingBasis": "mmr+career"
     },
     "dappdapp": {
       "name": "dappdapp",
@@ -3330,7 +3413,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 80,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "davinsano": {
       "name": "davinsano",
@@ -3379,7 +3466,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Davitrox": {
       "name": "Davitrox",
@@ -3473,7 +3562,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 78
+      "mmrOvr": 78,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Deliivery": {
       "name": "Deliivery",
@@ -3552,7 +3643,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "diaz": {
       "name": "diaz",
@@ -3648,7 +3741,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93
+      "mmrOvr": 93,
+      "ovrBase": 92,
+      "ratingBasis": "mmr+career"
     },
     "dj.": {
       "name": "dj.",
@@ -3679,7 +3774,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 78,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "dorito": {
       "name": "dorito",
@@ -3778,7 +3877,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "dralii": {
       "name": "dralii",
@@ -3875,7 +3976,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93
+      "mmrOvr": 93,
+      "ovrBase": 94,
+      "ratingBasis": "mmr+career"
     },
     "DrKnown": {
       "name": "DrKnown",
@@ -3924,7 +4027,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "droppz": {
       "name": "droppz",
@@ -4025,7 +4130,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "drufinho": {
       "name": "drufinho",
@@ -4133,7 +4240,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 88,
+      "ratingBasis": "mmr+career"
     },
     "dvo": {
       "name": "dvo",
@@ -4212,7 +4321,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89
+      "mmrOvr": 89,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "ejby": {
       "name": "ejby",
@@ -4296,7 +4407,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Encore": {
       "name": "Encore",
@@ -4327,7 +4440,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 78,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "Energizer": {
       "name": "Energizer",
@@ -4366,7 +4483,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Eris": {
       "name": "Eris",
@@ -4445,7 +4564,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Evoh": {
       "name": "Evoh",
@@ -4536,7 +4657,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90
+      "mmrOvr": 90,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "ExoTiiK": {
       "name": "ExoTiiK",
@@ -4644,7 +4767,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 91,
+      "ratingBasis": "mmr+career"
     },
     "Fairy Peak!": {
       "name": "Fairy Peak!",
@@ -4730,7 +4855,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Ferraz": {
       "name": "Ferraz",
@@ -4761,7 +4888,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 79,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "Fever": {
       "name": "Fever",
@@ -4869,7 +5000,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "Fibérr": {
       "name": "Fibérr",
@@ -4972,7 +5105,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Firstkiller": {
       "name": "Firstkiller",
@@ -5080,7 +5215,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90
+      "mmrOvr": 90,
+      "ovrBase": 94,
+      "ratingBasis": "mmr+career"
     },
     "Fiv3Up": {
       "name": "Fiv3Up",
@@ -5164,7 +5301,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "flexx": {
       "name": "flexx",
@@ -5203,7 +5342,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "Flitz": {
       "name": "Flitz",
@@ -5282,7 +5423,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76
+      "mmrOvr": 76,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "frosty": {
       "name": "frosty",
@@ -5363,7 +5506,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "furlashh": {
       "name": "furlashh",
@@ -5456,7 +5601,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 75
+      "mmrOvr": 75,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Gawfs": {
       "name": "Gawfs",
@@ -5535,7 +5682,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "gear": {
       "name": "gear",
@@ -5575,7 +5724,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "Ghaazi": {
       "name": "Ghaazi",
@@ -5666,7 +5817,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 92
+      "mmrOvr": 92,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "GiuK": {
       "name": "GiuK",
@@ -5750,7 +5903,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 92
+      "mmrOvr": 92,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Glowz": {
       "name": "Glowz",
@@ -5789,7 +5944,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Growlii": {
       "name": "Growlii",
@@ -5875,7 +6032,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "gunz": {
       "name": "gunz",
@@ -5967,7 +6126,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "gus": {
       "name": "gus",
@@ -6065,7 +6226,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Gyro.": {
       "name": "Gyro.",
@@ -6154,7 +6317,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "hazo": {
       "name": "hazo",
@@ -6233,7 +6398,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Hmod": {
       "name": "Hmod",
@@ -6272,7 +6439,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "hntr": {
       "name": "hntr",
@@ -6374,7 +6543,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Hyderr": {
       "name": "Hyderr",
@@ -6453,7 +6624,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Iguinn": {
       "name": "Iguinn",
@@ -6492,7 +6665,9 @@
         "rank": "Grand Champion III",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 72
+      "mmrOvr": 72,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Impoh": {
       "name": "Impoh",
@@ -6571,7 +6746,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "iSL6Nii": {
       "name": "iSL6Nii",
@@ -6610,7 +6787,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "isRakan": {
       "name": "isRakan",
@@ -6649,7 +6828,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "ivan": {
       "name": "ivan",
@@ -6680,7 +6861,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 82,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "Joreuz": {
       "name": "Joreuz",
@@ -6787,7 +6972,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "Joyo": {
       "name": "Joyo",
@@ -6893,7 +7080,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "JSM": {
       "name": "JSM",
@@ -6932,7 +7121,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "juice": {
       "name": "juice",
@@ -7011,7 +7202,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "juicy": {
       "name": "juicy",
@@ -7112,7 +7305,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93
+      "mmrOvr": 93,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "justin.": {
       "name": "justin.",
@@ -7152,7 +7347,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "justuszzz": {
       "name": "justuszzz",
@@ -7231,7 +7428,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "JWeyts": {
       "name": "JWeyts",
@@ -7310,7 +7509,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "kadely": {
       "name": "kadely",
@@ -7349,7 +7550,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Kaydop": {
       "name": "Kaydop",
@@ -7435,7 +7638,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "Kevin": {
       "name": "Kevin",
@@ -7532,7 +7737,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Kevinacho": {
       "name": "Kevinacho",
@@ -7616,7 +7823,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Kiileerrz": {
       "name": "Kiileerrz",
@@ -7724,7 +7933,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 94,
+      "ratingBasis": "mmr+career"
     },
     "Kiroxsinho": {
       "name": "Kiroxsinho",
@@ -7755,7 +7966,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 80,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "klaus": {
       "name": "klaus",
@@ -7854,7 +8069,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "KnS": {
       "name": "KnS",
@@ -7953,7 +8170,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "kv1": {
       "name": "kv1",
@@ -8061,7 +8280,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 88,
+      "ratingBasis": "mmr+career"
     },
     "LeoDkn": {
       "name": "LeoDkn",
@@ -8152,7 +8373,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 79
+      "mmrOvr": 79,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "life": {
       "name": "life",
@@ -8236,7 +8459,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Lj.": {
       "name": "Lj.",
@@ -8335,7 +8560,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "Lostt": {
       "name": "Lostt",
@@ -8443,7 +8670,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "M0nkey M00n": {
       "name": "M0nkey M00n",
@@ -8551,7 +8780,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 92,
+      "ratingBasis": "mmr+career"
     },
     "M6R": {
       "name": "M6R",
@@ -8590,7 +8821,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76
+      "mmrOvr": 76,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "M7md": {
       "name": "M7md",
@@ -8681,7 +8914,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Maathzudo": {
       "name": "Maathzudo",
@@ -8720,7 +8955,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 74
+      "mmrOvr": 74,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "MaJicBear": {
       "name": "MaJicBear",
@@ -8822,7 +9059,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Mat.": {
       "name": "Mat.",
@@ -8901,7 +9140,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89
+      "mmrOvr": 89,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "matter": {
       "name": "matter",
@@ -8980,7 +9221,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Mawkzy": {
       "name": "Mawkzy",
@@ -9024,7 +9267,9 @@
         "rank": "Grand Champion I",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 65
+      "mmrOvr": 65,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "Mech": {
       "name": "Mech",
@@ -9108,7 +9353,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "mikan": {
       "name": "mikan",
@@ -9196,7 +9443,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 74
+      "mmrOvr": 74,
+      "ovrBase": 76,
+      "ratingBasis": "mmr+career"
     },
     "Mikeboy": {
       "name": "Mikeboy",
@@ -9280,7 +9529,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Mimillo Sama": {
       "name": "Mimillo Sama",
@@ -9319,7 +9570,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "misery": {
       "name": "misery",
@@ -9403,7 +9656,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "mizu": {
       "name": "mizu",
@@ -9443,7 +9698,9 @@
         "rank": "Grand Champion I",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 73
+      "mmrOvr": 73,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "monk": {
       "name": "monk",
@@ -9522,7 +9779,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "motion": {
       "name": "motion",
@@ -9601,7 +9860,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Motta": {
       "name": "Motta",
@@ -9700,7 +9961,9 @@
         "rank": "Grand Champion IV",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 75
+      "mmrOvr": 75,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "Mozzarella": {
       "name": "Mozzarella",
@@ -9779,7 +10042,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "mtzr": {
       "name": "mtzr",
@@ -9863,7 +10128,9 @@
         "rank": "Grand Champion I",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 66
+      "mmrOvr": 66,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Nadr": {
       "name": "Nadr",
@@ -9944,7 +10211,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "nahuz": {
       "name": "nahuz",
@@ -9975,7 +10244,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 80,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "nass": {
       "name": "nass",
@@ -10072,7 +10345,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 97
+      "mmrOvr": 97,
+      "ovrBase": 93,
+      "ratingBasis": "mmr+career"
     },
     "Nico": {
       "name": "Nico",
@@ -10156,7 +10431,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "nmj": {
       "name": "nmj",
@@ -10195,7 +10472,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "noahsaki": {
       "name": "noahsaki",
@@ -10274,7 +10553,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Nolta": {
       "name": "Nolta",
@@ -10313,7 +10594,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Nuqqet": {
       "name": "Nuqqet",
@@ -10352,7 +10635,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Nush": {
       "name": "Nush",
@@ -10439,7 +10724,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "Nwpo": {
       "name": "Nwpo",
@@ -10537,7 +10824,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 95
+      "mmrOvr": 95,
+      "ovrBase": 92,
+      "ratingBasis": "mmr+career"
     },
     "Nxlly": {
       "name": "Nxlly",
@@ -10568,7 +10857,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 78,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "o0vvl": {
       "name": "o0vvl",
@@ -10649,7 +10942,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "oaly.": {
       "name": "oaly.",
@@ -10750,7 +11045,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "oath": {
       "name": "oath",
@@ -10829,7 +11126,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "ops": {
       "name": "ops",
@@ -10917,7 +11216,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89
+      "mmrOvr": 89,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "osaft": {
       "name": "osaft",
@@ -10996,7 +11297,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Oski": {
       "name": "Oski",
@@ -11104,7 +11407,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90
+      "mmrOvr": 90,
+      "ovrBase": 90,
+      "ratingBasis": "mmr+career"
     },
     "pan": {
       "name": "pan",
@@ -11210,7 +11515,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "pengoli": {
       "name": "pengoli",
@@ -11294,7 +11601,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 78
+      "mmrOvr": 78,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "pIGEON": {
       "name": "pIGEON",
@@ -11373,7 +11682,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Pisky": {
       "name": "Pisky",
@@ -11452,7 +11763,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "PJ": {
       "name": "PJ",
@@ -11544,7 +11857,9 @@
         "rank": "Grand Champion IV",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 72
+      "mmrOvr": 72,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "plexi": {
       "name": "plexi",
@@ -11623,7 +11938,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "PNDH": {
       "name": "PNDH",
@@ -11702,7 +12019,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90
+      "mmrOvr": 90,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "popo^-^": {
       "name": "popo^-^",
@@ -11741,7 +12060,9 @@
         "rank": "Grand Champion II",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 67
+      "mmrOvr": 67,
+      "ovrBase": 76,
+      "ratingBasis": "mmr+career"
     },
     "prozy": {
       "name": "prozy",
@@ -11820,7 +12141,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "prysm!": {
       "name": "prysm!",
@@ -11899,7 +12222,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "pukis": {
       "name": "pukis",
@@ -11978,7 +12303,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "pzy": {
       "name": "pzy",
@@ -12057,7 +12384,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Radosin": {
       "name": "Radosin",
@@ -12158,7 +12487,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "rebmob": {
       "name": "rebmob",
@@ -12189,7 +12520,11 @@
         }
       ],
       "blastId": "bdce2368-7dcb-4fb6-8ae7-6818b5bdc317",
-      "match": "exact"
+      "match": "exact",
+      "ovrBase": 80,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "reeho!": {
       "name": "reeho!",
@@ -12268,7 +12603,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "rehzzy": {
       "name": "rehzzy",
@@ -12359,7 +12696,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "Reisplasma": {
       "name": "Reisplasma",
@@ -12398,7 +12737,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "reshiram": {
       "name": "reshiram",
@@ -12437,7 +12778,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Resonal": {
       "name": "Resonal",
@@ -12516,7 +12859,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "reveal": {
       "name": "reveal",
@@ -12608,7 +12953,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 90
+      "mmrOvr": 90,
+      "ovrBase": 92,
+      "ratingBasis": "mmr+career"
     },
     "Reysbull": {
       "name": "Reysbull",
@@ -12715,7 +13062,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "reyyn": {
       "name": "reyyn",
@@ -12754,7 +13103,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Rezears": {
       "name": "Rezears",
@@ -12853,7 +13204,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "rise.": {
       "name": "rise.",
@@ -12959,7 +13312,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "Rmn": {
       "name": "Rmn",
@@ -13053,7 +13408,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Royales": {
       "name": "Royales",
@@ -13160,7 +13517,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "rust ez95": {
       "name": "rust ez95",
@@ -13239,7 +13598,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Rw9": {
       "name": "Rw9",
@@ -13347,7 +13708,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 96
+      "mmrOvr": 96,
+      "ovrBase": 94,
+      "ratingBasis": "mmr+career"
     },
     "Rxii": {
       "name": "Rxii",
@@ -13428,7 +13791,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "rysfox.": {
       "name": "rysfox.",
@@ -13507,7 +13872,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Sadness": {
       "name": "Sadness",
@@ -13614,7 +13981,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "scythe": {
       "name": "scythe",
@@ -13653,7 +14022,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Seikoo": {
       "name": "Seikoo",
@@ -13759,7 +14130,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 90,
+      "ratingBasis": "mmr+career"
     },
     "shadi": {
       "name": "shadi",
@@ -13798,7 +14171,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89
+      "mmrOvr": 89,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Shadow": {
       "name": "Shadow",
@@ -13837,7 +14212,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "shila": {
       "name": "shila",
@@ -13916,7 +14293,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "sml.": {
       "name": "sml.",
@@ -13947,7 +14326,11 @@
         }
       ],
       "blastId": null,
-      "match": "none"
+      "match": "none",
+      "ovrBase": 78,
+      "ratingBasis": "career",
+      "mmr": null,
+      "mmrOvr": null
     },
     "snipjz": {
       "name": "snipjz",
@@ -14038,7 +14421,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76
+      "mmrOvr": 76,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "solar": {
       "name": "solar",
@@ -14117,7 +14502,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "sosa": {
       "name": "sosa",
@@ -14213,7 +14600,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Speed": {
       "name": "Speed",
@@ -14292,7 +14681,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 80
+      "mmrOvr": 80,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "Sphinx": {
       "name": "Sphinx",
@@ -14390,7 +14781,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "SQQP": {
       "name": "SQQP",
@@ -14476,7 +14869,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "Stizzy": {
       "name": "Stizzy",
@@ -14565,7 +14960,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "sucoo": {
       "name": "sucoo",
@@ -14651,7 +15048,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 85,
+      "ratingBasis": "mmr+career"
     },
     "Suspect": {
       "name": "Suspect",
@@ -14743,7 +15142,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Sweaty": {
       "name": "Sweaty",
@@ -14841,7 +15242,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 77,
+      "ratingBasis": "mmr+career"
     },
     "swiftt": {
       "name": "swiftt",
@@ -14935,7 +15338,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 88,
+      "ratingBasis": "mmr+career"
     },
     "T7LM": {
       "name": "T7LM",
@@ -15026,7 +15431,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Tawk": {
       "name": "Tawk",
@@ -15112,7 +15519,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "TehQoz": {
       "name": "TehQoz",
@@ -15205,7 +15614,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "TempoH": {
       "name": "TempoH",
@@ -15284,7 +15695,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 89
+      "mmrOvr": 89,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "tms": {
       "name": "tms",
@@ -15363,7 +15776,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "Tomio": {
       "name": "Tomio",
@@ -15402,7 +15817,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 77
+      "mmrOvr": 77,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "Tox": {
       "name": "Tox",
@@ -15504,7 +15921,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 88
+      "mmrOvr": 88,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "Toxiic": {
       "name": "Toxiic",
@@ -15583,7 +16002,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 83,
+      "ratingBasis": "mmr+career"
     },
     "trk511": {
       "name": "trk511",
@@ -15691,7 +16112,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 94
+      "mmrOvr": 94,
+      "ovrBase": 91,
+      "ratingBasis": "mmr+career"
     },
     "Trook": {
       "name": "Trook",
@@ -15777,7 +16200,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 86,
+      "ratingBasis": "mmr+career"
     },
     "Twiz": {
       "name": "Twiz",
@@ -15869,7 +16294,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 84
+      "mmrOvr": 84,
+      "ovrBase": 81,
+      "ratingBasis": "mmr+career"
     },
     "UmBroken": {
       "name": "UmBroken",
@@ -15968,7 +16395,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 76
+      "mmrOvr": 76,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Vatira": {
       "name": "Vatira",
@@ -16075,7 +16504,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 92
+      "mmrOvr": 92,
+      "ovrBase": 94,
+      "ratingBasis": "mmr+career"
     },
     "vFbi": {
       "name": "vFbi",
@@ -16114,7 +16545,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "ViitiN": {
       "name": "ViitiN",
@@ -16193,7 +16626,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 82
+      "mmrOvr": 82,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "Viktor": {
       "name": "Viktor",
@@ -16232,7 +16667,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "vorce": {
       "name": "vorce",
@@ -16271,7 +16708,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "Wahvey": {
       "name": "Wahvey",
@@ -16362,7 +16801,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 91
+      "mmrOvr": 91,
+      "ovrBase": 88,
+      "ratingBasis": "mmr+career"
     },
     "Willie": {
       "name": "Willie",
@@ -16441,7 +16882,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 78,
+      "ratingBasis": "mmr+career"
     },
     "wistyy": {
       "name": "wistyy",
@@ -16544,7 +16987,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 83
+      "mmrOvr": 83,
+      "ovrBase": 87,
+      "ratingBasis": "mmr+career"
     },
     "Wozyen": {
       "name": "Wozyen",
@@ -16623,7 +17068,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 86
+      "mmrOvr": 86,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "xpurt": {
       "name": "xpurt",
@@ -16704,7 +17151,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 87
+      "mmrOvr": 87,
+      "ovrBase": 82,
+      "ratingBasis": "mmr+career"
     },
     "yanxnz": {
       "name": "yanxnz",
@@ -16812,7 +17261,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93
+      "mmrOvr": 93,
+      "ovrBase": 89,
+      "ratingBasis": "mmr+career"
     },
     "yujin": {
       "name": "yujin",
@@ -16898,7 +17349,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 84,
+      "ratingBasis": "mmr+career"
     },
     "Zach": {
       "name": "Zach",
@@ -16989,7 +17442,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 93
+      "mmrOvr": 93,
+      "ovrBase": 93,
+      "ratingBasis": "mmr+career"
     },
     "Zamberg": {
       "name": "Zamberg",
@@ -17028,7 +17483,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 85
+      "mmrOvr": 85,
+      "ovrBase": 80,
+      "ratingBasis": "mmr+career"
     },
     "zeeph": {
       "name": "zeeph",
@@ -17067,7 +17524,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 81
+      "mmrOvr": 81,
+      "ovrBase": 79,
+      "ratingBasis": "mmr+career"
     },
     "zen": {
       "name": "zen",
@@ -17170,7 +17629,9 @@
         "rank": "Supersonic Legend",
         "updated": "2026-12-10"
       },
-      "mmrOvr": 95
+      "mmrOvr": 95,
+      "ovrBase": 96,
+      "ratingBasis": "mmr+career"
     }
   }
 }

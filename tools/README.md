@@ -33,7 +33,11 @@ node tools/fetch-pro-data.mjs mmr      # player MMR only
 - **Countries** (`node tools/fetch-pro-data.mjs countries`) are read from each player's rocketdraft page and saved to `assets/pro-countries.json`. Flags then show next to pro names in the Manager, club rosters and the leaderboard.
 - **MMR** now comes from live Rocket League skill data, not tracker.gg. `node tools/fetch-pro-mmr.mjs` maps every pro from the BLAST player list to a Steam or Epic account (manual IDs in `tools/pro-mmr-ids.json`), then asks `https://mmr.kmdw.dev` for their 1v1, 2v2 and 3v3 MMR and their Epic name. Results are cached in `tools/.cache-mmr.json` and saved to `assets/pro-mmr.json`. `node tools/apply-mmr-ratings.mjs` rebuilds every overall from that MMR (2v2 weighs most, then 1v1 and 3v3; blend with career stats, capped at 6 points a player), and writes `assets/pro-players.json` and `.js`. Run the fetch first, then the apply script.
 
-- **Coverage:** 206 of 218 pros have a public ranked account. The other 12 have no Steam or Epic account linked on BLAST, Liquipedia or RL Garage; their rating stays career-based and their profile says so.
+- **Automatic updates:** `.github/workflows/update-mmr.yml` runs both scripts every day at 04:17 UTC, and by hand from the Actions tab. It commits the new data to `main`, so Vercel redeploys and the site shows the new MMR without you doing anything. It needs no secrets. The job keeps the old row when a player's fetch fails, and it stops without committing if fewer than 200 rows remain.
+
+- **Ratings stay stable:** each player has `ovrBase`, the career OVR from before MMR. The daily run computes `0.55 * ovrBase + 0.45 * MMR curve`, so the same MMR gives the same OVR every day. Only real MMR changes move a rating.
+
+- **Coverage:** 206 of 218 pros have a public ranked account. The other 12 have no Steam or Epic account linked on BLAST, Liquipedia or RL Garage. Their `mmr` is `null`, `ratingBasis` is `career`, their OVR stays career-based, and the profile shows **Unknown** for rank, 2v2 MMR and 1v1 / 3v3.
 
 - **The old tracker.gg path** (`fetch-pro-data.mjs mmr` and `tools/mmr-console.js`) still exists as a fallback, but tracker.gg blocks cloud servers with Cloudflare. Prefer the two scripts above.
 

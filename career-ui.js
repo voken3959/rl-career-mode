@@ -438,7 +438,8 @@
     if (PRO_MMR) return PRO_MMR;
     PRO_MMR = {};
     try {
-      fetch('/assets/pro-mmr.json?v=2').then(r => r.ok ? r.json() : {}).then(j => { PRO_MMR = j || {}; if (RD.view === 'profile' && RD.draw) RD.draw(); }).catch(() => {});
+      const v = (window.PRO_PLAYERS_META && window.PRO_PLAYERS_META.version) || '2';
+      fetch('/assets/pro-mmr.json?v=' + encodeURIComponent(v)).then(r => r.ok ? r.json() : {}).then(j => { PRO_MMR = j || {}; if (RD.view === 'profile' && RD.draw) RD.draw(); }).catch(() => {});
     } catch (e) { /* offline */ }
     return PRO_MMR;
   }
@@ -606,7 +607,12 @@
           kv('Among pros', '#' + mmrRank + ' of ' + Object.keys(PRO_MMR).length + ' by 2v2') +
           (mm.updated ? kv('Checked', esc(mm.updated)) : '') +
         '</div><p class="rd-note">Live ranked MMR from the Rocket League servers. OVR weighs 2v2 most, then 1v1 and 3v3, and blends it with career stats.</p>')
-      : (isPro ? card('Ranked profile', 'No data', '<p class="rd-note">No public ranked account is linked to this player. The rating comes from career stats only.</p>') : '');
+      : (isPro ? card('Ranked profile', 'Unknown', '<div class="rd-db">' +
+          kv('Rank', 'Unknown') +
+          kv('2v2 MMR', 'Unknown') +
+          kv('1v1 / 3v3', 'Unknown / Unknown') +
+          kv('Rated from', p.ratingBasis === 'career' ? 'Career results' : 'Career results and role') +
+        '</div><p class="rd-note">No public ranked account is linked to this player, so the MMR is unknown. The OVR comes from RLCS career results and role, not from ranked MMR.</p>') : '');
     const rate = (v, label) => v >= 90 ? 'Elite' : v >= 84 ? 'Excellent' : v >= 78 ? 'Strong' : v >= 72 ? 'Solid' : v >= 66 ? 'Weak' : 'Poor';
     const attrs = card('Attributes', avg ? 'Grey outline: squad average' : '',
       '<div class="rd-pattr">' + radarSvg(p, avg) + '<div class="rd-pattr-list">' +
