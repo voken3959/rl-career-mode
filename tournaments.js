@@ -1129,17 +1129,29 @@
     host.innerHTML = html;
   }
 
-  function loadMatchStats(ev, m) {
-    if (ev.src === 'wiki') { showMatchMessage('BLAST has no stats for this match.', 'Only the published result and date are known.'); return; }
+  function loadMatchStats(ev, m, silent) {
+    function paint(raw, data) {
+      if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+      var maps = Array.isArray(data.maps) ? data.maps : [];
+      var summary = Array.isArray(data.summary) ? data.summary : [];
+      if (silent && !maps.length && !summary.length) return;
+      var body = $('#tpxMatch .tpx-mvbody');
+      var y = body ? body.scrollTop : 0;
+      renderMatchStats(ev, m, raw, data || {});
+      if (body) body.scrollTop = y;
+    }
+    if (ev.src === 'wiki') {
+      if (!silent) showMatchMessage('BLAST has no stats for this match.', 'Only the published result and date are known.');
+      return;
+    }
     if (m.mid) {
       fetchStats(m.mid).then(function (data) {
-        if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
-        renderMatchStats(ev, m, { teams: [
+        paint({ teams: [
           { team: { id: m.tidA || '', name: m.a }, score: m.sa },
           { team: { id: m.tidB || '', name: m.b }, score: m.sb }
         ] }, data || {});
       }).catch(function () {
-        if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+        if (silent || !MATCH_VIEW || MATCH_VIEW.m !== m) return;
         showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : 'Could not load stats from BLAST. Try again later.', 'Check your connection and open the match again.');
       });
       return;
@@ -1147,16 +1159,56 @@
     fetchRawEvent(ev).then(function (raw) {
       if (!Array.isArray(raw)) throw new Error('Bad event data');
       var r = findRawMatch(raw, m);
-      if (!r || !r.matchId) { showMatchMessage('BLAST has no match record for this game.', 'The result above comes from the published match list.'); return; }
+      if (!r || !r.matchId) {
+        if (!silent) showMatchMessage('BLAST has no match record for this game.', 'The result above comes from the published match list.');
+        return;
+      }
       syncMatchScore(ev, m, r);
       return fetchStats(r.matchId).then(function (data) {
-        if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
-        renderMatchStats(ev, m, r, data || {});
+        paint(r, data || {});
       });
     }).catch(function () {
-      if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+      if (silent || !MATCH_VIEW || MATCH_VIEW.m !== m) return;
       showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : 'Could not load stats from BLAST. Try again later.', 'Check your connection and open the match again.');
     });
+  }
+
+  function syncMatchHeader(ev, m) {
+    if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+    var st = matchState(m, ev);
+    var w = m.winner || matchWinner(m);
+    var num = $('#tpxMatch .tpx-mvnum');
+    if (num) num.textContent = (has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs';
+    var state = $('#tpxMatch .tpx-mvstate');
+    if (state) state.textContent = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
+    if (st === 'final') {
+      stopMatchClock();
+      var clock = $('#tpxMClock');
+      if (clock) { clock.textContent = 'Finished'; clock.classList.remove('run'); }
+    }
+    var meta = $('#tpxMatch .tpx-mvmeta');
+    if (meta) {
+      var win = meta.querySelector('.tpx-mwinner');
+      if (st === 'final' && w) {
+        if (!win) {
+          win = document.createElement('span');
+          win.className = 'tpx-mwinner';
+          meta.insertBefore(win, $('#tpxMShare') || null);
+        }
+        win.textContent = (w === 'a' ? m.a : m.b) + ' won';
+      } else if (win) win.remove();
+    }
+  }
+
+  // Keep the open match in step with the live feed. Scores and stats update without a reload.
+  function refreshOpenMatch(ev) {
+    if (!MATCH_VIEW || MATCH_VIEW.ev !== ev) return;
+    var m = MATCH_VIEW.m;
+    var st = matchState(m, ev);
+    var was = MATCH_VIEW.lastState;
+    MATCH_VIEW.lastState = st;
+    syncMatchHeader(ev, m);
+    if (st === 'live' || (st === 'final' && was !== 'final')) loadMatchStats(ev, m, true);
   }
 
   function matchUrl(ev, m) {
@@ -1191,7 +1243,7 @@
 
   function openMatch(ev, m, trigger) {
     if (!m || m.ph) return;
-    MATCH_VIEW = { ev: ev, m: m, trigger: trigger || null };
+    MATCH_VIEW = { ev: ev, m: m, trigger: trigger || null, lastState: matchState(m, ev) };
     setMatchUrl(ev, m);
     if (EVENT_PAGE) document.title = (m.a && m.b ? m.a + ' vs ' + m.b + ' — ' : '') + ev.name + ' — Road To Pro';
     var host = $('#tpxMatch');
@@ -1471,7 +1523,15 @@
     Promise.all(live.map(function (ev) {
       return fetch('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (raw) { applyLive(ev, raw); ok = true; })
+        .then(function (raw) {
+          applyLive(ev, raw);
+          ok = true;
+          if (MATCH_VIEW && MATCH_VIEW.ev === ev) {
+            var r = findRawMatch(raw, MATCH_VIEW.m);
+            if (r) syncMatchScore(ev, MATCH_VIEW.m, r);
+            refreshOpenMatch(ev);
+          }
+        })
         .catch(function () {});
     })).then(function () {
       if (!ok) { paintUpdated(); return; }
