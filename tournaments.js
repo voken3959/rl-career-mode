@@ -504,7 +504,8 @@
     var w = done ? (m.winner || matchWinner(m)) : '';
     var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
     var ph = !!m.ph;
-    return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : '') + '">' +
+    var idx = ph ? -1 : ev.matches.indexOf(m);
+    return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : ' tpx-click') + '"' + (ph ? '' : ' data-m="' + idx + '" role="button" tabindex="0" aria-label="Open match details"') + '>' +
       '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + '</div>' +
       '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (ph ? ' tpx-tbd' : '') + '"><span>' + (ph ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
       '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (ph ? ' tpx-tbd' : '') + '"><span>' + (ph ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
@@ -653,6 +654,8 @@
     ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
     return Object.keys(stages).map(function (name) {
       return '<h3 class="tpx-h3">' + esc(name) + '</h3><div class="tpx-mlist">' + stages[name].map(function (m) {
+        var mi = ev.matches.indexOf(m);
+        var open = ' data-m="' + mi + '" role="button" tabindex="0" aria-label="Open match details"';
         var st = matchState(m, ev);
         var done = st === 'final';
         var live = st === 'live';
@@ -662,17 +665,295 @@
           '<span>' + esc(m.name || '') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
           (live ? '<span class="tpx-mlive">LIVE</span>' : '') + '</div>';
         if (!showScore) {
-          return '<div class="tpx-mrow">' + meta +
+          return '<div class="tpx-mrow tpx-click"' + open + '>' + meta +
             '<div class="tpx-mteams"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span></div>' +
             '<div class="tpx-mteams"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span></div>' +
             '</div>';
         }
-        return '<div class="tpx-mrow">' + meta +
+        return '<div class="tpx-mrow tpx-click"' + open + '>' + meta +
           '<div class="tpx-mteams' + (w === 'a' ? ' win' : '') + '"><span>' + crest(m.a, 14) + esc(m.a || 'TBD') + '</span><b>' + m.sa + '</b></div>' +
           '<div class="tpx-mteams' + (w === 'b' ? ' win' : '') + '"><span>' + crest(m.b, 14) + esc(m.b || 'TBD') + '</span><b>' + m.sb + '</b></div>' +
           '</div>';
       }).join('') + '</div>';
     }).join('');
+  }
+
+  /* ------------------------------ match detail ------------------------------ */
+  var RAW_CACHE = {};
+  var STAT_CACHE = {};
+  var MATCH_VIEW = null;
+  var MAP_NAMES = {
+    'stadium_p': 'DFH Stadium',
+    'stadium_day_p': 'DFH Stadium (Day)',
+    'stadium_foggy_p': 'DFH Stadium (Stormy)',
+    'stadium_winter_p': 'DFH Stadium (Snowy)',
+    'trainstation_p': 'Urban Central',
+    'trainstation_night_p': 'Urban Central (Night)',
+    'trainstation_dawn_p': 'Urban Central (Dawn)',
+    'haunted_trainstation_p': 'Urban Central (Haunted)',
+    'underwater_p': 'Aquadome',
+    'eurostadium_p': 'Mannfield',
+    'eurostadium_night_p': 'Mannfield (Night)',
+    'eurostadium_dusk_p': 'Mannfield (Dusk)',
+    'eurostadium_rainy_p': 'Mannfield (Stormy)',
+    'eurostadium_snownight_p': 'Mannfield (Snowy)',
+    'chn_stadium_p': 'Forbidden Temple',
+    'chn_stadium_day_p': 'Forbidden Temple (Day)',
+    'cs_p': 'Champions Field',
+    'cs_day_p': 'Champions Field (Day)',
+    'cs_hw_p': 'Rivals Arena',
+    'uf_night_p': 'Futura Garden (Night)',
+    'uf_day_p': 'Futura Garden (Daytime)',
+    'park_p': 'Beckwith Park',
+    'park_night_p': 'Beckwith Park (Midnight)',
+    'park_rainy_p': 'Beckwith Park (Stormy)',
+    'wasteland_p': 'Wasteland',
+    'wasteland_night_p': 'Wasteland (Night)',
+    'wasteland_s_p': 'Wasteland (Standard)',
+    'wasteland_night_s_p': 'Wasteland (Standard, Night)',
+    'neotokyo_p': 'Neo Tokyo',
+    'neotokyo_standard_p': 'Neo Tokyo (Standard)',
+    'utopiastadium_p': 'Utopia Coliseum',
+    'utopiastadium_dusk_p': 'Utopia Coliseum (Dusk)',
+    'utopiastadium_snow_p': 'Utopia Coliseum (Snowy)',
+    'farm_p': 'Farmstead',
+    'farm_night_p': 'Farmstead (Night)',
+    'farm_upsidedown_p': 'Farmstead (The Upside Down)',
+    'estadio_p': 'Estadio Vida',
+    'ff_dusk_p': 'Estadio Vida (Dusk)',
+    'shattershot_p': 'Core 707',
+    'beach_p': 'Salty Shores',
+    'beach_night_p': 'Salty Shores (Night)',
+    'arc_p': 'Starbase ARC',
+    'arc_standard_p': 'Starbase ARC (Standard)'
+  };
+
+  function mapName(id) {
+    var raw = String(id || '');
+    if (MAP_NAMES[raw.toLowerCase()]) return MAP_NAMES[raw.toLowerCase()];
+    var clean = raw.replace(/_P$/, '').replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .trim();
+    if (!clean) return 'Unknown map';
+    clean = clean.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+    return clean.replace(/\s+(night|dusk|day|winter|sunset|snowy)$/i, function (_, s) { return ' (' + s.toLowerCase() + ')'; });
+  }
+
+  function secsText(v) {
+    if (!has(v) || v < 0) return '';
+    var s = Math.round(v);
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+
+  function pctText(v) {
+    if (!has(v)) return '—';
+    var n = Math.round(v * 1000) / 10;
+    return (n % 1 ? n.toFixed(1) : String(n)) + '%';
+  }
+
+  function avgRating(players) {
+    var vals = players.map(function (p) { return p.rating; }).filter(has);
+    if (!vals.length) return null;
+    return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+  }
+
+  function statSum(players, key) {
+    return players.reduce(function (a, p) { return a + (has(p[key]) ? p[key] : 0); }, 0);
+  }
+
+  function statRow(p, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      '<td class="tpx-mplayer">' + esc(p.playerName || 'Unknown player') + '</td>' +
+      '<td class="num">' + (has(p.score) ? p.score : '—') + '</td>' +
+      '<td class="num">' + (has(p.goals) ? p.goals : '—') + '</td>' +
+      '<td class="num">' + (has(p.assists) ? p.assists : '—') + '</td>' +
+      '<td class="num">' + (has(p.saves) ? p.saves : '—') + '</td>' +
+      '<td class="num">' + (has(p.shots) ? p.shots : '—') + '</td>' +
+      '<td class="num">' + pctText(p.shotPercentage) + '</td>' +
+      '<td class="num">' + (has(p.demosInflicted) ? p.demosInflicted : '—') + '</td>' +
+      '<td class="num">' + (has(p.demosTaken) ? p.demosTaken : '—') + '</td>' +
+      '<td class="num">' + (has(p.otGoals) ? p.otGoals : '—') + '</td>' +
+      '<td class="num">' + (has(p.rating) ? p.rating.toFixed(2) : '—') + '</td>' +
+      '<td class="num">' + (has(p.xg) ? p.xg.toFixed(2) : '—') + '</td></tr>';
+  }
+
+  function statTotalRow(players) {
+    var shots = statSum(players, 'shots'), goals = statSum(players, 'goals');
+    return '<tr class="tpx-mtrow"><td class="tpx-mplayer">Total</td>' +
+      '<td class="num">' + statSum(players, 'score') + '</td>' +
+      '<td class="num">' + goals + '</td>' +
+      '<td class="num">' + statSum(players, 'assists') + '</td>' +
+      '<td class="num">' + statSum(players, 'saves') + '</td>' +
+      '<td class="num">' + shots + '</td>' +
+      '<td class="num">' + (shots ? pctText(goals / shots) : '—') + '</td>' +
+      '<td class="num">' + statSum(players, 'demosInflicted') + '</td>' +
+      '<td class="num">' + statSum(players, 'demosTaken') + '</td>' +
+      '<td class="num">' + statSum(players, 'otGoals') + '</td>' +
+      '<td class="num">' + (avgRating(players) == null ? '—' : avgRating(players).toFixed(2)) + '</td>' +
+      '<td class="num">' + statSum(players, 'xg').toFixed(2) + '</td></tr>';
+  }
+
+  function statTable(players, ids, a, b) {
+    if (!players.length) return '<p class="tpx-note">No player stats for this game.</p>';
+    var groups = [[], [], []], order = [a, b, 'Other'];
+    players.forEach(function (p) {
+      var n = ids[p.teamId] || 'Other';
+      var i = n === a ? 0 : n === b ? 1 : 2;
+      groups[i].push(p);
+    });
+    if (!groups[0].length && !groups[1].length && groups[2].length) { groups[0] = groups[2]; groups[2] = []; }
+    var html = '<div class="tpx-mtablewrap"><table class="tpx-mstat"><thead><tr>' +
+      '<th>Player</th><th class="num" title="BLAST score">Pts</th><th class="num">G</th><th class="num">A</th>' +
+      '<th class="num">Sv</th><th class="num">Sh</th><th class="num">Sh%</th><th class="num" title="Demos inflicted">Dem</th>' +
+      '<th class="num" title="Demos taken">Taken</th><th class="num" title="Overtime goals">OT</th>' +
+      '<th class="num">Rating</th><th class="num">xG</th></tr></thead><tbody>';
+    groups.forEach(function (list, i) {
+      if (!list.length) return;
+      var name = order[i];
+      html += '<tr class="tpx-mteamrow"><td colspan="12"><span class="tpx-teamcell">' +
+        (name === 'Other' ? '' : crest(name, 16)) + esc(name) + '</span></td></tr>';
+      list.forEach(function (p) { html += statRow(p); });
+      html += statTotalRow(list);
+    });
+    return html + '</tbody></table></div>';
+  }
+
+  function gameGoals(players, ids, name) {
+    return players.reduce(function (n, p) {
+      return n + ((ids[p.teamId] === name && has(p.goals)) ? p.goals : 0);
+    }, 0);
+  }
+
+  function gameCard(g, i, ids, a, b) {
+    var players = g.players || [];
+    var ga = gameGoals(players, ids, a), gb = gameGoals(players, ids, b);
+    var winner = ga === gb ? '' : (ga > gb ? a : b);
+    var dur = '';
+    if (g.startedAt && g.endedAt) dur = secsText((new Date(g.endedAt) - new Date(g.startedAt)) / 1000);
+    var ot = has(g.otDuration) && g.otDuration > 0 ? 'OT ' + secsText(g.otDuration) : '';
+    var replay = g.ballchasingId ? ' <a class="tpx-mlink" href="https://ballchasing.com/replay/' + esc(g.ballchasingId) + '" target="_blank" rel="noopener">Replay ↗</a>' : '';
+    return '<div class="tpx-mgame"><div class="tpx-mghead">' +
+      '<div class="tpx-mgtitle"><b>Game ' + (i + 1) + '</b><span title="' + esc(g.name || '') + '">' + esc(mapName(g.name)) + '</span></div>' +
+      '<div class="tpx-mgright"><small>' + [dur, ot].filter(Boolean).join(' · ') + replay + '</small></div>' +
+      '</div>' +
+      '<div class="tpx-mgline"><span>' + esc(a) + '</span><b>' + ga + ' – ' + gb + '</b><span>' + esc(b) + '</span></div>' +
+      (winner ? '<div class="tpx-mgwin">' + esc(winner) + ' won this game</div>' : '') +
+      statTable(players, ids, a, b) + '</div>';
+  }
+
+  function crestNow(name, size) {
+    return crest(name, size).replace('loading="lazy"', 'loading="eager"');
+  }
+
+  function matchShell(ev, m) {
+    var st = matchState(m, ev);
+    var label = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
+    var score = (has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs';
+    var w = m.winner || matchWinner(m);
+    var winner = st === 'final' && w ? '<span class="tpx-mwinner">' + esc(w === 'a' ? m.a : m.b) + ' won</span>' : '';
+    return '<div class="tpx-mvhead">' +
+      '<div class="tpx-mvtop"><button type="button" class="tpx-mvback" id="tpxMBack">← Back</button>' +
+        '<div class="tpx-mvkicker">' + esc(ev.name) + (m.stage ? ' · ' + esc(m.stage) : '') + '</div>' +
+        '<button type="button" class="tpx-x" id="tpxMClose" aria-label="Close match">×</button></div>' +
+      '<div class="tpx-mvscore">' +
+        '<div class="tpx-mvteam">' + crestNow(m.a, 44) + '<b>' + esc(m.a || 'TBD') + '</b></div>' +
+        '<div class="tpx-mvmid"><div class="tpx-mvnum">' + score + '</div><div class="tpx-mvstate">' + label + '</div></div>' +
+        '<div class="tpx-mvteam">' + crestNow(m.b, 44) + '<b>' + esc(m.b || 'TBD') + '</b></div></div>' +
+      '<div class="tpx-mvmeta"><span>' + esc(m.name || 'Match') + (m.type ? ' · ' + esc(m.type) : '') + '</span>' +
+        '<span>' + esc(st === 'scheduled' ? fmtWhen(m.at, m.date) : (m.date ? fmtDay(m.date) : 'Date unknown')) + '</span>' +
+        winner + sourceLink(ev) + '</div></div>' +
+      '<div class="tpx-mvbody"><div id="tpxMStats" class="tpx-mloading">Loading match stats…</div></div>';
+  }
+
+  function findRawMatch(raw, m) {
+    return raw.find(function (r) { return r.stageName === m.stage && r.matchName === m.name; }) ||
+      raw.find(function (r) { return r.matchName === m.name; });
+  }
+
+  function fetchRawEvent(ev) {
+    if (!RAW_CACHE[ev.id]) {
+      RAW_CACHE[ev.id] = fetch('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(function (err) { delete RAW_CACHE[ev.id]; throw err; });
+    }
+    return RAW_CACHE[ev.id];
+  }
+
+  function fetchStats(mid) {
+    if (!STAT_CACHE[mid]) {
+      STAT_CACHE[mid] = fetch('https://api.blast.tv/v1/statistics/rl/matches/' + encodeURIComponent(mid), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(function (err) { delete STAT_CACHE[mid]; throw err; });
+    }
+    return STAT_CACHE[mid];
+  }
+
+  function showMatchMessage(text, note) {
+    var host = $('#tpxMStats');
+    if (!host) return;
+    host.className = '';
+    host.innerHTML = '<p class="tpx-emptybox">' + esc(text) + '</p>' + (note ? '<p class="tpx-note">' + esc(note) + '</p>' : '');
+  }
+
+  function renderMatchStats(ev, m, raw, data) {
+    var host = $('#tpxMStats');
+    if (!host) return;
+    var ids = {};
+    (raw.teams || []).forEach(function (t) { if (t.team && t.team.id) ids[t.team.id] = t.team.name; });
+    var maps = Array.isArray(data.maps) ? data.maps : [];
+    var summary = Array.isArray(data.summary) ? data.summary : [];
+    if (!maps.length && !summary.length) {
+      if (matchState(m, ev) === 'scheduled') showMatchMessage('This match has not started. BLAST has no stats yet.', 'The date and time above come from the match feed.');
+      else showMatchMessage('BLAST has no per-game stats for this match.', 'The result above comes from the match feed.');
+      return;
+    }
+    var html = '';
+    if (maps.length) {
+      html += '<h3 class="tpx-h3">Games</h3><div class="tpx-mgames">' +
+        maps.map(function (g, i) { return gameCard(g, i, ids, m.a, m.b); }).join('') + '</div>';
+    }
+    if (summary.length) {
+      html += '<h3 class="tpx-h3">Series totals</h3>' + statTable(summary, ids, m.a, m.b);
+    }
+    html += '<p class="tpx-note">Stats from BLAST.tv. Pts, rating and xG are BLAST values. Demos are inflicted and taken. OT is overtime goals. Game scores are the sum of player goals in those stats.</p>';
+    host.className = '';
+    host.innerHTML = html;
+  }
+
+  function loadMatchStats(ev, m) {
+    if (ev.src === 'wiki') { showMatchMessage('BLAST has no stats for this match.', 'Only the published result and date are known.'); return; }
+    fetchRawEvent(ev).then(function (raw) {
+      if (!Array.isArray(raw)) throw new Error('Bad event data');
+      var r = findRawMatch(raw, m);
+      if (!r || !r.matchId) { showMatchMessage('BLAST has no match record for this game.', 'The result above comes from the published match list.'); return; }
+      return fetchStats(r.matchId).then(function (data) {
+        if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+        renderMatchStats(ev, m, r, data || {});
+      });
+    }).catch(function () {
+      if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+      showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : 'Could not load stats from BLAST. Try again later.', 'Check your connection and open the match again.');
+    });
+  }
+
+  function openMatch(ev, m, trigger) {
+    if (!m || m.ph) return;
+    MATCH_VIEW = { ev: ev, m: m, trigger: trigger || null };
+    var host = $('#tpxMatch');
+    host.innerHTML = matchShell(ev, m);
+    host.hidden = false;
+    var c = $('#tpxMClose');
+    if (c) c.focus({ preventScroll: true });
+    loadMatchStats(ev, m);
+  }
+
+  function closeMatch() {
+    var was = MATCH_VIEW;
+    MATCH_VIEW = null;
+    var host = $('#tpxMatch');
+    host.hidden = true;
+    host.innerHTML = '';
+    if (was && was.trigger && document.contains(was.trigger)) was.trigger.focus({ preventScroll: true });
   }
 
   function renderTeams(ev) {
@@ -921,7 +1202,25 @@
         renderDrawer(EVENTS.find(function (x) { return x.id === state.open; }));
         return;
       }
-      if (e.target.id === 'tpxClose' || e.target.closest('#tpxClose')) closeDrawer();
+      if (e.target.id === 'tpxClose' || e.target.closest('#tpxClose')) { closeDrawer(); return; }
+      var mr = e.target.closest('[data-m]');
+      if (mr) {
+        var ev = EVENTS.find(function (x) { return x.id === state.open; });
+        var m = ev && ev.matches[Number(mr.dataset.m)];
+        if (m) openMatch(ev, m, mr);
+      }
+    });
+    $('#tpxDrawer').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = e.target.closest('[data-m]');
+      if (!el) return;
+      e.preventDefault();
+      var ev = EVENTS.find(function (x) { return x.id === state.open; });
+      var m = ev && ev.matches[Number(el.dataset.m)];
+      if (m) openMatch(ev, m, el);
+    });
+    $('#tpxMatch').addEventListener('click', function (e) {
+      if (e.target.closest('#tpxMClose') || e.target.closest('#tpxMBack')) closeMatch();
     });
     $('#tpxDrawer').addEventListener('change', function (e) {
       if (e.target.id === 'tpxStageSel') {
@@ -931,9 +1230,14 @@
     });
     $('#tpxScrim').addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && state.open) { closeDrawer(); return; }
-      if (e.key !== 'Tab' || !state.open) return;
-      var f = $$('#tpxDrawer button, #tpxDrawer a, #tpxDrawer select, #tpxDrawer [tabindex]')
+      if (e.key === 'Escape') {
+        if (!$('#tpxMatch').hidden) { closeMatch(); return; }
+        if (state.open) { closeDrawer(); return; }
+      }
+      if (e.key !== 'Tab') return;
+      var scope = !$('#tpxMatch').hidden ? '#tpxMatch' : (state.open ? '#tpxDrawer' : '');
+      if (!scope) return;
+      var f = $$(scope + ' button, ' + scope + ' a, ' + scope + ' select, ' + scope + ' [tabindex]')
         .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];

@@ -396,6 +396,9 @@
   // Tournament feeds use the org name "FaZe Esports". It is the same club as FaZe Clan.
   window.TEAM_BY_NAME.set('FaZe Esports', window.TEAM_BY_NAME.get('FaZe Clan'));
   window.TEAM_BY_NAME.set('Manchester City', window.TEAM_BY_NAME.get('Manchester City Esports'));
+  window.TEAM_BY_NAME.set('Spacestation', window.TEAM_BY_NAME.get('Spacestation Gaming'));
+  window.TEAM_BY_NAME.set('Vitality', window.TEAM_BY_NAME.get('Team Vitality'));
+  window.TEAM_BY_NAME.set('Furia', window.TEAM_BY_NAME.get('FURIA'));
   // Old names that saved games may still use.
   window.TEAM_BY_NAME.set('Project Conquerors', window.TEAM_BY_NAME.get('PCS Stride'));
   window.TEAM_BY_NAME.set('NOT', window.TEAM_BY_NAME.get('Team Vision'));
