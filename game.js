@@ -701,13 +701,22 @@ function removeFriend(name) {
   showToast(name + ' removed from your friends.', 'info');
 }
 
+// Real pro profile from pro-players.js: a map keyed by name, or a list of profiles.
+function proProfile(name) {
+  const db = window.PRO_PLAYERS;
+  if (!db) return null;
+  const list = Array.isArray(db) ? db : (Array.isArray(db.players) ? db.players : null);
+  if (list) return list.find(p => p && p.name === name) || null;
+  return Object.prototype.hasOwnProperty.call(db, name) ? db[name] : null;
+}
+
 function leaderboardRows() {
   const rows = BOT_NAMES.map((name, index) => ({ name, mmr: botMmr(name, botOffset(index)), you: false }));
   // every player on the RLCS 2027 rosters; rating follows their team's strength with a small personal spread
   (window.TEAMS || []).filter(t => t.real && t.players).forEach(t => {
     t.players.forEach(p => {
       const spread = (hashStr(p + '|' + t.name) % 121) - 60;
-      rows.push({ name: p, mmr: clamp(t.req + spread, 0, 3800), you: false, pro: true, team: t.name });
+      rows.push({ name: p, mmr: clamp(t.req + spread, 0, 3800), you: false, pro: true, team: t.name, profile: proProfile(p) });
     });
   });
   rows.push({ name: state.name + ' (You)', mmr: state.mmr, you: true });
@@ -719,7 +728,8 @@ let proCountry = {}; // optional player countries from tools/fetch-pro-data.mjs 
 fetch('/assets/pro-countries.json').then(r => r.ok ? r.json() : {}).then(j => { proCountry = j || {}; if (Object.keys(proCountry).length && ['manager', 'clubs', 'leaderboard'].includes(currentTab)) render(); }).catch(() => {});
 // small flag image (flag emoji do not render on Windows); empty when the country is unknown
 function flagOf(name) {
-  const c = String(proCountry[name] || (window.PRO_NATS && window.PRO_NATS[name]) || '').toLowerCase();
+  const profile = proProfile(name);
+  const c = String((profile && profile.country) || proCountry[name] || (window.PRO_NATS && window.PRO_NATS[name]) || '').toLowerCase();
   return /^[a-z]{2}$/.test(c) ? '<img class="flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy" onerror="this.remove()">' : '';
 }
 window.flagOf = flagOf;
@@ -737,6 +747,41 @@ function lbFiltered() {
   });
 }
 
+function showProProfile(name) {
+  const p = proProfile(name);
+  if (!p) return;
+  const st = p.stats;
+  const tags = Array.isArray(p.tags) && p.tags.length ? ' · ' + p.tags.map(t => esc(t)).join(' · ') : '';
+  const role = p.role || 'All-Round';
+  const facts = [];
+  if (p.ovr) facts.push(p.ovr + ' OVR');
+  if (p.pot) facts.push('POT ' + p.pot);
+  if (p.age) facts.push(p.age + 'y');
+  if (p.country) facts.push(String(p.country).toUpperCase());
+  const f2 = (v, d) => Number.isFinite(Number(v)) ? Number(v).toFixed(d) : '—';
+  const statLine = st
+    ? '<p class="card-note">' + [
+        (st.games || 0) + ' career games',
+        f2(st.goalsPerGame, 2) + ' G',
+        f2(st.assistsPerGame, 2) + ' A',
+        f2(st.savesPerGame, 2) + ' SV per game',
+        f2(st.shootingPct, 1) + '% shots',
+        f2(st.rating, 2) + ' rating'
+      ].join(' · ') + '</p>' +
+      '<p class="card-note">Last-man index ' + st.lastManIndex + '/100 · open-net index ' + st.openNetIndex + '/100</p>'
+    : '<p class="card-note">No public match stats for this player.</p>';
+  const history = Array.isArray(p.history) && p.history.length
+    ? p.history.map(h => '<div style="display:flex;gap:10px;justify-content:space-between;border-top:1px solid rgba(255,255,255,.08);padding:5px 0"><span>' + esc(h.season) + '</span><b style="flex:1;text-align:left;margin-left:10px">' + esc(h.team) + '</b><span>' + esc(h.overall != null ? h.overall : '—') + (h.estimated ? ' est.' : '') + '</span></div>').join('')
+    : '<p class="card-note">No public season history.</p>';
+  openModal({
+    title: p.name + (p.team ? ' · ' + p.team : ''),
+    html: '<p class="card-note"><b>' + esc(role) + '</b>' + tags + (facts.length ? ' · ' + facts.join(' · ') : '') + '</p>' +
+      statLine +
+      '<h3 class="card-title" style="margin:14px 0 4px">RLCS career</h3>' + history,
+    buttons: [{ label: 'Close', class: 'btn-primary', onClick: closeModal }]
+  });
+}
+
 function refreshLeaderboard() {
   const list = lbFiltered();
   const pages = Math.max(1, Math.ceil(list.length / LB_PAGE));
@@ -745,7 +790,9 @@ function refreshLeaderboard() {
   $('#lbBody').innerHTML = slice.map(row =>
     '<tr class="' + (row.you ? 'you' : '') + '">' +
       '<td class="pos">' + row.pos + '</td>' +
-      '<td>' + (row.pro ? flagOf(row.name) : '') + esc(row.name) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + (row.pro ? ' <span class="tag gold">PRO</span>' : '') + '</td>' +
+      '<td>' + (row.pro ? flagOf(row.name) + '<button class="lb-pro" data-pro="' + esc(row.name) + '" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px">' + esc(row.name) + '</button>' : esc(row.name)) + (row.you ? ' <span class="tag cyan">YOU</span>' : '') + (row.pro ? ' <span class="tag gold">PRO</span>' : '') +
+        (row.profile && row.profile.role ? ' <span class="tag">' + esc(row.profile.role) + '</span>' : '') +
+        (row.profile && row.profile.ovr ? ' <span class="card-note">' + Math.round(row.profile.ovr) + ' OVR</span>' : '') + '</td>' +
       '<td>' + (row.team ? esc(row.team) : '') + '</td>' +
       '<td><div class="rank-cell"><span class="rank-chip" style="background:' + rankColor(row.mmr) + '"></span>' + esc(rankInfo(row.mmr).name) + '</div></td>' +
       '<td class="num">' + formatNum(row.mmr) + '</td>' +
@@ -1793,6 +1840,9 @@ document.addEventListener('click', event => {
     if (currentTab === 'dashboard' && !hasSavedGame && !playerOnboardShown) showOnboarding();
     return;
   }
+
+  const proButton = event.target.closest('[data-pro]');
+  if (proButton) { showProProfile(proButton.dataset.pro); return; }
 
   const modalButton = event.target.closest('[data-modal-btn]');
   if (modalButton) {

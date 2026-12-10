@@ -369,15 +369,51 @@
     '</div>';
   }
 
+  function seasonLabel(season) { return String(season == null ? '' : season).replace(/^RLCS\s+/i, ''); }
+
+  // Real career numbers only; skip missing values instead of showing a fake zero.
+  function proStatLine(st) {
+    if (!st) return '';
+    const num = v => v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
+    const fixed = (v, d) => num(v) == null ? null : num(v).toFixed(d);
+    const parts = [];
+    const goals = fixed(st.goalsPerGame, 2), assists = fixed(st.assistsPerGame, 2), saves = fixed(st.savesPerGame, 2);
+    const shots = fixed(st.shootingPct, 1), rating = fixed(st.rating, 2);
+    if (goals != null) parts.push('G ' + goals);
+    if (assists != null) parts.push('A ' + assists);
+    if (saves != null) parts.push('SV ' + saves);
+    if (shots != null) parts.push(shots + '% shots');
+    if (rating != null) parts.push(rating + ' rating');
+    return parts.length ? parts.join(' · ') : '';
+  }
+
   function playerCard(p) {
     const st = statusOf(p);
     const gainDays = daysToNext(p);
+    const roleLine = p.role
+      ? '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">' +
+        '<span class="rd-tag hot">' + esc(p.role) + '</span>' +
+        (Array.isArray(p.tags) ? p.tags : []).filter(t => t && String(t).toLowerCase() !== String(p.role).toLowerCase()).slice(0, 2).map(t => '<span class="rd-tag">' + esc(t) + '</span>').join('') +
+        '</div>'
+      : '';
+    const historyLine = Array.isArray(p.history) && p.history.length
+      ? '<div class="rd-note" style="font-size:10px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere">' +
+        p.history.slice(0, 3).map(h => esc(seasonLabel(h && h.season)) + ' ' + esc((h && h.team) || '—') + (h && h.overall != null ? ' · ' + esc(h.overall) : '') + (h && h.estimated ? ' est.' : '')).join('<br>') +
+        '</div>'
+      : '';
+    const realStats = p.proStats ? proStatLine(p.proStats) : '';
+    const statsLine = realStats
+      ? '<div class="rd-note" style="font-size:10px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere">' + esc(realStats) + '</div>'
+      : (p.real ? '<div class="rd-note" style="font-size:10px;line-height:1.5;margin-top:4px">No public match stats; ratings follow the overall.</div>' : '');
     return '<div class="rd-player ' + (p.starter ? 'starter' : '') + '">' +
       '<div class="rd-povr">' + p.ovr + '<small>OVR</small></div>' +
       '<div class="rd-pmain"><div class="rd-pname"><b>' + esc(p.name) + '</b><span>' + (p.nat ? flag(p.nat) : '') + '</span></div>' +
-        '<small class="rd-pmeta">' + p.age + 'y · ' + esc(p.archetype) + ' · POT ' + p.pot + '</small>' +
+        '<small class="rd-pmeta">' + (p.age || '—') + 'y · ' + esc(p.role || p.archetype) + ' · POT ' + p.pot + '</small>' +
+        roleLine +
         '<div class="rd-prow"><span class="rd-tag ' + (st.id === 'down' ? 'red' : st.id === 'peak' ? 'gold' : '') + '">' + st.label + '</span><small>' + (p.ovr >= p.pot ? 'At potential' : gainDays > 900 ? 'Declining' : 'Next ' + (p.ovr + 1) + ' OVR · about ' + gainDays + (gainDays === 1 ? ' day' : ' days')) + '</small></div>' +
         '<div class="rd-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((p.prog || 0) * 100))) + '%"></i></div>' +
+        historyLine +
+        statsLine +
         '<div class="rd-pfoot"><span>' + money(p.wage) + ' / wk · to S' + p.until + '</span><span>' + p.stats.goals + ' G · ' + p.stats.assists + ' A · ' + p.stats.mvp + ' MVP</span></div>' +
       '</div>' +
       '<div class="rd-pacts"><button data-action="career" data-act="squad-start" data-id="' + esc(p.id) + '">' + (p.starter ? 'Bench' : 'Start') + '</button><button data-action="career" data-act="renew" data-id="' + esc(p.id) + '">Renew</button></div>' +
@@ -423,7 +459,7 @@
     rows = rows.slice().sort((a, b) => sort === 'age' ? a.age - b.age || b.ovr - a.ovr : sort === 'wage' ? (a.wage || 0) - (b.wage || 0) : b.ovr - a.ovr);
     const list = rows.map(p => '<div class="rd-mrow">' +
       '<div class="rd-movr">' + p.ovr + '<small>OVR</small></div>' +
-      '<div class="rd-mmain"><b>' + esc(p.name) + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
+      '<div class="rd-mmain"><b>' + esc(p.name) + ' ' + flag(p.nat) + '</b><small>' + (p.age || '—') + 'y · ' + esc(p.role || p.archetype || 'Coach') + ' · POT ' + (p.pot || p.ovr) + ' · ' + esc(p.origin || 'Free agent') + '</small></div>' +
       '<div class="rd-mwage">' + money(p.wage) + '<small>/ week</small></div>' +
       '<div class="rd-mfee">' + (p.isCoach ? '—' : p.origin === 'Free agent' ? 'Free' : money(p.fee || H.valueOf(p.ovr))) + '</div>' +
       '<button class="rd-btn small ' + (p.isCoach || p.origin === 'Free agent' || H.valueOf(p.ovr) <= C.cash ? 'primary' : '') + '" data-action="career" data-act="offer" data-id="' + esc(p.id) + '">' + (p.isCoach ? 'Hire' : p.origin === 'Free agent' ? 'Sign' : 'Bid') + '</button>' +

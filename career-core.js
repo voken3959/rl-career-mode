@@ -156,12 +156,78 @@
     return /^[a-z]{2}$/.test(code) ? code : '';
   }
 
+  // Researched pro database (assets/pro-players.js): real history, role and performance ratings.
+  function realProfile(name) {
+    const db = window.PRO_PLAYERS;
+    if (!db || !name || !Object.prototype.hasOwnProperty.call(db, name)) return null;
+    return db[name] || null;
+  }
+  // A generated player can share a pro's tag (the name pools include real pros). Only treat someone as that pro
+  // when they actually belong to the pro's real team, or were already marked real by an earlier database load.
+  function isRealPlayer(name, origin, id) {
+    const profile = realProfile(name);
+    if (!profile) return false;
+    // Market and takeover seeds prove the player came from a real roster, even after a transfer.
+    if (id && /^(mkt|rlcs27)\|/.test(String(id))) return true;
+    const team = window.TEAM_BY_NAME && window.TEAM_BY_NAME.get(profile.team);
+    if (!team) return false;
+    const onRoster = (team.players || []).indexOf(name) >= 0 || team.sub === name;
+    if (!onRoster) return false;
+    if (profile.team === origin) return true;
+    const originTeam = window.TEAM_BY_NAME && window.TEAM_BY_NAME.get(origin);
+    return !!originTeam;
+  }
+  function profileNat(profile) {
+    const code = profile && String(profile.country || '').toLowerCase();
+    return /^[a-z]{2}$/.test(code) ? code : null;
+  }
+  function profileAttrs(profile, fallback) {
+    const attrs = {};
+    ATTRS.forEach(a => {
+      const value = profile && profile.attrs ? Number(profile.attrs[a]) : NaN;
+      attrs[a] = clamp(Number.isFinite(value) ? Math.round(value) : Math.round(fallback || 60), 35, 99);
+    });
+    return attrs;
+  }
+  // Copy the researched identity onto a player object. Wage, contract, form, morale, training and match stats stay put.
+  // skills:false keeps the current OVR/attributes (used on later loads so training gains are not thrown away).
+  function applyProfile(p, profile, opts) {
+    if (!p || !profile) return false;
+    const skills = !opts || opts.skills !== false;
+    let changed = false;
+    const set = (key, value) => { if (value != null && p[key] !== value) { p[key] = value; changed = true; } };
+    const ovr = Number(profile.ovr);
+    if (skills && profile.ovr != null && Number.isFinite(ovr)) set('ovr', clamp(Math.round(ovr), 40, 99));
+    if (skills) {
+      const nextAttrs = profileAttrs(profile, p.ovr);
+      if (!p.attrs || ATTRS.some(a => p.attrs[a] !== nextAttrs[a])) { p.attrs = nextAttrs; changed = true; }
+      const pot = Number(profile.pot || profile.ovr || p.pot);
+      if (Number.isFinite(pot)) set('pot', clamp(Math.round(Math.max(pot, p.ovr || 0)), 40, 99));
+    }
+    const role = profile.role || 'All-Round';
+    set('archetype', role);
+    set('role', role);
+    if (!p.proV || p.age == null) set('age', profile.age != null && Number.isFinite(Number(profile.age)) ? Math.round(Number(profile.age)) : null);
+    const nat = profileNat(profile) != null ? profileNat(profile) : realNat(p.name);
+    if (nat != null && p.nat !== nat) { p.nat = nat; changed = true; }
+    const tags = Array.isArray(profile.tags) ? profile.tags.slice() : [];
+    if (JSON.stringify(p.tags || []) !== JSON.stringify(tags)) { p.tags = tags; changed = true; }
+    if (JSON.stringify(p.proStats || null) !== JSON.stringify(profile.stats || null)) { p.proStats = profile.stats || null; changed = true; }
+    const history = Array.isArray(profile.history) ? profile.history.map(h => ({ ...h })) : [];
+    if (JSON.stringify(p.history || []) !== JSON.stringify(history)) { p.history = history; changed = true; }
+    set('real', true);
+    return changed;
+  }
+
   // Real people keep their actual nationality even inside careers saved before pro-nats.js was added.
   function refreshNats() {
     let changed = false;
     const fix = p => {
       if (!p || !p.name) return;
-      const code = realNat(p.name);
+      const known = p === C.coach || p.real || p.proStats || isRealPlayer(p.name, p.origin, p.id);
+      if (!known) return;
+      const profile = realProfile(p.name);
+      const code = profileNat(profile) != null ? profileNat(profile) : realNat(p.name);
       if (code != null && p.nat !== code) { p.nat = code; changed = true; }
     };
     (C.players || []).forEach(fix);
@@ -170,22 +236,53 @@
     return changed;
   }
 
+  // Refresh real pros already inside a saved career. The researched skills apply once per database version,
+  // then training gains survive reloads; role, history and stats stay current on every load.
+  function refreshPros() {
+    const version = String((window.PRO_PLAYERS_META && (window.PRO_PLAYERS_META.version || window.PRO_PLAYERS_META.updated)) || '1');
+    let changed = false;
+    const fix = p => {
+      const profile = p && (p.real ? realProfile(p.name) : isRealPlayer(p.name, p.origin, p.id) ? realProfile(p.name) : null);
+      if (!profile) return;
+      const fresh = p.proV !== version;
+      if (applyProfile(p, profile, { skills: fresh })) changed = true;
+      if (fresh) { p.proV = version; changed = true; }
+    };
+    (C.players || []).forEach(fix);
+    if (C.market) ['free', 'signed'].forEach(k => (C.market[k] || []).forEach(fix));
+    return changed;
+  }
+
   function makePlayer(seed, name, ovr, age, origin, extra) {
     extra = extra || {};
-    const knownNat = realNat(name);
+    const profile = isRealPlayer(name, origin, seed) ? realProfile(name) : null;
+    const knownNat = profile ? (profileNat(profile) != null ? profileNat(profile) : '') : null;
+    const baseOvr = profile && profile.ovr != null && Number.isFinite(Number(profile.ovr)) ? clamp(Math.round(Number(profile.ovr)), 40, 99) : ovr;
+    const baseAge = profile && profile.age != null && Number.isFinite(Number(profile.age)) ? Math.round(Number(profile.age)) : age;
     const p = {
-      id: seed, name, age, origin,
-      attrs: attrsFor(seed, ovr),
-      pot: extra.pot != null ? extra.pot : clamp(ovr + (age <= 20 ? rnd(seed + 'pot', 7, 17) : age <= 23 ? rnd(seed + 'pot', 3, 10) : age <= 26 ? rnd(seed + 'pot', 0, 4) : 0), ovr, 99),
-      wage: extra.wage != null ? extra.wage : wageFor(ovr),
+      id: seed, name, age: baseAge, origin,
+      attrs: profile ? profileAttrs(profile, baseOvr) : attrsFor(seed, baseOvr),
+      pot: profile ? clamp(Math.max(Number(profile.pot || baseOvr), baseOvr), 40, 99) : extra.pot != null ? extra.pot : clamp(ovr + (age <= 20 ? rnd(seed + 'pot', 7, 17) : age <= 23 ? rnd(seed + 'pot', 3, 10) : age <= 26 ? rnd(seed + 'pot', 0, 4) : 0), ovr, 99),
+      wage: extra.wage != null ? extra.wage : wageFor(baseOvr),
       until: extra.until != null ? extra.until : 1 + rnd(seed + 'until', 0, 2),
       starter: !!extra.starter,
       form: 0, morale: 70 + rnd(seed + 'morale', -8, 12), prog: rnd(seed + 'prog', 0, 0.55),
-      nat: extra.nat != null ? extra.nat : (knownNat == null ? ['us', 'ca', 'gb', 'fr', 'de', 'es', 'se', 'br', 'ar', 'au', 'jp', 'kr', 'sa', 'za'][rnd(seed + 'nat', 0, 13)] : knownNat),
+      nat: profileNat(profile) != null ? profileNat(profile) : extra.nat != null ? extra.nat : (knownNat == null ? ['us', 'ca', 'gb', 'fr', 'de', 'es', 'se', 'br', 'ar', 'au', 'jp', 'kr', 'sa', 'za'][rnd(seed + 'nat', 0, 13)] : knownNat),
       stats: { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 }
     };
-    p.ovr = meanAttr(p);
-    p.archetype = archetypeOf(p);
+    if (profile) {
+      p.ovr = baseOvr;
+      p.archetype = profile.role || 'All-Round';
+      p.role = p.archetype;
+      p.tags = Array.isArray(profile.tags) ? profile.tags.slice() : [];
+      p.proStats = profile.stats || null;
+      p.history = Array.isArray(profile.history) ? profile.history.map(h => ({ ...h })) : [];
+      p.proV = String((window.PRO_PLAYERS_META && (window.PRO_PLAYERS_META.version || window.PRO_PLAYERS_META.updated)) || '1');
+      p.real = true;
+    } else {
+      p.ovr = meanAttr(p);
+      p.archetype = archetypeOf(p);
+    }
     return p;
   }
 
@@ -558,10 +655,11 @@
     if (C.match && C.match.live && !Array.isArray(C.match.live.script)) C.match.live = null;
     const repaired = repairMarket();
     const nats = refreshNats();
+    const pros = refreshPros();
     if (C.match && C.match.finished) C.match = null;
     else if (C.match && !C.match.finished) view = C.match.live ? 'live' : 'matchday';
     localStorage.setItem(SLOT_KEY, String(n));
-    if (repaired || nats) save();
+    if (repaired || nats || pros) save();
     if (C.ended || C.day >= SEASON_DAYS - 1) view = 'review';
     return true;
   }
@@ -1158,8 +1256,15 @@
     const gain = C.training.cycleGain;
     C.players.forEach(p => {
       p.ovr = Math.max(40, Math.min(p.pot, p.ovr));
-      p.attrs = attrsFor(p.id + 'cycle' + C.season + C.training.cycle, p.ovr);
-      p.archetype = archetypeOf(p);
+      if (p.real || p.proStats) {
+        // Researched pros keep their real attribute shape; training only shifts it toward the new overall.
+        const shift = Math.round(p.ovr - meanAttr(p));
+        ATTRS.forEach(a => { p.attrs[a] = clamp(Math.round(p.attrs[a] + shift), 35, 99); });
+        p.archetype = p.role || p.archetype || 'All-Round';
+      } else {
+        p.attrs = attrsFor(p.id + 'cycle' + C.season + C.training.cycle, p.ovr);
+        p.archetype = archetypeOf(p);
+      }
     });
     C.news.unshift({ day: C.day, tag: 'Training', title: 'Cycle ' + C.training.cycle + ' report', body: 'The squad gained ' + gain.toFixed(2) + ' OVR. ' + (C.training.objective === 'chemistry' ? 'Chemistry is ' + Math.round(C.chemistry) + '%.' : 'The next cycle is planned.') });
     if (C.training.cycle >= 8) {
@@ -1281,8 +1386,14 @@
       const growth = p.age <= 20 ? 2 : p.age <= 23 ? 1 : p.age <= 26 ? 0 : -1;
       p.ovr = clamp(p.ovr + growth, 40, 99);
       p.pot = clamp(Math.max(p.pot, p.ovr), 40, 99);
-      p.attrs = attrsFor(p.id + 'season' + C.season, p.ovr);
-      p.archetype = archetypeOf(p);
+      if (p.real || p.proStats) {
+        const shift = Math.round(p.ovr - meanAttr(p));
+        ATTRS.forEach(a => { p.attrs[a] = clamp(Math.round(p.attrs[a] + shift), 35, 99); });
+        p.archetype = p.role || p.archetype || 'All-Round';
+      } else {
+        p.attrs = attrsFor(p.id + 'season' + C.season, p.ovr);
+        p.archetype = archetypeOf(p);
+      }
       p.stats = { series: 0, games: 0, goals: 0, assists: 0, saves: 0, mvp: 0, rating: 0 };
       p.until = p.until || C.season;
     });
@@ -1379,6 +1490,25 @@
     }
   }
 
+  // Short researched bio for the offer modal: role, real per-game stats and season-by-season history.
+  function proBioHtml(p) {
+    if (!p || (!p.real && !p.proStats && !(Array.isArray(p.history) && p.history.length))) return '';
+    const tags = Array.isArray(p.tags) ? p.tags : [];
+    const st = p.proStats;
+    const num = (v, d) => Number.isFinite(Number(v)) ? Number(v).toFixed(d == null ? 2 : d) : '—';
+    const lines = [];
+    if (st && st.games) {
+      lines.push(num(st.goalsPerGame) + ' goals · ' + num(st.assistsPerGame) + ' assists · ' + num(st.savesPerGame) + ' saves per game');
+      lines.push(num(st.shootingPct, 1) + '% shooting · ' + num(st.rating) + ' rating · ' + st.games + ' games');
+    }
+    const history = (Array.isArray(p.history) ? p.history : []).slice(0, 5);
+    return '<div class="card-note" style="margin:6px 0 10px">' +
+      '<b>' + esc(p.role || p.archetype || 'All-Round') + '</b>' + (tags.length ? ' · ' + tags.map(t => esc(t)).join(' · ') : '') +
+      (lines.length ? '<br>' + lines.join('<br>') : '<br>No public match stats; ratings follow the overall.') +
+      (history.length ? '<br><b>Career</b><br>' + history.map(h => esc(h.season) + ' · ' + esc(h.team) + ' · ' + (h.overall != null ? h.overall : '—') + (h.estimated ? ' est.' : '')).join('<br>') : '') +
+      '</div>';
+  }
+
   function offerFor(p) {
     if (!transferWindowOpen() && !p.isCoach) { if (window.showToast) window.showToast('The transfer window is closed.', 'warn'); return; }
     const isCoach = !!p.isCoach;
@@ -1392,6 +1522,7 @@
         title: (isCoach ? 'Hire ' : 'Sign ') + p.name,
         html: '<p class="card-note">' + p.ovr + ' overall · ' + (p.age || '—') + 'y · ' + esc(p.archetype || 'Coach') + ' · ' + esc(p.origin || 'Free agent') + '.<br>' +
           (fee ? 'Fee ' + fullMoney(fee) + '. ' : 'No transfer fee. ') + 'Cash ' + fullMoney(C.cash) + '.</p>' +
+          proBioHtml(p) +
           '<label class="card-note">Weekly wage ($)</label><input id="rdWage" class="input" inputmode="numeric" value="' + wage + '" />' +
           '<label class="card-note" style="margin-top:8px">Contract length</label><select id="rdYears" class="input"><option value="1">1 season</option><option value="2" selected>2 seasons</option><option value="3">3 seasons</option></select>',
         buttons: [
