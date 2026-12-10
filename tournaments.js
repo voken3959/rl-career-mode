@@ -1012,17 +1012,11 @@
     return s + 's';
   }
 
-  function elapsedText(ms) {
-    var s = Math.max(0, Math.floor(ms / 1000));
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return (h ? h + ':' + ('0' + m).slice(-2) : String(m)) + ':' + ('0' + sec).slice(-2);
-  }
-
   function stopMatchClock() {
     if (MATCH_TIMER) { clearInterval(MATCH_TIMER); MATCH_TIMER = null; }
   }
 
-  // BLAST has no in-game clock. This counts from the scheduled start, or down to it.
+  // BLAST has no in-game clock. Count down to the start, then name the game being played.
   function startMatchClock(ev, m) {
     stopMatchClock();
     var el = $('#tpxMClock');
@@ -1030,12 +1024,23 @@
     if (matchState(m, ev) === 'final') { el.textContent = 'Finished'; return; }
     var start = m.at ? new Date(m.at).getTime() : NaN;
     if (!isFinite(start)) { el.textContent = ''; return; }
-    el.title = 'Time from the scheduled start. BLAST does not publish the in-game clock.';
+    el.title = 'BLAST does not publish the in-game clock.';
     function tick() {
       if (!MATCH_VIEW || MATCH_VIEW.m !== m || !document.body.contains(el)) { stopMatchClock(); return; }
+      var st = matchState(m, ev);
+      if (st === 'final') { el.textContent = 'Finished'; el.classList.remove('run'); stopMatchClock(); return; }
       var left = start - Date.now();
-      if (left > 0) { el.textContent = 'Starts in ' + countdownText(left); el.classList.remove('run'); }
-      else { el.textContent = 'Since scheduled start ' + elapsedText(-left); el.classList.add('run'); }
+      if (left > 0) { el.textContent = 'Starts in ' + countdownText(left); el.classList.remove('run'); return; }
+      if (st === 'live') {
+        // The series score counts finished games, so the next one is in play.
+        var played = (has(m.sa) ? m.sa : 0) + (has(m.sb) ? m.sb : 0);
+        var game = Math.min(played + 1, boNeed(m.type) * 2 - 1);
+        el.textContent = 'Game ' + game + ' in progress';
+        el.classList.add('run');
+      } else {
+        el.textContent = 'Starting soon';
+        el.classList.remove('run');
+      }
     }
     tick();
     MATCH_TIMER = setInterval(tick, 1000);
@@ -1126,7 +1131,7 @@
     if (!maps.length && !summary.length) {
       var st = matchState(m, ev);
       if (st === 'scheduled') showMatchMessage('This match has not started. BLAST has no stats yet.', 'The date and time above come from the match feed.');
-      else if (st === 'live') showMatchMessage('BLAST has not published stats for this match yet.', 'The clock above counts from the scheduled start, not the in-game clock.');
+      else if (st === 'live') showMatchMessage('BLAST has not published stats for this match yet.', 'The game number above comes from the series score. BLAST does not publish the in-game clock.');
       else showMatchMessage('BLAST has no per-game stats for this match.', 'The result above comes from the match feed.');
       return;
     }
