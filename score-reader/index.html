@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1016" />
+  <meta name="description" content="Road To Pro score reader: try to read a Rocket League scoreboard from a recording or a screen capture in your browser." />
+  <title>Score reader — Road To Pro</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/skin.css?v=19" />
+  <link rel="stylesheet" href="/career.css?v=17" />
+  <link rel="stylesheet" href="/ui.css?v=5" />
+  <link rel="stylesheet" href="/clean.css?v=8" />
+  <link rel="stylesheet" href="/comfy.css?v=1" />
+  <link rel="stylesheet" href="/score-reader/score-reader.css?v=1" />
+</head>
+<body data-page="score-reader">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <span class="brand-tag">Score reader</span>
+    </a>
+    <a class="sr-back" href="/tournaments">← Tournaments</a>
+  </header>
+
+  <main class="sr">
+    <div class="sr-head">
+      <div class="rd-kicker">Beta tool · runs in your browser</div>
+      <h1 class="page-title">Read a scoreboard</h1>
+      <p class="sr-lede">Upload a clip, or capture the Twitch window. Draw a box around the series score. The page reads that box with OCR and shows a timeline. Video never leaves this device.</p>
+    </div>
+
+    <section class="sr-card">
+      <div class="sr-actions">
+        <label class="sr-pick">
+          <input id="srFile" type="file" accept="video/*,image/*" />
+          <span>Choose a video or image</span>
+        </label>
+        <button type="button" class="sr-btn ghost" id="srCapture">Capture screen</button>
+        <button type="button" class="sr-btn ghost" id="srStop" hidden>Stop capture</button>
+      </div>
+      <p class="sr-note" id="srSourceNote">No file chosen. For Twitch, share that browser tab or window when asked.</p>
+
+      <div class="sr-stage" id="srStage" hidden>
+        <div class="sr-frame" id="srFrame">
+          <video id="srVideo" playsinline muted></video>
+          <canvas id="srCanvas"></canvas>
+          <div class="sr-box" id="srBox" hidden></div>
+        </div>
+        <div class="sr-under">
+          <span id="srTime">0:00</span>
+          <span class="sr-tip">Drag a box around only the two score numbers.</span>
+        </div>
+      </div>
+
+      <div class="sr-controls" id="srControls" hidden>
+        <label>Sample every <input id="srStep" type="number" min="1" max="60" step="1" value="5" /> seconds</label>
+        <button type="button" class="sr-btn" id="srRead">Read score</button>
+        <button type="button" class="sr-btn ghost" id="srCancel" hidden>Cancel</button>
+        <span class="sr-status" id="srStatus"></span>
+      </div>
+
+      <div class="sr-progress" id="srProgress" hidden><span id="srBar"></span></div>
+
+      <div class="sr-results" id="srResults" hidden>
+        <div class="sr-result-head">
+          <h2>Results</h2>
+          <div>
+            <button type="button" class="sr-btn ghost" id="srCsv">Export CSV</button>
+          </div>
+        </div>
+        <div class="sr-table-wrap">
+          <table class="sr-table" id="srTable">
+            <thead><tr><th>Time</th><th>Score</th><th>OCR text</th><th class="num">Confidence</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="sr-note" id="srSummary"></p>
+      </div>
+
+      <div class="sr-help">
+        <h2>How to use it</h2>
+        <ol>
+          <li>For a Twitch stream, press <b>Capture screen</b> and pick the Twitch tab or window. Keep that window visible.</li>
+          <li>For a recording, choose the video file. It stays on this computer.</li>
+          <li>Drag a tight box around the two score numbers. Do not include team names or timers.</li>
+          <li>Set the sample step and press <b>Read score</b>.</li>
+        </ol>
+        <p>OCR can miss numbers during animations, replays and ads. This tool shows the raw text and confidence so you can check each reading. It is a test, not the official score.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="/score-reader/score-reader.js?v=4"></script>
+</body>
+</html>
