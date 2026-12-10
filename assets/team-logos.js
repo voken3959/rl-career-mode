@@ -7,7 +7,7 @@ window.TEAM_LOGOS = {
  "big": "webp",
  "bs-competition": "webp",
  "detect-esports": "webp",
- "faze-clan": "webp",
+ "faze-clan": "png",
  "frites-esports-club": "webp",
  "furia": "webp",
  "fut-esports": "webp",

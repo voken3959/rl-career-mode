@@ -75,7 +75,7 @@
     { name: "Gulp", slug: "gulp", region: "NA", req: 2280, players: ["aris", "Eris", "Impoh"] },
     { name: "Space Bound Cowboys", slug: "space-bound-cowboys", region: "NA", req: 2190, players: ["beasty", "pzy", "reshiram"], coach: "hvcluc" },
     { name: "FURIA", slug: "furia", region: "SAM", req: 3020, players: ["yanxnz", "swiftt", "kv1"], coach: "BRUNOVISQUII" },
-    { name: "FaZe Clan", slug: "faze-clan", region: "SAM", req: 2860, players: ["Lostt", "Bemmz", "crn"], coach: "michi" },
+    { name: "FaZe Clan", slug: "faze-clan", region: "SAM", req: 2860, players: ["Lostt", "Bemmz", "crn"], coach: "michi", logoFit: "cover", logoPosition: "top" },
     { name: "MIBR", slug: "mibr", region: "SAM", req: 2770, players: ["Reysbull", "Aztromick", "Sadness"], coach: "pekitas" },
     { name: "PCS Stride", slug: "project-conquerors", region: "SAM", req: 2770, players: ["droppz", "sucoo", "wistyy"], coach: "STL" },
     { name: "True Neutral", slug: "true-neutral", region: "SAM", req: 2550, players: ["KnS", "Kevinacho", "Rmn"] },
@@ -393,6 +393,8 @@
   window.TEAM_TIERS = TIERS;
   window.TEAMS = teams;
   window.TEAM_BY_NAME = new Map(teams.map(t => [t.name, t]));
+  // Tournament feeds use the org name "FaZe Esports". It is the same club as FaZe Clan.
+  window.TEAM_BY_NAME.set('FaZe Esports', window.TEAM_BY_NAME.get('FaZe Clan'));
   // Old names that saved games may still use.
   window.TEAM_BY_NAME.set('Project Conquerors', window.TEAM_BY_NAME.get('PCS Stride'));
   window.TEAM_BY_NAME.set('NOT', window.TEAM_BY_NAME.get('Team Vision'));
