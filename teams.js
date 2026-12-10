@@ -27,7 +27,7 @@
   // they are; req is the MMR a player needs to sign. Rosters are only filled in where they were announced or reported by
   // several outlets (pro-gamer.gg 28 Nov 2026, Sheep Esports, esports.gg). Everything else says "not announced" instead of guessing.
   const ROSTERS_AS_OF = '3 Dec 2026';
-  const DOMAINS = {'team-falcons': ['falcons.gg'], 'spacestation-gaming': ['spacestation.gg', 'spacestationgaming.com'], 'karmine-corp': ['karminecorp.fr'], 'fut-esports': ['futesports.com', 'fut.gg'], 'gentle-mates': ['gentlemates.com', 'gentlemates.gg'], 'team-vitality': ['vitality.gg'], 'nrg': ['nrg.gg'], 'gen-g-mobil1-racing': ['geng.gg'], 'shopify-rebellion': ['shopifyrebellion.gg', 'rebellion.gg'], 'twisted-minds': ['twistedminds.gg', 'twistedminds.sa'], 'ninjas-in-pyjamas': ['nip.gg'], 'all-gamers-global': ['allgamers.gg'], 'manchester-city-esports': ['mancity.com'], 'furia': ['furia.gg'], 'faze-clan': ['fazeclan.com'], 'wildcard': ['wildcard.gg'], 'pwr': ['pwr.gg', 'pwrgg.com'], 'geekay-esports': ['geekay.com'], 'team-heretics': ['heretics.gg'], 'wolves-esports': ['wolves.gg'], 'pioneers': ['pioneers.gg'], 'm80': ['m80.gg'], 'not': ['notesports.gg'], 'pcs-stride': ['g2esports.com']};
+  const DOMAINS = {'team-falcons': ['falcons.gg'], 'spacestation-gaming': ['spacestation.gg', 'spacestationgaming.com'], 'karmine-corp': ['karminecorp.fr'], 'fut-esports': ['futesports.com', 'fut.gg'], 'gentle-mates': ['gentlemates.com', 'gentlemates.gg'], 'team-vitality': ['vitality.gg'], 'nrg': ['nrg.gg'], 'gen-g-mobil1-racing': ['geng.gg'], 'shopify-rebellion': ['shopifyrebellion.gg', 'rebellion.gg'], 'twisted-minds': ['twistedminds.gg', 'twistedminds.sa'], 'ninjas-in-pyjamas': ['nip.gg'], 'all-gamers-global': ['allgamers.gg'], 'manchester-city-esports': ['mancity.com'], 'furia': ['furia.gg'], 'faze-clan': ['fazeclan.com'], 'wildcard': ['wildcard.gg'], 'pwr': ['pwr.gg', 'pwrgg.com'], 'geekay-esports': ['geekay.com'], 'team-heretics': ['heretics.gg'], 'wolves-esports': ['wolves.gg'], 'pioneers': ['pioneers.gg'], 'm80': ['m80.gg'], 'pcs-stride': ['g2esports.com']};
   // Every team on the RLCS 2027 season roster list (rocketdraft.app/rlcs/2027), 71 teams. Requirements come from the roster's average rating.
   const REAL = [
     { name: "Gentle Mates", slug: "gentle-mates", region: "EU", req: 3580, players: ["zen", "Atow.", "Vatira"] },
@@ -89,7 +89,7 @@
     { name: "Wildcard", slug: "wildcard", region: "OCE", req: 2550, players: ["bananahead", "hntr", "caleb."], coach: "JKnaps" },
     { name: "Team Falcons", slug: "team-falcons", region: "MENA", req: 3490, players: ["Rw9", "Kiileerrz", "dralii"] },
     { name: "Twisted Minds", slug: "twisted-minds", region: "MENA", req: 3080, players: ["Nwpo", "trk511", "Ghaazi"], coach: "icreepy" },
-    { name: "NOT", slug: "not", region: "MENA", req: 2770, players: ["Nush", "Trook", "ops"] },
+    { name: "Team Vision", slug: "team-vision", region: "MENA", req: 2770, players: ["Nush", "Trook", "ops"] },
     { name: "5Head", slug: "5head", region: "MENA", req: 2640, players: ["Abdullah", "DrKnown", "M7md"] },
     { name: "b3den nsme", slug: "b3den-nsme", region: "MENA", req: 2420, players: ["Glowz", "JSM", "M6R"] },
     { name: "Team X", slug: "team-x", region: "MENA", req: 2420, players: ["Suspect", "T7LM", "Twiz"] },
@@ -374,5 +374,6 @@
   window.TEAM_BY_NAME = new Map(teams.map(t => [t.name, t]));
   // Old names that saved games may still use.
   window.TEAM_BY_NAME.set('Project Conquerors', window.TEAM_BY_NAME.get('PCS Stride'));
+  window.TEAM_BY_NAME.set('NOT', window.TEAM_BY_NAME.get('Team Vision'));
   window.DIAMOND_MIN = TIERS[0].min;
 })();
