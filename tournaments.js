@@ -748,6 +748,24 @@
     recomputeFinal(ev);
   }
 
+  function snapshotScroll() {
+    var body = $('#tpxDrawer .tpx-dbody');
+    return {
+      y: window.scrollY,
+      drawer: body ? body.scrollTop : 0,
+      brackets: $$('.tpx-bscroll').map(function (el) { return el.scrollLeft; })
+    };
+  }
+
+  function restoreScroll(s) {
+    window.scrollTo(0, s.y);
+    var body = $('#tpxDrawer .tpx-dbody');
+    if (body) body.scrollTop = s.drawer;
+    $$('.tpx-bscroll').forEach(function (el, i) {
+      if (s.brackets[i] != null) el.scrollLeft = s.brackets[i];
+    });
+  }
+
   function refreshLive() {
     // The date can cross while the page is open, so work out live status again each minute.
     EVENTS.forEach(function (e) { if (e.src === 'blast') e.status = statusOf(e); });
@@ -762,6 +780,7 @@
         .catch(function () {});
     })).then(function () {
       if (!ok) { paintUpdated(); return; }
+      var keep = snapshotScroll();
       state.updated = Date.now();
       paintUpdated();
       render();
@@ -770,6 +789,7 @@
         var ev = EVENTS.find(function (x) { return x.id === state.open; });
         if (ev) renderDrawer(ev);
       }
+      restoreScroll(keep);
     });
   }
 
