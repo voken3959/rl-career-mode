@@ -278,9 +278,10 @@
     $('#tpxUpRail').innerHTML = up.slice(0, 14).map(function (e) {
       var t = dayTime(e.start);
       var days = isNaN(t) ? NaN : Math.ceil((t - TODAY_T) / 86400000);
-      var when = e.status === 'live' ? 'Live now' : isNaN(days) ? 'Date unknown' : days <= 0 ? 'Today' : 'In ' + days + (days === 1 ? ' day' : ' days');
-      return '<button type="button" class="tpx-upcard' + (e.status === 'live' ? ' live' : '') + '" data-open="' + esc(e.id) + '">' +
-        '<div class="tpx-upwhen">' + (e.status === 'live' ? '<span class="tpx-live">Live</span>' : esc(when)) + '</div>' +
+      var liveNow = e.status === 'live' && hasLiveMatch(e);
+      var when = liveNow ? 'Live now' : isNaN(days) ? 'Date unknown' : days <= 0 ? 'Today' : 'In ' + days + (days === 1 ? ' day' : ' days');
+      return '<button type="button" class="tpx-upcard' + (liveNow ? ' live' : '') + '" data-open="' + esc(e.id) + '">' +
+        '<div class="tpx-upwhen">' + (liveNow ? '<span class="tpx-live">Live</span>' : esc(when)) + '</div>' +
         '<div class="tpx-upname">' + esc(e.name) + '</div>' +
         '<div class="tpx-upmeta">' + esc(fmtRange(e.start, e.end)) + '</div>' +
         '<div class="tpx-upfoot"><span class="tag">' + esc(e.region) + '</span>' +
@@ -373,11 +374,12 @@
       headCell('prize', 'Prize', 'num tpx-prizecol') +
       '<th class="tpx-champcol">Champion</th></tr>';
     $('#tpxBody').innerHTML = rows.map(function (e, i) {
-      var sub = e.status === 'upcoming' ? 'Upcoming' : e.status === 'live' ? 'Live now' :
+      var liveNow = e.status === 'live' && hasLiveMatch(e);
+      var sub = e.status === 'upcoming' ? 'Upcoming' : e.status === 'live' ? (liveNow ? 'Live now' : 'Match day') :
         (e.stages.length ? e.stages.length + (e.stages.length === 1 ? ' stage' : ' stages') : (hasResults(e) ? 'Final result' : 'No match data'));
       return '<tr data-open="' + esc(e.id) + '" tabindex="0" role="button">' +
         '<td class="tpx-rank">' + (i + 1) + '</td>' +
-        '<td class="tpx-namecol"><span class="tpx-evname">' + esc(e.name) + (e.status === 'live' ? ' <span class="tpx-live">Live</span>' : '') + '</span><span class="tpx-evsub">' + esc(sub) + '</span>' +
+        '<td class="tpx-namecol"><span class="tpx-evname">' + esc(e.name) + (liveNow ? ' <span class="tpx-live">Live</span>' : '') + '</span><span class="tpx-evsub">' + esc(sub) + '</span>' +
         '<span class="tpx-evmore">' + esc(fmtRange(e.start, e.end)) + (e.champion ? ' · ' + esc(e.champion) : '') + '</span></td>' +
         '<td class="tpx-seasoncol">' + esc(e.season) + '</td>' +
         '<td class="tpx-datecol">' + esc(fmtRange(e.start, e.end)) + '</td>' +
@@ -606,13 +608,14 @@
     });
     return sel + '<table class="tpx-stable"><thead><tr><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">Diff</th><th class="num">Games</th></tr></thead><tbody>' +
       rows.map(function (r) {
+        var known = has(r.gw) || has(r.gl);
         var gw = has(r.gw) ? r.gw : 0, gl = has(r.gl) ? r.gl : 0;
         var d = gw - gl;
         return '<tr><td><span class="tpx-teamcell">' + crest(r.team, 16) + '<span>' + teamLink(r.team) + '</span></span></td>' +
           '<td class="num">' + (has(r.w) ? r.w : '—') + '</td>' +
           '<td class="num">' + (has(r.l) ? r.l : '—') + '</td>' +
-          '<td class="num">' + (d > 0 ? '+' + d : d) + '</td>' +
-          '<td class="num tpx-games">' + gw + '–' + gl + '</td></tr>';
+          '<td class="num">' + (known ? (d > 0 ? '+' + d : d) : '—') + '</td>' +
+          '<td class="num tpx-games">' + (known ? gw + '–' + gl : '—') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '<p class="tpx-note">Series record, built from match scores. Ties are split by game difference.</p>';
   }
@@ -822,12 +825,18 @@
   }
 
   function matchDateKey(m) {
-    if (m.date && /^\d{4}-\d{2}-\d{2}/.test(m.date)) return m.date.slice(0, 10);
+    // Use the local date of the start time, so a late match stays on the right day.
     var d = m.at ? new Date(m.at) : null;
     if (d && !isNaN(d.getTime())) {
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     }
+    if (m.date && /^\d{4}-\d{2}-\d{2}/.test(m.date)) return m.date.slice(0, 10);
     return '';
+  }
+
+  // True only when a match of this event is being played now.
+  function hasLiveMatch(ev) {
+    return ev.matches.some(function (m) { return matchState(m, ev) === 'live'; });
   }
 
   function matchCard(m, ev) {
@@ -1504,7 +1513,9 @@
     var was = MATCH_VIEW.lastState;
     MATCH_VIEW.lastState = st;
     syncMatchHeader(ev, m);
-    if (st === 'live' || (st === 'final' && was !== 'final')) loadMatchStats(ev, m, true);
+    // A change of state must replace the preview; the same state only refreshes quietly.
+    if (st !== was) loadMatchStats(ev, m);
+    else if (st === 'live') loadMatchStats(ev, m, true);
   }
 
   function matchUrl(ev, m) {
@@ -1600,7 +1611,7 @@
         (EVENT_PAGE ? '<a class="tpx-eventback" href="/tournaments">← All tournaments</a>' : '<button type="button" class="tpx-x" id="tpxClose" aria-label="Close">×</button>') +
       '</div>' +
       '<div class="tpx-dmeta">' +
-        '<span class="tag">' + esc(ev.status === 'live' ? 'Live' : ev.status === 'upcoming' ? 'Upcoming' : 'Completed') + '</span>' +
+        '<span class="tag">' + esc(ev.status === 'live' ? (hasLiveMatch(ev) ? 'Live' : 'Match day') : ev.status === 'upcoming' ? 'Upcoming' : 'Completed') + '</span>' +
         (ev.prize ? '<span>' + esc(ev.prize) + '</span>' : '<span class="unknown">Prize unknown</span>') +
         '<span>' + (has(ev.teams) ? ev.teams + ' teams' : 'Team count unknown') + '</span>' +
         '<span>' + ev.matches.length + ' matches</span>' +

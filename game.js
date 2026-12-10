@@ -724,8 +724,7 @@ function leaderboardRows() {
   return rows;
 }
 
-let proCountry = {}; // optional player countries from tools/fetch-pro-data.mjs countries
-fetch('/assets/pro-countries.json').then(r => r.ok ? r.json() : {}).then(j => { proCountry = j || {}; if (Object.keys(proCountry).length && ['manager', 'clubs', 'leaderboard'].includes(currentTab)) render(); }).catch(() => {});
+let proCountry = {}; // optional player countries file; empty until one is published
 // small flag image (flag emoji do not render on Windows); empty when the country is unknown
 function flagOf(name) {
   const profile = proProfile(name);
