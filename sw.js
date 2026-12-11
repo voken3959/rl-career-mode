@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-11-2';
+const VERSION = 'rtp-2026-12-11-3';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -167,7 +167,9 @@ async function handleAsset(request) {
   if (/\.glb$/i.test(url.pathname)) return fetch(request);
 
   const cache = await caches.open(RUNTIME_CACHE);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  /* Exact match, not ignoreSearch: script and style URLs carry ?v=, so an
+     old cached copy must not answer a request for a newer version. */
+  const cached = await cache.match(request);
   const network = fetch(request).then((res) => {
     if (cacheable(res)) {
       cache.put(request, res.clone()).then(() => trimRuntime(cache)).catch(() => {});
@@ -192,6 +194,11 @@ self.addEventListener('fetch', (event) => {
   try { url = new URL(request.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
+
+  /* Images: let the browser's own HTTP cache serve them. Returning them from
+     CacheStorage makes the renderer decode every badge again on each load,
+     which shows as a flash of blank badges on a refresh. */
+  if (request.destination === 'image') return;
 
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(handleNavigation(request));
