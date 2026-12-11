@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-11-3';
+const VERSION = 'rtp-2026-12-11-4';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -106,6 +106,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
     await Promise.all(PRECACHE.map((url) => precacheOne(cache, url)));
+    /* Take over at once: otherwise the previous worker can keep answering a
+       refresh with the older script and style versions. */
+    await self.skipWaiting();
   })());
 });
 
