@@ -6,7 +6,8 @@
   const {
     esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, monthLength, ord, clamp,
     crest, regionName, teamOf, regionTeams, teamRating, wageBill, staffCost, weeklyIncome, upkeep,
-    statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf
+    statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf,
+    careerTotals, seasonRows, archiveOf
   } = H;
 
   const DIFF = RD.DIFFS;
@@ -79,7 +80,7 @@
     const nav = [
       ['hq', 'HQ'], ['squad', 'Squad'], ['market', 'Market'], ['training', 'Training'], ['more', 'More']
     ];
-    const on = name => view === 'profile' ? name === ({ market: 'market', training: 'training', hq: 'hq', live: 'hq', matchday: 'hq', review: 'hq', inbox: 'more', finances: 'more', board: 'more', calendar: 'more', more: 'more' }[RD.profileBack] || 'squad') : name === 'more' ? ['more', 'finances', 'board', 'calendar', 'ops', 'inbox'].includes(view) : view === name;
+    const on = name => view === 'profile' ? name === ({ market: 'market', training: 'training', hq: 'hq', live: 'hq', matchday: 'hq', review: 'hq', inbox: 'more', finances: 'more', board: 'more', calendar: 'more', legacy: 'more', more: 'more' }[RD.profileBack] || 'squad') : name === 'more' ? ['more', 'finances', 'board', 'calendar', 'ops', 'inbox', 'legacy'].includes(view) : view === name;
     return '<div class="rd">' +
       '<header class="rd-top">' +
         '<button class="rd-icon" data-action="career" data-act="exit" title="Exit to menu" aria-label="Exit to menu">‹</button>' +
@@ -109,6 +110,7 @@
       case 'calendar': return calendarHtml();
       case 'ops': return opsHtml();
       case 'inbox': return inboxHtml();
+      case 'legacy': return legacyHtml();
       case 'matchday': return matchdayHtml();
       case 'live': return liveHtml();
       default: return hqHtml();
@@ -270,6 +272,7 @@
     const goal = boardProgress();
     const moneyGoal = C.board.goals[1];
     const squadGoal = C.board.goals[2];
+    const tot = careerTotals();
     return '<div class="rd-page">' +
       tickerHtml() +
       '<div class="rd-week">' + week + '</div>' +
@@ -279,6 +282,11 @@
       '</div>' +
       (next ? '<p class="rd-next">Next stop: <b>' + esc(next.name) + '</b> · ' + fmtDate(next.day) + ' · in ' + (next.day - C.day) + ' day' + (next.day - C.day === 1 ? '' : 's') + '</p>' : '<p class="rd-next">The season is over.</p>') +
       '<div class="rd-grid">' + tiles.map(tile).join('') + '</div>' +
+      '<section class="rd-card rd-sofar"><div class="rd-card-h">Career so far <span><button class="rd-link" data-action="career" data-act="go" data-view="legacy">Trophy cabinet</button></span></div>' +
+        '<div class="rd-sofarrow">' +
+          [['Seasons', String(tot.seasons)], ['Trophies', String(tot.trophies)], ['Best finish', tot.best ? ord(tot.best) : '—'], ['Career win rate', tot.winRate == null ? '—' : tot.winRate + '%']]
+            .map(([label, value]) => '<div><b>' + value + '</b><span>' + label + '</span></div>').join('') +
+        '</div></section>' +
       '<div class="rd-cols">' +
         '<section class="rd-card"><h2 class="rd-card-h">Season goal <span>' + esc('RLCS ' + (2026 + C.season)) + '</span></h2>' +
           '<div class="rd-goal"><div><span class="rd-tag hot">Target</span><b>' + linkText(goal.label) + '</b><small>' + linkText(goal.text) + '</small></div><div class="rd-goalbar"><i style="width:' + goal.pct + '%"></i></div></div>' +
@@ -854,11 +862,13 @@
   function moreHtml() {
     const unread = (RD.C.inbox || []).filter(m => !m.read).length;
     const cards = [
+      ['legacy', 'Legacy', (function (t) { return t.trophies + ' troph' + (t.trophies === 1 ? 'y' : 'ies') + ' · ' + (t.best ? 'best ' + placementLabel(t.best) : 'no event finished yet'); })(careerTotals())],
       ['finances', 'Finances', money(RD.C.cash) + ' cash · ' + (netWeek() >= 0 ? '+' : '') + money(netWeek()) + ' a week'],
       ['inbox', 'Inbox', unread ? unread + ' unread message' + (unread === 1 ? '' : 's') : 'No unread messages'],
       ['board', 'Board', Math.round(RD.C.board.confidence) + '/100 · ' + confidenceWord(RD.C.board.confidence)],
       ['calendar', 'Calendar', 'The RLCS ' + (2026 + RD.C.season) + ' season'],
-      ['ops', 'Operations', money(staffCost() + upkeep()) + ' / week · facilities and staff']
+      ['ops', 'Operations', money(staffCost() + upkeep()) + ' / week · facilities and staff'],
+      ['legacy', 'Legacy', (function (t) { return t.trophies + ' troph' + (t.trophies === 1 ? 'y' : 'ies') + ' · ' + (t.best ? 'best ' + ord(t.best) : 'no event finished yet'); })(careerTotals())]
     ];
     return '<div class="rd-page"><h1 class="rd-h1">More</h1><div class="rd-grid two">' +
       cards.map(([v, t, s]) => '<button class="rd-tile" data-action="career" data-act="go" data-view="' + v + '"><span>' + t + '</span><b>' + s + '</b><i>›</i></button>').join('') +
@@ -1289,9 +1299,88 @@
       '<section class="rd-card"><div class="rd-card-h">The season</div><div class="rd-statgrid">' +
         '<div><b>' + C.seasonStats.series + '</b><span>series</span></div><div><b>' + C.seasonStats.wins + '</b><span>wins</span></div><div><b>' + C.seasonStats.games + '</b><span>games</span></div><div><b>' + C.seasonStats.goals + '</b><span>goals</span></div><div><b>' + C.points + '</b><span>points</span></div><div><b>' + Math.round(C.board.confidence) + '</b><span>confidence</span></div>' +
       '</div></section>' +
-      (C.ended
-        ? '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="new-career">Start a new career</button></div>'
-        : '<div class="rd-actions"><button class="rd-btn primary big" data-action="career" data-act="advance-season">Start season ' + (C.season + 1) + '</button></div>') +
+      awardsHtml() +
+      '<div class="rd-actions">' +
+        '<button class="rd-btn ghost" data-action="career" data-act="go" data-view="legacy">Trophy cabinet</button>' +
+        (C.ended
+          ? '<button class="rd-btn primary big" data-action="career" data-act="new-career">Start a new career</button>'
+          : '<button class="rd-btn primary big" data-action="career" data-act="advance-season">Start season ' + (C.season + 1) + '</button>') +
+      '</div>' +
+    '</div>';
+  }
+
+  function awardsHtml() {
+    const C = RD.C;
+    const rec = (archiveOf().seasons || []).find(s => s.season === C.season && s.club === C.org);
+    if (!rec || (!rec.topScorer && !rec.topMvp)) return '';
+    return '<section class="rd-card"><div class="rd-card-h">Season ' + rec.season + ' awards</div>' +
+      (rec.topScorer ? '<div class="rd-kv"><span>Top scorer</span><b>' + who(rec.topScorer.name) + ' · ' + rec.topScorer.goals + ' goals</b></div>' : '') +
+      (rec.topMvp ? '<div class="rd-kv"><span>Most MVPs</span><b>' + who(rec.topMvp.name) + ' · ' + rec.topMvp.mvp + '</b></div>' : '') +
+      '<p class="rd-note">Computed from the box scores this season. Archived with the season record.</p></section>';
+  }
+
+  /* ------------------------------ legacy ------------------------------ */
+
+  function placementLabel(p) {
+    if (p == null) return '—';
+    if (p === 1) return 'Champion';
+    if (p === 2) return 'Runner-up';
+    return ord(p);
+  }
+
+  function typeLabel(t) {
+    return t === 'worlds' ? 'Worlds' : t === 'major' ? 'Major' : t === 'regional' ? 'Regional' : t === 'inv' ? 'Invitational' : 'Cup';
+  }
+
+  function legacyHtml() {
+    const C = RD.C;
+    const tot = careerTotals();
+    const rows = seasonRows();
+    const events = tot.events.slice().sort((a, b) => (b.season - a.season) || ((b.day || 0) - (a.day || 0)));
+    const bySeason = {};
+    events.forEach(r => { (bySeason[r.season] = bySeason[r.season] || []).push(r); });
+    const cupSeasons = Object.keys(bySeason).map(Number).sort((a, b) => b - a).filter(s => bySeason[s].some(r => r.placement === 1));
+    const kpis = [
+      ['Trophies', String(tot.trophies), 'Events won'],
+      ['Finals', String(tot.finals), 'Runner-up finishes'],
+      ['Best finish', tot.best ? placementLabel(tot.best) : '—', 'Across all events'],
+      ['Prize money', money(tot.prize), 'Recorded events'],
+      ['Career win rate', tot.winRate == null ? '—' : tot.winRate + '%', tot.series ? tot.wins + ' of ' + tot.series + ' series' : 'No series yet']
+    ];
+    const cabinet = cupSeasons.length
+      ? cupSeasons.map(s => '<div class="rd-trophyseason"><div class="rd-trophyhead"><b>Season ' + s + '</b><span>' + bySeason[s].filter(r => r.placement === 1).length + ' ' + (bySeason[s].filter(r => r.placement === 1).length === 1 ? 'trophy' : 'trophies') + '</span></div>' +
+          '<div class="rd-trophygrid">' + bySeason[s].filter(r => r.placement === 1).map(r => '<div class="rd-trophy">' +
+            '<span class="rd-trophycrest">' + crest(r.club || C.org, 34) + '</span>' +
+            '<div><b>' + esc(r.name) + '</b><small>' + typeLabel(r.type) + ' · ' + money(r.prize || 0) + '</small></div>' +
+            '<span class="rd-trophymark" aria-label="Trophy">★</span>' +
+          '</div>').join('') + '</div></div>').join('')
+      : '<p class="rd-empty">No trophies yet. Win a cup, a regional, a Major or Worlds and it lands here. Every season is kept, even after you leave the club.</p>';
+    const table = rows.map(s => {
+      const rate = s.series ? Math.round((s.wins || 0) / s.series * 100) : null;
+      return '<tr class="' + (s.current ? 'current' : '') + '">' +
+        '<td>S' + s.season + (s.current ? ' <em class="rd-nowtag">now</em>' : '') + '</td>' +
+        '<td>' + esc(s.club || '—') + '</td>' +
+        '<td>' + (s.best ? placementLabel(s.best) : '—') + '</td>' +
+        '<td>' + (s.trophies || 0) + '</td>' +
+        '<td>' + (s.series ? (s.wins || 0) + '–' + (s.series - (s.wins || 0)) : '—') + '</td>' +
+        '<td>' + (rate == null ? '—' : rate + '%') + '</td>' +
+        '<td>' + money(s.prize || 0) + '</td>' +
+        '<td>' + (s.confidence == null ? '—' : Math.round(s.confidence)) + '</td>' +
+        '<td>' + (s.boardGoal ? esc(s.boardGoal) + (s.goalMet === true ? ' <em class="ok">met</em>' : s.goalMet === false ? ' <em class="bad">missed</em>' : '') : '—') + '</td>' +
+      '</tr>';
+    }).join('');
+    const resultRows = events.slice(0, 40).map(r => '<div class="rd-resultrow"><span>S' + r.season + ' · ' + typeLabel(r.type) + '</span><b>' + esc(r.name) + '</b><em class="' + (r.placement === 1 ? 'ok' : r.placement === 2 ? 'mid' : '') + '">' + placementLabel(r.placement) + '</em><small>' + money(r.prize || 0) + '</small></div>').join('');
+    return '<div class="rd-page">' +
+      '<button class="rd-back" data-action="career" data-act="go" data-view="hq">‹ HQ</button>' +
+      '<div class="rd-pagehead"><div><h1 class="rd-h1">Legacy</h1><p class="rd-sub">' + esc(C.org) + ' · every season on record</p></div><div class="rd-rating"><b>' + tot.trophies + '</b><span>Trophies</span></div></div>' +
+      '<div class="rd-legacykpis">' + kpis.map(([label, value, sub]) => '<div class="rd-kpi"><span>' + label + '</span><b>' + value + '</b><small>' + esc(sub) + '</small></div>').join('') + '</div>' +
+      '<section class="rd-card"><div class="rd-card-h">Trophy cabinet <span>' + tot.trophies + ' of ' + tot.events.length + ' events</span></div><div class="rd-cabinet">' + cabinet + '</div></section>' +
+      '<section class="rd-card"><div class="rd-card-h">Season by season <span>' + rows.length + ' season' + (rows.length === 1 ? '' : 's') + '</span></div>' +
+        (rows.length ? '<div class="rd-scroll"><table class="rd-seasontable"><thead><tr><th>Season</th><th>Club</th><th>Best</th><th>Cups</th><th>Series</th><th>Win %</th><th>Prize</th><th>Conf.</th><th>Board goal</th></tr></thead><tbody>' + table + '</tbody></table></div>' : '<p class="rd-empty">No season finished yet.</p>') +
+      '</section>' +
+      '<section class="rd-card"><div class="rd-card-h">Every recorded result <span>' + tot.events.length + ' total</span></div>' +
+        (resultRows ? resultRows : '<p class="rd-empty">No event finished yet. Play the next event on the calendar to start this list.</p>') +
+      '</section>' +
     '</div>';
   }
 

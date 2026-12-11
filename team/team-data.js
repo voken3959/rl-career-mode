@@ -62,6 +62,24 @@
     return m.sa > m.sb ? 'a' : 'b';
   }
 
+  // Same labels the tournaments table uses, so the two pages agree.
+  function typeOf(name) {
+    var n = String(name || '');
+    if (/world championship|\bworlds\b/i.test(n)) return 'Worlds';
+    if (/\bmajor\b/i.test(n)) return 'Major';
+    if (/\bopen\b/i.test(n)) return 'Open';
+    if (/regional|\blcq\b|last chance|qualif|tiebreak/i.test(n)) return 'Regional';
+    return 'Other';
+  }
+
+  // A placement such as "3rd" or "5th-8th" becomes a sortable rank. Unknown -> null.
+  function rankOfPlace(v) {
+    var m = /(\d+)/.exec(clean(v));
+    if (!m) return null;
+    var n = Number(m[1]);
+    return isFinite(n) && n > 0 ? n : null;
+  }
+
   var NAME_INDEX = null, NAME_SOURCE = null;
 
   function nameIndex(map) {
@@ -161,6 +179,7 @@
     var events = [];
     var allMatches = [];
     var seriesW = 0, seriesL = 0, mapsW = 0, mapsL = 0;
+    var titles = [], runnerUps = [], seasonMap = {}, versusMap = {};
 
     function eventStatus(ev) {
       var start = dateNumber(ev.start);
@@ -225,6 +244,7 @@
           againstScore: against,
           result: result,
           state: st,
+          eventType: typeOf(ev.name),
           mid: m.mid || ''
         };
         evMatches.push(item);
@@ -243,8 +263,54 @@
         if (m.result === 'W') esW++; else esL++;
         emW += has(m.forScore) ? m.forScore : 0;
         emL += has(m.againstScore) ? m.againstScore : 0;
+        // Head to head uses the same decided matches as every other number on the page.
+        var oppKey = lower(m.opponent);
+        if (!oppKey) return;
+        var vs = versusMap[oppKey] || (versusMap[oppKey] = {
+          opponent: m.opponent, w: 0, l: 0, gw: 0, gl: 0, last: null
+        });
+        if (m.result === 'W') vs.w++; else vs.l++;
+        if (has(m.forScore)) vs.gw += m.forScore;
+        if (has(m.againstScore)) vs.gl += m.againstScore;
+        var t = startTime(m);
+        var lt = vs.last ? startTime(vs.last) : NaN;
+        if (!vs.last || (isFinite(t) && (!isFinite(lt) || t > lt))) vs.last = m;
       });
       seriesW += esW; seriesL += esL; mapsW += emW; mapsL += emL;
+
+      // A finish comes only from a published champion/runner-up or a published placement.
+      var finishLabel = '', finishRank = null;
+      if (isChampion) { finishLabel = 'Champion'; finishRank = 1; }
+      else if (isRunnerUp) { finishLabel = 'Runner-up'; finishRank = 2; }
+      else if (place) { finishLabel = place; finishRank = rankOfPlace(place); }
+
+      var honour = {
+        eventId: ev.id || '',
+        eventName: ev.name || '',
+        season: ev.season || '',
+        date: dateOnly(ev.start || ev.end),
+        region: ev.region || '',
+        type: typeOf(ev.name)
+      };
+      if (isChampion) { honour.kind = 'title'; titles.push(honour); }
+      if (isRunnerUp) { honour.kind = 'runnerUp'; runnerUps.push(honour); }
+
+      var seasonKey = ev.season || '';
+      if (seasonKey) {
+        var sm = seasonMap[seasonKey] || (seasonMap[seasonKey] = {
+          season: seasonKey, events: 0, seriesW: 0, seriesL: 0,
+          mapsW: 0, mapsL: 0, best: '', bestRank: null, latest: 0
+        });
+        sm.events++;
+        sm.seriesW += esW; sm.seriesL += esL;
+        sm.mapsW += emW; sm.mapsL += emL;
+        if (finishRank != null && (sm.bestRank == null || finishRank < sm.bestRank)) {
+          sm.best = finishLabel; sm.bestRank = finishRank;
+        }
+        var startedAt = dateNumber(ev.start);
+        if (isFinite(startedAt) && startedAt > sm.latest) sm.latest = startedAt;
+      }
+
       events.push({
         id: ev.id || '',
         name: ev.name || '',
@@ -252,8 +318,11 @@
         start: dateOnly(ev.start),
         end: dateOnly(ev.end || ev.start),
         region: ev.region || '',
+        type: typeOf(ev.name),
         place: place,
+        result: finishLabel,
         champion: isChampion,
+        runnerUp: isRunnerUp,
         seriesW: esW,
         seriesL: esL,
         mapsW: emW,
@@ -304,6 +373,45 @@
 
     var series = seriesW + seriesL;
     var resolvedTeam = team || null;
+
+    function byNewestDate(a, b) {
+      var ta = dateNumber(a.date || a.start), tb = dateNumber(b.date || b.start);
+      if (isNaN(ta) && isNaN(tb)) return 0;
+      if (isNaN(ta)) return 1;
+      if (isNaN(tb)) return -1;
+      return tb - ta;
+    }
+    titles.sort(byNewestDate);
+    runnerUps.sort(byNewestDate);
+    var honoursList = titles.concat(runnerUps).sort(byNewestDate);
+
+    var bySeason = Object.keys(seasonMap).map(function (k) {
+      var s = seasonMap[k];
+      var total = s.seriesW + s.seriesL;
+      return {
+        season: s.season,
+        events: s.events,
+        seriesW: s.seriesW,
+        seriesL: s.seriesL,
+        mapsW: s.mapsW,
+        mapsL: s.mapsL,
+        winRate: total ? Math.round(s.seriesW * 100 / total) : null,
+        best: s.best,
+        bestRank: s.bestRank,
+        latest: s.latest
+      };
+    }).sort(function (a, b) {
+      if (a.latest !== b.latest) return b.latest - a.latest;
+      return String(b.season).localeCompare(String(a.season));
+    });
+
+    var versus = Object.keys(versusMap).map(function (k) { return versusMap[k]; });
+    versus.sort(function (a, b) {
+      var ga = a.w + a.l, gb = b.w + b.l;
+      if (ga !== gb) return gb - ga;
+      return a.opponent.localeCompare(b.opponent);
+    });
+
     return {
       name: canonical,
       slug: (resolvedTeam && resolvedTeam.slug) ? resolvedTeam.slug : slugOf(canonical),
@@ -325,6 +433,16 @@
         last5: last5,
         streak: streak
       },
+      honours: {
+        titles: titles.length,
+        runnerUps: runnerUps.length,
+        finals: titles.length + runnerUps.length,
+        list: honoursList,
+        titleList: titles,
+        runnerUpList: runnerUps
+      },
+      bySeason: bySeason,
+      versus: versus,
       live: live,
       next: next,
       recent: recent,
@@ -457,6 +575,7 @@
   window.TeamData = {
     resolve: resolve,
     search: search,
-    href: href
+    href: href,
+    typeOf: typeOf
   };
 })();

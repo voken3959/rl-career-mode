@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rl-career-mode.vercel.app/sitemap.xml

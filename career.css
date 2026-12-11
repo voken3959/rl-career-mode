@@ -644,3 +644,64 @@ body.career-mode .toast { border-left: 3px solid #ff6b1a; border-radius: 2px; }
   .rd-mandate { grid-template-columns: minmax(0, 1fr) auto; }
   .rd-mandate em { grid-column: 2; grid-row: 2; }
 }
+
+/* ------------------------------- career so far / legacy ------------------------------- */
+
+.rd-sofar { margin-top: 14px; }
+.rd-sofarrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rd-sofarrow > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 2px; background: #09121f; }
+.rd-sofarrow b { font-family: 'Barlow Condensed', 'Oswald', sans-serif; font-size: 26px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.rd-sofarrow span { font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+.rd-legacykpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.rd-kpi { display: flex; flex-direction: column; gap: 3px; padding: 14px; border: 1px solid var(--line); border-radius: 2px; background: linear-gradient(160deg, #0d1726, #09121f); }
+.rd-kpi span { font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.rd-kpi b { font-family: 'Barlow Condensed', 'Oswald', sans-serif; font-size: 30px; line-height: 1; }
+.rd-kpi small { font-size: 10px; color: var(--dim); }
+
+.rd-cabinet { display: flex; flex-direction: column; gap: 16px; }
+.rd-trophyseason { border-top: 1px solid var(--line); padding-top: 12px; }
+.rd-trophyseason:first-child { border-top: 0; padding-top: 0; }
+.rd-trophyhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.rd-trophyhead b { font-family: 'Barlow Condensed', 'Oswald', sans-serif; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
+.rd-trophyhead span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.rd-trophygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.rd-trophy { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(255, 194, 71, .28); border-radius: 2px; background: linear-gradient(150deg, rgba(255, 194, 71, .09), rgba(9, 18, 31, .9)); }
+.rd-trophycrest { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.rd-trophy div { min-width: 0; display: flex; flex-direction: column; }
+.rd-trophy b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-trophy small { font-size: 10px; color: var(--dim); }
+.rd-trophymark { margin-left: auto; color: var(--gold); font-size: 15px; }
+.rd-trophyseason .rd-empty { margin: 0; }
+
+.rd-scroll { overflow-x: auto; }
+.rd-seasontable { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 11px; }
+.rd-seasontable th { padding: 6px 8px; border-bottom: 1px solid var(--line2); color: var(--mute); font-size: 8px; font-weight: 800; letter-spacing: .1em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.rd-seasontable td { padding: 8px; border-bottom: 1px solid rgba(42, 57, 80, .42); vertical-align: top; }
+.rd-seasontable td:first-child { font-weight: 700; white-space: nowrap; }
+.rd-seasontable tr.current td { background: rgba(255, 107, 26, .05); }
+.rd-seasontable em { font-style: normal; }
+.rd-nowtag { margin-left: 4px; padding: 1px 4px; border: 1px solid rgba(255, 107, 26, .5); border-radius: 2px; color: var(--orange); font-size: 7px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.rd-seasontable em.ok, .rd-resultrow em.ok { color: var(--green); }
+.rd-seasontable em.bad { color: var(--red); }
+.rd-seasontable em.mid, .rd-resultrow em.mid { color: var(--gold); }
+
+.rd-resultrow { display: grid; grid-template-columns: 108px minmax(0, 1fr) 82px 76px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+.rd-resultrow:last-child { border-bottom: 0; }
+.rd-resultrow span { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+.rd-resultrow b { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-resultrow em { font-style: normal; color: var(--dim); }
+.rd-resultrow small { color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1000px) {
+  .rd-legacykpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .rd-sofarrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-sofarrow b { font-size: 22px; }
+  .rd-legacykpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-kpi b { font-size: 24px; }
+  .rd-trophygrid { grid-template-columns: 1fr; }
+  .rd-resultrow { grid-template-columns: 78px minmax(0, 1fr) auto; }
+  .rd-resultrow small { display: none; }
+}

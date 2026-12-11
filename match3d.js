@@ -108,6 +108,14 @@ function angleDelta(a, b) {
 
 // Pop-up notices (Shot, Save, Goal, Assist...) stacked under the scoreboard.
 function notify(title, detail, team) {
+  // Count first: stat keeping must also work while a skip runs without pop-ups or sound.
+  const bucket = team === 'blue' ? matchStats.blue : (team === 'orange' ? matchStats.orange : null);
+  if (bucket) {
+    if (title === 'SHOT ON GOAL') bucket.shots++;
+    else if (title === 'SAVE') bucket.saves++;
+    else if (title === 'ASSIST') bucket.assists++;
+  }
+  if (skipping) return;
   if (title === 'SHOT ON GOAL') sfx.notice('shot');
   else if (title === 'SAVE') sfx.notice('save');
   const box = document.getElementById('notifications');
@@ -734,6 +742,17 @@ let goalLocked = false;
 let orbitAngle = 0;
 let elapsed = 0;
 
+// Match bookkeeping: overtime, the full-time panel, and the counters it shows.
+let matchOver = false;
+let overtime = false;
+let skipping = false;
+let matchStats = { blue: emptyStats(), orange: emptyStats() };
+function emptyStats() {
+  return { goals: 0, shots: 0, saves: 0, assists: 0, possession: 0, topSpeed: 0, boostUsed: 0 };
+}
+// Scene units per second to km/h. In RL mode scene = Unreal units x SCENE_SCALE and 1 uu is 1 cm.
+const SPEED_TO_KMH = RL_MODE ? 0.036 / RL_S : 2.2;
+
 /* ============================== RL ENGINE MODE ============================== */
 
 const rl = RL_MODE ? new RLMatch(skillKey, teamSize) : null;
@@ -922,6 +941,7 @@ function announceGoal(team) {
 }
 
 function stepRL(dt) {
+  if (matchOver) return;
   elapsed += dt;
   if (rlStatus !== 'ready') {
     matchState = rlStatus === 'failed' ? 'ERROR' : 'LOADING';
@@ -932,11 +952,11 @@ function stepRL(dt) {
   if (goalTimer > 0) {
     goalTimer -= dt;
     if (goalTimer <= 0) {
-      if (replayBuffer.length > 40) {
+      if (!skipping && replayBuffer.length > 40) {
         goalTimer = 0;
         startReplay();
       } else {
-        resetPositions('Back to the kickoff. Reset and go again.');
+        settleAfterGoal();
       }
       return;
     }
@@ -949,7 +969,7 @@ function stepRL(dt) {
   if (replay.active) {
     if (stepReplay(dt)) {
       endReplay();
-      resetPositions('Back to the kickoff. Reset and go again.');
+      settleAfterGoal();
     }
     return;
   }
@@ -968,12 +988,13 @@ function stepRL(dt) {
   }
 
   matchState = clockRunning ? 'PLAYING' : 'KICKOFF';
-  if (clockRunning) clock -= dt;
+  if (clockRunning && !overtime) clock -= dt;
   for (let i = 0; i < ticks; i++) rl.tick();
   const events = rl.engine.consumeEvents();
   // The match clock starts at the first touch of the ball.
   if (!clockRunning && events.touches.length) clockRunning = true;
   syncFromRL();
+  trackMatchStats(dt);
   recordReplayFrame();
   playEventSounds(events);
   handleRLEvents(events);
@@ -983,13 +1004,11 @@ function stepRL(dt) {
     return;
   }
 
-  if (clock <= 0) {
-    clock = MATCH_SECONDS;
-    const result = scoreBlue === scoreOrange ? 'DRAW' : (scoreBlue > scoreOrange ? 'BLUE WIN' : 'ORANGE WIN');
-    notify('FULL TIME', result, 'neutral');
-    scoreBlue = 0;
-    scoreOrange = 0;
-    resetPositions('New match starting.');
+  // Time up with no goal in flight: overtime when level, otherwise full time.
+  if (!overtime && clock <= 0 && goalTimer <= 0) {
+    clock = 0;
+    if (scoreBlue === scoreOrange) beginOvertime();
+    else endMatch();
   }
 }
 
@@ -1011,6 +1030,7 @@ function resetPositions(message) {
     goalLocked = false;
     ballMesh.quaternion.identity();
     syncFromRL(true);
+    for (const car of cars) car._statBoost = car.boost;
     return;
   }
   const starts = [
@@ -1084,10 +1104,11 @@ function resetPositions(message) {
   goalLocked = false;
 
   syncTransforms();
+  for (const car of cars) car._statBoost = car.boost;
 }
 
 function scoreGoal(team) {
-  if (team === 'blue') scoreBlue++; else scoreOrange++;
+  if (team === 'blue') { scoreBlue++; matchStats.blue.goals++; } else { scoreOrange++; matchStats.orange.goals++; }
   const flash = document.createElement('div');
   flash.className = 'goal-flash show';
   flash.innerHTML = '<div>GOAL!</div>';
@@ -1097,8 +1118,10 @@ function scoreGoal(team) {
   if (RL_MODE) {
     replay.focus = rlLastTouch ? rlLastTouch.car : 0;
     replay.team = team;
-    explodeAt(ball.pos, team);
-    sfx.goal();
+    if (!skipping) {
+      explodeAt(ball.pos, team);
+      sfx.goal();
+    }
     announceGoal(team);
   }
   goalTimer = 1.8;
@@ -2289,11 +2312,12 @@ function step(dt) {
     stepRL(dt);
     return;
   }
+  if (matchOver) return;
   elapsed += dt;
 
   if (goalTimer > 0) {
     goalTimer -= dt;
-    if (goalTimer <= 0) resetPositions('Back to the kickoff. ' + (skillKey === 'bronze' ? 'Try to stay near the ball this time.' : 'Reset and go again.'));
+    if (goalTimer <= 0) settleAfterGoal();
     updateBall(dt);
     return;
   }
@@ -2306,7 +2330,7 @@ function step(dt) {
   }
 
   matchState = 'PLAYING';
-  clock -= dt;
+  if (!overtime) clock -= dt;
   kickoffPhase = Math.max(0, kickoffPhase - dt);
 
   roleUpdateTimer -= dt;
@@ -2332,15 +2356,232 @@ function step(dt) {
   }
 
   resolveBallPinch();
+  trackMatchStats(dt);
 
-  if (clock <= 0) {
-    clock = MATCH_SECONDS;
-    const result = scoreBlue === scoreOrange ? 'DRAW' : (scoreBlue > scoreOrange ? 'BLUE WIN' : 'ORANGE WIN');
-    notify('FULL TIME', result, 'neutral');
-    scoreBlue = 0;
-    scoreOrange = 0;
-    resetPositions('New match starting.');
+  // A goal in this step owns the clock: the goal sequence decides what comes next.
+  if (!overtime && clock <= 0 && goalTimer <= 0) {
+    clock = 0;
+    if (scoreBlue === scoreOrange) beginOvertime();
+    else endMatch();
   }
+}
+
+/* ============================== OVERTIME AND FULL TIME ============================== */
+
+// Possession is time with the nearest car close to the ball. It is an estimate, so the panel rounds it.
+function trackMatchStats(dt) {
+  if (matchOver) return;
+  for (const car of cars) {
+    const bucket = car.team === 'blue' ? matchStats.blue : matchStats.orange;
+    const before = car._statBoost;
+    if (typeof before === 'number' && car.boost < before) bucket.boostUsed += before - car.boost;
+    car._statBoost = car.boost;
+    const speed = Math.hypot(car.vel.x, car.vel.z);
+    if (speed > bucket.topSpeed) bucket.topSpeed = speed;
+  }
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const car of cars) {
+    const d = car.pos.distanceTo(ball.pos);
+    if (d < nearestDistance) { nearestDistance = d; nearest = car; }
+  }
+  if (nearest && nearestDistance < 26) matchStats[nearest.team].possession += dt;
+}
+
+function resetMatchStats() {
+  matchStats = { blue: emptyStats(), orange: emptyStats() };
+  overtime = false;
+  matchOver = false;
+  for (const car of cars) car._statBoost = car.boost;
+}
+
+// Level at 0:00: play on with an empty clock until one team scores.
+function beginOvertime() {
+  if (overtime || matchOver) return;
+  overtime = true;
+  clock = 0;
+  clockRunning = false;
+  notify('OVERTIME', 'Next goal wins.', 'neutral');
+  sfx.beep(true);
+  showCountdown('OT');
+  resetPositions('Overtime. Next goal wins.');
+}
+
+// Whatever happens after a goal: overtime, full time, or a normal kickoff.
+function settleAfterGoal() {
+  if (overtime) { endMatch(); return; }
+  if (clock <= 0) {
+    clock = 0;
+    if (scoreBlue === scoreOrange) beginOvertime();
+    else endMatch();
+    return;
+  }
+  resetPositions('Back to the kickoff. Reset and go again.');
+}
+
+function endMatch() {
+  if (matchOver) return;
+  matchOver = true;
+  clock = 0;
+  clockRunning = false;
+  matchState = 'FULL TIME';
+  hidePause();
+  paused = false;
+  if (dom.playBtn) dom.playBtn.textContent = 'Pause';
+  updateUI();
+  showResult();
+}
+
+function statValue(value, unit) {
+  return value === null || value === undefined ? '—' : Math.round(value) + (unit || '');
+}
+
+function resultRow(label, blueValue, orangeValue) {
+  const row = document.createElement('div');
+  row.className = 'result-row';
+  const left = document.createElement('strong');
+  left.textContent = blueValue;
+  const mid = document.createElement('span');
+  mid.className = 'result-label';
+  mid.textContent = label;
+  const right = document.createElement('strong');
+  right.textContent = orangeValue;
+  row.append(left, mid, right);
+  return row;
+}
+
+function showResult() {
+  const panel = document.getElementById('resultPanel');
+  if (!panel) return;
+  const blue = matchStats.blue;
+  const orange = matchStats.orange;
+  const totalPossession = blue.possession + orange.possession;
+  const blueShare = totalPossession > 1 ? Math.round((blue.possession / totalPossession) * 100) : null;
+  const orangeShare = blueShare === null ? null : 100 - blueShare;
+  const title = document.getElementById('resultTitle');
+  const kicker = document.getElementById('resultKicker');
+  const note = document.getElementById('resultNote');
+  if (title) title.textContent = scoreBlue > scoreOrange ? 'Blue win' : (scoreOrange > scoreBlue ? 'Orange win' : 'Draw');
+  if (kicker) kicker.textContent = overtime ? 'Overtime' : 'Full time';
+  if (note) note.textContent = overtime
+    ? 'Won in overtime. Stats are counted from this match only.'
+    : 'Stats are counted from this match only.';
+  const blueEl = document.getElementById('resultBlue');
+  const orangeEl = document.getElementById('resultOrange');
+  if (blueEl) blueEl.textContent = scoreBlue;
+  if (orangeEl) orangeEl.textContent = scoreOrange;
+  const box = document.getElementById('resultStats');
+  if (box) {
+    box.replaceChildren(
+      resultRow('Goals', String(scoreBlue), String(scoreOrange)),
+      resultRow('Shots', String(blue.shots), String(orange.shots)),
+      resultRow('Saves', String(blue.saves), String(orange.saves)),
+      resultRow('Assists', String(blue.assists), String(orange.assists)),
+      resultRow('Possession', statValue(blueShare, '%'), statValue(orangeShare, '%')),
+      resultRow('Top speed', statValue(blue.topSpeed * SPEED_TO_KMH, ' km/h'), statValue(orange.topSpeed * SPEED_TO_KMH, ' km/h')),
+      resultRow('Boost used', String(Math.round(blue.boostUsed)), String(Math.round(orange.boostUsed)))
+    );
+  }
+  panel.hidden = false;
+  const rematch = document.getElementById('resultRematch');
+  if (rematch) rematch.focus();
+}
+
+function hideResult() {
+  const panel = document.getElementById('resultPanel');
+  if (panel) panel.hidden = true;
+}
+
+function setSpeed(value) {
+  speedMultiplier = clamp(value, 0.25, 4);
+  if (dom.speedBtn) dom.speedBtn.textContent = 'Speed ' + speedMultiplier + '×';
+  refreshSpeedButtons();
+}
+
+function refreshSpeedButtons() {
+  document.querySelectorAll('.speed-opt').forEach(button => {
+    button.classList.toggle('active', Number(button.dataset.speed) === speedMultiplier);
+  });
+}
+
+function refreshSoundSheet() {
+  const button = document.getElementById('sheetSound');
+  if (button) button.textContent = sfx.muted ? 'Sound on' : 'Mute sound';
+}
+
+function openPause() {
+  if (matchOver) { showResult(); return; }
+  const sheet = document.getElementById('pauseSheet');
+  if (!sheet) return;
+  paused = true;
+  sfx.silenceBoost();
+  dom.playBtn.textContent = 'Resume';
+  refreshSpeedButtons();
+  refreshSoundSheet();
+  sheet.hidden = false;
+  const resume = document.getElementById('sheetResume');
+  if (resume) resume.focus();
+}
+
+function hidePause() {
+  const sheet = document.getElementById('pauseSheet');
+  if (sheet) sheet.hidden = true;
+}
+
+function closePause() {
+  hidePause();
+  if (!matchOver) {
+    paused = false;
+    dom.playBtn.textContent = 'Pause';
+    if (dom.playBtn) dom.playBtn.focus();
+  }
+}
+
+function restartMatch() {
+  scoreBlue = 0;
+  scoreOrange = 0;
+  clock = MATCH_SECONDS;
+  resetMatchStats();
+  hideResult();
+  hidePause();
+  paused = false;
+  dom.playBtn.textContent = 'Pause';
+  setSpeed(1);
+  resetPositions('Match restarted.');
+  updateUI();
+}
+
+// Run the match out in short chunks so the tab keeps drawing and the clock does not freeze.
+function skipToFullTime() {
+  if (matchOver || skipping) return;
+  skipping = true;
+  paused = false;
+  hidePause();
+  const progressEl = document.getElementById('skipProgress');
+  const bar = document.getElementById('skipBar');
+  const text = document.getElementById('skipText');
+  if (progressEl) progressEl.hidden = false;
+  // 1/30 steps halve the work per simulated second but keep the engine tick count exact.
+  const SIM_DT = 1 / 30;
+  const startClock = clock > 0 ? clock : MATCH_SECONDS;
+  let remaining = overtime ? 300 : startClock + 90;
+  const chunk = () => {
+    const start = performance.now();
+    while (!matchOver && remaining > 0 && performance.now() - start < 28) {
+      step(SIM_DT);
+      remaining -= SIM_DT;
+    }
+    const done = clock > 0 ? 1 - clock / startClock : 0.99;
+    const percent = matchOver ? 100 : Math.max(0, Math.min(99, Math.round(done * 100)));
+    if (bar) bar.style.width = percent + '%';
+    if (text) text.textContent = matchOver ? 'Full time' : 'Skipping to full time… ' + percent + '%';
+    if (!matchOver && remaining > 0) { requestAnimationFrame(chunk); return; }
+    skipping = false;
+    if (progressEl) progressEl.hidden = true;
+    // A very long overtime keeps the match alive: hand control back instead of skipping forever.
+    if (!matchOver) openPause();
+  };
+  requestAnimationFrame(chunk);
 }
 
 /* ============================== CAMERA ============================== */
@@ -2499,8 +2740,8 @@ function updateUI() {
   if (debugBox && rl) debugBox.textContent = rl.debugText();
   setText('blue', dom.scoreBlue, scoreBlue);
   setText('orange', dom.scoreOrange, scoreOrange);
-  setText('clock', dom.clock, formatClock(clock));
-  setText('state', dom.matchState, matchState);
+  setText('clock', dom.clock, overtime ? 'OT' : formatClock(clock));
+  setText('state', dom.matchState, overtime && matchState !== 'GOAL' && matchState !== 'FULL TIME' ? 'OVERTIME' : matchState);
   const boost = Math.round(clamp(cars[0].boost, 0, 100));
   setText('statBoost', dom.statBoost, boost + '%');
   setText('boostValue', dom.boostValue, boost + '%');
@@ -2580,6 +2821,11 @@ function setMode(n) {
   scoreBlue = 0;
   scoreOrange = 0;
   clock = MATCH_SECONDS;
+  resetMatchStats();
+  hideResult();
+  hidePause();
+  paused = false;
+  dom.playBtn.textContent = 'Pause';
   if (replay.active) endReplay();
   resetPositions('New ' + n + 'v' + n + ' match.');
 }
@@ -2597,6 +2843,12 @@ dom.skillSelect.addEventListener('change', () => {
   scoreBlue = 0;
   scoreOrange = 0;
   clock = MATCH_SECONDS;
+  resetMatchStats();
+  hideResult();
+  hidePause();
+  paused = false;
+  dom.playBtn.textContent = 'Pause';
+  if (replay.active) endReplay();
   resetPositions('Fresh kickoff at ' + skill.label + ' level.');
 });
 
@@ -2607,22 +2859,50 @@ document.querySelectorAll('.cam-btn').forEach(button => {
 if (dom.cameraBtn) dom.cameraBtn.addEventListener('click', cycleCameraMode);
 
 dom.playBtn.addEventListener('click', () => {
-  paused = !paused;
-  if (paused) sfx.silenceBoost();
-  dom.playBtn.textContent = paused ? 'Resume' : 'Pause';
+  if (matchOver) { showResult(); return; }
+  const sheet = document.getElementById('pauseSheet');
+  if (sheet && !sheet.hidden) closePause();
+  else openPause();
 });
 
-dom.replayBtn.addEventListener('click', () => {
-  scoreBlue = 0;
-  scoreOrange = 0;
-  clock = MATCH_SECONDS;
-  resetPositions('Match restarted.');
-});
+dom.replayBtn.addEventListener('click', restartMatch);
 
 dom.speedBtn.addEventListener('click', () => {
-  speedMultiplier = speedMultiplier === 1 ? 2 : (speedMultiplier === 2 ? 4 : 1);
-  dom.speedBtn.textContent = 'Speed ' + speedMultiplier + '×';
+  setSpeed(speedMultiplier >= 4 ? 1 : speedMultiplier * 2);
 });
+
+// Pause sheet: speed, restart, skip, sound, close.
+document.querySelectorAll('.speed-opt').forEach(button => {
+  button.addEventListener('click', () => { setSpeed(Number(button.dataset.speed)); button.blur(); });
+});
+const sheetResume = document.getElementById('sheetResume');
+if (sheetResume) sheetResume.addEventListener('click', closePause);
+const sheetRestart = document.getElementById('sheetRestart');
+if (sheetRestart) sheetRestart.addEventListener('click', restartMatch);
+const sheetSkip = document.getElementById('sheetSkip');
+if (sheetSkip) sheetSkip.addEventListener('click', skipToFullTime);
+const sheetSound = document.getElementById('sheetSound');
+if (sheetSound) sheetSound.addEventListener('click', () => {
+  sfx.setMuted(!sfx.muted);
+  refreshSoundButton();
+  refreshSoundSheet();
+});
+const sheetClose = document.getElementById('sheetClose');
+if (sheetClose) sheetClose.addEventListener('click', closePause);
+
+// Full-time panel.
+const resultRematch = document.getElementById('resultRematch');
+if (resultRematch) resultRematch.addEventListener('click', restartMatch);
+const resultRank = document.getElementById('resultRank');
+if (resultRank) resultRank.addEventListener('click', () => {
+  hideResult();
+  const target = rankSelect && rankSelect.offsetParent ? rankSelect : dom.skillSelect;
+  if (target) { target.focus(); if (target.showPicker) { try { target.showPicker(); } catch (error) { /* not allowed */ } } }
+});
+const resultBack = document.getElementById('resultBack');
+if (resultBack) resultBack.addEventListener('click', () => dom.backBtn.click());
+const resultClose = document.getElementById('resultClose');
+if (resultClose) resultClose.addEventListener('click', hideResult);
 
 dom.backBtn.addEventListener('click', () => {
   // Return to the page that opened the viewer; fall back to the hub.
@@ -2639,6 +2919,16 @@ if (soundBtn) soundBtn.addEventListener('click', () => { sfx.setMuted(!sfx.muted
 refreshSoundButton();
 
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    const pauseSheet = document.getElementById('pauseSheet');
+    const resultPanel = document.getElementById('resultPanel');
+    if (resultPanel && !resultPanel.hidden) { hideResult(); return; }
+    if (pauseSheet && !pauseSheet.hidden) { closePause(); return; }
+    return;
+  }
+  // Space belongs to a focused button or select; only use it as the global pause key elsewhere.
+  const tag = event.target && event.target.tagName;
+  if (event.key === ' ' && (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT')) return;
   if (event.key === ' ') {
     event.preventDefault();
     dom.playBtn.click();
@@ -2652,13 +2942,11 @@ document.addEventListener('keydown', event => {
   } else if (event.key.toLowerCase() === 'c') {
     cycleCameraMode();
   } else if (event.key.toLowerCase() === 'r') {
-    dom.replayBtn.click();
+    restartMatch();
   } else if (event.key === '+' || event.key === '=') {
-    speedMultiplier = Math.min(4, speedMultiplier * 2);
-    dom.speedBtn.textContent = 'Speed ' + speedMultiplier + '×';
+    setSpeed(Math.min(4, speedMultiplier * 2));
   } else if (event.key === '-') {
-    speedMultiplier = Math.max(1, speedMultiplier / 2);
-    dom.speedBtn.textContent = 'Speed ' + speedMultiplier + '×';
+    setSpeed(Math.max(0.25, speedMultiplier / 2));
   }
 });
 
@@ -2900,7 +3188,7 @@ function animate(now) {
   const frameDelta = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  if (!paused) {
+  if (!paused && !skipping) {
     accumulator += frameDelta * speedMultiplier;
     let iterations = 0;
     while (accumulator >= 1 / 60 && iterations < 3 + 3 * speedMultiplier) {
@@ -3002,6 +3290,13 @@ window.__rl3d = {
     goalLocked = false;
     matchState = 'PLAYING';
     clock = MATCH_SECONDS;
+    matchOver = false;
+    overtime = false;
+    hideResult();
+  },
+  setClock(seconds) {
+    clock = Math.max(0, Number(seconds) || 0);
+    updateUI();
   },
   simulate(seconds) {
     const frames = Math.max(1, Math.round(seconds * 60));
@@ -3161,6 +3456,9 @@ window.__rl3d = {
   },
   get score() { return { blue: scoreBlue, orange: scoreOrange, clock }; },
   get state() { return matchState; },
+  get match() { return { over: matchOver, overtime, clock, score: { blue: scoreBlue, orange: scoreOrange } }; },
+  finish() { endMatch(); },
+  get stats() { return JSON.parse(JSON.stringify(matchStats)); },
   get touch() { return { team: lastTouch.team, car: lastTouch.car, age: +(elapsed - lastTouch.time).toFixed(2), speed: +lastTouch.speed.toFixed(1) }; },
   get pinch() { return { count: pinchCount, last: lastPinch }; }
 };

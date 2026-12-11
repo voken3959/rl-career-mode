@@ -21,7 +21,7 @@
   <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <link rel="canonical" href="https://rl-career-mode.vercel.app/match3d.html" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="match3d.css?v=19" />
+  <link rel="stylesheet" href="match3d.css?v=20" />
   <link rel="stylesheet" href="skin.css?v=6" />
   <script type="importmap">
     {
@@ -35,11 +35,13 @@
     .skip-link{position:absolute;left:12px;top:-80px;z-index:9999;padding:10px 16px;border:1px solid #38455a;border-radius:10px;background:#0e1218;color:#e8eef7;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}
     .skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid #ff8a1f;outline-offset:2px}
   </style>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div id="scene" tabindex="-1"></div>
-  <span id="main" tabindex="-1"></span>
+  <span id="main" tabindex="-1" class="skip-target">Main content</span>
 
   <div id="loading" class="loading">
     <div class="loading-brand">
@@ -166,8 +168,71 @@
     <button type="button" id="replaySkip">Skip</button>
   </div>
 
+  <div class="match-overlay" id="pauseSheet" hidden>
+    <div class="match-dialog" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="dialog-head">
+        <span class="dialog-kicker">Match centre</span>
+        <h2 id="pauseTitle">Paused</h2>
+      </div>
+      <div class="sheet-label">Playback speed</div>
+      <div class="speed-row" role="group" aria-label="Playback speed">
+        <button type="button" class="sheet-btn speed-opt" data-speed="0.25">0.25×</button>
+        <button type="button" class="sheet-btn speed-opt" data-speed="0.5">0.5×</button>
+        <button type="button" class="sheet-btn speed-opt active" data-speed="1">1×</button>
+        <button type="button" class="sheet-btn speed-opt" data-speed="2">2×</button>
+        <button type="button" class="sheet-btn speed-opt" data-speed="4">4×</button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="sheetResume">Resume</button>
+        <button type="button" class="sheet-btn" id="sheetRestart">Restart match</button>
+        <button type="button" class="sheet-btn" id="sheetSkip">Skip to full time</button>
+        <button type="button" class="sheet-btn" id="sheetSound">Sound on</button>
+      </div>
+      <p class="skip-hint" id="skipHint" hidden>Skipping the match. This can take a moment.</p>
+      <div class="key-list">
+        <span><kbd>Space</kbd> pause</span>
+        <span><kbd>C</kbd> camera</span>
+        <span><kbd>R</kbd> restart</span>
+        <span><kbd>M</kbd> mute</span>
+        <span><kbd>+</kbd> <kbd>−</kbd> speed</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+      <button type="button" class="dialog-close" id="sheetClose" aria-label="Close pause menu">Close</button>
+    </div>
+  </div>
+
+  <div class="match-overlay result-overlay" id="resultPanel" hidden>
+    <div class="match-dialog result-dialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="dialog-head">
+        <span class="dialog-kicker" id="resultKicker">Full time</span>
+        <h2 id="resultTitle">Match over</h2>
+      </div>
+      <div class="result-line">
+        <span class="result-team blue">Blue</span>
+        <strong class="result-num" id="resultBlue">0</strong>
+        <em class="result-dash">–</em>
+        <strong class="result-num" id="resultOrange">0</strong>
+        <span class="result-team orange">Orange</span>
+      </div>
+      <div class="result-stats" id="resultStats"></div>
+      <p class="result-note" id="resultNote">Stats are counted from this match only.</p>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn primary" id="resultRematch">Rematch</button>
+        <button type="button" class="sheet-btn" id="resultRank">Change rank</button>
+        <button type="button" class="sheet-btn" id="resultBack">Back to career</button>
+        <button type="button" class="sheet-btn" id="resultClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="skip-progress" id="skipProgress" hidden>
+    <div class="skip-track"><span id="skipBar"></span></div>
+    <em id="skipText">Skipping to full time…</em>
+  </div>
+
   <pre id="dbg" hidden style="position:fixed;left:8px;bottom:8px;margin:0;padding:6px 8px;background:rgba(0,0,0,.7);color:#9fe;font:11px/1.4 monospace;z-index:20;pointer-events:none"></pre>
-  <script type="module" src="match3d.js?v=71"></script>
+  <script type="module" src="match3d.js?v=72"></script>
   <script src="local-update.js"></script>
+  <script defer src="/assets/pwa.js"></script>
 </body>
 </html>

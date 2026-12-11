@@ -51,6 +51,118 @@
     return Math.round((below / list.length) * 100);
   }
 
+  /* --------------------- RLCS archive (loaded on demand) --------------------- */
+  // The tournament file is 2.3 MB. Only fetch it when a view really needs it.
+  var archivePromise = null;
+  var ARCHIVE = null;
+  var CANON = new Map();
+  TEAM_BY_NAME.forEach(function (t, key) { if (t && t.name) CANON.set(String(key).toLowerCase(), t.name); });
+  function canonName(name) {
+    var raw = String(name == null ? '' : name).trim();
+    if (!raw) return '';
+    return CANON.get(raw.toLowerCase()) || raw;
+  }
+  function seasonKey(s) { return String(s == null ? '' : s).replace(/^RLCS\s*/i, '').trim(); }
+
+  function loadArchive() {
+    if (ARCHIVE) return Promise.resolve(ARCHIVE);
+    if (archivePromise) return archivePromise;
+    archivePromise = new Promise(function (resolve, reject) {
+      function done() {
+        try { resolve(buildArchive()); } catch (e) { reject(e); }
+      }
+      if (window.RL_TOURNAMENTS) { done(); return; }
+      var s = document.createElement('script');
+      s.src = '/assets/tournaments.js?v=24';
+      s.async = true;
+      s.onload = done;
+      s.onerror = function () { archivePromise = null; reject(new Error('archive load failed')); };
+      document.head.appendChild(s);
+    });
+    return archivePromise;
+  }
+
+  function buildArchive() {
+    if (ARCHIVE) return ARCHIVE;
+    var events = (window.RL_TOURNAMENTS && window.RL_TOURNAMENTS.events) || [];
+    var teams = new Map();
+    var honours = new Map();
+    function row(name) {
+      if (!teams.has(name)) teams.set(name, { name: name, titles: 0, runnerUps: 0, w: 0, l: 0, events: 0, seasons: {}, recent: [] });
+      return teams.get(name);
+    }
+    function honour(name, ev, runnerUp) {
+      var key = name + '\u0000' + seasonKey(ev.season);
+      if (!honours.has(key)) honours.set(key, []);
+      honours.get(key).push({ name: ev.name || 'Event', id: ev.id || '', season: ev.season || '', date: ev.start || ev.end || '', runnerUp: !!runnerUp });
+    }
+    events.forEach(function (ev) {
+      if (!ev) return;
+      var seen = {};
+      function addTeam(name) {
+        var c = canonName(name);
+        if (!c || seen[c]) return;
+        seen[c] = 1;
+        var t = row(c);
+        t.events++;
+        if (ev.season) t.seasons[seasonKey(ev.season)] = 1;
+      }
+      (ev.teamList || []).forEach(function (t) { addTeam(t && t.name); });
+      if (ev.champion) addTeam(ev.champion);
+      if (ev.runnerUp) addTeam(ev.runnerUp);
+      (ev.matches || []).forEach(function (m) {
+        if (!m || !m.a || !m.b) return;
+        addTeam(m.a); addTeam(m.b);
+        if (m.winner !== 'a' && m.winner !== 'b') return;
+        var wa = canonName(m.a), wb = canonName(m.b);
+        if (!wa || !wb) return;
+        row(wa).w++; row(wb).l++;
+        var day = m.date || String(m.at || '').slice(0, 10);
+        row(wa).recent.push({ date: day, w: true, opp: wb, event: ev.name || '' });
+        row(wb).recent.push({ date: day, w: false, opp: wa, event: ev.name || '' });
+      });
+      if (ev.champion) { var c1 = canonName(ev.champion); if (c1) { row(c1).titles++; honour(c1, ev, false); } }
+      if (ev.runnerUp) { var c2 = canonName(ev.runnerUp); if (c2) { row(c2).runnerUps++; honour(c2, ev, true); } }
+    });
+    teams.forEach(function (t) {
+      t.recent.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      t.recent = t.recent.slice(0, 5);
+    });
+    ARCHIVE = { events: events.length, teams: teams, honours: honours };
+    return ARCHIVE;
+  }
+
+  function trophiesFor(p) {
+    if (!ARCHIVE || !p.history || !p.history.length) return [];
+    var out = [], seen = {};
+    p.history.forEach(function (h) {
+      if (!h || !h.team) return;
+      var key = canonName(h.team) + '\u0000' + seasonKey(h.season);
+      (ARCHIVE.honours.get(key) || []).forEach(function (ev) {
+        var id = (ev.id || ev.name) + (ev.runnerUp ? '|ru' : '|t');
+        if (seen[id]) return;
+        seen[id] = 1;
+        out.push({ name: ev.name, id: ev.id, season: ev.season, date: ev.date, runnerUp: ev.runnerUp, team: h.team });
+      });
+    });
+    out.sort(function (a, b) {
+      if (a.runnerUp !== b.runnerUp) return a.runnerUp ? 1 : -1;
+      return String(b.date).localeCompare(String(a.date));
+    });
+    return out;
+  }
+
+  function rankedBy(items, getter, dir) {
+    var list = items.map(function (x) { return { item: x, v: getter(x) }; }).filter(function (r) { return has(r.v); });
+    list.sort(function (a, b) { return dir * (a.v - b.v) || 0; });
+    var out = [], last = null, rank = 0;
+    list.forEach(function (r, i) {
+      if (last === null || r.v !== last) { rank = i + 1; last = r.v; }
+      out.push({ item: r.item, v: r.v, rank: rank });
+    });
+    return out;
+  }
+
   /* ------------------------------ indexes ------------------------------ */
   var OVR_SORTED = PLAYERS.map(function (p) { return p.ovr; }).filter(has).sort(function (a, b) { return a - b; });
   var MMR_RANK = new Map(
@@ -78,7 +190,7 @@
   var TWO_SORTED = PLAYERS.map(function (p) { return p.mmr && p.mmr.twos; }).filter(has).sort(function (a, b) { return a - b; });
 
   /* ------------------------------ state ------------------------------ */
-  var state = { mode: 'players', q: '', region: 'all', role: 'all', sort: 'ovr', dir: -1, onlyMmr: false, open: null, tab: 'overview', compare: [] };
+  var state = { mode: 'players', q: '', region: 'all', role: 'all', sort: 'ovr', dir: -1, onlyMmr: false, open: null, tab: 'overview', compare: [], teamCompare: [] };
   var MMR_DETAIL = {};
   // The player file carries the numbers; the MMR file carries the account (handle, platform, check confidence).
   fetch('/assets/pro-mmr.json?v=' + encodeURIComponent((window.PRO_PLAYERS_META && window.PRO_PLAYERS_META.version) || '2'))
@@ -230,8 +342,9 @@
   }
 
   function teamRow(t, i) {
-    return '<tr class="teamrow" data-team="' + esc(t.name) + '">' +
-      '<td class="dbx-check"></td>' +
+    var picked = state.teamCompare.indexOf(t.name) !== -1;
+    return '<tr class="teamrow' + (picked ? ' sel' : '') + '" data-team="' + esc(t.name) + '">' +
+      '<td class="dbx-check"><input type="checkbox" data-pickteam="' + esc(t.name) + '"' + (picked ? ' checked' : '') + ' aria-label="Compare ' + esc(t.name) + '"></td>' +
       '<td class="num rank">' + (i + 1) + '</td>' +
       '<td class="pname"><span class="cellteam">' + crest(t.name, 22) + '<span>' + esc(t.name) + '</span></span></td>' +
       '<td class="c-region"><span class="tag">' + esc(t.region) + '</span></td>' +
@@ -245,21 +358,109 @@
   function render() {
     chips();
     var teams = state.mode === 'teams';
+    var records = state.mode === 'records';
     var rows = teams ? teamRows() : filteredPlayers();
     $('#dbxHead').innerHTML = teams ? teamHead() : playerHead();
     $('#dbxBody').innerHTML = rows.map(function (r, i) { return teams ? teamRow(r, i) : playerRow(r, i); }).join('');
-    $('#dbxEmpty').hidden = rows.length > 0;
-    $('#dbxCount').textContent = teams
-      ? rows.length + ' of ' + new Set(PLAYERS.map(function (p) { return p.team; })).size + ' teams'
-      : rows.length + ' of ' + PLAYERS.length + ' players';
+    $('#dbxEmpty').hidden = rows.length > 0 || records;
+    $('#dbxCard').hidden = records;
+    $('#dbxRecords').hidden = !records;
+    $('#dbxRegions').hidden = records;
+    $('#dbxRoles').hidden = records;
+    $('#dbxOnlyMmr').parentNode.hidden = records;
+    $('#dbxSort').hidden = records;
+    $('#dbxCompare').hidden = records;
+    $('#dbxCsv').hidden = records;
+    $('#dbxCount').textContent = records
+      ? ''
+      : teams
+        ? rows.length + ' of ' + new Set(PLAYERS.map(function (p) { return p.team; })).size + ' teams'
+        : rows.length + ' of ' + PLAYERS.length + ' players';
     document.querySelectorAll('.dbx-modes button').forEach(function (b) {
-      var on = b.dataset.mode === (teams ? 'teams' : 'players');
+      var on = b.dataset.mode === state.mode;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     $('#dbxOnlyMmr').checked = state.onlyMmr;
-    $('#dbxCompare').disabled = state.compare.length !== 2;
-    $('#dbxCompare').textContent = 'Compare (' + state.compare.length + ')';
+    var picked = teams ? state.teamCompare.length : state.compare.length;
+    $('#dbxCompare').disabled = picked !== 2;
+    $('#dbxCompare').textContent = 'Compare (' + picked + ')';
+    if (records) renderRecords();
+  }
+
+  /* ------------------------------ records ------------------------------ */
+  function recBox(title, sub, rows) {
+    return '<article class="dbx-recbox"><header><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</header>' +
+      '<ol class="dbx-reclist">' + rows.map(function (r) {
+        return '<li><span class="rk">' + r.rank + '</span>' + r.body + '</li>';
+      }).join('') + '</ol></article>';
+  }
+  function playerLine(entry, fmt) {
+    var p = entry.item;
+    return '<button type="button" class="dbx-recname" data-record-player="' + esc(p.name) + '">' +
+      flag(p.country) + '<span>' + esc(p.name) + '</span><small>' + esc(p.team) + '</small></button>' +
+      '<span class="val">' + fmt(entry.v) + '</span>';
+  }
+  function teamLine(entry, fmt) {
+    var t = entry.item;
+    return '<a class="dbx-recname" href="/team/?name=' + encodeURIComponent(t.name) + '">' +
+      crest(t.name, 18) + '<span>' + esc(t.name) + '</span></a>' +
+      '<span class="val">' + fmt(entry, t) + '</span>';
+  }
+  function renderRecords() {
+    var host = $('#dbxRecords');
+    if (!ARCHIVE) {
+      host.innerHTML = '<div class="dbx-rechead"><div><div class="rd-kicker">All-time</div><h2>Records</h2></div>' +
+        '<p class="dbx-recn">Building the team records from the RLCS archive…</p></div>' +
+        '<div class="dbx-empty">Loading 297 events. This runs once per visit.</div>';
+      loadArchive().then(function () { if (state.mode === 'records') renderRecords(); })
+        .catch(function () {
+          if (state.mode !== 'records') return;
+          host.innerHTML = '<div class="dbx-rechead"><div><div class="rd-kicker">All-time</div><h2>Records</h2></div></div>' +
+            '<div class="dbx-empty">The RLCS archive could not load. Player records still work. Try again.</div>' +
+            playerRecordsHtml();
+        });
+      return;
+    }
+    host.innerHTML = '<div class="dbx-rechead"><div><div class="rd-kicker">All-time</div><h2>Records</h2></div>' +
+      '<p class="dbx-recn">Player records use the loaded pro file. Team records are counted from ' + ARCHIVE.events + ' RLCS events. Ties share a rank.</p></div>' +
+      playerRecordsHtml() + '<h2 class="dbx-recsec">Teams</h2>' + teamRecordsHtml() +
+      '<p class="dbx-note">Series win rate needs at least 20 decided series. Events count a team once per event it entered. Missing values are left out, never shown as zero.</p>';
+  }
+  function playerRecordsHtml() {
+    var young = rankedBy(PLAYERS, function (p) { return has(p.age) ? p.age : null; }, 1);
+    var old = rankedBy(PLAYERS, function (p) { return has(p.age) ? p.age : null; }, -1);
+    var seasons = rankedBy(PLAYERS, function (p) { return p.history && p.history.length ? p.history.length : null; }, -1);
+    var clubs = rankedBy(PLAYERS, function (p) {
+      if (!p.history || !p.history.length) return null;
+      return new Set(p.history.map(function (h) { return h.team; })).size;
+    }, -1);
+    return '<h2 class="dbx-recsec">Players</h2><div class="dbx-recgrid">' +
+      recBox('Highest OVR', 'Career rating', rankedBy(PLAYERS, function (p) { return p.ovr; }, -1).slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, function (v) { return Math.round(v); }) }; })) +
+      recBox('Highest 2v2 MMR', 'Live ranked', rankedBy(PLAYERS, function (p) { return p.mmr && has(p.mmr.twos) ? p.mmr.twos : null; }, -1).slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, num) }; })) +
+      recBox('Most seasons', 'Career history', seasons.slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, function (v) { return v; }) }; })) +
+      recBox('Most clubs', 'Career history', clubs.slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, function (v) { return v; }) }; })) +
+      recBox('Biggest career', 'Games played', rankedBy(PLAYERS, function (p) { return p.stats && has(p.stats.games) ? p.stats.games : null; }, -1).slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, num) }; })) +
+      recBox('Youngest', 'Age today', young.slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, function (v) { return v; }) }; })) +
+      recBox('Oldest', 'Age today', old.slice(0, 8).map(function (e) { return { rank: e.rank, body: playerLine(e, function (v) { return v; }) }; })) +
+      '</div>';
+  }
+  function teamRecordsHtml() {
+    var rows = [];
+    ARCHIVE.teams.forEach(function (t) { rows.push(t); });
+    var titles = rankedBy(rows, function (t) { return t.titles > 0 ? t.titles : null; }, -1).slice(0, 8);
+    var entered = rankedBy(rows, function (t) { return t.events > 0 ? t.events : null; }, -1).slice(0, 8);
+    var decided = rows.filter(function (t) { return t.w + t.l >= 20; });
+    var rate = rankedBy(decided, function (t) { return (t.w / (t.w + t.l)) * 100; }, -1).slice(0, 8);
+    function titleFmt(e, t) { return t.titles + (t.runnerUps ? ' <small>+' + t.runnerUps + ' RU</small>' : ''); }
+    return '<div class="dbx-recgrid">' +
+      recBox('Most titles', 'Champions of an event', titles.map(function (e) { return { rank: e.rank, body: teamLine(e, titleFmt) }; })) +
+      recBox('Best series win rate', 'At least 20 decided series', rate.map(function (e) {
+        var t = e.item;
+        return { rank: e.rank, body: teamLine(e, function () { return one(e.v) + '% <small>' + t.w + '–' + t.l + '</small>'; }) };
+      })) +
+      recBox('Most events played', 'Archive, 2021 → today', entered.map(function (e) { return { rank: e.rank, body: teamLine(e, function (x, t) { return t.events + ' <small>' + Object.keys(t.seasons).length + ' seasons</small>'; }) }; })) +
+      '</div>';
   }
 
   /* ------------------------------ drawer ------------------------------ */
@@ -353,23 +554,62 @@
       '</div><p class="dbx-note">BLAST.tv career totals, all RLCS seasons on record. P numbers are percentiles inside this pro field.</p>';
   }
 
+  function tabTrophies(p) {
+    if (p.history && p.history.length && !ARCHIVE) {
+      loadArchive().then(function () {
+        if (state.open !== p.name || state.tab !== 'trophies') return;
+        if (!trophiesFor(p).length) { state.tab = 'overview'; renderDrawer(p); return; }
+        renderDrawer(p);
+      }).catch(function () {
+        if (state.open === p.name && state.tab === 'trophies') renderDrawer(p);
+      });
+      return '<div class="dbx-emptybox">Checking the RLCS archive for titles and finals…</div>';
+    }
+    var list = trophiesFor(p);
+    if (!list.length) {
+      return '<div class="dbx-emptybox">No RLCS title or runner-up finish is on record for this player in the archive.</div>';
+    }
+    return '<ul class="dbx-trophies">' + list.map(function (t) {
+      return '<li class="' + (t.runnerUp ? 'ru' : 'win') + '">' +
+        '<span class="mark">' + (t.runnerUp ? '2' : '1') + '</span>' +
+        '<div><a class="ev" href="/tournament/?id=' + encodeURIComponent(t.id || '') + '">' + esc(t.name) + '</a>' +
+        '<a class="tm" href="/team/?name=' + encodeURIComponent(t.team) + '">' + crest(t.team, 15) + esc(t.team) + '</a></div>' +
+        '<span class="badge">' + (t.runnerUp ? 'Runner-up' : 'Champion') + '</span>' +
+        '<span class="yr">' + esc(seasonLabel(t.season) || '—') + '</span></li>';
+    }).join('') + '</ul>' +
+      '<p class="dbx-note">Titles are counted only when the event champion and the player\'s season and club both match the archive. Runner-up finishes follow the same rule.</p>';
+  }
+
+  function setPlayerUrl(name) {
+    try {
+      var u = new URL(location.href);
+      if (name) u.searchParams.set('player', name);
+      else u.searchParams.delete('player');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* file:// or an old browser */ }
+  }
+
   function openPlayer(name) {
     var p = PLAYERS.find(function (x) { return x.name === name; });
     if (!p) return;
     state.open = name;
     state.tab = state.tab || 'overview';
+    setPlayerUrl(name);
     renderDrawer(p);
     $('#dbxDrawer').hidden = false;
     $('#dbxScrim').hidden = false;
     document.body.style.overflow = 'hidden';
+    $('#dbxDrawer').scrollTop = 0;
   }
 
   function renderDrawer(p) {
     var tabs = [['overview', 'Overview'], ['attributes', 'Attributes'], ['career', 'Career'], ['ranked', 'Ranked'], ['stats', 'Stats']];
+    if (p.history && p.history.length && (!ARCHIVE || trophiesFor(p).length)) tabs.push(['trophies', 'Trophies']);
     var body = state.tab === 'attributes' ? tabAttributes(p)
       : state.tab === 'career' ? tabCareer(p)
       : state.tab === 'ranked' ? tabRanked(p)
       : state.tab === 'stats' ? tabStats(p)
+      : state.tab === 'trophies' ? tabTrophies(p)
       : tabOverview(p);
     var m = p.mmr;
     var inCompare = state.compare.indexOf(p.name) !== -1;
@@ -391,14 +631,34 @@
       '<div class="dbx-body">' + body + '</div>' +
       '<div class="dbx-dfoot">' +
         '<button type="button" class="rd-btn ' + (inCompare ? 'ghost' : 'primary') + '" data-addcompare="' + esc(p.name) + '">' + (inCompare ? 'Remove from compare' : 'Add to compare') + '</button>' +
+        '<button type="button" class="rd-btn ghost" data-copylink="' + esc(p.name) + '">Copy link</button>' +
       '</div>';
   }
 
   function closeDrawer() {
     state.open = null;
+    setPlayerUrl(null);
     $('#dbxDrawer').hidden = true;
     $('#dbxScrim').hidden = true;
     document.body.style.overflow = '';
+  }
+
+  function copyLink(btn, name) {
+    var url = location.origin + location.pathname + '?player=' + encodeURIComponent(name);
+    function ok() {
+      if (!btn) return;
+      btn.textContent = 'Link copied';
+      setTimeout(function () { btn.textContent = 'Copy link'; }, 1600);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok();
+      } catch (e) { window.prompt('Copy this link', url); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback);
+    else fallback();
   }
 
   /* ------------------------------ compare ------------------------------ */
@@ -447,6 +707,84 @@
     if ($('#dbxDrawer').hidden) document.body.style.overflow = '';
   }
 
+  function teamInfo(name) {
+    var players = PLAYERS.filter(function (p) { return p.team === name; });
+    var meta = TEAM_BY_NAME.get(name) || {};
+    var mmr = players.map(function (p) { return p.mmr && p.mmr.twos; }).filter(has);
+    var arc = ARCHIVE && ARCHIVE.teams.get(canonName(name));
+    return {
+      name: name,
+      region: meta.region || (players[0] && players[0].region) || '',
+      coach: meta.coach || '',
+      players: players,
+      ovr: players.length ? Math.round(avg(players.map(function (p) { return p.ovr; }))) : null,
+      mmr: mmr.length ? Math.round(avg(mmr)) : null,
+      arc: arc || null
+    };
+  }
+
+  function openTeamCompare() {
+    if (state.teamCompare.length !== 2) return;
+    if (!ARCHIVE) {
+      $('#dbxCmp').innerHTML = '<div class="dbx-mhead"><div><h2>Team comparison</h2><p>Loading the RLCS archive…</p></div><button type="button" class="dbx-x" data-closecmp aria-label="Close">×</button></div>' +
+        '<div class="dbx-emptybox" style="padding:20px">Reading 297 events for titles and series records.</div>';
+      $('#dbxCmpWrap').hidden = false;
+      document.body.style.overflow = 'hidden';
+      loadArchive().then(function () { openTeamCompare(); }).catch(function () { closeCompare(); });
+      return;
+    }
+    var a = teamInfo(state.teamCompare[0]);
+    var b = teamInfo(state.teamCompare[1]);
+    function d(v, suffix) { return has(v) ? v + (suffix || '') : '–'; }
+    function arcRow(label, get, suffix) {
+      var va = a.arc ? get(a.arc) : null;
+      var vb = b.arc ? get(b.arc) : null;
+      return '<tr><th>' + esc(label) + '</th><td class="left">' + d(va, suffix) + '</td><td>' + d(vb, suffix) + '</td></tr>';
+    }
+    function rate(t) { return t && t.arc && t.arc.w + t.arc.l ? one((t.arc.w / (t.arc.w + t.arc.l)) * 100) : null; }
+    function last5(t) {
+      if (!t.arc || !t.arc.recent.length) return '–';
+      return t.arc.recent.map(function (m) {
+        return '<span class="dbx-res ' + (m.w ? 'w' : 'l') + '" title="' + esc(m.opp + ' · ' + m.event) + '">' + (m.w ? 'W' : 'L') + '</span>';
+      }).join('');
+    }
+    function roster(t) {
+      if (!t.players.length) return '–';
+      return t.players.map(function (p) { return esc(p.name); }).join(', ');
+    }
+    var rows =
+      '<tr><th>Region</th><td class="left">' + esc(a.region || '–') + '</td><td>' + esc(b.region || '–') + '</td></tr>' +
+      '<tr><th>Coach</th><td class="left">' + esc(a.coach || '–') + '</td><td>' + esc(b.coach || '–') + '</td></tr>' +
+      '<tr><th>Roster</th><td class="left dbx-rost">' + roster(a) + '</td><td class="dbx-rost">' + roster(b) + '</td></tr>' +
+      '<tr><th>Squad OVR</th><td class="left">' + d(a.ovr) + '</td><td>' + d(b.ovr) + '</td></tr>' +
+      '<tr><th>Avg 2v2</th><td class="left">' + (a.mmr == null ? '–' : num(a.mmr)) + '</td><td>' + (b.mmr == null ? '–' : num(b.mmr)) + '</td></tr>' +
+      arcRow('Titles', function (t) { return t.titles; }) +
+      arcRow('Runner-up', function (t) { return t.runnerUps; }) +
+      '<tr><th>Series record</th><td class="left">' + (a.arc && a.arc.w + a.arc.l ? a.arc.w + '–' + a.arc.l : '–') + '</td><td>' + (b.arc && b.arc.w + b.arc.l ? b.arc.w + '–' + b.arc.l : '–') + '</td></tr>' +
+      '<tr><th>Series win %</th><td class="left">' + d(rate(a), '%') + '</td><td>' + d(rate(b), '%') + '</td></tr>' +
+      '<tr><th>Last 5</th><td class="left">' + last5(a) + '</td><td>' + last5(b) + '</td></tr>';
+    function head(t) {
+      return '<div class="dbx-cmphead">' + crest(t.name, 26) + '<div><b>' + esc(t.name) + '</b><small>' + esc(t.region || 'Region unknown') + '</small></div></div>';
+    }
+    $('#dbxCmp').innerHTML =
+      '<div class="dbx-mhead"><div><h2>Team comparison</h2><p>Titles and series come from the RLCS archive. Dash means no value on record.</p></div><button type="button" class="dbx-x" data-closecmp aria-label="Close">×</button></div>' +
+      '<div class="dbx-cmpnames">' + head(a) + head(b) + '</div>' +
+      '<table class="dbx-cmptable"><tbody>' + rows + '</tbody></table>' +
+      '<div class="dbx-mfoot"><button type="button" class="rd-btn ghost" data-closecmp>Close</button></div>';
+    $('#dbxCmpWrap').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function toggleTeamCompare(name) {
+    var i = state.teamCompare.indexOf(name);
+    if (i !== -1) state.teamCompare.splice(i, 1);
+    else {
+      state.teamCompare.push(name);
+      if (state.teamCompare.length > 2) state.teamCompare.shift();
+    }
+    render();
+  }
+
   /* ------------------------------ actions ------------------------------ */
   function toggleCompare(name) {
     var i = state.compare.indexOf(name);
@@ -491,12 +829,15 @@
   });
   $('#dbxOnlyMmr').addEventListener('change', function (e) { state.onlyMmr = e.target.checked; render(); });
   $('#dbxReset').addEventListener('click', function () {
-    state.q = ''; state.region = 'all'; state.role = 'all'; state.sort = 'ovr'; state.dir = -1; state.onlyMmr = false; state.mode = 'players';
+    state.q = ''; state.region = 'all'; state.role = 'all'; state.sort = 'ovr'; state.dir = -1; state.onlyMmr = false; state.mode = 'players'; state.teamCompare = [];
     $('#dbxSearch').value = ''; $('#dbxSort').value = 'ovr';
     render();
   });
   $('#dbxCsv').addEventListener('click', csv);
-  $('#dbxCompare').addEventListener('click', openCompare);
+  $('#dbxCompare').addEventListener('click', function () {
+    if (state.mode === 'teams') openTeamCompare();
+    else openCompare();
+  });
   $('#dbxCsv').setAttribute('title', 'Download the current filter as a CSV file');
 
   document.querySelectorAll('.dbx-modes button').forEach(function (b) {
@@ -527,6 +868,8 @@
   });
 
   $('#dbxBody').addEventListener('click', function (e) {
+    var pickTeam = e.target.closest('[data-pickteam]');
+    if (pickTeam) { toggleTeamCompare(pickTeam.dataset.pickteam); return; }
     var pick = e.target.closest('[data-pick]');
     if (pick) { toggleCompare(pick.dataset.pick); return; }
     var team = e.target.closest('[data-team]');
@@ -544,7 +887,15 @@
     if (add) {
       toggleCompare(add.dataset.addcompare);
       if (state.compare.length === 2) closeDrawer();
+      return;
     }
+    var cp = e.target.closest('[data-copylink]');
+    if (cp) copyLink(cp, cp.dataset.copylink);
+  });
+
+  $('#dbxRecords').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-record-player]');
+    if (b) openPlayer(b.dataset.recordPlayer);
   });
   $('#dbxCmpWrap').addEventListener('click', function (e) {
     if (e.target.closest('[data-closecmp]') || e.target.id === 'dbxCmpWrap') closeCompare();
@@ -556,6 +907,20 @@
   });
 
   /* ------------------------------ boot ------------------------------ */
+  (function deepLink() {
+    var name = '';
+    try { name = new URLSearchParams(location.search).get('player') || ''; } catch (e) { name = ''; }
+    if (!name) return;
+    var p = PLAYERS.find(function (x) { return x.name === name; });
+    if (!p) {
+      var note = $('#dbxDeepNote');
+      note.hidden = false;
+      note.textContent = 'No pro is named “' + name + '” in this database. The full table is shown instead.';
+      return;
+    }
+    openPlayer(p.name);
+  })();
+
   $('#dbxKpiPros').textContent = num(PLAYERS.length);
   $('#dbxKpiTeams').textContent = num(new Set(PLAYERS.map(function (p) { return p.team; })).size);
   $('#dbxKpiMmr').textContent = num(MMRS);

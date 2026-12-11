@@ -20,13 +20,16 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css?v=9" />
   <link rel="stylesheet" href="/skin.css?v=19" />
-  <link rel="stylesheet" href="/career.css?v=17" />
+  <link rel="stylesheet" href="/career.css?v=18" />
   <link rel="stylesheet" href="/ui.css?v=6" />
   <link rel="stylesheet" href="/anim.css?v=1" />
   <link rel="stylesheet" href="/clean.css?v=8" />
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
-  <link rel="stylesheet" href="/database.css?v=3" />
+  <link rel="stylesheet" href="/database.css?v=5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="/shell.css?v=1" />
 </head>
 <body data-page="database">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -101,13 +104,14 @@
       <div class="dbx-modes" role="tablist" aria-label="View">
         <button type="button" class="on" data-mode="players" role="tab" aria-selected="true">Players</button>
         <button type="button" data-mode="teams" role="tab" aria-selected="false">Teams</button>
+        <button type="button" data-mode="records" role="tab" aria-selected="false">Records</button>
       </div>
       <label class="dbx-only"><input type="checkbox" id="dbxOnlyMmr" /> Only players with live MMR</label>
       <span class="dbx-count" id="dbxCount"></span>
       <button type="button" class="dbx-reset" id="dbxReset">Reset filters</button>
     </div>
 
-    <div class="dbx-card">
+    <div class="dbx-card" id="dbxCard">
       <div class="table-wrap">
         <table class="dbx-table" id="dbxTable">
           <thead id="dbxHead"></thead>
@@ -116,6 +120,9 @@
       </div>
       <div class="dbx-empty" id="dbxEmpty" hidden>No player matches those filters.</div>
     </div>
+
+    <div class="dbx-card dbx-reccard" id="dbxRecords" hidden></div>
+    <p class="dbx-note" id="dbxDeepNote" hidden></p>
 
     <p class="dbx-note">Ratings are built from RLCS career results (55%) and live ranked MMR (45%), capped at ±6 points. MMR is read from the Rocket League servers each day. A player with no linked ranked account shows “Unknown”.</p>
   </main>
@@ -131,6 +138,8 @@
   <script src="/teams.js?v=17"></script>
   <script src="/pro-nats.js?v=3"></script>
   <script src="/assets/pro-players.js?v=7"></script>
-  <script src="/database.js?v=6"></script>
+  <script src="/database.js?v=8"></script>
+  <script defer src="/assets/pwa.js"></script>
+  <script defer src="/shell.js?v=1"></script>
 </body>
 </html>

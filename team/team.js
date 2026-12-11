@@ -1,4 +1,4 @@
-/* Team page: one team, its roster, recent results and events.
+/* Team page: one team, its roster, honours, seasons, head-to-head and results.
    All numbers come from window.TeamData. Nothing is estimated. */
 (function () {
   'use strict';
@@ -6,6 +6,19 @@
   var DATA = window.TeamData || null;
   var $ = function (s) { return document.querySelector(s); };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var TYPE_ORDER = ['Open', 'Regional', 'Major', 'Worlds', 'Other'];
+  var PAGE_URL = 'https://rl-career-mode.vercel.app';
+
+  var state = {
+    raw: '',
+    resSeason: 'all',
+    resType: 'all',
+    resAll: false,
+    evSeason: 'all',
+    evType: 'all',
+    evAll: false,
+    h2hAll: false
+  };
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -62,7 +75,7 @@
     var t = fmtTime(m.at);
     return t || fmtDate(m.date);
   }
-  function fmtScore(m, fallback) {
+  function fmtScore(m) {
     var f = has(m.forScore) ? m.forScore : null;
     var a = has(m.againstScore) ? m.againstScore : null;
     if (f == null || a == null) {
@@ -87,6 +100,41 @@
   function record(w, l) {
     if (!has(w) && !has(l)) return '—';
     return num(w) + '–' + num(l);
+  }
+  function typeOf(name) {
+    if (DATA && typeof DATA.typeOf === 'function') return DATA.typeOf(name);
+    var n = String(name || '');
+    if (/world championship|\bworlds\b/i.test(n)) return 'Worlds';
+    if (/\bmajor\b/i.test(n)) return 'Major';
+    if (/\bopen\b/i.test(n)) return 'Open';
+    if (/regional|\blcq\b|last chance|qualif|tiebreak/i.test(n)) return 'Regional';
+    return 'Other';
+  }
+  function uniq(list) {
+    var out = [], seen = {};
+    list.forEach(function (v) {
+      var k = norm(v);
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      out.push(String(v));
+    });
+    return out;
+  }
+  function typeList(types) {
+    var present = {};
+    types.forEach(function (t) { present[t] = true; });
+    return TYPE_ORDER.filter(function (t) { return present[t]; });
+  }
+
+  /* Chips for a filter. scope is 'res' or 'ev', key is 'season' or 'type'. */
+  function chips(scope, key, values, current) {
+    var all = '<button type="button" class="tm-chip' + (current === 'all' ? ' on' : '') + '"' +
+      ' data-scope="' + scope + '" data-key="' + key + '" data-value="all" aria-pressed="' + (current === 'all') + '">All</button>';
+    return '<div class="tm-chips" role="group" aria-label="' + (key === 'season' ? 'Season' : 'Event type') + ' filter">' +
+      all + values.map(function (v) {
+        return '<button type="button" class="tm-chip' + (current === v ? ' on' : '') + '"' +
+          ' data-scope="' + scope + '" data-key="' + key + '" data-value="' + esc(v) + '" aria-pressed="' + (current === v) + '">' + esc(v) + '</button>';
+      }).join('') + '</div>';
   }
 
   function hero(d, raw) {
@@ -121,6 +169,10 @@
         '<h2 class="tm-name">' + esc(d.name) + '</h2>' +
         (meta.length ? '<div class="tm-meta">' + meta.join(' · ') + '</div>' : '') +
         '<div class="tm-tags">' + (region ? '<span class="tm-tag">' + esc(region) + '</span>' : '') + '</div>' +
+        '<div class="tm-hero-actions">' +
+          '<button type="button" class="tm-share" data-share>Share team</button>' +
+          '<span class="tm-share-status" id="tmShareStatus" role="status" aria-live="polite"></span>' +
+        '</div>' +
       '</div>' +
       '<div class="tm-roster-block"><div class="tm-meta">Roster</div>' + rosterHtml + '</div>' +
       '</section>';
@@ -168,12 +220,100 @@
       '</section>';
   }
 
+  function honoursCard(d) {
+    var h = d.honours || {};
+    var list = Array.isArray(h.list) ? h.list : [];
+    var shown = list.slice(0, 6);
+    var body = shown.length ? '<ul class="tm-honour-list">' + shown.map(function (o) {
+      var label = o.eventName;
+      var row = o.eventId ? '<a href="' + esc(eventHref(o.eventId)) + '">' + esc(label) + '</a>' : esc(label);
+      var kind = o.kind === 'title' ? 'Champion' : 'Runner-up';
+      return '<li>' +
+        '<span class="tm-honour-kind ' + (o.kind === 'title' ? 'tm-win' : 'tm-draw') + '">' + kind + '</span>' +
+        row +
+        '<span class="tm-meta">' + esc(o.season || '—') + (o.date ? ' · ' + esc(fmtDate(o.date)) : '') + '</span>' +
+        '</li>';
+    }).join('') + '</ul>' : '<p class="tm-empty">No titles or runner-up finishes in the archive.</p>';
+    return '<section class="tm-card tm-honours" aria-label="Honours">' +
+      '<h2>Honours</h2>' +
+      '<div class="tm-honour-counts">' +
+        '<div class="tm-kpi"><b>' + num(h.titles || 0) + '</b><span>Titles</span></div>' +
+        '<div class="tm-kpi"><b>' + num(h.runnerUps || 0) + '</b><span>Runner-up</span></div>' +
+        '<div class="tm-kpi"><b>' + num(h.finals || 0) + '</b><span>Finals</span></div>' +
+      '</div>' +
+      body +
+      (list.length > 6 ? '<p class="tm-meta">Showing the 6 most recent of ' + list.length + ' finals.</p>' : '') +
+      '</section>';
+  }
+
+  function seasonCard(d) {
+    var seasons = Array.isArray(d.bySeason) ? d.bySeason : [];
+    if (!seasons.length) {
+      return '<section class="tm-card"><h2>By season</h2><p class="tm-empty">No seasons in the database for this team.</p></section>';
+    }
+    var body = seasons.map(function (s) {
+      return '<tr class="tm-row">' +
+        '<td>' + esc(s.season || '—') + '</td>' +
+        '<td>' + num(s.events) + '</td>' +
+        '<td>' + record(s.seriesW, s.seriesL) + '</td>' +
+        '<td>' + (has(s.winRate) ? s.winRate + '%' : '—') + '</td>' +
+        '<td>' + esc(s.best || '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<section class="tm-card"><h2>By season</h2>' +
+      '<table class="tm-seasons" aria-label="Record by season">' +
+      '<thead><tr><th>Season</th><th>Events</th><th>Series</th><th>Win %</th><th>Best finish</th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table>' +
+      '<p class="tm-meta">Series and win % count decided series only. Best finish uses a published champion, runner-up or placement.</p>' +
+      '</section>';
+  }
+
+  function versusCard(d) {
+    var all = Array.isArray(d.versus) ? d.versus : [];
+    if (!all.length) {
+      return '<section class="tm-card"><h2>Head to head</h2><p class="tm-empty">No decided series against a known opponent yet.</p></section>';
+    }
+    var cap = state.h2hAll ? all.length : 8;
+    var rows = all.map(function (v, idx) {
+      var last = v.last || null;
+      var lastHtml = '—';
+      if (last) {
+        var evName = last.eventName || 'Event';
+        var ev = last.eventId ? '<a href="' + esc(eventHref(last.eventId)) + '">' + esc(evName) + '</a>' : esc(evName);
+        lastHtml = ev + '<small>' + esc(fmtDate(last.date)) + ' · ' + esc(fmtScore(last)) + '</small>';
+      }
+      return '<tr class="tm-row" data-opp="' + esc(norm(v.opponent)) + '" data-idx="' + idx + '"' + (idx >= cap ? ' hidden' : '') + '>' +
+        '<td><a href="' + esc(teamHref(v.opponent)) + '">' + esc(v.opponent) + '</a></td>' +
+        '<td class="tm-score">' + v.w + '–' + v.l + '</td>' +
+        '<td>' + ((v.gw - v.gl) > 0 ? '+' : '') + (v.gw - v.gl) + '</td>' +
+        '<td class="tm-last">' + lastHtml + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<section class="tm-card tm-versus"><h2>Head to head</h2>' +
+      '<label class="tm-filter-search"><span class="tm-sr">Search an opponent</span>' +
+        '<input id="tmVersusSearch" type="search" placeholder="Search an opponent" autocomplete="off" />' +
+      '</label>' +
+      '<table class="tm-h2h" aria-label="Head to head">' +
+      '<thead><tr><th>Opponent</th><th>Series</th><th>Game diff</th><th>Last meeting</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      '<p class="tm-meta" id="tmVersusCount">' + Math.min(cap, all.length) + ' of ' + all.length + ' opponents</p>' +
+      (all.length > 8 ? '<button type="button" class="tm-more" data-showall="h2h">' + (state.h2hAll ? 'Show less' : 'Show all ' + all.length + ' opponents') + '</button>' : '') +
+      '</section>';
+  }
+
   function resultsCard(d) {
     var all = Array.isArray(d.recent) ? d.recent.slice() : (Array.isArray(d.matches) ? d.matches.filter(function (m) { return m.state === 'final'; }) : []);
-    var rows = all.slice(0, 25);
-    if (!rows.length) {
+    if (!all.length) {
       return '<section class="tm-card"><h2>Recent results</h2><p class="tm-empty">No finished matches for this team in the database.</p></section>';
     }
+    var seasons = uniq(all.map(function (m) { return m.season; }));
+    var types = typeList(uniq(all.map(function (m) { return m.eventType || typeOf(m.eventName); })));
+    var filtered = all.filter(function (m) {
+      if (state.resSeason !== 'all' && String(m.season) !== state.resSeason) return false;
+      if (state.resType !== 'all' && (m.eventType || typeOf(m.eventName)) !== state.resType) return false;
+      return true;
+    });
+    var rows = state.resAll ? filtered : filtered.slice(0, 25);
     var body = rows.map(function (m) {
       var result = resultOf(m);
       var cls = resultClass(result);
@@ -190,37 +330,102 @@
         '<td><span class="tm-tag ' + cls + '">' + (result || '—') + '</span></td>' +
         '</tr>';
     }).join('');
-    return '<section class="tm-card"><h2>Recent results</h2>' +
-      '<table class="tm-results" aria-label="Recent results">' +
-      '<thead><tr><th>Date</th><th>Event</th><th>Round</th><th>Opponent</th><th>Score</th><th>Result</th></tr></thead>' +
-      '<tbody>' + body + '</tbody></table>' +
-      (all.length > 25 ? '<p class="tm-meta">Showing the 25 most recent results. Older results are on the event pages.</p>' : '') +
+    return '<section class="tm-card">' +
+      '<div class="tm-card-head"><h2>Recent results</h2>' +
+        '<span class="tm-count" id="tmResultsCount">' + rows.length + ' of ' + filtered.length + ' results</span></div>' +
+      '<div class="tm-filters">' +
+        chips('res', 'season', seasons, state.resSeason) +
+        chips('res', 'type', types, state.resType) +
+      '</div>' +
+      (rows.length ? '<table class="tm-results" aria-label="Recent results">' +
+        '<thead><tr><th>Date</th><th>Event</th><th>Round</th><th>Opponent</th><th>Score</th><th>Result</th></tr></thead>' +
+        '<tbody>' + body + '</tbody></table>'
+        : '<p class="tm-empty">No results match these filters.</p>') +
+      (!state.resAll && filtered.length > 25 ? '<button type="button" class="tm-more" data-showall="results">Show all ' + filtered.length + '</button>' : '') +
       '</section>';
   }
 
   function eventsCard(d) {
-    var events = (Array.isArray(d.events) ? d.events.slice() : []).sort(function (a, b) {
+    var all = (Array.isArray(d.events) ? d.events.slice() : []).sort(function (a, b) {
       return String(b.start || '').localeCompare(String(a.start || ''));
     });
-    if (!events.length) {
+    if (!all.length) {
       return '<section class="tm-card"><h2>Events</h2><p class="tm-empty">No events for this team in the database.</p></section>';
     }
-    var body = events.map(function (e) {
+    var seasons = uniq(all.map(function (e) { return e.season; }));
+    var types = typeList(uniq(all.map(function (e) { return e.type || typeOf(e.name); })));
+    var filtered = all.filter(function (e) {
+      if (state.evSeason !== 'all' && String(e.season) !== state.evSeason) return false;
+      if (state.evType !== 'all' && (e.type || typeOf(e.name)) !== state.evType) return false;
+      return true;
+    });
+    var rows = state.evAll ? filtered : filtered.slice(0, 25);
+    var body = rows.map(function (e) {
       var event = e.id
         ? '<a href="' + esc(eventHref(e.id)) + '">' + esc(e.name || 'Event') + '</a>'
         : esc(e.name || '—');
-      var place = e.place != null && e.place !== '' ? String(e.place) : '—';
+      var result = e.result || '';
+      var cls = result === 'Champion' ? 'tm-win' : result === 'Runner-up' ? 'tm-draw' : '';
       return '<tr class="tm-row">' +
         '<td>' + esc(e.season || '—') + '</td>' +
         '<td>' + event + '</td>' +
-        '<td>' + esc(place) + '</td>' +
+        '<td>' + (result ? '<span class="tm-tag ' + cls + '">' + esc(result) + '</span>' : '—') + '</td>' +
         '<td>' + record(e.seriesW, e.seriesL) + '</td>' +
         '</tr>';
     }).join('');
-    return '<section class="tm-card"><h2>Events</h2>' +
-      '<table class="tm-events" aria-label="Events">' +
-      '<thead><tr><th>Season</th><th>Event</th><th>Place</th><th>Series</th></tr></thead>' +
-      '<tbody>' + body + '</tbody></table></section>';
+    return '<section class="tm-card">' +
+      '<div class="tm-card-head"><h2>Events</h2>' +
+        '<span class="tm-count">' + rows.length + ' of ' + filtered.length + ' events</span></div>' +
+      '<div class="tm-filters">' +
+        chips('ev', 'season', seasons, state.evSeason) +
+        chips('ev', 'type', types, state.evType) +
+      '</div>' +
+      (rows.length ? '<table class="tm-events" aria-label="Events">' +
+        '<thead><tr><th>Season</th><th>Event</th><th>Result</th><th>Series</th></tr></thead>' +
+        '<tbody>' + body + '</tbody></table>'
+        : '<p class="tm-empty">No events match these filters.</p>') +
+      (!state.evAll && filtered.length > 25 ? '<button type="button" class="tm-more" data-showall="events">Show all ' + filtered.length + '</button>' : '') +
+      '</section>';
+  }
+
+  function setMeta(attr, key, value) {
+    var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(attr, key);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', value);
+  }
+
+  function updateMeta(d) {
+    var name = d && d.name ? d.name : '';
+    if (!name) return resetMeta();
+    var url = PAGE_URL + '/team/?name=' + encodeURIComponent(name);
+    var s = (d.summary || {});
+    var bits = [];
+    if (has(s.events)) bits.push(s.events + ' events');
+    if (has(s.seriesW) && has(s.seriesL)) bits.push(s.seriesW + '–' + s.seriesL + ' series');
+    if (has(d.honours && d.honours.titles) && d.honours.titles) bits.push(d.honours.titles + (d.honours.titles === 1 ? ' title' : ' titles'));
+    var desc = name + ' — roster, honours, season records, head-to-head and recent RLCS results on Road To Pro.' +
+      (bits.length ? ' ' + bits.join(', ') + '.' : '');
+    document.title = name + ' — Road To Pro';
+    setMeta('property', 'og:title', name + ' — Road To Pro');
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:url', url);
+    setMeta('name', 'twitter:title', name + ' — Road To Pro');
+    setMeta('name', 'twitter:description', desc);
+    setMeta('name', 'description', desc);
+    var canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', url);
+    var h1 = $('.tm-head .page-title');
+    if (h1) h1.textContent = name;
+  }
+
+  function resetMeta() {
+    document.title = 'Teams — Road To Pro';
+    var h1 = $('.tm-head .page-title');
+    if (h1) h1.textContent = 'Team';
   }
 
   function renderTeam(raw) {
@@ -229,16 +434,21 @@
       try { d = DATA.resolve(raw); } catch (e) {}
     }
     if (!d || (!d.team && !(Array.isArray(d.events) && d.events.length))) return renderUnknown(raw);
-    document.title = (d.name || raw) + ' — Road To Pro';
-    var html = hero(d, raw) + kpis(d) + nextCard(d) +
-      '<div class="tm-grid">' + resultsCard(d) + eventsCard(d) + '</div>';
+    state.raw = raw;
+    updateMeta(d);
+    var html = hero(d, raw) + kpis(d) + nextCard(d) + honoursCard(d) +
+      '<div class="tm-split">' + seasonCard(d) + versusCard(d) + '</div>' +
+      resultsCard(d) + eventsCard(d);
     $('#tmContent').innerHTML = html;
   }
 
   function renderUnknown(raw) {
     var name = String(raw || '').trim();
     if (!name) return renderPicker();
+    state.raw = raw;
     document.title = name + ' — Road To Pro';
+    var h1 = $('.tm-head .page-title');
+    if (h1) h1.textContent = name;
     $('#tmContent').innerHTML = '<section class="tm-hero">' +
       '<div class="tm-crest">' + crest(name, 72) + '</div>' +
       '<div><h2 class="tm-name">' + esc(name) + '</h2>' +
@@ -271,7 +481,7 @@
   }
 
   function renderPicker() {
-    document.title = 'Teams — Road To Pro';
+    resetMeta();
     var teams = popularTeams();
     var list = teams.length ? teams.map(function (t) {
       return '<a class="tm-tag" href="' + esc(teamHref(t.name)) + '">' + crest(t.name, 18) + '<span>' + esc(t.name) + '</span>' +
@@ -280,6 +490,103 @@
     $('#tmContent').innerHTML = '<section class="tm-card"><h2 class="tm-name">Choose a team</h2>' +
       '<p class="tm-meta">Search for any team on the page, or pick one of the current teams.</p>' +
       '<div class="tm-tags">' + list + '</div></section>';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function shareTeam() {
+    var name = state.raw || '';
+    var url = name ? PAGE_URL + '/team/?name=' + encodeURIComponent(name) : window.location.href;
+    var status = $('#tmShareStatus');
+    function say(text) {
+      if (!status) return;
+      status.textContent = text;
+      window.setTimeout(function () { if (status.textContent === text) status.textContent = ''; }, 4000);
+    }
+    if (navigator.share) {
+      navigator.share({ title: (name || 'Team') + ' — Road To Pro', url: url }).catch(function () {});
+      return;
+    }
+    copyText(url).then(function () { say('Link copied.'); }).catch(function () { say('Copy failed. Use the address bar.'); });
+  }
+
+  function setFilter(scope, key, value) {
+    if (scope === 'res' && key === 'season') state.resSeason = value;
+    if (scope === 'res' && key === 'type') state.resType = value;
+    if (scope === 'ev' && key === 'season') state.evSeason = value;
+    if (scope === 'ev' && key === 'type') state.evType = value;
+  }
+
+  function refocus(scope, key, value) {
+    var sel = '[data-scope="' + scope + '"][data-key="' + key + '"][data-value="' + String(value).replace(/"/g, '\\"') + '"]';
+    var el = null;
+    try { el = document.querySelector(sel); } catch (e) {}
+    if (el) el.focus();
+  }
+
+  function bindContent() {
+    var root = $('#tmContent');
+    if (!root) return;
+    root.addEventListener('click', function (e) {
+      var share = e.target.closest('[data-share]');
+      if (share) { shareTeam(); return; }
+      var chip = e.target.closest('[data-scope]');
+      if (chip) {
+        var scope = chip.getAttribute('data-scope');
+        var key = chip.getAttribute('data-key');
+        var value = chip.getAttribute('data-value');
+        setFilter(scope, key, value);
+        renderTeam(state.raw);
+        refocus(scope, key, value);
+        return;
+      }
+      var all = e.target.closest('[data-showall]');
+      if (all) {
+        var which = all.getAttribute('data-showall');
+        if (which === 'results') state.resAll = !state.resAll;
+        if (which === 'events') state.evAll = !state.evAll;
+        if (which === 'h2h') state.h2hAll = !state.h2hAll;
+        renderTeam(state.raw);
+        var again = document.querySelector('[data-showall="' + which + '"]');
+        if (again) again.focus();
+      }
+    });
+    root.addEventListener('input', function (e) {
+      if (!e.target || e.target.id !== 'tmVersusSearch') return;
+      var q = norm(e.target.value);
+      var rows = root.querySelectorAll('.tm-h2h tbody tr');
+      var shown = 0;
+      Array.prototype.forEach.call(rows, function (tr) {
+        var idx = Number(tr.getAttribute('data-idx'));
+        var hit = q ? (tr.getAttribute('data-opp') || '').indexOf(q) >= 0 : (state.h2hAll || idx < 8);
+        tr.hidden = !hit;
+        if (hit) shown++;
+      });
+      var count = document.getElementById('tmVersusCount');
+      if (count) {
+        count.textContent = q
+          ? shown + ' matching opponent' + (shown === 1 ? '' : 's')
+          : shown + ' of ' + rows.length + ' opponents';
+      }
+    });
   }
 
   function initSearch() {
@@ -357,6 +664,7 @@
 
   function boot() {
     initSearch();
+    bindContent();
     var raw = '';
     try { raw = new URLSearchParams(window.location.search).get('name') || ''; } catch (e) {}
     raw = raw.trim();

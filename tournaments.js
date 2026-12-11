@@ -245,9 +245,95 @@
   /* ------------------------------ state ------------------------------ */
   var state = {
     q: '', season: 'all', region: 'all', type: 'all',
-    sort: 'date', dir: -1,
+    sort: 'date', dir: -1, view: 'events',
     open: null, tab: 'overview', stage: 0, trigger: null, updated: 0
   };
+
+  /* ---------------- shared state: URL, spoilers ---------------- */
+  var SPOILER_KEY = 'rtp-tpx-spoiler';
+  var URL_TIMER = null;
+  var HISTORY_GUARD = false;
+  try { state.spoiler = window.localStorage.getItem(SPOILER_KEY) === '1'; } catch (e) { state.spoiler = false; }
+
+  function hideScores() { return !!state.spoiler; }
+
+  // Renamed orgs count as one club in the champions ranking.
+  function canonTeam(name) {
+    var t = name ? TEAM_BY_NAME.get(name) : null;
+    return t ? t.name : String(name || '');
+  }
+
+  function readUrlState() {
+    var p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return; }
+    state.q = ''; state.season = 'all'; state.region = 'all'; state.type = 'all';
+    state.sort = 'date'; state.dir = -1; state.view = 'events';
+    if (p.has('q')) state.q = String(p.get('q') || '').slice(0, 80);
+    var s = p.get('season');
+    if (s && SEASONS.indexOf(s) !== -1) state.season = s;
+    var r = p.get('region');
+    if (r && (r === 'all' || REGIONS.some(function (x) { return x.id === r; }))) state.region = r;
+    var t = p.get('type');
+    if (t && (t === 'all' || TYPES.indexOf(t) !== -1)) state.type = t;
+    var k = p.get('sort');
+    if (k && ['date', 'name', 'teams', 'prize'].indexOf(k) !== -1) state.sort = k;
+    if (p.get('dir') === '1') state.dir = 1;
+    else if (p.get('dir') === '-1') state.dir = -1;
+    if (p.get('view') === 'champions') state.view = 'champions';
+  }
+
+  function writeUrl(now) {
+    if (EVENT_PAGE || state.open || !window.history || !history.replaceState) return;
+    if (URL_TIMER) { clearTimeout(URL_TIMER); URL_TIMER = null; }
+    if (!now) { URL_TIMER = setTimeout(function () { URL_TIMER = null; writeUrl(true); }, 320); return; }
+    var p = new URLSearchParams();
+    if (state.q.trim()) p.set('q', state.q.trim());
+    if (state.season !== 'all') p.set('season', state.season);
+    if (state.region !== 'all') p.set('region', state.region);
+    if (state.type !== 'all') p.set('type', state.type);
+    if (state.sort !== 'date' || state.dir !== -1) { p.set('sort', state.sort); p.set('dir', String(state.dir)); }
+    if (state.view === 'champions') p.set('view', 'champions');
+    var qs = p.toString();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}
+  }
+
+  function clearFilters() {
+    state.q = ''; state.season = 'all'; state.region = 'all'; state.type = 'all';
+    state.sort = 'date'; state.dir = -1;
+    var s = $('#tpxSearch');
+    if (s) s.value = '';
+    renderSeasons();
+    render();
+    writeUrl(true);
+  }
+
+  function paintSpoiler() {
+    var b = $('#tpxSpoiler');
+    if (b) {
+      b.classList.toggle('on', hideScores());
+      b.setAttribute('aria-pressed', hideScores() ? 'true' : 'false');
+      b.textContent = hideScores() ? 'Scores hidden' : 'Hide scores';
+    }
+    var pill = $('#tpxSpoilPill');
+    if (pill) pill.hidden = !hideScores();
+    document.body.classList.toggle('tpx-hide-scores', hideScores());
+  }
+
+  function setSpoiler(v) {
+    state.spoiler = !!v;
+    try { window.localStorage.setItem(SPOILER_KEY, state.spoiler ? '1' : '0'); } catch (e) {}
+    paintSpoiler();
+    render();
+    if (state.open) {
+      var ev = EVENTS.find(function (x) { return x.id === state.open; });
+      if (ev) renderDrawer(ev);
+    }
+    if (MATCH_VIEW) {
+      var mv = MATCH_VIEW;
+      syncMatchHeader(mv.ev, mv.m);
+      loadMatchStats(mv.ev, mv.m);
+    }
+  }
 
   /* ------------------------------ KPIs ------------------------------ */
   function renderKpis() {
@@ -360,7 +446,7 @@
 
   function championCell(e) {
     if (!e.champion) return '<span class="unknown">—</span>';
-    return '<span class="tpx-teamcell">' + crest(e.champion, 16) + '<span>' + esc(e.champion) + '</span></span>';
+    return '<a class="tpx-teamcell tpx-champlink" href="' + esc(teamPageHref(e.champion)) + '">' + crest(e.champion, 16) + '<span>' + esc(e.champion) + '</span></a>';
   }
 
   function renderTable() {
@@ -393,9 +479,75 @@
     $('#tpxCount').textContent = rows.length + ' of ' + EVENTS.length + ' events';
   }
 
+  function renderView() {
+    var champs = state.view === 'champions';
+    var card = $('#tpxCard'), host = $('#tpxChamps');
+    if (card) card.hidden = champs;
+    if (host) host.hidden = !champs;
+    $$('#tpxViews [data-view]').forEach(function (b) {
+      var on = b.dataset.view === state.view;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function renderChampions() {
+    var list = EVENTS.filter(function (e) { return !!e.champion && matchesFilters(e); });
+    var total = EVENTS.filter(function (e) { return !!e.champion; }).length;
+    var host = $('#tpxChamps');
+    if (!host) return;
+    $('#tpxCount').textContent = list.length + ' of ' + total + ' decided events';
+    if (!list.length) {
+      host.innerHTML = '<div class="tpx-empty">' + (total ? 'No decided event matches those filters.' : 'No champions are published yet.') + '</div>';
+      return;
+    }
+    var titles = {}, keys = [];
+    list.forEach(function (e) {
+      var key = canonTeam(e.champion) || e.champion;
+      if (!titles[key]) { titles[key] = { name: key, n: 0 }; keys.push(key); }
+      titles[key].n++;
+    });
+    keys.sort(function (a, b) { return titles[b].n - titles[a].n || a.localeCompare(b); });
+    var bySeason = {};
+    list.forEach(function (e) { (bySeason[e.season] = bySeason[e.season] || []).push(e); });
+    var seasons = Object.keys(bySeason).sort(function (a, b) { return seasonRank(b) - seasonRank(a); });
+    var top = keys.slice(0, 15);
+    var max = titles[keys[0]].n;
+    var rankHtml = top.map(function (k, i) {
+      var t = titles[k];
+      return '<li class="tpx-title-row">' +
+        '<span class="tpx-title-rank">' + (i + 1) + '</span>' +
+        '<span class="tpx-title-team"><a href="' + esc(teamPageHref(t.name)) + '">' + crest(t.name, 18) + '<span>' + esc(t.name) + '</span></a></span>' +
+        '<span class="tpx-title-bar" aria-hidden="true"><i style="width:' + Math.max(4, Math.round(t.n / max * 100)) + '%"></i></span>' +
+        '<b class="tpx-title-n">' + t.n + '</b></li>';
+    }).join('');
+    var seasonHtml = seasons.map(function (s) {
+      var rows = bySeason[s].slice().sort(function (a, b) { return (dayTime(b.start) || 0) - (dayTime(a.start) || 0); });
+      return '<section class="tpx-cseason"><h3 class="tpx-h3">' + esc(s) + ' <small>' + rows.length + (rows.length === 1 ? ' event' : ' events') + '</small></h3>' +
+        '<div class="tpx-ctablewrap"><table class="tpx-stable tpx-ctable"><thead><tr><th>Event</th><th>Date</th><th>Champion</th><th>Runner-up</th><th>Region</th><th class="num">Prize</th></tr></thead><tbody>' +
+        rows.map(function (e) {
+          return '<tr><td><a class="tpx-clink" href="/tournament/?id=' + encodeURIComponent(e.id) + '">' + esc(e.name) + '</a></td>' +
+            '<td>' + esc(fmtRange(e.start, e.end)) + '</td>' +
+            '<td><span class="tpx-teamcell">' + crest(e.champion, 16) + '<a class="tpx-clink" href="' + esc(teamPageHref(e.champion)) + '">' + esc(e.champion) + '</a></span></td>' +
+            '<td>' + (e.runnerUp ? '<span class="tpx-teamcell">' + crest(e.runnerUp, 16) + '<a class="tpx-clink" href="' + esc(teamPageHref(e.runnerUp)) + '">' + esc(e.runnerUp) + '</a></span>' : '<span class="unknown">—</span>') + '</td>' +
+            '<td><span class="tag">' + esc(e.region) + '</span></td>' +
+            '<td class="num">' + (e.prize ? esc(e.prize) : '<span class="unknown">—</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div></section>';
+    }).join('');
+    host.innerHTML = '<div class="tpx-champgrid">' +
+      '<section class="tpx-champcard"><h2>Most titles</h2>' +
+        '<p class="tpx-champnote">' + list.length + ' decided events · ' + keys.length + ' organisations. Renamed orgs are counted under their current name.</p>' +
+        '<ol class="tpx-titles">' + rankHtml + '</ol>' +
+        (keys.length > top.length ? '<p class="tpx-champnote">Showing the top ' + top.length + ' of ' + keys.length + '.</p>' : '') +
+      '</section>' +
+      '<div class="tpx-champseasons">' + seasonHtml + '</div></div>';
+  }
+
   function render() {
     renderChips();
-    renderTable();
+    renderView();
+    if (state.view === 'champions') renderChampions();
+    else renderTable();
   }
 
   /* ------------------------------ drawer ------------------------------ */
@@ -491,7 +643,7 @@
     var idx = ev.matches.indexOf(m);
     var a = '<a class="tpx-next-team" data-team="' + esc(m.a) + '" href="' + esc(teamPageHref(m.a)) + '">' + crest(m.a, 18) + '<span>' + esc(m.a) + '</span></a>';
     var b = '<a class="tpx-next-team" data-team="' + esc(m.b) + '" href="' + esc(teamPageHref(m.b)) + '">' + crest(m.b, 18) + '<span>' + esc(m.b) + '</span></a>';
-    var scored = live && (has(m.sa) || has(m.sb));
+    var scored = !hideScores() && live && (has(m.sa) || has(m.sb));
     var score = scored ? '<span class="tpx-next-score">' + (m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb) + '</span>' : '';
     var atMs = m.at ? new Date(m.at).getTime() : NaN;
     var stamp = !live && isFinite(atMs) ? atMs : NaN;
@@ -609,16 +761,17 @@
     });
     return sel + '<table class="tpx-stable"><thead><tr><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">Diff</th><th class="num">Games</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        var known = has(r.gw) || has(r.gl);
+        var hide = hideScores();
+        var known = !hide && (has(r.gw) || has(r.gl));
         var gw = has(r.gw) ? r.gw : 0, gl = has(r.gl) ? r.gl : 0;
         var d = gw - gl;
         return '<tr><td><span class="tpx-teamcell">' + crest(r.team, 16) + '<span>' + teamLink(r.team) + '</span></span></td>' +
-          '<td class="num">' + (has(r.w) ? r.w : '—') + '</td>' +
-          '<td class="num">' + (has(r.l) ? r.l : '—') + '</td>' +
+          '<td class="num">' + (!hide && has(r.w) ? r.w : '—') + '</td>' +
+          '<td class="num">' + (!hide && has(r.l) ? r.l : '—') + '</td>' +
           '<td class="num">' + (known ? (d > 0 ? '+' + d : d) : '—') + '</td>' +
           '<td class="num tpx-games">' + (known ? gw + '–' + gl : '—') + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<p class="tpx-note">Series record, built from match scores. Ties are split by game difference.</p>';
+      '<p class="tpx-note">' + (hideScores() ? 'Scores are hidden. Turn off “Hide scores” to see series records.' : 'Series record, built from match scores. Ties are split by game difference.') + '</p>';
   }
 
   function roundInfo(name) {
@@ -700,10 +853,11 @@
 
   function bracketMatch(m, ev, out) {
     var st = matchState(m, ev);
+    var hide = hideScores();
     var done = st === 'final';
     var live = st === 'live';
-    var w = done ? (m.winner || matchWinner(m)) : '';
-    var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
+    var w = done && !hide ? (m.winner || matchWinner(m)) : '';
+    var showScore = !hide && (done || (live && ((m.sa || 0) + (m.sb || 0) > 0)));
     var ph = !!m.ph;
     var tbdA = ph || m.pa || !m.a, tbdB = ph || m.pb || !m.b;
     var openable = !ph && !!m.a && !!m.b && !m.pa && !m.pb;
@@ -879,10 +1033,11 @@
 
   function matchCard(m, ev) {
     var st = matchState(m, ev);
+    var hide = hideScores();
     var done = st === 'final';
     var live = st === 'live';
-    var w = done ? (m.winner || matchWinner(m)) : '';
-    var showScore = done || (live && ((m.sa || 0) + (m.sb || 0) > 0));
+    var w = done && !hide ? (m.winner || matchWinner(m)) : '';
+    var showScore = !hide && (done || (live && ((m.sa || 0) + (m.sb || 0) > 0)));
     var tbdA = m.pa || !m.a, tbdB = m.pb || !m.b;
     var canOpen = !!m.a && !!m.b && !m.pa && !m.pb;
     var idx = canOpen ? ev.matches.indexOf(m) : -1;
@@ -1099,8 +1254,8 @@
       '<div class="tpx-mgtitle"><b>Game ' + (i + 1) + '</b><span title="' + esc(g.name || '') + '">' + esc(mapName(g.name)) + '</span></div>' +
       '<div class="tpx-mgright"><small>' + [dur, ot].filter(Boolean).join(' · ') + replay + '</small></div>' +
       '</div>' +
-      '<div class="tpx-mgline"><span>' + esc(a) + '</span><b>' + ga + ' – ' + gb + '</b><span>' + esc(b) + '</span></div>' +
-      (winner ? '<div class="tpx-mgwin">' + esc(winner) + ' won this game</div>' : '') +
+      '<div class="tpx-mgline"><span>' + esc(a) + '</span><b>' + (hideScores() ? '–' : ga + ' – ' + gb) + '</b><span>' + esc(b) + '</span></div>' +
+      (!hideScores() && winner ? '<div class="tpx-mgwin">' + esc(winner) + ' won this game</div>' : '') +
       statTable(players, ids, a, b) + '</div>';
   }
 
@@ -1156,9 +1311,9 @@
   function matchShell(ev, m) {
     var st = matchState(m, ev);
     var label = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
-    var score = (has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs';
+    var score = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var w = m.winner || matchWinner(m);
-    var winner = st === 'final' && w ? '<span class="tpx-mwinner">' + esc(w === 'a' ? m.a : m.b) + ' won</span>' : '';
+    var winner = !hideScores() && st === 'final' && w ? '<span class="tpx-mwinner">' + esc(w === 'a' ? m.a : m.b) + ' won</span>' : '';
     return '<div class="tpx-mvhead">' +
       '<div class="tpx-mvtop"><button type="button" class="tpx-mvback" id="tpxMBack">← Back</button>' +
         '<div class="tpx-mvkicker">' + esc(ev.name) + (m.stage ? ' · ' + esc(m.stage) : '') + '</div>' +
@@ -1194,7 +1349,7 @@
     m.type = r.matchType || m.type;
     m.winner = matchWinner(m);
     var num = document.querySelector('.tpx-mvnum');
-    if (num) num.textContent = (has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs';
+    if (num) num.textContent = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var state = document.querySelector('.tpx-mvstate');
     if (state) state.textContent = matchState(m, ev) === 'final' ? 'Final' : matchState(m, ev) === 'live' ? 'Live' : 'Scheduled';
     if (matchState(m, ev) === 'final') {
@@ -1357,13 +1512,13 @@
   }
 
   function recordText(s) {
-    return s.played ? s.w + '–' + s.l : '—';
+    return s.played && !hideScores() ? s.w + '–' + s.l : '—';
   }
   function gamesText(s) {
-    return s.played ? s.gw + '–' + s.gl : '—';
+    return s.played && !hideScores() ? s.gw + '–' + s.gl : '—';
   }
   function rateText(s) {
-    return s.played ? Math.round((s.w / s.played) * 100) + '%' : '—';
+    return s.played && !hideScores() ? Math.round((s.w / s.played) * 100) + '%' : '—';
   }
   function one(v, plus) {
     if (v == null) return '—';
@@ -1388,7 +1543,7 @@
   function h2hBlock(rows) {
     return '<h3 class="tpx-h3">Head to head at this event</h3><ul class="tpx-pvh2h">' + rows.map(function (r) {
       return '<li><span>' + esc(r.name || 'Match') + (r.date ? ' · ' + esc(fmtDay(r.date)) : '') + '</span>' +
-        '<b>' + esc(r.a) + ' ' + r.sa + ' – ' + r.sb + ' ' + esc(r.b) + '</b></li>';
+        '<b>' + (hideScores() ? esc(r.a) + ' vs ' + esc(r.b) : esc(r.a) + ' ' + r.sa + ' – ' + r.sb + ' ' + esc(r.b)) + '</b></li>';
     }).join('') + '</ul>';
   }
 
@@ -1535,7 +1690,7 @@
     var st = matchState(m, ev);
     var w = m.winner || matchWinner(m);
     var num = $('#tpxMatch .tpx-mvnum');
-    if (num) num.textContent = (has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs';
+    if (num) num.textContent = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var state = $('#tpxMatch .tpx-mvstate');
     if (state) state.textContent = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
     if (st === 'final') {
@@ -1546,7 +1701,7 @@
     var meta = $('#tpxMatch .tpx-mvmeta');
     if (meta) {
       var win = meta.querySelector('.tpx-mwinner');
-      if (st === 'final' && w) {
+      if (!hideScores() && st === 'final' && w) {
         if (!win) {
           win = document.createElement('span');
           win.className = 'tpx-mwinner';
@@ -1574,9 +1729,13 @@
     return location.origin + '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
   }
 
-  function setMatchUrl(ev, m) {
-    if (!EVENT_PAGE || !history.replaceState) return;
-    try { history.replaceState(null, '', '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '')); } catch (e) {}
+  function setMatchUrl(ev, m, push) {
+    if (!EVENT_PAGE || !history.replaceState || HISTORY_GUARD) return;
+    var url = '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
+    try {
+      if (push && history.pushState) history.pushState(null, '', url);
+      else history.replaceState(null, '', url);
+    } catch (e) {}
   }
 
   function copyMatchLink(ev, m, btn) {
@@ -1603,7 +1762,7 @@
   function openMatch(ev, m, trigger) {
     if (!m || m.ph) return;
     MATCH_VIEW = { ev: ev, m: m, trigger: trigger || null, lastState: matchState(m, ev) };
-    setMatchUrl(ev, m);
+    setMatchUrl(ev, m, true);
     if (EVENT_PAGE) document.title = (m.a && m.b ? m.a + ' vs ' + m.b + ' — ' : '') + ev.name + ' — Road To Pro';
     var host = $('#tpxMatch');
     host.innerHTML = matchShell(ev, m);
@@ -2038,28 +2197,34 @@
 
   /* ------------------------------ events ------------------------------ */
   function bind() {
-    $('#tpxSearch').addEventListener('input', function (e) { state.q = e.target.value; render(); });
-    $('#tpxSeason').addEventListener('change', function (e) { state.season = e.target.value; render(); });
-    $('#tpxReset').addEventListener('click', function () {
-      state.q = ''; state.season = 'all'; state.region = 'all'; state.type = 'all';
-      state.sort = 'date'; state.dir = -1;
-      $('#tpxSearch').value = '';
-      renderSeasons();
-      render();
-    });
+    $('#tpxSearch').addEventListener('input', function (e) { state.q = e.target.value; render(); writeUrl(); });
+    $('#tpxSeason').addEventListener('change', function (e) { state.season = e.target.value; render(); writeUrl(true); });
+    $('#tpxReset').addEventListener('click', clearFilters);
     $('#tpxCsv').addEventListener('click', exportCsv);
+    var views = $('#tpxViews');
+    if (views) views.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-view]');
+      if (!b || b.dataset.view === state.view) return;
+      state.view = b.dataset.view;
+      render();
+      writeUrl(true);
+    });
+    var spoiler = $('#tpxSpoiler');
+    if (spoiler) spoiler.addEventListener('click', function () { setSpoiler(!state.spoiler); });
 
     $('#tpxRegions').addEventListener('click', function (e) {
       var b = e.target.closest('[data-region]');
       if (!b) return;
       state.region = b.dataset.region;
       render();
+      writeUrl(true);
     });
     $('#tpxTypes').addEventListener('click', function (e) {
       var b = e.target.closest('[data-type]');
       if (!b) return;
       state.type = b.dataset.type;
       render();
+      writeUrl(true);
     });
 
     $('#tpxTable').addEventListener('click', function (e) {
@@ -2069,13 +2234,17 @@
         if (state.sort === k) state.dir = -state.dir;
         else { state.sort = k; state.dir = k === 'name' ? 1 : -1; }
         renderTable();
+        writeUrl(true);
         return;
       }
+      // A champion or event link keeps its own behaviour.
+      if (e.target.closest('a[href]')) return;
       var row = e.target.closest('[data-open]');
       if (row) goEvent(row.dataset.open);
     });
     $('#tpxTable').addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('a[href]')) return;
       var row = e.target.closest('tr[data-open]');
       if (!row) return;
       e.preventDefault();
@@ -2155,12 +2324,36 @@
   }
 
   /* ------------------------------ start ------------------------------ */
+  readUrlState();
+  if ($('#tpxSearch')) $('#tpxSearch').value = state.q;
   renderKpis();
   renderSeasons();
   renderUpcoming();
   render();
   bind();
+  paintSpoiler();
   paintUpdated();
+  window.addEventListener('popstate', function () {
+    HISTORY_GUARD = true;
+    try {
+      if (!EVENT_PAGE) {
+        readUrlState();
+        if ($('#tpxSearch')) $('#tpxSearch').value = state.q;
+        renderSeasons();
+        render();
+        return;
+      }
+      var p;
+      try { p = new URLSearchParams(location.search); } catch (e) { return; }
+      var id = p.get('id') || '';
+      var sid = p.get('match') || '';
+      var ev = EVENTS.find(function (x) { return x.id === id; });
+      if (!ev) return;
+      if (!sid) { if (MATCH_VIEW) closeMatch(); return; }
+      var m = ev.matches.find(function (x) { return x.sid === sid; });
+      if (m) openMatch(ev, m, null);
+    } finally { HISTORY_GUARD = false; }
+  });
   (function () {
     var id = '', match = '';
     try {

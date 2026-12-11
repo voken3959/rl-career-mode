@@ -470,6 +470,7 @@
       training: freshTraining(),
       board: null, events: buildEvents(team.region, 1), match: null, ended: false,
       news: [], inbox: [], history: [], seasonStats: emptySeasonStats(), market: null, loans: [],
+      archive: { events: [], seasons: [] },
       transfer: { in: 0, out: 0 },
       best: { regional: 99, major: false, worlds: 99 }
     };
@@ -510,6 +511,7 @@
       news: [{ day: 0, tag: 'Club', title: opts.found.name + ' is born', body: 'A new club, three unknowns and a long road from the amateur scene to Worlds.' }],
       inbox: [{ day: 0, from: 'The Owners', title: 'Your club, your project', body: 'The owners will give you time. Build a roster and climb from the regional qualifiers.', read: false }],
       history: [], seasonStats: emptySeasonStats(), market: null, loans: [], transfer: { in: 0, out: 0 },
+      archive: { events: [], seasons: [] },
       best: { regional: 99, major: false, worlds: 99 }
     };
     slot = opts.slot || 1; C.slot = slot;
@@ -654,12 +656,13 @@
     C = data; slot = n; view = 'hq'; setup = null; C.calOffset = 0;
     if (C.match && C.match.live && !Array.isArray(C.match.live.script)) C.match.live = null;
     const repaired = repairMarket();
+    const archived = repairArchive();
     const nats = refreshNats();
     const pros = refreshPros();
     if (C.match && C.match.finished) C.match = null;
     else if (C.match && !C.match.finished) view = C.match.live ? 'live' : 'matchday';
     localStorage.setItem(SLOT_KEY, String(n));
-    if (repaired || nats || pros) save();
+    if (repaired || archived || nats || pros) save();
     if (C.ended || C.day >= SEASON_DAYS - 1) view = 'review';
     return true;
   }
@@ -840,6 +843,116 @@
     return Math.round(ev.prize * factor / 1000) * 100000 / 100000 * 1000;
   }
 
+  /* ------------------------------ archive ------------------------------ */
+
+  function archiveOf() {
+    if (!C) return { events: [], seasons: [] };
+    if (!C.archive || typeof C.archive !== 'object' || Array.isArray(C.archive)) C.archive = { events: [], seasons: [] };
+    if (!Array.isArray(C.archive.events)) C.archive.events = [];
+    if (!Array.isArray(C.archive.seasons)) C.archive.seasons = [];
+    return C.archive;
+  }
+
+  function repairArchive() {
+    if (!C) return false;
+    let changed = false;
+    if (!C.archive || typeof C.archive !== 'object' || Array.isArray(C.archive)) { C.archive = { events: [], seasons: [] }; changed = true; }
+    if (!Array.isArray(C.archive.events)) { C.archive.events = []; changed = true; }
+    if (!Array.isArray(C.archive.seasons)) { C.archive.seasons = []; changed = true; }
+    return changed;
+  }
+
+  function archiveEvent(ev, place, prize) {
+    if (!C || !ev) return;
+    const a = archiveOf();
+    if (a.events.some(r => r.season === C.season && r.club === C.org && r.eventId === ev.id)) return;
+    a.events.push({
+      season: C.season, club: C.org, eventId: ev.id, name: ev.name, type: ev.type,
+      region: ev.region || C.region, placement: place, size: ev.size || null,
+      prize: Math.round(prize || 0), day: C.day,
+      confidence: Math.round(C.board ? C.board.confidence : 0)
+    });
+  }
+
+  function archiveSeason() {
+    if (!C) return null;
+    const a = archiveOf();
+    const done = a.seasons.find(s => s.season === C.season && s.club === C.org);
+    if (done) return done;
+    const evs = a.events.filter(r => r.season === C.season && r.club === C.org);
+    const stats = C.seasonStats || {};
+    const scorers = (C.players || []).slice().sort((x, y) => ((y.stats && y.stats.goals) || 0) - ((x.stats && x.stats.goals) || 0));
+    const mvps = (C.players || []).slice().sort((x, y) => ((y.stats && y.stats.mvp) || 0) - ((x.stats && x.stats.mvp) || 0));
+    const scorer = scorers[0], mvp = mvps[0];
+    const goal = C.board && C.board.goals && C.board.goals[0] ? C.board.goals[0] : null;
+    const rec = {
+      season: C.season, club: C.org, region: C.region, mode: C.mode,
+      trophies: evs.filter(r => r.placement === 1).length,
+      finals: evs.filter(r => r.placement === 2).length,
+      best: evs.length ? Math.min.apply(null, evs.map(r => r.placement)) : null,
+      points: C.points || 0, prize: evs.reduce((s, r) => s + (r.prize || 0), 0),
+      series: stats.series || 0, wins: stats.wins || 0, games: stats.games || 0, gameWins: stats.gameWins || 0,
+      goals: stats.goals || 0, mvps: stats.mvps || 0,
+      confidence: Math.round(C.board ? C.board.confidence : 0), ovr: teamRating(),
+      boardGoal: goal ? goal.label : null, goalMet: goal ? !!goal.met : null,
+      topScorer: scorer && scorer.stats && scorer.stats.goals ? { name: scorer.name, goals: scorer.stats.goals } : null,
+      topMvp: mvp && mvp.stats && mvp.stats.mvp ? { name: mvp.name, mvp: mvp.stats.mvp } : null,
+      ended: C.ended || null
+    };
+    a.seasons.push(rec);
+    return rec;
+  }
+
+  function careerTotals() {
+    const a = archiveOf();
+    const rows = a.events.slice();
+    if (C) (C.events || []).forEach(e => {
+      if (!e.played || e.skipped || e.placement == null) return;
+      if (rows.some(r => r.season === C.season && r.club === C.org && r.eventId === e.id)) return;
+      rows.push({
+        season: C.season, club: C.org, eventId: e.id, name: e.name, type: e.type,
+        region: e.region || C.region, placement: e.placement, size: e.size || null,
+        prize: e.award || 0, day: e.day, confidence: Math.round(C.board ? C.board.confidence : 0)
+      });
+    });
+    let series = 0, wins = 0;
+    a.seasons.forEach(s => { series += s.series || 0; wins += s.wins || 0; });
+    const currentArchived = C && a.seasons.some(s => s.season === C.season && s.club === C.org);
+    if (C && C.seasonStats && !currentArchived) { series += C.seasonStats.series || 0; wins += C.seasonStats.wins || 0; }
+    const seasonSet = new Set(a.seasons.map(s => s.season));
+    if (C) seasonSet.add(C.season);
+    const trophies = rows.filter(r => r.placement === 1).length;
+    const best = rows.length ? Math.min.apply(null, rows.map(r => r.placement)) : null;
+    return {
+      events: rows, seasonRows: a.seasons.slice(), seasons: seasonSet.size || (C ? 1 : 0),
+      trophies, finals: rows.filter(r => r.placement === 2).length, best,
+      prize: rows.reduce((s, r) => s + (r.prize || 0), 0),
+      series, wins, winRate: series ? Math.round(wins / series * 100) : null
+    };
+  }
+
+  function seasonRows() {
+    const a = archiveOf();
+    const rows = a.seasons.slice();
+    if (C && !rows.some(s => s.season === C.season && s.club === C.org)) {
+      const stats = C.seasonStats || {};
+      const evs = (C.events || []).filter(e => e.played && !e.skipped && e.placement != null);
+      const goal = C.board && C.board.goals && C.board.goals[0] ? C.board.goals[0] : null;
+      rows.push({
+        season: C.season, club: C.org, region: C.region, mode: C.mode, current: true,
+        trophies: evs.filter(e => e.placement === 1).length, finals: evs.filter(e => e.placement === 2).length,
+        best: evs.length ? Math.min.apply(null, evs.map(e => e.placement)) : null,
+        points: C.points || 0, prize: evs.reduce((s, e) => s + (e.award || 0), 0),
+        series: stats.series || 0, wins: stats.wins || 0, games: stats.games || 0, gameWins: stats.gameWins || 0,
+        goals: stats.goals || 0, mvps: stats.mvps || 0,
+        confidence: Math.round(C.board ? C.board.confidence : 0), ovr: teamRating(),
+        boardGoal: goal ? goal.label : null, goalMet: goal ? !!goal.met : null,
+        topScorer: null, topMvp: null, ended: C.ended || null
+      });
+    }
+    return rows.sort((x, y) => y.season - x.season);
+  }
+
   function finishEvent(place, ev, won) {
     const points = pointsFor(ev, place);
     const prize = prizeFor(ev, place);
@@ -862,6 +975,7 @@
     ev.placement = place;
     ev.points = points;
     ev.award = prize;
+    archiveEvent(ev, place, prize);
     C.match = null;
     const title = ev.name + ': ' + (place === 1 ? 'champions' : 'finished ' + ord(place));
     C.news.unshift({ day: C.day, tag: ev.type === 'worlds' ? 'Worlds' : ev.type === 'major' ? 'Major' : 'Event', title, body: (place === 1 ? 'A trophy for ' + C.org + '.' : C.org + ' exit at ' + ord(place) + '.') + ' Prize ' + fullMoney(prize) + ', ' + points + ' points.' });
@@ -1369,6 +1483,7 @@
     if (result.sacked) C.ended = 'sacked';
     C.board.warned = conf < 40;
     C.board.ultimatum = conf < 25;
+    archiveSeason();
     return result;
   }
 
@@ -1834,7 +1949,7 @@
     get profileId() { return profileId; }, set profileId(v) { profileId = v; }, get profileTab() { return profileTab; }, get profileDepth() { return profileStack.length; }, get profileBack() { return profileBack; },
     set slot(v) { slot = v; },
     REGIONS, DIFFS, STYLES, ATTRS, NATIONS, STAFF, CUPS, SPONSORS, SEASON_DAYS, MAX_SQUAD,
-    helpers: { esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, dayIndexFromMonthStart, monthLength, ord, clamp, hash, rnd, pick, crest, regionName, teamOf, regionTeams, regionPool, regionRank, ovrOf, wageFor, valueOf, teamRating, wageBill, staffCost, weeklyIncome, upkeep, statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf },
+    helpers: { esc, money, fullMoney, fmtDate, fmtMonth, dateOf, dow, dayIndexFromMonthStart, monthLength, ord, clamp, hash, rnd, pick, crest, regionName, teamOf, regionTeams, regionPool, regionRank, ovrOf, wageFor, valueOf, teamRating, wageBill, staffCost, weeklyIncome, upkeep, statusOf, chemistryLabel, boardProgress, nextEvent, qualifiedFor, pointsFor, prizeFor, daysToNext, squadOf, archiveOf, careerTotals, seasonRows, archiveSeason },
     action, draw, save, boot, slotInfo, openSlot, startEvent, playSeries, quickSimEvent, advance, playNext, skipToNextStop, nextSeason, seasonReview, tickLive,
     setView, setSetup, chooseTeam, setTraining, toggleStaff, upgradePerformance, requestLoan, exportSave, quit, markRead,
     getTeamRating: teamRating

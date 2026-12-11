@@ -20,12 +20,15 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css?v=9" />
   <link rel="stylesheet" href="/skin.css?v=19" />
-  <link rel="stylesheet" href="/career.css?v=17" />
+  <link rel="stylesheet" href="/career.css?v=18" />
   <link rel="stylesheet" href="/ui.css?v=6" />
   <link rel="stylesheet" href="/anim.css?v=1" />
   <link rel="stylesheet" href="/clean.css?v=8" />
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="/shell.css?v=1" />
 </head>
 <body data-page="training">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,7 +62,7 @@
     <button class="tab" data-tab="achievements">Achievements</button>
   </nav>
 
-  <span id="main" tabindex="-1"></span>
+  <span id="main" tabindex="-1" class="skip-target">Main content</span>
   <main id="app" class="app"></main>
 
   <div class="modal-backdrop hidden" id="modalBackdrop">
@@ -73,10 +76,12 @@
   <script src="/pro-nats.js?v=3"></script>
   <script src="/assets/pro-players.js?v=7"></script>
   <script src="/play2d.js?v=3"></script>
-  <script src="/career-core.js?v=22"></script>
-  <script src="/career-ui.js?v=30"></script>
+  <script src="/career-core.js?v=23"></script>
+  <script src="/career-ui.js?v=31"></script>
   <script src="/game.js?v=37"></script>
   <script src="/manager.js?v=3"></script>
   <script src="/local-update.js"></script>
+  <script defer src="/assets/pwa.js"></script>
+  <script defer src="/shell.js?v=1"></script>
 </body>
 </html>
