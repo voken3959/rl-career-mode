@@ -1,6 +1,7 @@
 /* Real club logos that exist in assets/logos/. teams.js reads this so every screen shows the real badge.
    Regenerate with: node tools/fetch-pro-data.mjs logos  (or edit by hand when you drop in your own file). */
 window.TEAM_LOGOS = {
+ "1": "webp",
  "5head": "webp",
  "all-gamers-global": "webp",
  "avid-esports": "webp",
@@ -8,12 +9,14 @@ window.TEAM_LOGOS = {
  "bs-competition": "webp",
  "detect-esports": "webp",
  "faze-clan": "png",
+ "finishers-esports": "webp",
  "frites-esports-club": "webp",
  "furia": "webp",
  "fut-esports": "webp",
  "geekay-esports": "webp",
  "gen-g-mobil1-racing": "webp",
  "gentle-mates": "webp",
+ "grr": "webp",
  "karmine-corp": "webp",
  "legion-of-boom": "webp",
  "lsf": "webp",
@@ -30,6 +33,7 @@ window.TEAM_LOGOS = {
  "playhouse": "webp",
  "project-conquerors": "webp",
  "pwr": "webp",
+ "rotation-station": "webp",
  "shopify-rebellion": "webp",
  "space-bound-cowboys": "webp",
  "spacestation-gaming": "webp",
@@ -38,6 +42,7 @@ window.TEAM_LOGOS = {
  "team-heretics": "webp",
  "team-silenced": "webp",
  "team-vision": "png",
+ "team-x": "webp",
  "team-vitality": "webp",
  "true-neutral": "webp",
  "twisted-minds": "webp",
