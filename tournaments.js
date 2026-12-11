@@ -123,11 +123,13 @@
   }
 
   // BLAST publishes no in-game clock. So the page estimates one game at about
-  // six minutes (goals add pauses), and the next game at about 1 minute 30
-  // seconds after a score change. The estimate resets every time the page sees
-  // a new score.
+  // six minutes (goals add pauses), and the next game at about 2 minutes after
+  // a score change. Without a seen score change, it falls back to 1 minute 30
+  // seconds between games. The estimate resets every time the page sees a new
+  // score.
   var GAME_LEN_MS = 6 * 60000;
-  var GAME_BREAK_MS = 90000;
+  var GAME_BREAK_MS = 2 * 60000;
+  var GAME_BREAK_FALLBACK_MS = 90000;
   var SCORE_EST = {}; // match sid -> { key, at, seen }
 
   function scoreKey(m) {
@@ -166,7 +168,7 @@
       var at = m.at ? new Date(m.at).getTime() : NaN;
       if (!isFinite(at)) return { game: game, phase: 'unknown', left: 0 };
       // No score change seen: count from the published series start.
-      start = at + played * (GAME_LEN_MS + GAME_BREAK_MS);
+      start = at + played * (GAME_LEN_MS + GAME_BREAK_FALLBACK_MS);
     }
     var end = start + GAME_LEN_MS;
     var now = Date.now();
@@ -1366,7 +1368,7 @@
     if (matchState(m, ev) === 'final') { el.textContent = 'Finished'; return; }
     var start = m.at ? new Date(m.at).getTime() : NaN;
     if (!isFinite(start) && matchState(m, ev) === 'scheduled') { el.textContent = ''; return; }
-    el.title = 'Rough estimate: one game takes about 6 minutes, because goals add pauses. The next game starts about 1 minute 30 seconds after this one ends. BLAST does not publish the in-game clock.';
+    el.title = 'Rough estimate: one game takes about 6 minutes, because goals add pauses. After a score change, the next game starts about 2 minutes later. Without a seen score change, the page assumes 1 minute 30 seconds. BLAST does not publish the in-game clock.';
     function tick() {
       if (!MATCH_VIEW || MATCH_VIEW.m !== m || !document.body.contains(el)) { stopMatchClock(); return; }
       var st = matchState(m, ev);
