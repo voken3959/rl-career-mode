@@ -247,6 +247,9 @@ html body.tpx-lock { overflow: hidden; }
 .tpx-bteam b { font-variant-numeric: tabular-nums; color: var(--u-dim); }
 .tpx-bteam.win { color: var(--u-text); font-weight: 600; }
 .tpx-bteam.win b { color: var(--u-accent-hi); }
+.tpx-bteam.out span { color: var(--u-mute); text-decoration: line-through; text-decoration-thickness: 1px; }
+.tpx-bteam.out span img, .tpx-bteam.out span svg { opacity: .45; }
+.tpx-bteam.out b { color: var(--u-mute); }
 
 /* matches tab */
 .tpx-mdays { display: flex; flex-direction: column; gap: 20px; }

@@ -664,7 +664,31 @@
     return rounds.sort(function (a, b) { return a.min - b.min; });
   }
 
-  function bracketMatch(m, ev) {
+  // A team is out when the last match it played in this stage is a loss and
+  // that match is not in the upper bracket (an upper loss only drops it down).
+  function knockedOutTeams(matches, ev) {
+    var last = {};
+    matches.forEach(function (m, i) {
+      if (m.ph || m.pa || m.pb || !m.a || !m.b) return;
+      if (matchState(m, ev) !== 'final') return;
+      var w = m.winner || matchWinner(m);
+      if (!w) return;
+      var side = roundInfo(m.name).side;
+      var ts = m.at ? new Date(m.at).getTime() : NaN;
+      var order = isFinite(ts) ? ts : i;
+      [[m.a, w === 'a'], [m.b, w === 'b']].forEach(function (pair) {
+        var prev = last[pair[0]];
+        if (!prev || order >= prev.order) last[pair[0]] = { won: pair[1], side: side, order: order };
+      });
+    });
+    var out = {};
+    Object.keys(last).forEach(function (name) {
+      if (!last[name].won && last[name].side !== 'upper') out[name] = true;
+    });
+    return out;
+  }
+
+  function bracketMatch(m, ev, out) {
     var st = matchState(m, ev);
     var done = st === 'final';
     var live = st === 'live';
@@ -676,8 +700,8 @@
     var idx = openable ? ev.matches.indexOf(m) : -1;
     return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : openable ? ' tpx-click' : '') + '"' + (openable ? ' data-m="' + idx + '" role="button" tabindex="0" aria-label="Open match details"' : '') + '>' +
       '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + (!tbdA && out && out[m.a] ? ' out' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + (!tbdB && out && out[m.b] ? ' out' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
       (!done ? '<div class="tpx-bwhen">' + (ph ? 'To be decided' : (live ? 'Live now · ' : '') + esc(fmtWhen(m.at, m.date))) + '</div>' : '') +
       '</div>';
   }
@@ -746,14 +770,14 @@
     return rounds;
   }
 
-  function bracketColumns(rounds, ev) {
+  function bracketColumns(rounds, ev, out) {
     return '<div class="tpx-bcols">' + rounds.map(function (r) {
-      return '<div class="tpx-bcol"><div class="tpx-blabel">' + esc(r.label) + (r.ph ? ' <span class="tpx-bflag">Projected</span>' : '') + '</div>' + r.matches.map(function (m) { return bracketMatch(m, ev); }).join('') + '</div>';
+      return '<div class="tpx-bcol"><div class="tpx-blabel">' + esc(r.label) + (r.ph ? ' <span class="tpx-bflag">Projected</span>' : '') + '</div>' + r.matches.map(function (m) { return bracketMatch(m, ev, out); }).join('') + '</div>';
     }).join('') + '</div>';
   }
 
-  function sideSection(title, rounds, ev) {
-    return '<section class="tpx-bside">' + (title ? '<h4>' + esc(title) + '</h4>' : '') + bracketColumns(rounds, ev) + '</section>';
+  function sideSection(title, rounds, ev, out) {
+    return '<section class="tpx-bside">' + (title ? '<h4>' + esc(title) + '</h4>' : '') + bracketColumns(rounds, ev, out) + '</section>';
   }
 
   function placementsTable(ev) {
@@ -789,6 +813,8 @@
       var rounds = completeBracket(bracketRounds(stages[stageName], stageHasSides(stages[stageName]), formats[stageName]), ev, formats[stageName]);
       var projected = rounds.some(function (r) { return r.ph; });
       var hasSides = rounds.some(function (r) { return r.side === 'upper'; }) && rounds.some(function (r) { return r.side === 'lower'; });
+      var out = knockedOutTeams(stages[stageName], ev);
+      var anyOut = Object.keys(out).length > 0;
       var html = '';
       if (hasSides) {
         var upper = rounds.filter(function (r) { return r.side === 'upper'; });
@@ -796,19 +822,20 @@
         var main = rounds.filter(function (r) { return r.side === 'main'; });
         var finals = rounds.filter(function (r) { return r.side === 'final'; });
         html = '<div class="tpx-bgrid">' +
-          (upper.length ? '<section class="tpx-brow tpx-bupper"><h4>Upper bracket</h4>' + bracketColumns(upper, ev) + '</section>' : '') +
-          (lower.length ? '<section class="tpx-brow tpx-blower"><h4>Lower bracket</h4>' + bracketColumns(lower, ev) + '</section>' : '') +
-          (finals.length ? '<section class="tpx-brow tpx-bfinal"><h4>Grand Final</h4>' + bracketColumns(finals, ev) + '</section>' : '') +
+          (upper.length ? '<section class="tpx-brow tpx-bupper"><h4>Upper bracket</h4>' + bracketColumns(upper, ev, out) + '</section>' : '') +
+          (lower.length ? '<section class="tpx-brow tpx-blower"><h4>Lower bracket</h4>' + bracketColumns(lower, ev, out) + '</section>' : '') +
+          (finals.length ? '<section class="tpx-brow tpx-bfinal"><h4>Grand Final</h4>' + bracketColumns(finals, ev, out) + '</section>' : '') +
           '</div>' +
-          (main.length ? sideSection('Other matches', main, ev) : '');
+          (main.length ? sideSection('Other matches', main, ev, null) : '');
       } else {
-        html += sideSection('', rounds, ev);
+        html += sideSection('', rounds, ev, out);
       }
       var unnamed = rounds.every(function (r) { return r.label === 'Other matches'; });
       return '<div class="tpx-bstage"><h3 class="tpx-h3">' + esc(stageName) +
         (formats[stageName] ? ' <small>' + esc(formats[stageName]) + '</small>' : '') + '</h3>' +
         (unnamed ? '<p class="tpx-note">The source does not publish round names for this stage, so the matches are shown in order.</p>' : '') +
         (rounds.length > 2 ? '<p class="tpx-bhint">Scroll sideways to see the later rounds.</p>' : '') +
+        (anyOut ? '<p class="tpx-bhint">Crossed-out teams are knocked out of this event.</p>' : '') +
         '<div class="tpx-bscroll">' + html + '</div>' +
         (projected ? '<p class="tpx-note">The later rounds are projected from the published results. The source has not scheduled them yet, so they show where each team will come from.</p>' : '') +
         '</div>';
