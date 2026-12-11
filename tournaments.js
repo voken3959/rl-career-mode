@@ -664,8 +664,8 @@
     return rounds.sort(function (a, b) { return a.min - b.min; });
   }
 
-  // A team is out when the last match it played in this stage is a loss and
-  // that match is not in the upper bracket (an upper loss only drops it down).
+  // One entry per team that is out: the match where it lost and that side of
+  // the match. An upper-bracket loss only drops a team down, so it is skipped.
   function knockedOutTeams(matches, ev) {
     var last = {};
     matches.forEach(function (m, i) {
@@ -678,14 +678,24 @@
       var order = isFinite(ts) ? ts : i;
       [[m.a, w === 'a'], [m.b, w === 'b']].forEach(function (pair) {
         var prev = last[pair[0]];
-        if (!prev || order >= prev.order) last[pair[0]] = { won: pair[1], side: side, order: order };
+        if (!prev || order >= prev.order) last[pair[0]] = { won: pair[1], side: side, order: order, m: m };
       });
     });
-    var out = {};
+    var out = [];
     Object.keys(last).forEach(function (name) {
-      if (!last[name].won && last[name].side !== 'upper') out[name] = true;
+      var r = last[name];
+      if (r.won || r.side === 'upper') return;
+      out.push({ m: r.m, side: r.m.a === name ? 'a' : 'b' });
     });
     return out;
+  }
+
+  function isOutHere(out, m, side) {
+    if (!out || !out.length) return false;
+    for (var i = 0; i < out.length; i++) {
+      if (out[i].m === m && out[i].side === side) return true;
+    }
+    return false;
   }
 
   function bracketMatch(m, ev, out) {
@@ -700,8 +710,8 @@
     var idx = openable ? ev.matches.indexOf(m) : -1;
     return '<div class="tpx-bmatch' + (ph ? ' tpx-bproj' : openable ? ' tpx-click' : '') + '"' + (openable ? ' data-m="' + idx + '" role="button" tabindex="0" aria-label="Open match details"' : '') + '>' +
       '<div class="tpx-bname">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') + (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + (!tbdA && out && out[m.a] ? ' out' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
-      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + (!tbdB && out && out[m.b] ? ' out' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'a' ? ' win' : '') + (tbdA ? ' tpx-tbd' : '') + (!tbdA && isOutHere(out, m, 'a') ? ' out' : '') + '"><span>' + (tbdA ? '' : crest(m.a, 14)) + esc(m.a || 'TBD') + '</span>' + (showScore ? '<b>' + m.sa + '</b>' : '') + '</div>' +
+      '<div class="tpx-bteam' + (showScore && w === 'b' ? ' win' : '') + (tbdB ? ' tpx-tbd' : '') + (!tbdB && isOutHere(out, m, 'b') ? ' out' : '') + '"><span>' + (tbdB ? '' : crest(m.b, 14)) + esc(m.b || 'TBD') + '</span>' + (showScore ? '<b>' + m.sb + '</b>' : '') + '</div>' +
       (!done ? '<div class="tpx-bwhen">' + (ph ? 'To be decided' : (live ? 'Live now · ' : '') + esc(fmtWhen(m.at, m.date))) + '</div>' : '') +
       '</div>';
   }
@@ -814,7 +824,7 @@
       var projected = rounds.some(function (r) { return r.ph; });
       var hasSides = rounds.some(function (r) { return r.side === 'upper'; }) && rounds.some(function (r) { return r.side === 'lower'; });
       var out = knockedOutTeams(stages[stageName], ev);
-      var anyOut = Object.keys(out).length > 0;
+      var anyOut = out.length > 0;
       var html = '';
       if (hasSides) {
         var upper = rounds.filter(function (r) { return r.side === 'upper'; });
