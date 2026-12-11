@@ -121,6 +121,60 @@
     var n = parseInt(String(type || '').replace(/\D/g, ''), 10);
     return n > 1 ? Math.ceil(n / 2) : 3;
   }
+
+  // BLAST publishes no in-game clock. So the page estimates one game at about
+  // five minutes, and the next game at about 30 seconds after a score change.
+  // The estimate resets every time the page sees a new series score.
+  var GAME_LEN_MS = 5 * 60000;
+  var GAME_BREAK_MS = 30000;
+  var SCORE_EST = {}; // match sid -> { key, at }
+
+  function scoreKey(m) {
+    // A missing score and 0-0 are the same start of a series.
+    var a = has(m.sa) ? m.sa : 0, b = has(m.sb) ? m.sb : 0;
+    return a < b ? b + ':' + a : a + ':' + b;
+  }
+
+  function recordScore(m) {
+    if (!m || !m.sid) return;
+    var key = scoreKey(m);
+    var rec = SCORE_EST[m.sid];
+    // The first score of a match is a baseline, not a change.
+    if (!rec) SCORE_EST[m.sid] = { key: key, at: 0 };
+    else if (rec.key !== key) SCORE_EST[m.sid] = { key: key, at: Date.now() };
+  }
+
+  // What the page can say about the game on screen, without inventing a clock.
+  function gameEstimate(m) {
+    var need = boNeed(m.type);
+    var played = (has(m.sa) ? m.sa : 0) + (has(m.sb) ? m.sb : 0);
+    var game = Math.min(played + 1, need * 2 - 1);
+    var rec = SCORE_EST[m.sid];
+    var start;
+    if (rec && rec.at) {
+      // A game just ended: the next one starts after a short break.
+      start = rec.at + GAME_BREAK_MS;
+    } else {
+      var at = m.at ? new Date(m.at).getTime() : NaN;
+      if (!isFinite(at)) return { game: game, phase: 'unknown', left: 0 };
+      // No score change seen: count from the published series start.
+      start = at + played * (GAME_LEN_MS + GAME_BREAK_MS);
+    }
+    var end = start + GAME_LEN_MS;
+    var now = Date.now();
+    if (now < start) return { game: game, phase: 'soon', left: start - now };
+    if (now < end) return { game: game, phase: 'run', left: end - now };
+    return { game: game, phase: 'late', left: 0 };
+  }
+
+  function gameClockText(m) {
+    var e = gameEstimate(m);
+    if (e.phase === 'unknown') return 'Game ' + e.game + ' · clock unknown';
+    if (e.phase === 'soon') return 'Game ' + e.game + ' starts in about ' + countdownText(e.left);
+    if (e.phase === 'run') return 'Game ' + e.game + ' ends in about ' + countdownText(e.left);
+    return 'Game ' + e.game + ' ending soon…';
+  }
+
   // BLAST has no "in progress" flag, so use the series score and the start time.
   function matchState(m, ev) {
     var scored = has(m.sa) && has(m.sb);
@@ -586,6 +640,7 @@
   /* ------------------------------ next match banner ------------------------------ */
   var NEXT_TIMER = null;
   var NEXT_RETRY = null;
+  var NEXT_LIVE_M = null;
   var REFRESH_TIMER = null;
 
   function teamPageHref(name) {
@@ -637,9 +692,11 @@
   }
 
   function nextBanner(ev) {
+    NEXT_LIVE_M = null;
     var pick = bannerMatch(ev);
     if (!pick) return '';
     var m = pick.m, live = pick.live;
+    if (live) NEXT_LIVE_M = m;
     var idx = ev.matches.indexOf(m);
     var a = '<a class="tpx-next-team" data-team="' + esc(m.a) + '" href="' + esc(teamPageHref(m.a)) + '">' + crest(m.a, 18) + '<span>' + esc(m.a) + '</span></a>';
     var b = '<a class="tpx-next-team" data-team="' + esc(m.b) + '" href="' + esc(teamPageHref(m.b)) + '">' + crest(m.b, 18) + '<span>' + esc(m.b) + '</span></a>';
@@ -647,9 +704,11 @@
     var score = scored ? '<span class="tpx-next-score">' + (m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb) + '</span>' : '';
     var atMs = m.at ? new Date(m.at).getTime() : NaN;
     var stamp = !live && isFinite(atMs) ? atMs : NaN;
-    var clock = live ? '' : (isFinite(stamp)
-      ? '<span class="tpx-next-clock" id="tpxNextClock" data-at="' + stamp + '">Starts in ' + countdownText(stamp - Date.now()) + '</span>'
-      : '<span class="tpx-next-clock" id="tpxNextClock">Start time unknown</span>');
+    var clock = live
+      ? (hideScores() ? '' : '<span class="tpx-next-clock" id="tpxNextClock" data-live="1">' + esc(gameClockText(m)) + '</span>')
+      : (isFinite(stamp)
+        ? '<span class="tpx-next-clock" id="tpxNextClock" data-at="' + stamp + '">Starts in ' + countdownText(stamp - Date.now()) + '</span>'
+        : '<span class="tpx-next-clock" id="tpxNextClock">Start time unknown</span>');
     var when = live ? '' : fmtWhen(m.at, m.date);
     var sub = (when ? '<span>' + esc(when) + '</span>' : '') + clock;
     return '<div class="tpx-next' + (live ? ' live' : '') + '" id="tpxNext" role="region" aria-label="Next match" data-team-a="' + esc(m.a) + '" data-team-b="' + esc(m.b) + '">' +
@@ -671,6 +730,17 @@
     stopNextClock();
     var el = $('#tpxNextClock');
     if (!el) return;
+    if (NEXT_LIVE_M) {
+      var liveTick = function () {
+        if (!document.body.contains(el) || !NEXT_LIVE_M) { stopNextClock(); return; }
+        var ev = state.open ? EVENTS.find(function (x) { return x.id === state.open; }) : null;
+        if (!ev || matchState(NEXT_LIVE_M, ev) !== 'live') { rerenderNextBanner(); return; }
+        el.textContent = gameClockText(NEXT_LIVE_M);
+      };
+      liveTick();
+      NEXT_TIMER = setInterval(liveTick, 1000);
+      return;
+    }
     var at = Number(el.dataset.at);
     if (!isFinite(at) || !at) return;
     function tick() {
@@ -693,6 +763,7 @@
   }
 
   function rerenderNextBanner() {
+    stopNextClock();
     var ev = EVENTS.find(function (x) { return x.id === state.open; });
     if (!ev) return;
     var old = $('#tpxNext');
@@ -1278,26 +1349,25 @@
     if (MATCH_TIMER) { clearInterval(MATCH_TIMER); MATCH_TIMER = null; }
   }
 
-  // BLAST has no in-game clock. Count down to the start, then name the game being played.
+  // BLAST has no in-game clock. Count down to the start, then show a rough
+  // estimate of the game on screen: five minutes, restarted after a score change.
   function startMatchClock(ev, m) {
     stopMatchClock();
     var el = $('#tpxMClock');
     if (!el) return;
     if (matchState(m, ev) === 'final') { el.textContent = 'Finished'; return; }
     var start = m.at ? new Date(m.at).getTime() : NaN;
-    if (!isFinite(start)) { el.textContent = ''; return; }
-    el.title = 'BLAST does not publish the in-game clock.';
+    if (!isFinite(start) && matchState(m, ev) === 'scheduled') { el.textContent = ''; return; }
+    el.title = 'Rough estimate: one game takes about 5 minutes. The next game starts about 30 seconds after this one ends. BLAST does not publish the in-game clock.';
     function tick() {
       if (!MATCH_VIEW || MATCH_VIEW.m !== m || !document.body.contains(el)) { stopMatchClock(); return; }
       var st = matchState(m, ev);
       if (st === 'final') { el.textContent = 'Finished'; el.classList.remove('run'); stopMatchClock(); return; }
-      var left = start - Date.now();
+      var left = isFinite(start) ? start - Date.now() : 0;
       if (left > 0) { el.textContent = 'Starts in ' + countdownText(left); el.classList.remove('run'); return; }
       if (st === 'live') {
         // The series score counts finished games, so the next one is in play.
-        var played = (has(m.sa) ? m.sa : 0) + (has(m.sb) ? m.sb : 0);
-        var game = Math.min(played + 1, boNeed(m.type) * 2 - 1);
-        el.textContent = 'Game ' + game + ' in progress';
+        el.textContent = gameClockText(m);
         el.classList.add('run');
       } else {
         el.textContent = 'Starting soon';
@@ -1348,6 +1418,7 @@
     m.date = (r.scheduledAt || '').slice(0, 10) || m.date;
     m.type = r.matchType || m.type;
     m.winner = matchWinner(m);
+    recordScore(m);
     var num = document.querySelector('.tpx-mvnum');
     if (num) num.textContent = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var state = document.querySelector('.tpx-mvstate');
@@ -1394,7 +1465,7 @@
     if (!maps.length && !summary.length) {
       var st = matchState(m, ev);
       if (st === 'scheduled') showMatchMessage('This match has not started. BLAST has no stats yet.', 'The date and time above come from the match feed.');
-      else if (st === 'live') showMatchMessage('BLAST has not published stats for this match yet.', 'The game number above comes from the series score. BLAST does not publish the in-game clock.');
+      else if (st === 'live') showMatchMessage('BLAST has not published stats for this match yet.', 'The game number above comes from the series score. The clock is a rough estimate. BLAST does not publish the in-game clock.');
       else showMatchMessage('BLAST has no per-game stats for this match.', 'The result above comes from the match feed.');
       return;
     }
@@ -1980,6 +2051,7 @@
       else { m.sa = typeof sa === 'number' ? sa : null; m.sb = typeof sb === 'number' ? sb : null; }
       var need = boNeed(m.type);
       m.winner = (m.sa != null && m.sb != null && (m.sa >= need || m.sb >= need)) ? (m.sa > m.sb ? 'a' : 'b') : '';
+      recordScore(m);
     });
     // Keep the source order (stage, then match). Sorting by start time would mix the rounds.
     recomputeStandings(ev);
