@@ -1,0 +1,308 @@
+/* Stream OCR beta: read a JSON feed written by the OCR worker and show it.
+   The page never watches the stream itself. */
+(function () {
+  'use strict';
+
+  var DEFAULT_FEED = '/assets/ocr-live.json';
+  var POLL_MS = 5000;
+  var STALE_MS = 30000;
+  var OLD_MS = 120000;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('ocrFeedForm');
+  var input = $('ocrFeedUrl');
+  var statusEl = $('ocrStatus');
+  var updatedEl = $('ocrUpdated');
+  var card = $('ocrCard');
+  var sourceEl = $('ocrSource');
+  var scoreAEl = $('ocrScoreA');
+  var scoreBEl = $('ocrScoreB');
+  var teamAEl = $('ocrTeamA');
+  var teamBEl = $('ocrTeamB');
+  var clockEl = $('ocrClock');
+  var clockNoteEl = $('ocrClockNote');
+  var rawEl = $('ocrRaw');
+  var confidenceEl = $('ocrConfidence');
+  var emptyEl = $('ocrEmpty');
+  var emptyTitleEl = $('ocrEmptyTitle');
+  var emptyTextEl = $('ocrEmptyText');
+
+  var query = new URLSearchParams(window.location.search);
+  var state = {
+    feedUrl: query.get('feed') || DEFAULT_FEED,
+    data: null,
+    timer: null,
+    loading: false
+  };
+
+  if (input) input.value = state.feedUrl;
+
+  function clean(value) {
+    return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  }
+
+  function setStatus(text, tone) {
+    statusEl.textContent = text;
+    statusEl.setAttribute('data-state', tone || 'idle');
+  }
+
+  function timeText(t) {
+    try {
+      return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) {
+      return 'Unknown time';
+    }
+  }
+
+  function ageText(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60);
+    var rest = s % 60;
+    return m + 'm' + (rest ? ' ' + rest + 's' : '');
+  }
+
+  function parseTime(value) {
+    if (!value) return null;
+    var t = Date.parse(String(value));
+    return isFinite(t) ? t : null;
+  }
+
+  function scoreText(value) {
+    if (value == null || value === '') return '–';
+    var n = typeof value === 'number' ? value : parseInt(String(value).replace(/[^\d-]/g, ''), 10);
+    if (!isFinite(n) || n < 0 || n > 99) return '–';
+    return String(n);
+  }
+
+  function clockText(value) {
+    var text = clean(value);
+    return /^\+?\d{1,2}:\d{2}$/.test(text) ? text : '';
+  }
+
+  function confText(value) {
+    var n = Number(value);
+    return isFinite(n) && n >= 0 ? Math.round(n) + '%' : '';
+  }
+
+  function showEmpty(title, text, tone, status) {
+    card.hidden = true;
+    emptyEl.hidden = false;
+    emptyTitleEl.textContent = title;
+    emptyTextEl.textContent = text;
+    setStatus(status || 'No feed', tone || 'idle');
+    updatedEl.textContent = 'Not read yet';
+    sourceEl.textContent = 'No feed loaded';
+    scoreAEl.textContent = '–';
+    scoreBEl.textContent = '–';
+    teamAEl.hidden = true;
+    teamBEl.hidden = true;
+    clockEl.textContent = '–:––';
+    clockNoteEl.textContent = 'OCR sample';
+    rawEl.textContent = 'No OCR text';
+    confidenceEl.textContent = 'No confidence data';
+  }
+
+  function render(feed) {
+    var clock = clockText(feed.clock);
+    if (!clock) {
+      state.data = null;
+      showEmpty(
+        'No clock in the feed',
+        'The feed is reachable, but it has no clock reading. The OCR may have missed the scoreboard. The last good reading was not kept.',
+        'error',
+        'No clock'
+      );
+      return;
+    }
+
+    var generated = parseTime(feed.generated);
+    var age = generated == null ? null : Math.max(0, Date.now() - generated);
+    var scoreA = scoreText(feed.scoreA);
+    var scoreB = scoreText(feed.scoreB);
+    var match = clean(feed.match) || clean(feed.event) || clean(feed.source) || 'Twitch stream';
+    var status = clean(feed.status).toLowerCase();
+
+    card.hidden = false;
+    emptyEl.hidden = true;
+    sourceEl.textContent = match;
+    scoreAEl.textContent = scoreA;
+    scoreBEl.textContent = scoreB;
+    clockEl.textContent = clock;
+
+    var teamA = clean(feed.teamA);
+    var teamB = clean(feed.teamB);
+    teamAEl.textContent = teamA;
+    teamAEl.hidden = !teamA;
+    teamBEl.textContent = teamB;
+    teamBEl.hidden = !teamB;
+
+    var raw = feed.raw;
+    var rawParts = [];
+    if (raw && typeof raw === 'object') {
+      if (raw.left != null && raw.left !== '') rawParts.push('Left ' + clean(raw.left));
+      if (raw.clock != null && raw.clock !== '') rawParts.push('Clock ' + clean(raw.clock));
+      if (raw.right != null && raw.right !== '') rawParts.push('Right ' + clean(raw.right));
+    } else if (raw) {
+      rawParts.push(clean(raw));
+    }
+    rawEl.textContent = rawParts.length ? 'OCR text: ' + rawParts.join(' · ') : 'No raw OCR text';
+
+    var conf = feed.confidence;
+    var confParts = [];
+    if (conf && typeof conf === 'object') {
+      var leftConf = confText(conf.scoreA);
+      var clockConf = confText(conf.clock);
+      var rightConf = confText(conf.scoreB);
+      if (leftConf) confParts.push('Left ' + leftConf);
+      if (clockConf) confParts.push('Clock ' + clockConf);
+      if (rightConf) confParts.push('Right ' + rightConf);
+    }
+    confidenceEl.textContent = confParts.length ? 'Confidence: ' + confParts.join(' · ') : 'No confidence data';
+
+    if (generated != null) {
+      updatedEl.textContent = 'Read at ' + timeText(generated) + ' · ' + ageText(age) + ' ago';
+    } else {
+      updatedEl.textContent = 'Read time unknown · the feed has no usable time stamp';
+    }
+
+    var isNoFrame = /no.?frame|offline|error/.test(status);
+    var isOld = age != null && age > OLD_MS;
+    var isStale = age != null && age > STALE_MS;
+    card.classList.toggle('old', isOld);
+
+    if (isNoFrame) {
+      setStatus('No frame', 'stale');
+      clockNoteEl.textContent = 'Worker reports no readable frame';
+    } else if (isOld) {
+      setStatus('Old feed', 'old');
+      clockNoteEl.textContent = 'Sample read ' + ageText(age) + ' ago';
+    } else if (isStale) {
+      setStatus('Stale', 'stale');
+      clockNoteEl.textContent = 'Sample read ' + ageText(age) + ' ago';
+    } else if (age != null) {
+      setStatus('Live', 'live');
+      clockNoteEl.textContent = 'Sample read ' + ageText(age) + ' ago';
+    } else {
+      setStatus('Feed loaded', 'idle');
+      clockNoteEl.textContent = 'OCR sample';
+    }
+  }
+
+  function keepLast(message, tone) {
+    setStatus(message || 'Feed error', tone || 'error');
+    card.classList.add('old');
+    if (updatedEl.textContent && updatedEl.textContent.indexOf(' · last good') === -1) {
+      updatedEl.textContent += ' · last good reading kept';
+    }
+  }
+
+  function fail(message, statusText, tone) {
+    if (state.data) {
+      keepLast(statusText || 'Feed error', tone);
+      return;
+    }
+    showEmpty('OCR feed problem', message, tone || 'error', statusText || 'Feed error');
+  }
+
+  function resolveFeed(value) {
+    var raw = clean(value);
+    if (!raw) return DEFAULT_FEED;
+    try {
+      var url = new URL(raw, window.location.href);
+      if (url.protocol === 'http:' || url.protocol === 'https:' || url.protocol === 'data:') return url.href;
+    } catch (e) { /* invalid URL */ }
+    return null;
+  }
+
+  function schedule() {
+    if (state.timer) clearTimeout(state.timer);
+    state.timer = setTimeout(load, POLL_MS);
+  }
+
+  function load() {
+    if (state.loading) return;
+    state.loading = true;
+    var url = resolveFeed(state.feedUrl);
+    if (!url) {
+      state.loading = false;
+      fail('That feed URL is not valid. Use an http(s) URL or a path on this site.', 'Bad feed URL', 'error');
+      schedule();
+      return;
+    }
+
+    fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then(function (response) {
+        if (response.status === 404) {
+          return { notFound: true };
+        }
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json().then(function (data) {
+          return { data: data };
+        });
+      })
+      .then(function (result) {
+        if (result && result.notFound) {
+          if (state.data) {
+            keepLast('Feed offline', 'error');
+          } else {
+            showEmpty(
+              'No OCR feed yet',
+              'There is no JSON feed at this URL. Start the worker, or point the feed URL at a hosted file. This page does not watch the stream itself.',
+              'idle',
+              'No feed'
+            );
+          }
+          return;
+        }
+        if (result && result.data && typeof result.data === 'object') {
+          state.data = result.data;
+          render(result.data);
+          return;
+        }
+        throw new Error('The feed is not a JSON object.');
+      })
+      .catch(function (error) {
+        var message = String(error && error.message || error || 'The feed did not load.');
+        if (/Failed to fetch|NetworkError|CORS/i.test(message)) {
+          message = 'The feed did not load. Check that it is online and allows cross-origin reads (CORS).';
+        }
+        if (state.data) {
+          keepLast('Feed error', 'error');
+        } else {
+          showEmpty('OCR feed problem', message, 'error', 'Feed error');
+        }
+      })
+      .then(function () {
+        state.loading = false;
+        schedule();
+      });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var raw = clean(input.value);
+      var resolved = resolveFeed(raw);
+      if (!resolved) {
+        setStatus('Bad feed URL', 'error');
+        updatedEl.textContent = 'Use an http(s) URL, a path on this site, or leave it blank for the default.';
+        return;
+      }
+      var next = new URL(window.location.href);
+      if (!raw || raw === DEFAULT_FEED) next.searchParams.delete('feed');
+      else next.searchParams.set('feed', input.value.trim());
+      window.location.assign(next.toString());
+    });
+  }
+
+  showEmpty(
+    'No OCR feed yet',
+    'Start the worker on a server, or point the feed URL at a hosted JSON file. This page does not watch the stream itself.',
+    'idle',
+    'Waiting for feed'
+  );
+  load();
+})();

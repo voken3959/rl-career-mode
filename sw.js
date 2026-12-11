@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-11-5';
+const VERSION = 'rtp-2026-12-11-6';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -21,6 +21,7 @@ const PAGES = [
   '/matches',
   '/player',
   '/score-reader',
+  '/ocr',
   '/settings',
   '/team',
   '/tournament',
@@ -50,6 +51,7 @@ const STYLES = [
   '/team/team.css',
   '/tournament/event.css',
   '/score-reader/score-reader.css',
+  '/ocr/ocr.css',
   '/follow.css',
   '/rankings.css',
   '/season.css',
@@ -72,6 +74,7 @@ const SCRIPTS = [
   '/team/team.js',
   '/team/team-data.js',
   '/score-reader/score-reader.js',
+  '/ocr/ocr.js',
   '/shell.js',
   '/assets/pwa.js',
   '/follow.js',
@@ -187,6 +190,8 @@ async function handleAsset(request) {
   const url = new URL(request.url);
   /* the 3D model is 12 MB: let the normal HTTP cache deal with it */
   if (/\.glb$/i.test(url.pathname)) return fetch(request);
+  /* the OCR feed changes every few seconds: never serve a cached copy */
+  if (/\/ocr-live\.json$/i.test(url.pathname)) return fetch(request);
 
   const cache = await caches.open(RUNTIME_CACHE);
   /* Exact match, not ignoreSearch: script and style URLs carry ?v=, so an
