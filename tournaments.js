@@ -123,9 +123,9 @@
   }
 
   // BLAST publishes no in-game clock. So the page estimates one game at about
-  // five minutes, and the next game at about 1 minute after a score change.
-  // The estimate resets every time the page sees a new series score.
-  var GAME_LEN_MS = 5 * 60000;
+  // six minutes (goals add pauses), and the next game at about 1 minute after
+  // a score change. The estimate resets every time the page sees a new score.
+  var GAME_LEN_MS = 6 * 60000;
   var GAME_BREAK_MS = 60000;
   var SCORE_EST = {}; // match sid -> { key, at }
 
@@ -1350,7 +1350,7 @@
   }
 
   // BLAST has no in-game clock. Count down to the start, then show a rough
-  // estimate of the game on screen: five minutes, restarted after a score change.
+  // estimate of the game on screen: six minutes, restarted after a score change.
   function startMatchClock(ev, m) {
     stopMatchClock();
     var el = $('#tpxMClock');
@@ -1358,7 +1358,7 @@
     if (matchState(m, ev) === 'final') { el.textContent = 'Finished'; return; }
     var start = m.at ? new Date(m.at).getTime() : NaN;
     if (!isFinite(start) && matchState(m, ev) === 'scheduled') { el.textContent = ''; return; }
-    el.title = 'Rough estimate: one game takes about 5 minutes. The next game starts about 1 minute after this one ends. BLAST does not publish the in-game clock.';
+    el.title = 'Rough estimate: one game takes about 6 minutes, because goals add pauses. The next game starts about 1 minute after this one ends. BLAST does not publish the in-game clock.';
     function tick() {
       if (!MATCH_VIEW || MATCH_VIEW.m !== m || !document.body.contains(el)) { stopMatchClock(); return; }
       var st = matchState(m, ev);
