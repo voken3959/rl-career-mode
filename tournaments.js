@@ -1630,11 +1630,55 @@
     if (was && was.trigger && document.contains(was.trigger)) was.trigger.focus({ preventScroll: true });
   }
 
+  function roundLabelFor(name) {
+    var info = roundInfo(name);
+    // Some feeds only name the match ("Lower Bracket M2"); show that name as it is.
+    if (info.label === 'Other matches') return String(name || 'Match').trim();
+    var prefix = info.side === 'upper' ? 'Upper · ' : info.side === 'lower' ? 'Lower · ' : '';
+    return prefix + info.label;
+  }
+
+  // The bracket match that knocked a team out, if any.
+  function teamOutMatch(ev, name) {
+    var stages = {};
+    ev.matches.forEach(function (m) { (stages[m.stage || 'Results'] = stages[m.stage || 'Results'] || []).push(m); });
+    var keys = Object.keys(stages);
+    for (var i = 0; i < keys.length; i++) {
+      var out = knockedOutTeams(stages[keys[i]], ev);
+      for (var j = 0; j < out.length; j++) {
+        var m = out[j].m;
+        if ((out[j].side === 'a' ? m.a : m.b) === name) return m;
+      }
+    }
+    return null;
+  }
+
+  // Where a team is now, or where it finished.
+  function teamStatus(ev, name) {
+    if (ev.champion && ev.champion === name) return { text: 'Champion', tone: 'champ' };
+    if (ev.runnerUp && ev.runnerUp === name) return { text: 'Runner-up', tone: 'champ' };
+    var place = ev.placements.filter(function (p) { return p.team === name; })[0];
+    if (place && place.place) return { text: String(place.place), tone: 'place' };
+    var played = ev.matches.some(function (m) {
+      return !m.ph && !m.pa && !m.pb && (m.a === name || m.b === name);
+    });
+    var eliminated = teamOutMatch(ev, name);
+    if (eliminated) return { text: 'Knocked out · ' + roundLabelFor(eliminated.name), tone: 'out' };
+    if (!played) return { text: 'Not played yet', tone: 'idle' };
+    var next = ev.matches.filter(function (m) {
+      return !m.ph && !m.pa && !m.pb && (m.a === name || m.b === name) && matchState(m, ev) !== 'final';
+    }).sort(function (a, b) { return matchTime(a) - matchTime(b); })[0];
+    if (next) return { text: 'Next: ' + roundLabelFor(next.name), tone: 'on' };
+    return { text: 'Still in', tone: 'on' };
+  }
+
   function renderTeams(ev) {
     if (ev.teamList.length) {
       return '<div class="tpx-teams">' + ev.teamList.map(function (t) {
+        var st = teamStatus(ev, t.name);
         return '<div class="tpx-teamcard">' + crest(t.name, 26) + '<div><b>' + teamLink(t.name) + '</b>' +
-          (t.country ? '<small>' + flag(t.country) + ' ' + esc(t.country) + '</small>' : '') + '</div></div>';
+          (t.country ? '<small>' + flag(t.country) + ' ' + esc(t.country) + '</small>' : '') +
+          '<span class="tpx-tstatus ' + esc(st.tone) + '">' + esc(st.text) + '</span></div></div>';
       }).join('') + '</div>';
     }
     var p = placementsTable(ev);
