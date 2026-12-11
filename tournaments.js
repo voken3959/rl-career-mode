@@ -123,11 +123,12 @@
   }
 
   // BLAST publishes no in-game clock. So the page estimates one game at about
-  // six minutes (goals add pauses), and the next game at about 1 minute after
-  // a score change. The estimate resets every time the page sees a new score.
+  // six minutes (goals add pauses), and the next game at about 1 minute 30
+  // seconds after a score change. The estimate resets every time the page sees
+  // a new score.
   var GAME_LEN_MS = 6 * 60000;
-  var GAME_BREAK_MS = 60000;
-  var SCORE_EST = {}; // match sid -> { key, at }
+  var GAME_BREAK_MS = 90000;
+  var SCORE_EST = {}; // match sid -> { key, at, seen }
 
   function scoreKey(m) {
     // A missing score and 0-0 are the same start of a series.
@@ -138,10 +139,17 @@
   function recordScore(m) {
     if (!m || !m.sid) return;
     var key = scoreKey(m);
+    var now = Date.now();
     var rec = SCORE_EST[m.sid];
     // The first score of a match is a baseline, not a change.
-    if (!rec) SCORE_EST[m.sid] = { key: key, at: 0 };
-    else if (rec.key !== key) SCORE_EST[m.sid] = { key: key, at: Date.now() };
+    if (!rec) { SCORE_EST[m.sid] = { key: key, at: 0, seen: now }; return; }
+    if (rec.key !== key) {
+      // The score changed after the last look. A hidden tab stops checking, so
+      // that look can be minutes old. Start the break there, not on return.
+      SCORE_EST[m.sid] = { key: key, at: rec.seen, seen: now };
+      return;
+    }
+    rec.seen = now;
   }
 
   // What the page can say about the game on screen, without inventing a clock.
@@ -1358,7 +1366,7 @@
     if (matchState(m, ev) === 'final') { el.textContent = 'Finished'; return; }
     var start = m.at ? new Date(m.at).getTime() : NaN;
     if (!isFinite(start) && matchState(m, ev) === 'scheduled') { el.textContent = ''; return; }
-    el.title = 'Rough estimate: one game takes about 6 minutes, because goals add pauses. The next game starts about 1 minute after this one ends. BLAST does not publish the in-game clock.';
+    el.title = 'Rough estimate: one game takes about 6 minutes, because goals add pauses. The next game starts about 1 minute 30 seconds after this one ends. BLAST does not publish the in-game clock.';
     function tick() {
       if (!MATCH_VIEW || MATCH_VIEW.m !== m || !document.body.contains(el)) { stopMatchClock(); return; }
       var st = matchState(m, ev);
