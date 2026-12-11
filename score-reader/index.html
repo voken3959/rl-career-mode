@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1016" />
   <meta name="description" content="Road To Pro score reader: try to read a Rocket League scoreboard from a recording or a screen capture in your browser." />
+  <meta property="og:title" content="Score reader — Road To Pro" />
+  <meta property="og:description" content="Road To Pro score reader: try to read a Rocket League scoreboard from a recording or a screen capture in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rl-career-mode.vercel.app/score-reader" />
+  <meta property="og:site_name" content="Road To Pro" />
+  <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Score reader — Road To Pro" />
+  <meta name="twitter:description" content="Road To Pro score reader: try to read a Rocket League scoreboard from a recording or a screen capture in your browser." />
+  <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <link rel="canonical" href="https://rl-career-mode.vercel.app/score-reader" />
   <title>Score reader — Road To Pro</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
   <link rel="stylesheet" href="/skin.css?v=19" />
   <link rel="stylesheet" href="/career.css?v=17" />
   <link rel="stylesheet" href="/ui.css?v=6" />
@@ -16,15 +27,16 @@
   <link rel="stylesheet" href="/score-reader/score-reader.css?v=4" />
 </head>
 <body data-page="score-reader">
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="/">
-      <img class="brand-logo" src="/assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <img class="brand-logo" src="/assets/road-to-pro.png" srcset="/assets/road-to-pro-640.webp 640w, /assets/road-to-pro.png 2172w" sizes="200px" alt="Road To Pro" width="2172" height="724" decoding="async" />
       <span class="brand-tag">Score reader</span>
     </a>
     <a class="sr-back" href="/tournaments">← Tournaments</a>
   </header>
 
-  <main class="sr">
+  <main id="main" class="sr">
     <div class="sr-head">
       <div class="rd-kicker">Beta tool · runs in your browser</div>
       <h1 class="page-title">Read a scoreboard</h1>

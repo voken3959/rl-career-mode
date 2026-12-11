@@ -506,6 +506,7 @@
       '<div class="tpx-next-main"><div class="tpx-next-pair">' + a + '<span class="tpx-next-vs">vs</span>' + b + score + '</div>' +
         (sub ? '<div class="tpx-next-when">' + sub + '</div>' : '') + '</div>' +
       '<button type="button" class="tpx-next-open" data-next-open="' + idx + '">Match details</button>' +
+      (live ? '<a class="tpx-next-watch" href="https://blast.tv/rl" target="_blank" rel="noopener">Watch on BLAST.tv ↗</a>' : '') +
       '</div>';
   }
 
@@ -858,14 +859,25 @@
       '<div class="tpx-mcard-top"><span>' + (m.stage ? '<span class="tpx-mstage">' + esc(m.stage) + '</span>' : '') + '</span>' +
         '<span class="tpx-mtime">' + esc(timeText(m.at)) + '</span></div>' +
       '<div class="tpx-mround">' + esc(m.name || 'Match') + (m.type ? ' <small>' + esc(m.type) + '</small>' : '') +
-        (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + (done ? ' <span class="tpx-m2status">Final</span>' : '') + '</div>' +
+        (live ? ' <span class="tpx-mlive">LIVE</span>' : '') + (done ? ' <span class="tpx-m2status">Final</span>' : '') +
+        (live ? ' <a class="tpx-watch" href="https://blast.tv/rl" target="_blank" rel="noopener">Watch on BLAST.tv ↗</a>' : '') + '</div>' +
       '<div class="tpx-mteams2">' + team(m.a, tbdA, 'a', m.sa) + team(m.b, tbdB, 'b', m.sb) + '</div>' +
       '</div>';
   }
 
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function matchDayBlock(title, rows, ev) {
+    return '<section class="tpx-mday"><h3 class="tpx-mdayhead">' + esc(title) +
+      '<small>' + rows.length + (rows.length === 1 ? ' match' : ' matches') + '</small></h3>' +
+      '<div class="tpx-mlist">' + rows.map(function (m) { return matchCard(m, ev); }).join('') + '</div></section>';
+  }
+
   function renderMatches(ev) {
     if (!ev.matches.length) return '<p class="tpx-emptybox">No match data published for this event.</p>';
-    // Newest first. Matches without a start time go last.
     var list = ev.matches.slice().sort(function (a, b) {
       var ta = matchTime(a), tb = matchTime(b);
       if (isNaN(ta) && isNaN(tb)) return String(b.name || '').localeCompare(String(a.name || ''));
@@ -873,19 +885,22 @@
       if (isNaN(tb)) return -1;
       return tb - ta || String(a.name || '').localeCompare(String(b.name || ''));
     });
+    // Live matches first, then today's matches, then every other day, newest first.
+    var liveRows = [], rest = [];
+    list.forEach(function (m) { (matchState(m, ev) === 'live' ? liveRows : rest).push(m); });
     var days = [], byDay = {};
-    list.forEach(function (m) {
+    rest.forEach(function (m) {
       var key = matchDateKey(m);
       if (!byDay[key]) { byDay[key] = []; days.push(key); }
       byDay[key].push(m);
     });
-    return '<div class="tpx-mdays">' + days.map(function (key) {
-      var rows = byDay[key];
-      return '<section class="tpx-mday"><h3 class="tpx-mdayhead">' + esc(key ? fmtDay(key) : 'Date unknown') +
-        '<small>' + rows.length + (rows.length === 1 ? ' match' : ' matches') + '</small></h3>' +
-        '<div class="tpx-mlist">' + rows.map(function (m) { return matchCard(m, ev); }).join('') + '</div></section>';
-    }).join('') + '</div>' +
-      '<p class="tpx-note">Newest match first. Times are shown in your local time. Open a match to see its game stats.</p>';
+    var today = todayKey();
+    if (days.indexOf(today) > 0) { days.splice(days.indexOf(today), 1); days.unshift(today); }
+    return '<div class="tpx-mdays">' +
+      (liveRows.length ? matchDayBlock('Live now', liveRows, ev) : '') +
+      days.map(function (key) { return matchDayBlock(key ? fmtDay(key) : 'Date unknown', byDay[key], ev); }).join('') +
+      '</div>' +
+      '<p class="tpx-note">Live matches come first, then today, then the newest days. Times are your local time. Open a match for its game stats.</p>';
   }
 
   /* ------------------------------ match detail ------------------------------ */
@@ -1733,6 +1748,7 @@
 
   /* ------------------------------ full bracket feed ------------------------------ */
   var BRACKET_CACHE = {};
+  var BRACKET_AT = {};
 
   function fetchBrackets(ev) {
     if (!BRACKET_CACHE[ev.id]) {
@@ -1794,17 +1810,60 @@
   }
 
   function loadBrackets(ev) {
+    BRACKET_AT[ev.id] = Date.now();
     fetchBrackets(ev).then(function (groups) {
       if (!Array.isArray(groups)) return;
       mergeBracket(ev, groups);
       var keep = snapshotScroll();
+      var focus = focusKey();
       render();
       if (state.open === ev.id) {
         renderDrawer(ev);
         openPendingMatch(ev);
       }
       restoreScroll(keep);
+      restoreFocus(focus);
     }).catch(function () {});
+  }
+
+  // Pull a fresh bracket for the open event, at most once every five minutes.
+  function refreshBrackets(ev) {
+    if (!ev || ev.status !== 'live') return;
+    if (Date.now() - (BRACKET_AT[ev.id] || 0) < 300000) return;
+    BRACKET_AT[ev.id] = Date.now();
+    delete BRACKET_CACHE[ev.id];
+    loadBrackets(ev);
+  }
+
+  // Remember the keyboard focus inside the drawer, so a redraw does not move it.
+  function focusKey() {
+    var el = document.activeElement;
+    var host = $('#tpxDrawer');
+    if (!host || !el || !host.contains(el)) return null;
+    var key = { id: el.id || '', attrs: [], stage: state.stage, tab: state.tab };
+    ['data-m', 'data-tab', 'data-next-open', 'data-open'].forEach(function (a) {
+      if (el.hasAttribute(a)) key.attrs.push([a, el.getAttribute(a)]);
+    });
+    return key;
+  }
+
+  function restoreFocus(key) {
+    if (!key) return;
+    var host = $('#tpxDrawer');
+    if (!host) return;
+    var found = key.id ? document.getElementById(key.id) : null;
+    if (!found && key.attrs.length) {
+      var sel = key.attrs.map(function (p) {
+        return '[' + p[0] + '="' + String(p[1]).replace(/"/g, '\\"') + '"]';
+      }).join('');
+      try { found = host.querySelector(sel); } catch (e) { found = null; }
+    }
+    if (!found && key.tab) found = host.querySelector('[data-tab="' + key.tab + '"]');
+    if (found && typeof found.focus === 'function') {
+      try { found.focus({ preventScroll: true }); } catch (e) { found.focus(); }
+    }
+    var stageSel = document.getElementById('tpxStageSel');
+    if (stageSel) stageSel.value = String(key.stage || 0);
   }
 
   function snapshotScroll() {
@@ -1883,15 +1942,16 @@
       if (!ok) { paintUpdated(); return; }
       state.updated = Date.now();
       paintUpdated();
+      var openEv = state.open ? EVENTS.find(function (x) { return x.id === state.open; }) : null;
+      if (openEv) refreshBrackets(openEv);
       if (liveSignature() === before) return;
       var keep = snapshotScroll();
+      var focus = focusKey();
       render();
       renderUpcoming();
-      if (state.open) {
-        var ev = EVENTS.find(function (x) { return x.id === state.open; });
-        if (ev) renderDrawer(ev);
-      }
+      if (openEv) renderDrawer(openEv);
       restoreScroll(keep);
+      restoreFocus(focus);
     });
   }
 
@@ -1947,6 +2007,8 @@
     });
 
     $('#tpxDrawer').addEventListener('click', function (e) {
+      // A link inside a card keeps its own behaviour and must not open the match behind it.
+      if (e.target.closest('a[href]')) return;
       var tab = e.target.closest('[data-tab]');
       if (tab) {
         if (tab.getAttribute('aria-disabled') === 'true') return;

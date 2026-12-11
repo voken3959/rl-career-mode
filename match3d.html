@@ -7,7 +7,19 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Watch a simulated Rocket League match in 3D from the Road To Pro career mode." />
   <title>Road To Pro — Match Center</title>
+  <meta property="og:title" content="Road To Pro — Match Center" />
+  <meta property="og:description" content="Watch a simulated Rocket League match in 3D from the Road To Pro career mode." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rl-career-mode.vercel.app/match3d.html" />
+  <meta property="og:site_name" content="Road To Pro" />
+  <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Road To Pro — Match Center" />
+  <meta name="twitter:description" content="Watch a simulated Rocket League match in 3D from the Road To Pro career mode." />
+  <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <link rel="canonical" href="https://rl-career-mode.vercel.app/match3d.html" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="match3d.css?v=19" />
   <link rel="stylesheet" href="skin.css?v=6" />
@@ -19,13 +31,19 @@
       }
     }
   </script>
+  <style>
+    .skip-link{position:absolute;left:12px;top:-80px;z-index:9999;padding:10px 16px;border:1px solid #38455a;border-radius:10px;background:#0e1218;color:#e8eef7;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}
+    .skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid #ff8a1f;outline-offset:2px}
+  </style>
 </head>
 <body>
-  <div id="scene"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="scene" tabindex="-1"></div>
+  <span id="main" tabindex="-1"></span>
 
   <div id="loading" class="loading">
     <div class="loading-brand">
-      <img class="loading-logo" src="assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <img class="loading-logo" src="assets/road-to-pro.png" srcset="assets/road-to-pro-640.webp 640w, assets/road-to-pro.png 2172w" sizes="200px" decoding="async"" alt="Road To Pro" width="2172" height="724" />
       <span class="loading-kicker">Match center</span>
     </div>
     <div class="loading-title">Getting the arena ready</div>
@@ -35,7 +53,7 @@
 
   <header class="hud-top">
     <div class="hud-brand">
-      <img class="hud-logo" src="assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <img class="hud-logo" src="assets/road-to-pro.png" srcset="assets/road-to-pro-640.webp 640w, assets/road-to-pro.png 2172w" sizes="200px" decoding="async"" alt="Road To Pro" width="2172" height="724" />
       <span class="hud-section">Match center</span>
     </div>
 

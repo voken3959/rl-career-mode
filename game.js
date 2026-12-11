@@ -337,6 +337,85 @@ function saveState() {
 }
 
 let state = loadState();
+
+/* One backup file for both careers. Keys and shapes stay the same as before. */
+const CLUB_SLOT_KEY = 'rtp-career-slot';
+const CLUB_KEY_PREFIX = 'rtp-career-v1-';
+
+function readClubSave() {
+  try {
+    // Ask the club career to persist its current state before we read it.
+    if (window.RD && window.RD.C && typeof window.RD.save === 'function') window.RD.save();
+    const slot = Number(localStorage.getItem(CLUB_SLOT_KEY) || 0);
+    if (!slot) return null;
+    const raw = localStorage.getItem(CLUB_KEY_PREFIX + slot);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return data && typeof data === 'object' ? { slot, data } : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function buildBackup() {
+  const club = readClubSave();
+  return {
+    kind: 'road-to-pro-backup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    player: state,
+    club: club ? { slot: club.slot, data: club.data } : null
+  };
+}
+
+function isClubSave(data) {
+  return !!data && typeof data === 'object' && data.version != null &&
+    Array.isArray(data.players) && !!data.org && !!data.market;
+}
+
+// Accepts the new one-file backup, an old player save, or an old club save.
+function restoreBackup(parsed) {
+  if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+  if (parsed.kind === 'road-to-pro-backup') {
+    const parts = [];
+    if (parsed.player && typeof parsed.player === 'object') {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(parsed.player));
+      state = loadState();
+      parts.push('the player career');
+    }
+    if (parsed.club && parsed.club.data && isClubSave(parsed.club.data)) {
+      const wanted = Number(parsed.club.slot);
+      const slot = wanted >= 1 && wanted <= 3 ? wanted : 1;
+      localStorage.setItem(CLUB_KEY_PREFIX + slot, JSON.stringify(parsed.club.data));
+      localStorage.setItem(CLUB_SLOT_KEY, String(slot));
+      parts.push('the club career (slot ' + slot + ')');
+      if (window.RD) {
+        try { if (window.RD.openSlot) window.RD.openSlot(slot); } catch (error) { /* page without a club view */ }
+        try { if (window.RD.draw) window.RD.draw(); } catch (error) { /* ignore */ }
+      }
+    }
+    if (!parts.length) throw new Error('Empty');
+    return 'Restored ' + parts.join(' and ') + '.';
+  }
+  if (isClubSave(parsed)) {
+    // An old club-only backup goes into the first free slot, like the club page does.
+    let slot = [1, 2, 3].find(n => !localStorage.getItem(CLUB_KEY_PREFIX + n));
+    if (!slot) throw new Error('Full');
+    localStorage.setItem(CLUB_KEY_PREFIX + slot, JSON.stringify({ ...parsed, slot }));
+    localStorage.setItem(CLUB_SLOT_KEY, String(slot));
+    if (window.RD) {
+      try { if (window.RD.openSlot) window.RD.openSlot(slot); } catch (error) { /* ignore */ }
+    }
+    return 'Restored the club career into slot ' + slot + '.';
+  }
+  if (typeof parsed.name === 'string' || parsed.attributes || parsed.mmr != null) {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+    state = loadState();
+    return 'Restored the player career.';
+  }
+  throw new Error('Invalid');
+}
+
 let currentTab = document.body.dataset.page || 'career';
 // Every top-level tab is its own page: a folder with an index.html, so the URL has no .html on the end
 // (/player, /clubs, … on any static host, Vercel included).
@@ -355,6 +434,7 @@ function goTab(tab) {
 let playerOnboardShown = false;
 let modalButtons = [];
 let modalClosable = true;
+let modalReturnFocus = null;
 
 /* ============================== GAME LOGIC ============================== */
 
@@ -825,8 +905,17 @@ function showToast(message, type) {
   void thisTimer;
 }
 
+function modalFocusables() {
+  const root = $('#modal');
+  if (!root) return [];
+  return Array.from(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+    .filter(el => !el.disabled && el.offsetParent !== null);
+}
+
 function openModal(options) {
   const buttons = options.buttons || [];
+  const wasOpen = !$('#modalBackdrop').classList.contains('hidden');
+  if (!wasOpen) modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   modalButtons = buttons;
   modalClosable = options.closable !== false;
 
@@ -844,13 +933,26 @@ function openModal(options) {
     '<div class="modal-body">' + options.html + '</div>' +
     buttonsHtml;
 
+  // Give the dialog a name, then move focus into it.
+  const title = $('#modal .modal-title');
+  if (title) { title.id = 'modalTitle'; $('#modal').setAttribute('aria-labelledby', 'modalTitle'); }
   $('#modalBackdrop').classList.remove('hidden');
+  const items = modalFocusables();
+  const firstField = items.find(el => /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName));
+  const target = firstField || items[0] || $('#modal');
+  if (target === $('#modal')) $('#modal').setAttribute('tabindex', '-1');
+  try { target.focus({ preventScroll: true }); } catch (error) { target.focus(); }
 }
 
 function closeModal() {
   $('#modalBackdrop').classList.add('hidden');
   modalButtons = [];
   modalClosable = true;
+  const back = modalReturnFocus;
+  modalReturnFocus = null;
+  if (back && document.contains(back) && typeof back.focus === 'function') {
+    try { back.focus({ preventScroll: true }); } catch (error) { back.focus(); }
+  }
 }
 
 function showOnboarding() {
@@ -1760,14 +1862,33 @@ function handleAction(action, element) {
       break;
     }
     case 'export': {
-      const json = JSON.stringify(state, null, 2);
+      const backup = buildBackup();
+      const json = JSON.stringify(backup, null, 2);
+      const fileName = 'road-to-pro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       openModal({
         title: 'Export save',
-        html: '<p class="card-desc">Copy this JSON and keep it somewhere safe.</p>' +
+        html: '<p class="card-desc">This backup holds your player career' + (backup.club ? ' and your club career' : '') + '. Download the file or copy the text, then keep it somewhere safe.</p>' +
           '<textarea class="textarea" id="exportText" readonly>' + esc(json) + '</textarea>',
         buttons: [{
-          label: 'Copy to clipboard',
+          label: 'Download file',
           class: 'btn-primary',
+          onClick: () => {
+            try {
+              const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 2000);
+              showToast('Backup downloaded.', 'success');
+            } catch (error) {
+              showToast('Could not create the file. Copy the text instead.', 'warn');
+            }
+          }
+        }, {
+          label: 'Copy to clipboard',
           onClick: () => {
             const text = $('#exportText');
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1779,33 +1900,52 @@ function handleAction(action, element) {
               showToast('Press Ctrl+C to copy.', 'info');
             }
           }
-        }]
+        }, { label: 'Close', onClick: closeModal }]
       });
       break;
     }
     case 'import':
       openModal({
         title: 'Import save',
-        html: '<p class="card-desc">Paste a previously exported save JSON below. This replaces your current progress.</p>' +
-          '<textarea class="textarea" id="importText" placeholder="Paste save JSON here..."></textarea>',
+        html: '<p class="card-desc">Choose a backup file, or paste one below. A backup can hold your player career, your club career, or both. This replaces the matching saved progress.</p>' +
+          '<input class="input" type="file" id="importFile" accept=".json,application/json" />' +
+          '<textarea class="textarea" id="importText" placeholder="Paste backup JSON here..."></textarea>',
         buttons: [{
           label: 'Import save',
           class: 'btn-primary',
           onClick: () => {
             try {
-              const parsed = JSON.parse($('#importText').value);
-              if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-              localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
-              state = loadState();
+              const text = ($('#importText').value || '').trim();
+              const parsed = JSON.parse(text);
+              const message = restoreBackup(parsed);
               closeModal();
-              if (!goTab('dashboard')) { currentTab = 'dashboard'; render(); }
-              showToast('Save imported successfully.', 'success');
+              // The club view on /career reloads itself; every other page sends you to the player career.
+              if (currentTab !== 'career' && !goTab('dashboard')) { currentTab = 'dashboard'; render(); }
+              showToast(message, 'success');
             } catch (error) {
-              showToast('Invalid save JSON.', 'warn');
+              const reason = String((error && error.message) || '');
+              if (reason === 'Full') showToast('All three club slots are full. Delete one first.', 'warn');
+              else if (reason === 'Empty') showToast('That backup does not hold a career.', 'warn');
+              else showToast('That is not a Road To Pro backup.', 'warn');
             }
           }
         }]
       });
+      (() => {
+        const fileInput = $('#importFile');
+        if (!fileInput) return;
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const text = $('#importText');
+            if (text) text.value = String(reader.result || '');
+            showToast('File loaded. Select Import save.', 'info');
+          };
+          reader.readAsText(file);
+        });
+      })();
       break;
     case 'reset':
       openModal({
@@ -1863,7 +2003,23 @@ $('#modalBackdrop').addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && modalClosable && !$('#modalBackdrop').classList.contains('hidden')) closeModal();
+  const modalOpen = !$('#modalBackdrop').classList.contains('hidden');
+  if (!modalOpen) return;
+  if (event.key === 'Escape' && modalClosable) { closeModal(); return; }
+  if (event.key !== 'Tab') return;
+  // Keep Tab inside the dialog.
+  const items = modalFocusables();
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const inside = $('#modal').contains(document.activeElement);
+  if (event.shiftKey && (!inside || document.activeElement === first)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
 /* ============================== BOOT ============================== */

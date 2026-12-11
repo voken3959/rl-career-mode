@@ -1028,3 +1028,44 @@ tr.you { background: var(--accent-soft); }
   .stat-grid, .quick-actions, .reward-grid { grid-template-columns: 1fr; }
   .header-stats .hstat:nth-child(n + 5) { display: none; }
 }
+
+/* ============================== SKIP LINK ============================== */
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 120;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: top 0.15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Bigger close buttons where a finger is used. The tournament .tpx-x button is sized in tournaments.css. */
+@media (max-width: 860px) {
+  .modal-close {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+  }
+}

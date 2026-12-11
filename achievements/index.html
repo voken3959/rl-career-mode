@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1016" />
   <meta name="description" content="Road To Pro — a browser-based Rocket League career mode. Start in Bronze and fight your way to the RLCS pro league." />
+  <meta property="og:title" content="Achievements — Road To Pro" />
+  <meta property="og:description" content="Road To Pro — a browser-based Rocket League career mode. Start in Bronze and fight your way to the RLCS pro league." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rl-career-mode.vercel.app/achievements" />
+  <meta property="og:site_name" content="Road To Pro" />
+  <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Achievements — Road To Pro" />
+  <meta name="twitter:description" content="Road To Pro — a browser-based Rocket League career mode. Start in Bronze and fight your way to the RLCS pro league." />
+  <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <link rel="canonical" href="https://rl-career-mode.vercel.app/achievements" />
   <title>Achievements — Road To Pro</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
   <link rel="stylesheet" href="/skin.css?v=19" />
   <link rel="stylesheet" href="/career.css?v=17" />
   <link rel="stylesheet" href="/ui.css?v=6" />
@@ -17,9 +28,10 @@
   <link rel="stylesheet" href="/comfy.css?v=1" />
 </head>
 <body data-page="achievements">
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="/">
-      <img class="brand-logo" src="/assets/road-to-pro.png" alt="Road To Pro" width="2172" height="724" />
+      <img class="brand-logo" src="/assets/road-to-pro.png" srcset="/assets/road-to-pro-640.webp 640w, /assets/road-to-pro.png 2172w" sizes="200px" alt="Road To Pro" width="2172" height="724" decoding="async" />
       <span class="brand-tag">Career Mode</span>
     </a>
     <div class="header-stats" id="headerStats"></div>
@@ -47,10 +59,11 @@
     <button class="tab active" data-tab="achievements">Achievements</button>
   </nav>
 
+  <span id="main" tabindex="-1"></span>
   <main id="app" class="app"></main>
 
   <div class="modal-backdrop hidden" id="modalBackdrop">
-    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
   </div>
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
@@ -62,7 +75,7 @@
   <script src="/play2d.js?v=3"></script>
   <script src="/career-core.js?v=22"></script>
   <script src="/career-ui.js?v=30"></script>
-  <script src="/game.js?v=36"></script>
+  <script src="/game.js?v=37"></script>
   <script src="/manager.js?v=3"></script>
   <script src="/local-update.js"></script>
 </body>
