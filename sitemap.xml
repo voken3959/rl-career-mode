@@ -16,4 +16,9 @@
   <url><loc>https://rl-career-mode.vercel.app/friends</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://rl-career-mode.vercel.app/achievements</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://rl-career-mode.vercel.app/settings</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://rl-career-mode.vercel.app/season</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://rl-career-mode.vercel.app/rankings</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://rl-career-mode.vercel.app/stats</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://rl-career-mode.vercel.app/simulator</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://rl-career-mode.vercel.app/following</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
 </urlset>

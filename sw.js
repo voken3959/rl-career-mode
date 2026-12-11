@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-11-4';
+const VERSION = 'rtp-2026-12-11-5';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -25,7 +25,12 @@ const PAGES = [
   '/team',
   '/tournament',
   '/tournaments',
-  '/training'
+  '/training',
+  '/following',
+  '/rankings',
+  '/season',
+  '/simulator',
+  '/stats'
 ];
 
 const STYLES = [
@@ -44,7 +49,12 @@ const STYLES = [
   '/tournaments.css',
   '/team/team.css',
   '/tournament/event.css',
-  '/score-reader/score-reader.css'
+  '/score-reader/score-reader.css',
+  '/follow.css',
+  '/rankings.css',
+  '/season.css',
+  '/simulator.css',
+  '/stats.css'
 ];
 
 const SCRIPTS = [
@@ -63,7 +73,16 @@ const SCRIPTS = [
   '/team/team-data.js',
   '/score-reader/score-reader.js',
   '/shell.js',
-  '/assets/pwa.js'
+  '/assets/pwa.js',
+  '/follow.js',
+  '/rankings.js',
+  '/season.js',
+  '/simulator.js',
+  '/stats.js',
+  '/following/following.js',
+  '/assets/rlcs-leaderboard.js',
+  '/assets/team-elo.js',
+  '/assets/event-extras.js'
 ];
 
 const FONTS = [

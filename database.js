@@ -613,6 +613,9 @@
       : tabOverview(p);
     var m = p.mmr;
     var inCompare = state.compare.indexOf(p.name) !== -1;
+    var followBtns = window.RTPFollow
+      ? window.RTPFollow.buttonHtml('player', p.name, { team: p.team, country: p.country }) + window.RTPFollow.linkHtml()
+      : '';
     $('#dbxDrawer').innerHTML =
       '<div class="dbx-dhead">' +
         '<span class="crest">' + crest(p.team, 44) + '</span>' +
@@ -629,7 +632,7 @@
         return '<button type="button" data-dtab="' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
       }).join('') + '</nav>' +
       '<div class="dbx-body">' + body + '</div>' +
-      '<div class="dbx-dfoot">' +
+      '<div class="dbx-dfoot">' + followBtns +
         '<button type="button" class="rd-btn ' + (inCompare ? 'ghost' : 'primary') + '" data-addcompare="' + esc(p.name) + '">' + (inCompare ? 'Remove from compare' : 'Add to compare') + '</button>' +
         '<button type="button" class="rd-btn ghost" data-copylink="' + esc(p.name) + '">Copy link</button>' +
       '</div>';

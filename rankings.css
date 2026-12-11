@@ -1,0 +1,81 @@
+/* Power rankings page. Shares the tournament palette and table styles. */
+
+.rank-disclaimer {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--u-line);
+  border-left: 3px solid var(--u-accent);
+  border-radius: 10px;
+  background: var(--u-s1);
+  color: var(--u-dim);
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 920px;
+}
+.rank-disclaimer b { color: var(--u-text); font-weight: 600; }
+.rank-disclaimer a { color: var(--u-accent); text-decoration: none; font-weight: 600; }
+.rank-disclaimer a:hover { color: var(--u-accent-hi); text-decoration: underline; }
+
+.rank-window {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  padding: 7px 12px;
+  border: 1px solid var(--u-line);
+  border-radius: 999px;
+  color: var(--u-dim);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.rank-table { min-width: 780px; }
+.rank-table td:nth-child(2) { min-width: 190px; }
+.rank-pos { color: var(--u-mute); width: 44px; }
+.rank-pos.top { color: var(--u-accent-hi); font-weight: 700; }
+.rank-elo { color: var(--u-accent-hi); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-record { color: var(--u-text); font-variant-numeric: tabular-nums; }
+.rank-region {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--u-line2);
+  border-radius: 999px;
+  color: var(--u-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.rank-ev { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; color: var(--u-text); }
+.rank-evsub { display: block; margin-top: 1px; color: var(--u-mute); font-size: 11.5px; }
+
+.rank-how {
+  margin-top: 18px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--u-line);
+  border-radius: 16px;
+  background: var(--u-s1);
+}
+.rank-how h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--u-text); }
+.rank-howgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.rank-howgrid b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--u-accent-hi);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.rank-howgrid p { margin: 0; color: var(--u-dim); font-size: 12.5px; line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .rank-howgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .rank-howgrid { grid-template-columns: 1fr; }
+  .rank-window { display: none; }
+  .rank-disclaimer { font-size: 12.5px; }
+}

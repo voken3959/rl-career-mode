@@ -1924,6 +1924,91 @@
     return '<p class="tpx-emptybox">No team list published for this event.</p>';
   }
 
+  function nextEventAfter(ev) {
+    var end = dayTime(ev.end || ev.start);
+    var best = null;
+    EVENTS.forEach(function (x) {
+      if (x.id === ev.id) return;
+      var t = dayTime(x.start);
+      if (isNaN(t) || (!isNaN(end) && t <= end)) return;
+      if (!best || t < best.t) best = { t: t, ev: x };
+    });
+    return best ? best.ev : null;
+  }
+
+  function blastEventUrl(ev) {
+    if (ev.source && /^https:\/\/rocketleague\.blast\.tv\/tournaments\//.test(ev.source)) return ev.source;
+    return 'https://rocketleague.blast.tv/tournaments/' + encodeURIComponent(ev.id);
+  }
+
+  function renderInfo(ev) {
+    var extra = (window.EVENT_EXTRAS && window.EVENT_EXTRAS.events && window.EVENT_EXTRAS.events[ev.id]) || null;
+    var upcoming = ev.status === 'live' || ev.status === 'upcoming';
+    var lan = ev.location && !/online|tbd|unknown/i.test(ev.location);
+    var html = '';
+
+    if (upcoming || (lan && ev.status !== 'completed')) {
+      var links = '';
+      if (upcoming) {
+        links = '<a class="tpx-infolink" href="https://www.twitch.tv/rocketleague" target="_blank" rel="noopener">Twitch · rocketleague ↗</a>' +
+          '<a class="tpx-infolink" href="https://www.twitch.tv/rlesports" target="_blank" rel="noopener">Twitch · rlesports ↗</a>';
+      }
+      if (lan && ev.status !== 'completed') {
+        links += '<a class="tpx-infolink" href="' + esc(blastEventUrl(ev)) + '" target="_blank" rel="noopener">Tickets and venue on BLAST.tv ↗</a>';
+      }
+      if (links) {
+        html += '<h3 class="tpx-h3">Watch and attend</h3><div class="tpx-infolinks">' + links + '</div>' +
+          (lan && ev.status !== 'completed' ? '<p class="tpx-note">BLAST hosts the event page. Check it for tickets and venue details.</p>' : '');
+      }
+    }
+
+    if (extra && extra.split && extra.split.length) {
+      var withPoints = extra.split.some(function (r) { return r.points; });
+      html += '<h3 class="tpx-h3">Prize split</h3>' +
+        '<table class="tpx-stable tpx-split"><thead><tr><th>Place</th><th class="num">Prize</th>' +
+        (withPoints ? '<th class="num">Points</th>' : '') + '</tr></thead><tbody>' +
+        extra.split.map(function (r) {
+          return '<tr><td class="tpx-place">' + esc(r.place) + '</td>' +
+            '<td class="num">' + esc(r.prize || '–') + '</td>' +
+            (withPoints ? '<td class="num">' + esc(r.points || '–') + '</td>' : '') + '</tr>';
+        }).join('') + '</tbody></table>' +
+        '<p class="tpx-note">Prize split' + (withPoints ? ' and points' : '') +
+        ' from the BLAST event page.' + (withPoints ? ' A dash means the source does not publish that value.' : '') + '</p>';
+    } else {
+      html += '<p class="tpx-note">The prize split is not in our data for this event.</p>';
+    }
+
+    var qa = [];
+    qa.push(['Who won ' + ev.name + '?',
+      ev.champion ? ev.champion + ' won ' + ev.name + '.' : (ev.status === 'completed' ? 'The winner is not in our source.' : 'No winner yet.')]);
+    if (ev.location) qa.push(['Where is the event?', ev.location + '.']);
+    qa.push(['When is the event?', fmtRange(ev.start, ev.end) + '.']);
+    if (ev.prize) qa.push(['What is the prize pool?', ev.prize + '.']);
+    if (has(ev.teams)) qa.push(['How many teams play?', ev.teams + ' teams.']);
+    if (ev.stages.length) {
+      qa.push(['What is the format?', ev.stages.map(function (s) {
+        return (s.name || 'Stage') + (s.format ? ' (' + s.format + ')' : '');
+      }).join(', ') + '.']);
+    }
+    qa.push(['How can I watch?', upcoming
+      ? 'Live matches are on Twitch: rocketleague and rlesports.'
+      : 'The event has finished. The results are on this page and on BLAST.tv.']);
+    var next = nextEventAfter(ev);
+    if (next) qa.push(['What is the next event?', next.name + ' starts ' + fmtDay(next.start) + '.']);
+
+    html += '<h3 class="tpx-h3">Event FAQ</h3><div class="tpx-faq">' + qa.map(function (q) {
+      return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>';
+    }).join('') + '</div>';
+
+    html += '<h3 class="tpx-h3">Simulate</h3><div class="tpx-infolinks">' +
+      '<a class="tpx-infolink" href="/simulator/?id=' + encodeURIComponent(ev.id) + '">Simulate this event ↗</a></div>' +
+      '<p class="tpx-note">A what-if simulation from our ratings. It does not change real results.</p>';
+
+    html += '<div class="tpx-srcline">Event data: ' + (sourceLink(ev) || 'Unknown') +
+      (extra ? ' · Prize split from the BLAST event page.' : '') + '</div>';
+    return html;
+  }
+
   function renderDrawer(ev) {
     stopNextClock();
     var stageCount = stagesWithRows(ev).length;
@@ -1932,10 +2017,12 @@
     tabs.push(['bracket', 'Bracket']);
     if (ev.matches.length) tabs.push(['matches', 'Matches']);
     tabs.push(['teams', 'Teams']);
+    tabs.push(['info', 'Event info']);
     var body = state.tab === 'standings' ? renderStandings(ev)
       : state.tab === 'bracket' ? renderBracket(ev)
       : state.tab === 'matches' ? renderMatches(ev)
       : state.tab === 'teams' ? renderTeams(ev)
+      : state.tab === 'info' ? renderInfo(ev)
       : renderOverview(ev);
     $('#tpxDrawer').classList.toggle('tpx-wide', state.tab === 'bracket');
     $('#tpxDrawer').innerHTML =
