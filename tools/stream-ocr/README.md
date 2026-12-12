@@ -3,14 +3,19 @@
 This worker reads the RLCS broadcast scoreboard from a video frame and writes a
 small JSON feed. It is a beta. It can be wrong.
 
-It reads the **in-game** score and clock from the top-centre overlay. That is not
-the series score that BLAST shows. The official data stays on BLAST.
+It reads the **in-game** score and clock from the top-centre overlay, and the
+series win pips below it by colour. BLAST is the check for the final result:
+the tournaments page compares the pips with the BLAST match score.
 
 ## What it does
 
 - Takes a saved image, or screenshots the Twitch player in headless Chromium.
 - Crops the left score, the clock, the right score and the two team tags.
 - Reads each crop with Tesseract.js.
+- Reads the series win pips by colour: the left wins, the right wins, and the
+  centre slot. A pip row has 3 slots per team plus the centre marker.
+- Tracks the series: wins only go up, a replay of the old game is ignored, and
+  the next game is held until its clock shows (4:30 or more).
 - Writes `ocr-live.json`.
 
 The site page `/ocr` can read this feed. Open `/ocr?feed=https://your-host/ocr-live.json`
@@ -21,6 +26,9 @@ when the worker serves the feed from a public HTTPS host.
 - The crop positions match the BLAST RLCS overlay. A different broadcast layout
   will need new crop positions.
 - The score box supports one digit in this beta. A score of 10 is not supported.
+- The pip row is 7 slots (3 per team plus the centre marker) on the BLAST
+  overlay. Use `--bestof 7` when the match is a best of 7; the page also reads
+  the match type from the BLAST data.
 - Normal-time clocks are supported. Overtime clocks with a plus sign may fail.
 - Ads, replays, camera cuts and stream overlays can cause a wrong reading or no
   reading. The worker keeps the last good reading, so the page can mark it stale.
@@ -65,7 +73,7 @@ node worker.js \
   --out ./ocr-live.json
 ```
 
-`--once` reads one frame and exits. The default interval is 10 seconds. Use `--interval 1` for the fastest updates; the OCR work can make the real rate about 1–2 seconds.
+`--once` reads one frame and exits. The default interval is 10 seconds. Use `--interval 1` for the fastest updates; the OCR work can make the real rate about 1–2 seconds. Add `--bestof 5` or `--bestof 7` to set how many wins the series needs. The default is 5.
 
 The worker screenshots the video element, not the whole page. It does not
 download the stream. It does not log in or bypass a block.
@@ -99,16 +107,45 @@ match.
   "teamA": "SR",
   "teamB": "VIT",
   "status": "ok",
+  "phase": "playing",
+  "game": 4,
+  "bestOf": 5,
+  "needed": 3,
+  "seriesA": 1,
+  "seriesB": 2,
   "scoreA": 1,
   "scoreB": 0,
   "clock": "1:43",
+  "pips": ["a", "empty", "empty", "current", "empty", "b", "b"],
+  "pipsCount": 7,
+  "pipsStatus": "ok",
+  "currentPip": 4,
+  "note": "new game started",
   "confidence": { "scoreA": 87, "scoreB": 0, "clock": 0 },
   "raw": { "left": "1", "clock": "1:43", "right": "0" }
 }
 ```
 
-`status` is `ok`, `partial`, `no-read` or `starting`. The page treats a feed
-older than 5 seconds as stale, and older than 15 seconds as old.
+`status` is `ok`, `partial`, `no-read` or `starting`. `phase` is `playing`,
+`starting` (between games, the page shows "Game N starting soon") or `final`.
+`scoreA`/`scoreB`/`clock` are null between games. The page treats a feed older
+than 5 seconds as stale, and older than 15 seconds as old.
+
+## Replays
+
+The broadcast keeps showing the finished game during a replay. The worker
+rejects what it has already passed:
+
+- fewer wins than the known series is an old frame: the whole reading is ignored
+- a clock that jumps back more than 20 seconds with the same wins is a replay
+- after a game win, a clock under 4:30 is the old game or its replay: the next
+  game is held as `starting` until a clock of 4:30 or more arrives
+
+## BLAST check
+
+The worker does not call BLAST. The tournaments page compares the pip series
+with the BLAST match record (`sa`/`sb`, and the match type for the best of). If
+they differ, it shows the BLAST score as the official final result.
 
 ## Warning
 

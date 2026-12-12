@@ -17,6 +17,11 @@ const LAYOUT = {
   y1: 0.112
 };
 
+/* The series win pips sit under the score boxes: one slot per win for each
+   team, with a centre marker between them. They are read by colour, not by
+   OCR. Fractions of the video frame. */
+const PIPS = { x0: 0.418, x1: 0.582, y0: 0.1146, y1: 0.1325 };
+
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -100,6 +105,152 @@ function parseTag(text) {
   return clean;
 }
 
+function classifyPip(fill, edge) {
+  const r = fill[0], g = fill[1], b = fill[2];
+  const brightness = (r + g + b) / 3;
+  const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+  /* Team A wins are teal or blue; team B wins are orange. */
+  if (g > r + 40 && (b > r + 20 || g > b + 10)) return 'a';
+  if (r > g + 45 && r > 110) return 'b';
+  /* The centre slot is an unfilled pip with a white outline: much brighter
+     than the empty pips, but still gray. */
+  if (chroma < 24 && (brightness > 90 || edge > 100)) return 'current';
+  if (brightness > 45 && brightness < 150) return 'empty';
+  return 'unknown';
+}
+
+/* Read the broadcast series pips. One pip per win, plus a centre marker.
+   Returns 5, 7 or 9 slots as a list of a/b/current/empty. No reading when the
+   row is not found or has an unexpected shape. */
+function readPips(img) {
+  const w = img.bitmap.width;
+  const h = img.bitmap.height;
+  const x0 = clamp(Math.round(PIPS.x0 * w), 0, Math.max(0, w - 4));
+  const y0 = clamp(Math.round(PIPS.y0 * h), 0, Math.max(0, h - 4));
+  const cw = clamp(Math.round((PIPS.x1 - PIPS.x0) * w), 4, w - x0);
+  const ch = clamp(Math.round((PIPS.y1 - PIPS.y0) * h), 3, h - y0);
+  const crop = img.clone().crop(x0, y0, cw, ch);
+  const data = crop.bitmap.data;
+  const width = crop.bitmap.width;
+  const height = crop.bitmap.height;
+  const rgb = function (x, y) {
+    const i = (y * width + x) * 4;
+    return [data[i], data[i + 1], data[i + 2]];
+  };
+
+  /* One strength value per column: the brightest pixel in that column. */
+  const strength = new Array(width).fill(0);
+  for (let x = 0; x < width; x++) {
+    let best = 0;
+    for (let y = 0; y < height; y++) {
+      const p = rgb(x, y);
+      const v = Math.max(p[0], p[1], p[2]);
+      if (v > best) best = v;
+    }
+    strength[x] = best;
+  }
+
+  const sorted = strength.slice().sort(function (a, b) { return a - b; });
+  const low = sorted[Math.floor(sorted.length * 0.2)] || 0;
+  const limit = Math.max(60, low + 20);
+
+  const runs = [];
+  let start = -1;
+  for (let x = 0; x <= width; x++) {
+    const on = x < width && strength[x] > limit;
+    if (on && start === -1) start = x;
+    if (!on && start !== -1) {
+      if (x - start >= Math.max(3, Math.round(width * 0.035))) runs.push([start, x - 1]);
+      start = -1;
+    }
+  }
+
+  const widths = runs.map(function (r) { return r[1] - r[0] + 1; }).sort(function (a, b) { return a - b; });
+  const median = widths.length ? widths[Math.floor(widths.length / 2)] : 0;
+  const segments = runs.filter(function (r) {
+    const rw = r[1] - r[0] + 1;
+    return rw >= median * 0.6 && rw <= median * 1.6;
+  });
+
+  if (segments.length !== 5 && segments.length !== 7 && segments.length !== 9) {
+    return {
+      status: 'no-read', pips: null, pipsCount: segments.length,
+      seriesA: null, seriesB: null, currentPip: null
+    };
+  }
+
+  const pips = segments.map(function (run) {
+    const runW = run[1] - run[0] + 1;
+    const inset = Math.max(1, Math.round(runW * 0.22));
+    const xs = run[0] + inset;
+    const xe = run[1] - inset;
+
+    let top = height;
+    let bottom = -1;
+    for (let y = 0; y < height; y++) {
+      let on = false;
+      for (let x = xs; x <= xe; x++) {
+        const p = rgb(x, y);
+        if (Math.max(p[0], p[1], p[2]) > limit) { on = true; break; }
+      }
+      if (on) {
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+    if (bottom < top) return 'unknown';
+
+    const rows = bottom - top + 1;
+    const fillTop = top + Math.max(1, Math.round(rows * 0.25));
+    const fillBottom = bottom - Math.max(1, Math.round(rows * 0.25));
+    let R = 0, G = 0, B = 0, n = 0;
+    for (let y = fillTop; y <= fillBottom; y++) {
+      for (let x = xs; x <= xe; x++) {
+        const p = rgb(x, y);
+        R += p[0]; G += p[1]; B += p[2]; n++;
+      }
+    }
+    if (!n) return 'unknown';
+    const fill = [R / n, G / n, B / n];
+
+    const edgeRows = Math.max(1, Math.round(rows * 0.2));
+    let eR = 0, eG = 0, eB = 0, en = 0;
+    for (let y = top; y < Math.min(bottom + 1, top + edgeRows); y++) {
+      for (let x = xs; x <= xe; x++) {
+        const p = rgb(x, y);
+        eR += p[0]; eG += p[1]; eB += p[2]; en++;
+      }
+    }
+    for (let y = Math.max(top, bottom - edgeRows + 1); y <= bottom; y++) {
+      for (let x = xs; x <= xe; x++) {
+        const p = rgb(x, y);
+        eR += p[0]; eG += p[1]; eB += p[2]; en++;
+      }
+    }
+    const edge = en ? (eR + eG + eB) / 3 / en : 0;
+    return classifyPip(fill, edge);
+  });
+
+  if (pips.indexOf('unknown') !== -1) {
+    return {
+      status: 'no-read', pips: null, pipsCount: pips.length,
+      seriesA: null, seriesB: null, currentPip: null
+    };
+  }
+
+  const seriesA = pips.filter(function (pip) { return pip === 'a'; }).length;
+  const seriesB = pips.filter(function (pip) { return pip === 'b'; }).length;
+  const current = pips.indexOf('current');
+  return {
+    status: 'ok',
+    pips: pips,
+    pipsCount: pips.length,
+    seriesA: seriesA,
+    seriesB: seriesB,
+    currentPip: current === -1 ? null : current + 1
+  };
+}
+
 async function createOcrEngine() {
   const worker = await createWorker('eng', 1, { cachePath: path.join(__dirname, '.cache') });
 
@@ -119,6 +270,7 @@ async function createOcrEngine() {
 
   async function read(input) {
     const img = await Jimp.read(input);
+    const pips = readPips(img);
     const left = await readPart('left', img);
     const clock = await readPart('clock', img);
     const right = await readPart('right', img);
@@ -139,6 +291,12 @@ async function createOcrEngine() {
       clock: clockText,
       teamA: teamA,
       teamB: teamB,
+      seriesA: pips.seriesA,
+      seriesB: pips.seriesB,
+      pips: pips.pips,
+      pipsCount: pips.pipsCount,
+      pipsStatus: pips.status,
+      currentPip: pips.currentPip,
       confidence: {
         scoreA: left.confidence,
         scoreB: right.confidence,
@@ -163,4 +321,11 @@ async function createOcrEngine() {
   return { read: read, close: close };
 }
 
-module.exports = { createOcrEngine: createOcrEngine, LAYOUT: LAYOUT, parseClock: parseClock, parseTag: parseTag };
+module.exports = {
+  createOcrEngine: createOcrEngine,
+  readPips: readPips,
+  LAYOUT: LAYOUT,
+  PIPS: PIPS,
+  parseClock: parseClock,
+  parseTag: parseTag
+};

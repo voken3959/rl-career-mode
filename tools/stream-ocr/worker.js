@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { createOcrEngine } = require('./ocr');
+const { createSeriesState } = require('./series');
 const { splitTitle, tagMatchesName } = require('./teams');
 
 function arg(name, fallback) {
@@ -35,27 +36,41 @@ function emit(feed, out) {
   if (out && typeof out === 'string') writeAtomic(out, text + '\n');
 }
 
-function makeFeed(source, match, read) {
+function makeFeed(source, match, read, series) {
+  const snap = series ? series.snapshot() : {};
   return {
     generated: new Date().toISOString(),
     source: source,
     match: match || null,
-    teamA: read.teamA || null,
-    teamB: read.teamB || null,
+    teamA: read.teamA || snap.teamA || null,
+    teamB: read.teamB || snap.teamB || null,
     status: read.status,
-    scoreA: read.scoreA,
-    scoreB: read.scoreB,
-    clock: read.clock,
+    phase: snap.phase || 'starting',
+    game: snap.game == null ? null : snap.game,
+    bestOf: snap.bestOf == null ? null : snap.bestOf,
+    needed: snap.needed == null ? null : snap.needed,
+    seriesA: snap.seriesA == null ? null : snap.seriesA,
+    seriesB: snap.seriesB == null ? null : snap.seriesB,
+    scoreA: snap.scoreA == null ? null : snap.scoreA,
+    scoreB: snap.scoreB == null ? null : snap.scoreB,
+    clock: snap.clock == null ? null : snap.clock,
+    pips: snap.pips || null,
+    pipsCount: snap.pipsCount || 0,
+    pipsStatus: snap.pipsStatus || 'no-read',
+    currentPip: read.currentPip == null ? null : read.currentPip,
+    note: snap.note || null,
     confidence: read.confidence,
     raw: read.raw
   };
 }
 
-async function imageMode(image, out) {
+async function imageMode(image, out, bestOf) {
   const engine = await createOcrEngine();
   try {
     const read = await engine.read(image);
-    emit(makeFeed(image, null, read), out);
+    const series = createSeriesState({ bestOf: bestOf });
+    series.apply(read);
+    emit(makeFeed(image, null, read, series), out);
   } finally {
     await engine.close();
   }
@@ -99,12 +114,13 @@ async function streamTitle(page) {
 }
 
 async function liveMode(options) {
-  const { url, out, interval, once, serve } = options;
+  const { url, out, interval, once, serve, bestOf } = options;
   const engine = await createOcrEngine();
+  const series = createSeriesState({ bestOf: bestOf });
   let latest = makeFeed(url, null, {
     status: 'starting', scoreA: null, scoreB: null, clock: null,
     confidence: {}, raw: {}
-  });
+  }, series);
   let latestText = JSON.stringify(latest, null, 2);
   let server = null;
   let browser = null;
@@ -155,13 +171,17 @@ async function liveMode(options) {
         error = err;
       }
 
-      if (read && read.status !== 'no-read') {
+      if (read) {
         read.teamA = read.teamA && tagMatchesName(read.teamA, titleTeams.teamA) ? read.teamA : (titleTeams.teamA || read.teamA || (latest && latest.teamA) || null);
         read.teamB = read.teamB && tagMatchesName(read.teamB, titleTeams.teamB) ? read.teamB : (titleTeams.teamB || read.teamB || (latest && latest.teamB) || null);
-        latest = makeFeed(url, match, read);
+        series.apply(read);
+      }
+
+      if (read && read.status !== 'no-read') {
+        latest = makeFeed(url, match, read, series);
         latestText = JSON.stringify(latest, null, 2);
         if (out && typeof out === 'string') writeAtomic(out, latestText + '\n');
-        console.log(new Date().toISOString(), read.status, (read.scoreA == null ? '?' : read.scoreA) + '-' + (read.scoreB == null ? '?' : read.scoreB), read.clock || 'no clock');
+        console.log(new Date().toISOString(), read.status, (read.scoreA == null ? '?' : read.scoreA) + '-' + (read.scoreB == null ? '?' : read.scoreB), read.clock || 'no clock', '| series', (latest.seriesA == null ? '?' : latest.seriesA) + '-' + (latest.seriesB == null ? '?' : latest.seriesB), latest.phase, 'game', latest.game);
         failures = 0;
       } else {
         failures++;
@@ -170,7 +190,7 @@ async function liveMode(options) {
           latest = makeFeed(url, match, {
             status: 'no-read', scoreA: null, scoreB: null, clock: null,
             confidence: {}, raw: {}
-          });
+          }, series);
           latestText = JSON.stringify(latest, null, 2);
           if (out && typeof out === 'string') writeAtomic(out, latestText + '\n');
         }
@@ -190,8 +210,10 @@ async function liveMode(options) {
 (async function () {
   const image = arg('image', null);
   const out = arg('out', null);
+  const bestOfArg = arg('bestof', 5);
+  const bestOf = [3, 5, 7].indexOf(Number(bestOfArg)) !== -1 ? Number(bestOfArg) : 5;
   if (image && typeof image === 'string') {
-    await imageMode(image, out);
+    await imageMode(image, out, bestOf);
     return;
   }
   const url = arg('url', 'https://www.twitch.tv/rocketleague');
@@ -203,7 +225,8 @@ async function liveMode(options) {
     out: out,
     interval: interval,
     once: has('once'),
-    serve: arg('serve', null)
+    serve: arg('serve', null),
+    bestOf: bestOf
   });
 })().catch(function (err) {
   console.error('OCR worker failed:', err && err.stack || err);

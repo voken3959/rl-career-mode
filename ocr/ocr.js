@@ -108,7 +108,8 @@
 
   function render(feed) {
     var clock = clockText(feed.clock);
-    if (!clock) {
+    var phase = clean(feed.phase).toLowerCase();
+    if (!clock && !phase) {
       state.data = null;
       showEmpty(
         'No clock in the feed',
@@ -131,7 +132,7 @@
     sourceEl.textContent = match;
     scoreAEl.textContent = scoreA;
     scoreBEl.textContent = scoreB;
-    clockEl.textContent = clock;
+    clockEl.textContent = clock || '—';
 
     var teamA = clean(feed.teamA);
     var teamB = clean(feed.teamB);

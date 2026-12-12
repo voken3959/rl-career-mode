@@ -1,5 +1,7 @@
 /* Live OCR strip for the tournaments page. Reads the worker feed, finds the
-   live event and match, and links the teams. It does not invent a reading. */
+   live event and match, and links the teams. It does not invent a reading.
+   The series wins come from the broadcast pips; BLAST is the check for the
+   final result. */
 (function () {
   'use strict';
 
@@ -102,6 +104,16 @@
     return isFinite(n) && n >= 0 && n <= 99 ? String(n) : '–';
   }
 
+  function numOrNull(value) {
+    var n = Number(value);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+
+  function clockText(value) {
+    var text = String(value == null ? '' : value).trim();
+    return /^\+?\d{1,2}:\d{2}$/.test(text) ? text : null;
+  }
+
   function ageText(age) {
     return Math.max(0, Math.round(age / 1000)) + 's ago';
   }
@@ -118,6 +130,49 @@
     return DEFAULT_FEED;
   }
 
+  /* BLAST official match record from the site data. A best-of type in the
+     match tells us how many wins the series needs. */
+  function blastOf(found) {
+    if (!found || !found.m) return null;
+    var m = found.m;
+    var bo = /(\d)/.exec(String(m.type || ''));
+    var bestOf = bo ? Number(bo[1]) : null;
+    var needed = bestOf ? Math.ceil(bestOf / 2) : null;
+    var sa = numOrNull(m.sa), sb = numOrNull(m.sb);
+    var a = null, b = null;
+    if (sa != null && sb != null) { a = found.swap ? sb : sa; b = found.swap ? sa : sb; }
+    return {
+      bestOf: bestOf,
+      needed: needed,
+      a: a,
+      b: b,
+      final: !!(needed != null && a != null && (a >= needed || b >= needed))
+    };
+  }
+
+  function pipsMarkup(pips, seriesA, seriesB, needed, final) {
+    var count = needed * 2 + 1;
+    var list = Array.isArray(pips) ? pips : null;
+    var valid = list && list.length === count && list.every(function (pip) {
+      return pip === 'a' || pip === 'b' || pip === 'empty' || pip === 'current';
+    });
+
+    if (!valid) {
+      list = [];
+      var i;
+      for (i = 0; i < needed; i++) list.push(i < (seriesA || 0) ? 'a' : 'empty');
+      list.push(final ? 'empty' : 'current');
+      for (i = 0; i < needed; i++) list.push(i >= needed - (seriesB || 0) ? 'b' : 'empty');
+    }
+
+    var label = 'Series pips, ' + scoreText(seriesA) + ' to ' + scoreText(seriesB) + ', first to ' + needed;
+    return '<div class="tpx-ocr-pips" role="img" aria-label="' + esc(label) + '">' +
+      list.map(function (pip) {
+        return '<span class="tpx-ocr-pip ' + pip + '"></span>';
+      }).join('') +
+      '</div>';
+  }
+
   function hide() {
     section.hidden = true;
     section.innerHTML = '';
@@ -128,44 +183,101 @@
     var generated = Date.parse(feed.generated);
     var age = isFinite(generated) ? Math.max(0, Date.now() - generated) : NaN;
     if (!isFinite(age) || age > OLD_MS) { hide(); return; }
-    var clock = String(feed.clock == null ? '' : feed.clock).trim();
-    if (!/^\+?\d{1,2}:\d{2}$/.test(clock)) { hide(); return; }
+
     var found = findLive(feed.teamA, feed.teamB);
     if (!found) { hide(); return; }
 
-    var game = '';
-    var series = '';
-    if (found.m) {
-      var sa = found.m.sa, sb = found.m.sb;
-      var aSeries = found.swap ? sb : sa;
-      var bSeries = found.swap ? sa : sb;
-      var played = (Number(sa) || 0) + (Number(sb) || 0);
-      game = 'Game ' + (played + 1);
-      series = 'Series ' + (aSeries == null ? '–' : aSeries) + '–' + (bSeries == null ? '–' : bSeries);
+    var blast = blastOf(found);
+    var needed = (blast && blast.needed) || numOrNull(feed.needed) || 3;
+    var bestOf = (blast && blast.bestOf) || numOrNull(feed.bestOf) || (needed * 2 - 1);
+
+    var feedA = numOrNull(feed.seriesA);
+    var feedB = numOrNull(feed.seriesB);
+    var blastHasScore = !!(blast && blast.a != null && blast.b != null);
+    var ocrFinal = feedA != null && feedB != null && (feedA >= needed || feedB >= needed);
+    /* BLAST is the check: when it has a score, the final only shows once BLAST
+       agrees the series is over. A lagging BLAST holds a short "pending" state. */
+    var final = (blast && blast.final) || (ocrFinal && !blastHasScore);
+    var pending = ocrFinal && !final && blastHasScore;
+
+    var showA = final && blastHasScore ? blast.a : feedA;
+    var showB = final && blastHasScore ? blast.b : feedB;
+    if (showA == null && blast) showA = blast.a;
+    if (showB == null && blast) showB = blast.b;
+
+    var phase = final ? 'final' : (pending ? 'pending' : String(feed.phase || '').toLowerCase());
+    var clock = clockText(feed.clock);
+    if (!final && !pending && (phase !== 'playing' || !clock)) phase = 'starting';
+
+    var total = final && blastHasScore
+      ? blast.a + blast.b
+      : (feedA || 0) + (feedB || 0);
+    var gameNo = Math.max(1, Math.min(bestOf, final ? total : total + 1));
+
+    var mid;
+    if (phase === 'final') {
+      mid =
+        '<b class="tpx-ocr-score tpx-ocr-final">' + scoreText(showA) + ' – ' + scoreText(showB) + '</b>' +
+        '<span class="tpx-ocr-clock">Final</span>' +
+        '<small class="tpx-ocr-note">Series score</small>';
+    } else if (phase === 'playing') {
+      mid =
+        '<b class="tpx-ocr-score">' + scoreText(feed.scoreA) + ' – ' + scoreText(feed.scoreB) + '</b>' +
+        '<span class="tpx-ocr-clock">' + esc(clock) + '</span>' +
+        '<small class="tpx-ocr-note">Game ' + gameNo + ' · In-game</small>';
+    } else if (phase === 'pending') {
+      mid =
+        '<b class="tpx-ocr-start">Series score awaiting BLAST</b>' +
+        '<small class="tpx-ocr-note">OCR reads a series win</small>';
+    } else {
+      mid =
+        '<b class="tpx-ocr-start">Game ' + gameNo + ' starting soon</b>' +
+        '<small class="tpx-ocr-note">Waiting for kick-off</small>';
     }
 
+    var meta = [];
+    if (phase === 'playing' || phase === 'starting') meta.push('Game ' + gameNo);
+    if (phase === 'final' && feed.scoreA != null && feed.scoreB != null) {
+      meta.push('Last game ' + scoreText(feed.scoreA) + '–' + scoreText(feed.scoreB));
+    }
+    if (found.ev && found.ev.name) meta.push(esc(found.ev.name));
+
+    var blastNote = '';
+    if (blastHasScore) {
+      if (final) {
+        blastNote = (blast.a === feedA && blast.b === feedB)
+          ? 'BLAST confirmed ' + blast.a + '–' + blast.b
+          : 'BLAST official ' + blast.a + '–' + blast.b;
+      } else {
+        blastNote = pending
+          ? 'BLAST still ' + blast.a + '–' + blast.b
+          : 'BLAST ' + blast.a + '–' + blast.b;
+      }
+    } else if (final) {
+      blastNote = 'BLAST result not loaded yet';
+    }
+    if (blastNote) meta.push('<span class="tpx-ocr-blast">' + esc(blastNote) + '</span>');
+
     var stale = age > STALE_MS;
-    var meta = [
-      game,
-      series,
-      found.ev && found.ev.name ? esc(found.ev.name) : '',
-      'OCR beta',
-      '<a href="/ocr">Feed</a>'
-    ].filter(Boolean).join(' · ');
+    var stateLabel = phase === 'final' ? 'Final' : (stale ? 'Stale' : 'Live');
 
     section.innerHTML =
       '<div class="tpx-ocr-head"><span class="tpx-ocr-tag">OCR beta</span>' +
         '<span class="tpx-ocr-state ' + (stale ? 'stale' : 'live') + '">' +
-          (stale ? 'Stale' : 'Live') + ' · ' + ageText(age) +
+          stateLabel + ' · ' + ageText(age) +
         '</span></div>' +
+      '<div class="tpx-ocr-series">' +
+        '<span class="tpx-ocr-series-label">Series</span>' +
+        '<b class="tpx-ocr-series-score">' + scoreText(showA) + ' – ' + scoreText(showB) + '</b>' +
+        '<span class="tpx-ocr-series-note">First to ' + needed + (phase === 'final' ? ' · Final' : '') + '</span>' +
+      '</div>' +
+      pipsMarkup(feed.pips, showA, showB, needed, phase === 'final') +
       '<div class="tpx-ocr-main">' +
         teamLink(found.a) +
-        '<div class="tpx-ocr-mid"><b class="tpx-ocr-score">' + scoreText(feed.scoreA) + ' – ' + scoreText(feed.scoreB) + '</b>' +
-          '<span class="tpx-ocr-clock">' + esc(clock) + '</span>' +
-          '<small class="tpx-ocr-note">In-game</small></div>' +
+        '<div class="tpx-ocr-mid">' + mid + '</div>' +
         teamLink(found.b) +
       '</div>' +
-      '<div class="tpx-ocr-meta">' + meta + '</div>';
+      '<div class="tpx-ocr-meta">' + meta.join(' · ') + ' · <a href="/ocr">Feed</a></div>';
     section.hidden = false;
   }
 
