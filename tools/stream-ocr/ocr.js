@@ -11,6 +11,8 @@ const LAYOUT = {
   left: { x0: 0.416, x1: 0.461 },
   clock: { x0: 0.463, x1: 0.548 },
   right: { x0: 0.536, x1: 0.590 },
+  leftTag: { x0: 0.400, x1: 0.432, y0: 0.112, y1: 0.136 },
+  rightTag: { x0: 0.575, x1: 0.612, y0: 0.112, y1: 0.136 },
   y0: 0.047,
   y1: 0.112
 };
@@ -56,10 +58,10 @@ function cropFrame(img, part) {
   const h = img.bitmap.height;
   const box = LAYOUT[part];
   const x = clamp(Math.round(box.x0 * w), 0, Math.max(0, w - 3));
-  const y = clamp(Math.round(LAYOUT.y0 * h), 0, Math.max(0, h - 3));
+  const y = clamp(Math.round((box.y0 == null ? LAYOUT.y0 : box.y0) * h), 0, Math.max(0, h - 3));
   const cw = clamp(Math.round((box.x1 - box.x0) * w), 3, w - x);
-  const ch = clamp(Math.round((LAYOUT.y1 - LAYOUT.y0) * h), 3, h - y);
-  const scale = part === 'clock' ? 8 : 10;
+  const ch = clamp(Math.round(((box.y1 == null ? LAYOUT.y1 : box.y1) - (box.y0 == null ? LAYOUT.y0 : box.y0)) * h), 3, h - y);
+  const scale = part === 'clock' ? 8 : (part === 'leftTag' || part === 'rightTag' ? 16 : 10);
   return img.clone().crop(x, y, cw, ch).resize(cw * scale, ch * scale, Jimp.RESIZE_BICUBIC).grayscale();
 }
 
@@ -71,7 +73,7 @@ function prepare(img, part) {
   }
   /* Scores are white on a coloured box. Invert, then keep the near-black digit. */
   out.invert();
-  return hardThreshold(out, 90);
+  return hardThreshold(out, part === 'leftTag' || part === 'rightTag' ? 120 : 90);
 }
 
 function parseScore(text) {
@@ -92,6 +94,12 @@ function parseClock(text) {
   return null;
 }
 
+function parseTag(text) {
+  const clean = String(text == null ? '' : text).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (clean.length < 2 || clean.length > 4) return null;
+  return clean;
+}
+
 async function createOcrEngine() {
   const worker = await createWorker('eng', 1, { cachePath: path.join(__dirname, '.cache') });
 
@@ -100,7 +108,7 @@ async function createOcrEngine() {
     const png = await prepared.getBufferAsync(Jimp.MIME_PNG);
     await worker.setParameters({
       tessedit_pageseg_mode: part === 'clock' ? '7' : '8',
-      tessedit_char_whitelist: part === 'clock' ? '0123456789:' : '0123456789'
+      tessedit_char_whitelist: part === 'clock' ? '0123456789:' : (part === 'leftTag' || part === 'rightTag' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789' : '0123456789')
     });
     const { data } = await worker.recognize(png);
     return {
@@ -114,9 +122,13 @@ async function createOcrEngine() {
     const left = await readPart('left', img);
     const clock = await readPart('clock', img);
     const right = await readPart('right', img);
+    const leftTag = await readPart('leftTag', img);
+    const rightTag = await readPart('rightTag', img);
     const scoreA = parseScore(left.text);
     const scoreB = parseScore(right.text);
     const clockText = parseClock(clock.text);
+    const teamA = parseTag(leftTag.text);
+    const teamB = parseTag(rightTag.text);
     const status = clockText
       ? (scoreA != null && scoreB != null ? 'ok' : 'partial')
       : (scoreA != null || scoreB != null ? 'partial' : 'no-read');
@@ -125,15 +137,21 @@ async function createOcrEngine() {
       scoreA: scoreA,
       scoreB: scoreB,
       clock: clockText,
+      teamA: teamA,
+      teamB: teamB,
       confidence: {
         scoreA: left.confidence,
         scoreB: right.confidence,
-        clock: clock.confidence
+        clock: clock.confidence,
+        tagA: leftTag.confidence,
+        tagB: rightTag.confidence
       },
       raw: {
         left: left.text,
         clock: clock.text,
-        right: right.text
+        right: right.text,
+        leftTag: leftTag.text,
+        rightTag: rightTag.text
       }
     };
   }
@@ -145,4 +163,4 @@ async function createOcrEngine() {
   return { read: read, close: close };
 }
 
-module.exports = { createOcrEngine: createOcrEngine, LAYOUT: LAYOUT, parseClock: parseClock };
+module.exports = { createOcrEngine: createOcrEngine, LAYOUT: LAYOUT, parseClock: parseClock, parseTag: parseTag };

@@ -74,9 +74,9 @@
 
     <form class="ocr-feedbar" id="ocrFeedForm" autocomplete="off">
       <label for="ocrFeedUrl">Feed URL</label>
-      <input id="ocrFeedUrl" type="text" inputmode="url" spellcheck="false" placeholder="/assets/ocr-live.json" aria-describedby="ocrFeedHint" />
+      <input id="ocrFeedUrl" type="text" inputmode="url" spellcheck="false" placeholder="http://localhost:8787/ocr-live.json" aria-describedby="ocrFeedHint" />
       <button class="rd-btn primary" type="submit">Use feed</button>
-      <span class="ocr-feedhint" id="ocrFeedHint">The worker writes this JSON file. Default: /assets/ocr-live.json</span>
+      <span class="ocr-feedhint" id="ocrFeedHint">The worker writes this JSON file. Default: http://localhost:8787/ocr-live.json</span>
     </form>
 
     <div class="ocr-statusline">
@@ -125,12 +125,12 @@
 
     <section class="ocr-help">
       <h2>How this works</h2>
-      <p>The worker runs on a computer or server that stays on during the match. It opens the Twitch player, reads the three fixed scoreboard areas (left score, clock, right score), and writes the JSON feed every few seconds. The worker is separate from this page.</p>
-      <p>OCR is not perfect. Ads, replays, camera cuts, a changed overlay or a low stream quality can hide the scoreboard. The feed carries a time stamp; if it is older than 30 seconds the page marks it stale, and after 2 minutes it dims the values. The official score stays on <a href="/tournaments">the tournaments pages</a>.</p>
+      <p>The worker runs on a computer or server that stays on during the match. It opens the Twitch player, reads the scoreboard areas: the left score, clock, right score, and the team tags under the two badges, and writes the JSON feed about every second or two. The worker is separate from this page.</p>
+      <p>OCR is not perfect. Ads, replays, camera cuts, a changed overlay or a low stream quality can hide the scoreboard. The feed carries a time stamp; if it is older than 5 seconds the page marks it stale, and after 15 seconds it dims the values. The official score stays on <a href="/tournaments">the tournaments pages</a>.</p>
     </section>
   </main>
 
-  <script src="/ocr/ocr.js?v=1"></script>
+  <script src="/ocr/ocr.js?v=4"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=1"></script>
 </body>

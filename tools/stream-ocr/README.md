@@ -9,7 +9,7 @@ the series score that BLAST shows. The official data stays on BLAST.
 ## What it does
 
 - Takes a saved image, or screenshots the Twitch player in headless Chromium.
-- Crops the left score, the clock and the right score.
+- Crops the left score, the clock, the right score and the two team tags.
 - Reads each crop with Tesseract.js.
 - Writes `ocr-live.json`.
 
@@ -28,6 +28,8 @@ when the worker serves the feed from a public HTTPS host.
 - The OCR confidence is low for the broadcast font. A correct reading can still
   report 0% confidence. Do not use confidence alone to drop a reading.
 - This is not an official score feed.
+
+- The team tags are small and can misread. The worker uses the stream title as a fallback for the team names.
 
 ## Install
 
@@ -51,7 +53,7 @@ npx playwright install --with-deps chromium
 node worker.js --image ../../artifacts/twitch-video.png --once
 ```
 
-Known test frame: visual in-game score 1–0, clock 1:43. The left score and clock
+Known test frame: visual in-game score 1–0, clock 1:43. The visual team tags are SR and VIT; the left tag reads well, but the right tag is not reliable. The live worker uses the stream title as a fallback. The left score and clock
 read well. The right score can misread; check the `raw` and `confidence` fields.
 
 ## Run on the live Twitch player
@@ -59,11 +61,11 @@ read well. The right score can misread; check the `raw` and `confidence` fields.
 ```sh
 node worker.js \
   --url https://www.twitch.tv/rocketleague \
-  --interval 10 \
+  --interval 1 \
   --out ./ocr-live.json
 ```
 
-`--once` reads one frame and exits. The default interval is 10 seconds.
+`--once` reads one frame and exits. The default interval is 10 seconds. Use `--interval 1` for the fastest updates; the OCR work can make the real rate about 1–2 seconds.
 
 The worker screenshots the video element, not the whole page. It does not
 download the stream. It does not log in or bypass a block.
@@ -71,7 +73,7 @@ download the stream. It does not log in or bypass a block.
 ### Serve the feed
 
 ```sh
-node worker.js --url https://www.twitch.tv/rocketleague --serve 8787 --out ./ocr-live.json
+node worker.js --url https://www.twitch.tv/rocketleague --interval 1 --serve 8787 --out ./ocr-live.json
 ```
 
 Then open:
@@ -94,6 +96,8 @@ match.
   "generated": "2026-12-11T19:30:00.000Z",
   "source": "https://www.twitch.tv/rocketleague",
   "match": "Shopify Rebellion vs Team Vitality | Lower Round 3",
+  "teamA": "SR",
+  "teamB": "VIT",
   "status": "ok",
   "scoreA": 1,
   "scoreB": 0,
@@ -104,7 +108,7 @@ match.
 ```
 
 `status` is `ok`, `partial`, `no-read` or `starting`. The page treats a feed
-older than 30 seconds as stale.
+older than 5 seconds as stale, and older than 15 seconds as old.
 
 ## Warning
 

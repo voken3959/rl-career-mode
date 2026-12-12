@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/database.css?v=5" />
-  <link rel="stylesheet" href="/tournaments.css?v=24" />
+  <link rel="stylesheet" href="/tournaments.css?v=25" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
@@ -78,6 +78,8 @@
         <div class="tpx-datalinks" aria-label="RLCS data pages"><a href="/season">Season points</a><a href="/rankings">Power rankings</a><a href="/stats">Stats centre</a><a href="/simulator">Simulator</a><a href="/following">Following</a><a href="/ocr">OCR beta</a></div>
       </div>
     </div>
+
+    <section class="tpx-ocr" id="tpxOcr" hidden aria-live="polite" aria-label="Live OCR score"></section>
 
     <section class="tpx-upcoming" id="tpxUpcoming" hidden aria-label="Upcoming tournaments">
       <div class="tpx-uphead">
@@ -138,6 +140,7 @@
   <script src="/assets/rlcs-history.js?v=1"></script>
   <script src="/assets/event-extras.js?v=1"></script>
   <script src="/tournaments.js?v=54"></script>
+  <script src="/ocr-live.js?v=2"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=1"></script>
 </body>

@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-11-6';
+const VERSION = 'rtp-2026-12-12-4';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -75,6 +75,7 @@ const SCRIPTS = [
   '/team/team-data.js',
   '/score-reader/score-reader.js',
   '/ocr/ocr.js',
+  '/ocr-live.js',
   '/shell.js',
   '/assets/pwa.js',
   '/follow.js',
@@ -190,7 +191,7 @@ async function handleAsset(request) {
   const url = new URL(request.url);
   /* the 3D model is 12 MB: let the normal HTTP cache deal with it */
   if (/\.glb$/i.test(url.pathname)) return fetch(request);
-  /* the OCR feed changes every few seconds: never serve a cached copy */
+  /* the OCR feed changes about every second: never serve a cached copy */
   if (/\/ocr-live\.json$/i.test(url.pathname)) return fetch(request);
 
   const cache = await caches.open(RUNTIME_CACHE);

@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { createOcrEngine } = require('./ocr');
+const { splitTitle, tagMatchesName } = require('./teams');
 
 function arg(name, fallback) {
   const i = process.argv.indexOf('--' + name);
@@ -39,6 +40,8 @@ function makeFeed(source, match, read) {
     generated: new Date().toISOString(),
     source: source,
     match: match || null,
+    teamA: read.teamA || null,
+    teamB: read.teamB || null,
     status: read.status,
     scoreA: read.scoreA,
     scoreB: read.scoreB,
@@ -138,11 +141,13 @@ async function liveMode(options) {
     });
     const video = page.locator('video').first();
     const match = await streamTitle(page);
+    const titleTeams = splitTitle(match);
     let failures = 0;
 
     while (true) {
       let read = null;
       let error = null;
+      const cycleStart = Date.now();
       try {
         const frame = await video.screenshot({ type: 'png' });
         read = await engine.read(frame);
@@ -151,6 +156,8 @@ async function liveMode(options) {
       }
 
       if (read && read.status !== 'no-read') {
+        read.teamA = read.teamA && tagMatchesName(read.teamA, titleTeams.teamA) ? read.teamA : (titleTeams.teamA || read.teamA || (latest && latest.teamA) || null);
+        read.teamB = read.teamB && tagMatchesName(read.teamB, titleTeams.teamB) ? read.teamB : (titleTeams.teamB || read.teamB || (latest && latest.teamB) || null);
         latest = makeFeed(url, match, read);
         latestText = JSON.stringify(latest, null, 2);
         if (out && typeof out === 'string') writeAtomic(out, latestText + '\n');
@@ -170,7 +177,8 @@ async function liveMode(options) {
       }
 
       if (once) break;
-      await new Promise(function (resolve) { setTimeout(resolve, interval); });
+      const elapsed = Date.now() - cycleStart;
+      await new Promise(function (resolve) { setTimeout(resolve, Math.max(0, interval - elapsed)); });
     }
   } finally {
     await engine.close();
@@ -189,7 +197,7 @@ async function liveMode(options) {
   const url = arg('url', 'https://www.twitch.tv/rocketleague');
   const intervalArg = arg('interval', 10);
   const intervalSec = intervalArg === true ? 10 : Number(intervalArg) || 10;
-  const interval = Math.max(3, intervalSec) * 1000;
+  const interval = Math.max(1, intervalSec) * 1000;
   await liveMode({
     url: url,
     out: out,

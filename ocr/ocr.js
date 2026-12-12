@@ -3,10 +3,10 @@
 (function () {
   'use strict';
 
-  var DEFAULT_FEED = '/assets/ocr-live.json';
-  var POLL_MS = 5000;
-  var STALE_MS = 30000;
-  var OLD_MS = 120000;
+  var DEFAULT_FEED = 'http://localhost:8787/ocr-live.json';
+  var POLL_MS = 1000;
+  var STALE_MS = 5000;
+  var OLD_MS = 15000;
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $('ocrFeedForm');
@@ -28,8 +28,11 @@
   var emptyTextEl = $('ocrEmptyText');
 
   var query = new URLSearchParams(window.location.search);
+  var storedFeed = null;
+  try { storedFeed = window.localStorage.getItem('ocrFeedUrl'); } catch (e) { storedFeed = null; }
+  if (storedFeed === '/assets/ocr-live.json') storedFeed = null;
   var state = {
-    feedUrl: query.get('feed') || DEFAULT_FEED,
+    feedUrl: query.get('feed') || storedFeed || DEFAULT_FEED,
     data: null,
     timer: null,
     loading: false
@@ -291,6 +294,7 @@
         updatedEl.textContent = 'Use an http(s) URL, a path on this site, or leave it blank for the default.';
         return;
       }
+      try { window.localStorage.setItem('ocrFeedUrl', raw || DEFAULT_FEED); } catch (e) { /* private mode */ }
       var next = new URL(window.location.href);
       if (!raw || raw === DEFAULT_FEED) next.searchParams.delete('feed');
       else next.searchParams.set('feed', input.value.trim());
