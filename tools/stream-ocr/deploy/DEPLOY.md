@@ -244,12 +244,14 @@ sudo systemctl restart rtp-ocr
 
 ### Give the VM a public IP after it exists
 
-1. **Compute → Instances → your instance → Attached VNICs**. Click the VNIC.
-2. Under **Resources**, click **IP administration** (older console: **IP Addresses**).
-3. On the primary private IP row, click the **Actions** menu (three dots) and
+1. **Compute → Instances → your instance**.
+2. Click the **Networking** tab (next to **Details**). The **Attached VNICs**
+   section is on that tab. Click the VNIC name, for example `ocr-worker`.
+3. Under **Resources**, click **IP administration** (older console: **IP Addresses**).
+4. On the primary private IP row, click the **Actions** menu (three dots) and
    select **Edit**.
-4. Under **Public IP type**, select **Ephemeral public IP**.
-5. Click **Update**.
+5. Under **Public IP type**, select **Ephemeral public IP**.
+6. Click **Update**.
 
 The VNIC page now shows a **Public IP address**. An ephemeral address is free and
 lives with the instance. It does not change while the instance runs.
