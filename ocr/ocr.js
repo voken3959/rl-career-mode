@@ -139,7 +139,7 @@
   function render(feed) {
     var clock = clockText(feed.clock);
     var phase = clean(feed.phase).toLowerCase();
-    if (!clock && !phase) {
+    if (!clock && !phase && !clean(feed.teamA) && !clean(feed.teamB)) {
       state.data = null;
       showEmpty(
         'No clock in the feed',
@@ -152,6 +152,9 @@
 
     var generated = parseTime(feed.generated);
     var age = generated == null ? null : Math.max(0, Date.now() - generated);
+    /* checked is the last time the worker looked, even when it found nothing. */
+    var checked = parseTime(feed.checked);
+    var lookAge = checked == null ? age : Math.max(0, Date.now() - checked);
     var scoreA = scoreText(feed.scoreA);
     var scoreB = scoreText(feed.scoreB);
     var match = clean(feed.match) || clean(feed.event) || clean(feed.source) || 'Twitch stream';
@@ -198,19 +201,20 @@
 
     var isNoFrame = /no.?frame|offline|error/.test(status);
     var isOld = age != null && age > OLD_MS;
-    var isStale = age != null && age > STALE_MS;
+    var isStale = lookAge != null && lookAge > OLD_MS;
     card.classList.toggle('old', isOld);
 
     if (isNoFrame) {
       setStatus('No frame', 'stale');
       clockNoteEl.textContent = 'Worker reports no readable frame';
-    } else if (isOld) {
-      setStatus('Old feed', 'old');
-      clockNoteEl.textContent = 'Sample read ' + ageText(age) + ' ago';
     } else if (isStale) {
-      setStatus('Stale', 'stale');
-      clockNoteEl.textContent = 'Sample read ' + ageText(age) + ' ago';
-    } else if (age != null) {
+      setStatus('Old feed', 'old');
+      clockNoteEl.textContent = 'Worker last checked ' + ageText(lookAge) + ' ago';
+    } else if (isOld) {
+      /* The worker is working, but the scoreboard is not on the screen. */
+      setStatus('No scoreboard', 'idle');
+      clockNoteEl.textContent = 'Scoreboard last read ' + ageText(age) + ' ago · checked ' + ageText(lookAge) + ' ago';
+    } else if (lookAge != null) {
       setStatus('Live', 'live');
       clockNoteEl.textContent = 'Sample read ' + ageText(age) + ' ago';
     } else {

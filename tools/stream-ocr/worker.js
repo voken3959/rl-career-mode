@@ -40,6 +40,7 @@ function makeFeed(source, match, read, series) {
   const snap = series ? series.snapshot() : {};
   return {
     generated: new Date().toISOString(),
+    checked: new Date().toISOString(),
     source: source,
     match: match || null,
     teamA: read.teamA || snap.teamA || null,
@@ -224,6 +225,12 @@ async function liveMode(options) {
       } else {
         failures++;
         console.warn(new Date().toISOString(), 'no OCR reading', failures, error ? String(error.message || error) : '', '| ms', Date.now() - cycleStart);
+        /* Keep the file moving so a reader can tell the worker is alive while the
+           stream is on a break. The read time stays as it was. */
+        if (!once && out && typeof out === 'string') {
+          const beat = Object.assign({}, latest, { checked: new Date().toISOString() });
+          writeAtomic(out, JSON.stringify(beat, null, 2) + '\n');
+        }
         if (once) {
           latest = makeFeed(url, match, {
             status: 'no-read', scoreA: null, scoreB: null, clock: null,
