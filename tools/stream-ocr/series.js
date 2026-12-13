@@ -160,6 +160,7 @@ function createSeriesState(options) {
         scoreAllowed = false;
       } else if (state.lastClockSec == null || sec >= state.lastClockSec - REWIND_TOLERANCE) {
         state.lastClockSec = sec;
+        state.clock = read.clock;
         scoreAllowed = true;
       }
     }
