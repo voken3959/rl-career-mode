@@ -5,8 +5,10 @@
 
   var DEFAULT_FEED = 'http://localhost:8787/ocr-live.json';
   var POLL_MS = 1000;
-  var STALE_MS = 5000;
-  var OLD_MS = 15000;
+  /* The worker reads a frame every few seconds on a small machine, so a feed
+     that is 20 seconds old is still current news. */
+  var STALE_MS = 25000;
+  var OLD_MS = 60000;
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $('ocrFeedForm');
