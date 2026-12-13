@@ -76,7 +76,10 @@ function cropFrame(img, part) {
   const y = clamp(Math.round((box.y0 == null ? LAYOUT.y0 : box.y0) * h), 0, Math.max(0, h - 3));
   const cw = clamp(Math.round((box.x1 - box.x0) * w), 3, w - x);
   const ch = clamp(Math.round(((box.y1 == null ? LAYOUT.y1 : box.y1) - (box.y0 == null ? LAYOUT.y0 : box.y0)) * h), 3, h - y);
-  const scale = part === 'clock' ? 6 : (part === 'leftTag' || part === 'rightTag' ? 10 : 6);
+  /* Scale every crop to about the same height, whatever the frame size is, so
+     a small capture reads as well as a big one. */
+  const target = (part === 'leftTag' || part === 'rightTag') ? 110 : 90;
+  const scale = Math.max(2, Math.round(target / ch));
   return img.clone().crop(x, y, cw, ch).resize(cw * scale, ch * scale, Jimp.RESIZE_BICUBIC).grayscale();
 }
 

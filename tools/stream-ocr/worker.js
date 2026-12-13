@@ -137,7 +137,7 @@ async function liveMode(options) {
       args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--disable-background-timer-throttling']
     });
     const context = await browser.newContext({
-      viewport: { width: 1280, height: 720 },
+      viewport: { width: 1600, height: 900 },
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
     });
     const page = await context.newPage();
@@ -175,7 +175,7 @@ async function liveMode(options) {
       const shot = await client.send('Page.captureScreenshot', {
         format: 'png',
         captureBeyondViewport: true,
-        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 0.6 }
+        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 }
       });
       return Buffer.from(shot.data, 'base64');
     }
