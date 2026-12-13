@@ -101,6 +101,14 @@ function createSeriesState(options) {
        replay of an earlier game; keep the known series and ignore it. */
     let pipsStatus = 'hold';
     if (read.pipsStatus === 'ok' && Array.isArray(read.pips) && read.pips.length >= 5) {
+      /* The pip row shows the best-of: 7 pips is a best-of-5, 9 pips is a
+         best-of-7. Take the format from the row so a long series is not
+         called final at three wins. */
+      const pipNeeded = Math.floor((read.pips.length - 1) / 2);
+      if (pipNeeded >= 2 && pipNeeded <= 4) {
+        state.needed = pipNeeded;
+        state.bestOf = pipNeeded * 2 - 1;
+      }
       const nextA = read.pips.filter(function (pip) { return pip === 'a'; }).length;
       const nextB = read.pips.filter(function (pip) { return pip === 'b'; }).length;
       const known = state.seriesA != null;

@@ -68,16 +68,45 @@
     return hit ? hit.name : null;
   }
 
+  function matchTime(m) {
+    var t = Date.parse((m && (m.at || m.date)) || '');
+    return isFinite(t) ? t : 0;
+  }
+
+  /* The live match is the open one, or the newest one. An old finished match
+     between the same teams must not stand in for the live match. */
   function findMatch(ev, a, b) {
     if (!ev || !ev.matches) return null;
     var na = norm(a), nb = norm(b);
-    for (var i = 0; i < ev.matches.length; i++) {
-      var m = ev.matches[i];
-      if (!m || !m.a || !m.b) continue;
+    var hits = ev.matches.filter(function (m) {
+      if (!m || !m.a || !m.b) return false;
       var ma = norm(m.a), mb = norm(m.b);
-      if ((ma === na && mb === nb) || (ma === nb && mb === na)) return m;
-    }
-    return null;
+      return (ma === na && mb === nb) || (ma === nb && mb === na);
+    });
+    if (!hits.length) return null;
+    var open = hits.filter(function (m) { return !m.winner; });
+    var pool = open.length ? open : hits;
+    pool.sort(function (x, y) { return matchTime(y) - matchTime(x); });
+    return pool[0];
+  }
+
+  /* A match is the current one when it has no winner yet, or when it started
+     in the last 8 hours. */
+  function isCurrent(m) {
+    if (!m) return false;
+    if (!m.winner) return true;
+    var t = matchTime(m);
+    return t > 0 && Date.now() - t < 8 * 3600 * 1000;
+  }
+
+  /* The newest match in the event tells the format of the current stage. */
+  function eventNeeded(ev) {
+    if (!ev || !ev.matches || !ev.matches.length) return null;
+    var newest = ev.matches.reduce(function (best, m) {
+      return !best || matchTime(m) > matchTime(best) ? m : best;
+    }, null);
+    var bo = newest && /(\d)/.exec(String(newest.type || ''));
+    return bo ? Math.ceil(Number(bo[1]) / 2) : null;
   }
 
   function liveEvents() {
@@ -190,16 +219,18 @@
     if (!found) { hide(); return; }
 
     var blast = blastOf(found);
-    var needed = (blast && blast.needed) || numOrNull(feed.needed) || 3;
-    var bestOf = (blast && blast.bestOf) || numOrNull(feed.bestOf) || (needed * 2 - 1);
+    /* Only a current match may set the format and the official score. */
+    var blastOk = !!(blast && isCurrent(found.m));
+    var needed = (blastOk && blast.needed) || eventNeeded(found.ev) || numOrNull(feed.needed) || 3;
+    var bestOf = (blastOk && blast.bestOf) || (needed * 2 - 1);
 
     var feedA = numOrNull(feed.seriesA);
     var feedB = numOrNull(feed.seriesB);
-    var blastHasScore = !!(blast && blast.a != null && blast.b != null);
+    var blastHasScore = !!(blastOk && blast.a != null && blast.b != null);
     var ocrFinal = feedA != null && feedB != null && (feedA >= needed || feedB >= needed);
     /* BLAST is the check: when it has a score, the final only shows once BLAST
        agrees the series is over. A lagging BLAST holds a short "pending" state. */
-    var final = (blast && blast.final) || (ocrFinal && !blastHasScore);
+    var final = (blastOk && blast.final) || (ocrFinal && !blastHasScore);
     var pending = ocrFinal && !final && blastHasScore;
 
     var showA = final && blastHasScore ? blast.a : feedA;
@@ -207,8 +238,12 @@
     if (showA == null && blast) showA = blast.a;
     if (showB == null && blast) showB = blast.b;
 
-    var phase = final ? 'final' : (pending ? 'pending' : String(feed.phase || '').toLowerCase());
     var clock = clockText(feed.clock);
+    /* The worker may call a series final too early (a wrong best-of). The
+       event data has the last word, so fall back to the game view. */
+    var feedPhase = String(feed.phase || '').toLowerCase();
+    if (feedPhase === 'final' && !final) feedPhase = clock ? 'playing' : 'starting';
+    var phase = final ? 'final' : (pending ? 'pending' : feedPhase);
     if (!final && !pending && (phase !== 'playing' || !clock)) phase = 'starting';
 
     var total = final && blastHasScore
