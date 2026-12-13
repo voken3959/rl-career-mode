@@ -19,6 +19,8 @@
   var scoreBEl = $('ocrScoreB');
   var teamAEl = $('ocrTeamA');
   var teamBEl = $('ocrTeamB');
+  var labelAEl = $('ocrLabelA');
+  var labelBEl = $('ocrLabelB');
   var clockEl = $('ocrClock');
   var clockNoteEl = $('ocrClockNote');
   var rawEl = $('ocrRaw');
@@ -42,6 +44,32 @@
 
   function clean(value) {
     return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* The feed holds a broadcast tag (SR, VIT, M8). Name the team from the
+     tournament data. When no team matches, show the tag as it came. */
+  function teamOf(raw) {
+    var text = clean(raw);
+    if (!text) return null;
+    var hit = window.RL_OCR_TAGS && window.RL_OCR_TAGS.resolve ? window.RL_OCR_TAGS.resolve(text) : null;
+    if (!hit || !hit.name) return { name: text, href: '', tag: text };
+    return { name: hit.name, href: '/team/?name=' + encodeURIComponent(hit.name), tag: text };
+  }
+
+  function paintTeam(nameEl, labelEl, team, sideLabel) {
+    if (labelEl) labelEl.textContent = team && team.href ? sideLabel + ' · ' + team.tag.toUpperCase() : sideLabel;
+    if (!nameEl) return;
+    nameEl.hidden = !team;
+    if (!team) { nameEl.innerHTML = ''; return; }
+    nameEl.innerHTML = team.href
+      ? '<a href="' + esc(team.href) + '" title="' + esc(team.tag) + '">' + esc(team.name) + '</a>'
+      : esc(team.name);
   }
 
   function setStatus(text, tone) {
@@ -98,8 +126,8 @@
     sourceEl.textContent = 'No feed loaded';
     scoreAEl.textContent = '–';
     scoreBEl.textContent = '–';
-    teamAEl.hidden = true;
-    teamBEl.hidden = true;
+    paintTeam(teamAEl, labelAEl, null, 'Left team');
+    paintTeam(teamBEl, labelBEl, null, 'Right team');
     clockEl.textContent = '–:––';
     clockNoteEl.textContent = 'OCR sample';
     rawEl.textContent = 'No OCR text';
@@ -134,12 +162,8 @@
     scoreBEl.textContent = scoreB;
     clockEl.textContent = clock || '—';
 
-    var teamA = clean(feed.teamA);
-    var teamB = clean(feed.teamB);
-    teamAEl.textContent = teamA;
-    teamAEl.hidden = !teamA;
-    teamBEl.textContent = teamB;
-    teamBEl.hidden = !teamB;
+    paintTeam(teamAEl, labelAEl, teamOf(feed.teamA), 'Left team');
+    paintTeam(teamBEl, labelBEl, teamOf(feed.teamB), 'Right team');
 
     var raw = feed.raw;
     var rawParts = [];

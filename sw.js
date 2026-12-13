@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-13-5';
+const VERSION = 'rtp-2026-12-13-6';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -76,6 +76,7 @@ const SCRIPTS = [
   '/team/team-data.js',
   '/score-reader/score-reader.js',
   '/ocr/ocr.js',
+  '/ocr/team-tags.js',
   '/ocr-live.js',
   '/shell.js',
   '/assets/pwa.js',
