@@ -7,6 +7,7 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_USER="${SUDO_USER:-$(id -un)}"
 PORT="${OCR_PORT:-8787}"
+INTERVAL="${OCR_INTERVAL:-2}"
 STREAM_URL="${OCR_URL:-https://www.twitch.tv/rocketleague}"
 PRINT_ONLY=0
 [ "${1:-}" = "--print" ] && PRINT_ONLY=1
@@ -22,7 +23,7 @@ Wants=network-online.target
 Type=simple
 User=$APP_USER
 WorkingDirectory=$APP_DIR
-ExecStart=NODE_BIN $APP_DIR/worker.js --url $STREAM_URL --interval 1 --serve $PORT --out $APP_DIR/ocr-live.json
+ExecStart=NODE_BIN $APP_DIR/worker.js --url $STREAM_URL --interval $INTERVAL --serve $PORT --out $APP_DIR/ocr-live.json
 Restart=always
 RestartSec=10
 Environment=NODE_ENV=production
@@ -37,6 +38,7 @@ if [ "$PRINT_ONLY" = "1" ]; then
   echo "# app dir: $APP_DIR"
   echo "# user:    $APP_USER"
   echo "# feed:    http://127.0.0.1:$PORT/ocr-live.json"
+  echo "# interval: $INTERVAL s"
   echo
   unit_text | sed "s|NODE_BIN|$(command -v node || echo /usr/bin/node)|"
   exit 0

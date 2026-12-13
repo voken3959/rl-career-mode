@@ -68,6 +68,36 @@ Oracle can also make the pair for you. Choose **Generate a key pair for me** in
 the form and download both files. Then use
 `ssh -i ~/Downloads/ssh-key-....key ubuntu@YOUR-VM-IP`.
 
+### If Oracle has no Arm room
+
+`Out of capacity for shape VM.Standard.A1.Flex` is common. You have three
+options:
+
+1. **Another availability domain.** In the form, change **Availability domain**
+   from `AD-1` to `AD-2` or `AD-3` and try again.
+2. **Wait and retry.** Arm room opens often. Try again in a few hours.
+3. **Use the small AMD VM.** Pick `VM.Standard.E2.1.Micro` (1 GB, x86). It is
+   also free and easy to get.
+
+With the 1 GB AMD VM, give the worker room to breathe. Run these two steps.
+
+Add swap, so a busy Chromium does not kill the machine:
+
+```sh
+sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+Then install with a slower read, one every 3 seconds:
+
+```sh
+OCR_INTERVAL=3 bash deploy/install.sh
+```
+
+A read every 3 seconds still shows the score in time. `--serve` defaults to a
+2 second interval.
+
 ### Step 1b — Open the ports, click by click
 
 You are on the Networking tab. Do this:
