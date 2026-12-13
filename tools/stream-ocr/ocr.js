@@ -11,9 +11,12 @@ const LAYOUT = {
   /* The centre of each box only. The zero is drawn as the team logo, which is
      wide, so a narrow box turns that logo into an empty read, and an empty box
      with a clock on screen means 0. */
-  left: { x0: 0.438, x1: 0.455 },
-  leftL: { x0: 0.432, x1: 0.449 },
-  leftR: { x0: 0.444, x1: 0.461 },
+  /* The digit sits at the right side of its box, so the box must reach the
+     right edge. A narrow box cut the right part of 1 and 2, and the read came
+     back empty, which the page shows as 0. */
+  left: { x0: 0.431, x1: 0.463 },
+  leftL: { x0: 0.428, x1: 0.460 },
+  leftR: { x0: 0.434, x1: 0.466 },
   clock: { x0: 0.469, x1: 0.534 },
   right: { x0: 0.547, x1: 0.567 },
   rightL: { x0: 0.541, x1: 0.561 },
