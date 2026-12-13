@@ -67,6 +67,16 @@ echo "==> Chromium and its system libraries"
 sudo npx playwright install-deps chromium
 npx playwright install chromium
 
+echo "==> Local firewall (Oracle Ubuntu images block 80 and 443)"
+for port in 80 443; do
+  if ! sudo iptables -S INPUT 2>/dev/null | grep -q -- "--dport $port -j ACCEPT"; then
+    sudo iptables -I INPUT -p tcp -m state --state NEW -m tcp --dport "$port" -j ACCEPT
+  fi
+done
+if systemctl list-unit-files 2>/dev/null | grep -q netfilter-persistent; then
+  sudo netfilter-persistent save >/dev/null 2>&1 || true
+fi
+
 echo "==> Service"
 mkdir -p "$APP_DIR"
 unit_text | sed "s|NODE_BIN|$(command -v node)|" | sudo tee /etc/systemd/system/rtp-ocr.service >/dev/null

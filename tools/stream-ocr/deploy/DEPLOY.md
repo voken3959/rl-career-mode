@@ -127,14 +127,18 @@ You are on the Networking tab. Do this:
 Not sure which VCN? Open **Compute → Instances → your instance**. Under
 **Primary VNIC** you see the subnet. Click it, then click its security list.
 
-Inside the VM, open the same ports again:
+The VM has a second firewall. Oracle's Ubuntu image rejects everything except
+port 22. `deploy/install.sh` opens 80 and 443 for you. To do it by hand:
 
 ```sh
-sudo ufw allow 22/tcp
-sudo ufw allow 80/tcp
-sudo ufw allow 443/tcp
-sudo ufw --force enable
+sudo iptables -I INPUT -p tcp -m state --state NEW -m tcp --dport 80 -j ACCEPT
+sudo iptables -I INPUT -p tcp -m state --state NEW -m tcp --dport 443 -j ACCEPT
+sudo netfilter-persistent save
 ```
+
+Without this step the feed works on the VM and fails from the internet, and the
+certificate cannot be made. Do not use `ufw`: it is not installed on these
+images.
 
 ## Step 2 — Connect and get the code
 
@@ -239,7 +243,7 @@ sudo systemctl restart rtp-ocr
 | Feed URL gives 502 | Is the worker up? `systemctl status rtp-ocr`. |
 | Site shows "The feed did not load" | The browser blocked mixed content, or CORS failed. Use `https:` and the worker's own server. |
 | Certificate error | Port 80 is closed, or DuckDNS points at the wrong IP. |
-| Works on the VM, not from outside | Two firewalls exist. Open 80 and 443 in the Oracle Security List **and** in `sudo ufw status`. |
+| Works on the VM, not from outside | Two firewalls exist. Open 80 and 443 in the Oracle Security List **and** with the `iptables` commands above. |
 | `ssh` says no route or times out | The VM has no public IP. See below. |
 
 ### Give the VM a public IP after it exists
