@@ -189,8 +189,9 @@ async function liveMode(options) {
       let read = null;
       let error = null;
       const cycleStart = Date.now();
-      /* Read the tags every sixth cycle, or when they are still unknown. */
-      const wantTags = cycle % 6 === 0 || !latest.teamA || !latest.teamB;
+      /* Read the tags every sixth cycle, and only then. A tag cycle costs more,
+         so asking for it on every cycle made the feed crawl. */
+      const wantTags = cycle % 6 === 0;
       try {
         const frame = await grabFrame(0.6);
         /* The tags need more pixels than the price we pay every cycle. On a tag
