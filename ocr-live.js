@@ -166,9 +166,11 @@
     }
 
     var label = 'Series pips, ' + scoreText(seriesA) + ' to ' + scoreText(seriesB) + ', first to ' + needed;
+    /* The state class is prefixed: a bare "empty" class picks up the global
+       .empty padding rule and turns a pip into a large box. */
     return '<div class="tpx-ocr-pips" role="img" aria-label="' + esc(label) + '">' +
       list.map(function (pip) {
-        return '<span class="tpx-ocr-pip ' + pip + '"></span>';
+        return '<span class="tpx-ocr-pip tpx-ocr-pip-' + pip + '"></span>';
       }).join('') +
       '</div>';
   }
@@ -237,7 +239,12 @@
 
     var meta = [];
     if (phase === 'playing' || phase === 'starting') meta.push('Game ' + gameNo);
-    if (phase === 'final' && feed.scoreA != null && feed.scoreB != null) {
+    /* The game score only belongs to the last game when the worker is still on
+       that game. After a reset it reads the new game, so do not show it. */
+    var feedGame = numOrNull(feed.game);
+    var lastGame = phase === 'final' && feedGame != null && feedGame === total && clock === '0:00' &&
+      feed.scoreA != null && feed.scoreB != null;
+    if (lastGame) {
       meta.push('Last game ' + scoreText(feed.scoreA) + '–' + scoreText(feed.scoreB));
     }
     if (found.ev && found.ev.name) meta.push(esc(found.ev.name));

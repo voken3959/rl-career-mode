@@ -549,10 +549,10 @@ html body.tpx-lock { overflow: hidden; }
 .tpx-ocr-series-score { color: var(--u-text); font-family: 'Barlow Condensed', 'Oswald', sans-serif; font-size: 22px; font-weight: 800; line-height: 1; }
 .tpx-ocr-series-note { color: var(--u-mute); font-size: 10.5px; }
 .tpx-ocr-pips { display: flex; gap: 5px; max-width: 260px; margin-top: 6px; }
-.tpx-ocr-pip { flex: 1 1 0; height: 7px; border: 1px solid rgba(255,255,255,.07); border-radius: 2px; background: rgba(255,255,255,.08); }
-.tpx-ocr-pip.a { border-color: rgba(86,217,192,.55); background: linear-gradient(180deg, #56d9c0, #1fa78a); }
-.tpx-ocr-pip.b { border-color: rgba(255,154,95,.55); background: linear-gradient(180deg, #ff9a5f, #dd5a24); }
-.tpx-ocr-pip.current { border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.06); box-shadow: 0 0 6px rgba(255,255,255,.18); }
+.tpx-ocr-pip { flex: 1 1 0; min-width: 0; height: 7px; padding: 0; border: 1px solid rgba(255,255,255,.07); border-radius: 2px; background: rgba(255,255,255,.08); }
+.tpx-ocr-pip-a { border-color: rgba(86,217,192,.55); background: linear-gradient(180deg, #56d9c0, #1fa78a); }
+.tpx-ocr-pip-b { border-color: rgba(255,154,95,.55); background: linear-gradient(180deg, #ff9a5f, #dd5a24); }
+.tpx-ocr-pip-current { border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.06); box-shadow: 0 0 6px rgba(255,255,255,.18); }
 .tpx-ocr-start { display: block; color: var(--u-accent-hi); font-family: 'Barlow Condensed', 'Oswald', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.1; }
 .tpx-ocr-final { color: var(--u-accent-hi); }
 .tpx-ocr-blast { color: var(--u-accent); }
