@@ -97,6 +97,16 @@ You can also host `ocr-live.json` on any static host. The site is static, so it
 cannot run this worker. The worker needs a machine that stays on during the
 match.
 
+## Run 24/7 on a free server
+
+`deploy/DEPLOY.md` sets up the worker on a free Oracle Cloud VM with an HTTPS
+feed. `deploy/install.sh` does the install and makes the `systemd` service. Check
+the service file without a server with:
+
+```sh
+bash deploy/install.sh --print
+```
+
 ## Feed shape
 
 ```json

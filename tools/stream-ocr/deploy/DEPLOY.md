@@ -1,0 +1,128 @@
+# Run the OCR worker 24/7 on a free Oracle Cloud VM
+
+This guide puts the worker on an Oracle Cloud "Always Free" machine. The machine
+stays on, so the feed stays live. The cost is zero, for the life of the account.
+
+You need:
+
+- An Oracle Cloud account. Oracle asks for a card to check who you are. It
+  charges nothing for Always Free resources.
+- A free DuckDNS name, for HTTPS. A browser blocks a plain `http:` feed on the
+  HTTPS site, so the feed needs a real certificate.
+- About 20 minutes.
+
+## Step 1 — Make the VM
+
+1. Sign in to <https://cloud.oracle.com> and pick a home region near you.
+2. **Compute → Instances → Create instance**.
+3. Image: **Canonical Ubuntu 24.04**. Shape: try **VM.Standard.A1.Flex** with
+   1 OCPU and 6 GB of memory. If Oracle says there is no Arm capacity, use
+   **VM.Standard.E2.1.Micro** (1 GB, AMD) instead. Both are free.
+4. Add your SSH public key, then create the instance. Note the public IP.
+5. Open the ports. In **Networking → Virtual Cloud Networks → your VCN →
+   Security Lists → Default Security List**, add ingress rules for TCP 80 and
+   TCP 443 from `0.0.0.0/0`. Leave 8787 closed: only the local proxy uses it.
+
+## Step 2 — Connect and get the code
+
+```sh
+ssh ubuntu@YOUR-VM-IP
+sudo apt-get update -y && sudo apt-get install -y git
+git clone https://github.com/voken3959/rl-career-mode.git
+```
+
+## Step 3 — Install the worker
+
+```sh
+cd rl-career-mode/tools/stream-ocr
+bash deploy/install.sh
+```
+
+The script installs Node 20, the worker packages, Chromium and its system
+libraries, then makes a `systemd` service named `rtp-ocr`. The service starts
+now and starts again after a crash or a reboot.
+
+Check it:
+
+```sh
+curl -s http://127.0.0.1:8787/ocr-live.json | head -20
+sudo journalctl -u rtp-ocr -f
+```
+
+The feed answers with `Access-Control-Allow-Origin: *`, so the site can read it.
+
+To change the stream or the port, run the script again with `OCR_URL` or
+`OCR_PORT` set:
+
+```sh
+OCR_URL=https://www.twitch.tv/rocketleague OCR_PORT=8787 bash deploy/install.sh
+```
+
+## Step 4 — Give the feed an HTTPS address
+
+1. Make a free name at <https://www.duckdns.org>. Point it at the VM public IP.
+2. Install Caddy, a small web server that gets a certificate by itself:
+
+```sh
+sudo apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
+sudo apt-get update -y
+sudo apt-get install -y caddy
+```
+
+3. Replace the Caddy config. Change `YOURNAME` to your DuckDNS name:
+
+```sh
+sudo tee /etc/caddy/Caddyfile >/dev/null <<'EOF'
+YOURNAME.duckdns.org {
+  reverse_proxy 127.0.0.1:8787
+}
+EOF
+sudo systemctl reload caddy
+```
+
+4. Test it from your own computer:
+
+```sh
+curl -s https://YOURNAME.duckdns.org/ocr-live.json | head -20
+```
+
+If the certificate fails, check that TCP 80 and 443 are open in the Oracle
+Security List and in `sudo ufw status`.
+
+## Step 5 — Point the site at the feed
+
+Open this once and press **Use feed**:
+
+```text
+https://rl-career-mode.vercel.app/ocr?feed=https://YOURNAME.duckdns.org/ocr-live.json
+```
+
+The page keeps the address in the browser. The live strip on the tournaments
+page reads the same address.
+
+## Keep it running
+
+- Oracle can take back an Always Free VM that sits idle for 7 days. A worker
+  that reads a stream is never idle, so this rarely happens. Log in to the
+  console now and then to be safe.
+- Update the code with:
+
+```sh
+cd ~/rl-career-mode && git pull && cd tools/stream-ocr && npm install
+sudo systemctl restart rtp-ocr
+```
+
+- The worker does not log in to Twitch and does not download video. Twitch and
+  YouTube have their own rules for automated capture. Check them before you
+  make the feed public.
+
+## If something fails
+
+| Problem | Check |
+| --- | --- |
+| Service restarts again and again | `sudo journalctl -u rtp-ocr -n 50`. A missing Chromium library shows as `error while loading shared libraries`. |
+| Feed URL gives 502 | Is the worker up? `systemctl status rtp-ocr`. |
+| Site shows "The feed did not load" | The browser blocked mixed content, or CORS failed. Use `https:` and the worker's own server. |
+| Certificate error | Port 80 is closed, or DuckDNS points at the wrong IP. |
