@@ -19,9 +19,46 @@ You need:
    1 OCPU and 6 GB of memory. If Oracle says there is no Arm capacity, use
    **VM.Standard.E2.1.Micro** (1 GB, AMD) instead. Both are free.
 4. Add your SSH public key, then create the instance. Note the public IP.
-5. Open the ports. In **Networking → Virtual Cloud Networks → your VCN →
-   Security Lists → Default Security List**, add ingress rules for TCP 80 and
-   TCP 443 from `0.0.0.0/0`. Leave 8787 closed: only the local proxy uses it.
+5. Open the ports. See Step 1b below. Leave 8787 closed: only the local proxy
+   uses it.
+
+### Step 1b — Open the ports, click by click
+
+You are on the Networking tab. Do this:
+
+1. **Networking → Virtual Cloud Networks**. Click **your VCN**, the one with the
+   name `vcn-...`.
+2. On the VCN page, find **Security Lists**. It is under the **Security** tab in
+   the newer console, and under **Resources** in the older one.
+3. Click **Default Security List for vcn-...**.
+4. Click **Add Ingress Rules**.
+5. Fill in one rule:
+
+| Field | Value |
+| --- | --- |
+| Stateless | leave it off |
+| Source Type | `CIDR` |
+| Source CIDR | `0.0.0.0/0` |
+| IP Protocol | `TCP` |
+| Source Port Range | leave it empty |
+| Destination Port Range | `80` |
+| Description | `HTTP` |
+
+6. Click **+ Another Ingress Rule**. Fill in the same values, with
+   **Destination Port Range** `443` and Description `HTTPS`.
+7. Click **Add Ingress Rules**.
+
+Not sure which VCN? Open **Compute → Instances → your instance**. Under
+**Primary VNIC** you see the subnet. Click it, then click its security list.
+
+Inside the VM, open the same ports again:
+
+```sh
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw --force enable
+```
 
 ## Step 2 — Connect and get the code
 
@@ -126,3 +163,4 @@ sudo systemctl restart rtp-ocr
 | Feed URL gives 502 | Is the worker up? `systemctl status rtp-ocr`. |
 | Site shows "The feed did not load" | The browser blocked mixed content, or CORS failed. Use `https:` and the worker's own server. |
 | Certificate error | Port 80 is closed, or DuckDNS points at the wrong IP. |
+| Works on the VM, not from outside | Two firewalls exist. Open 80 and 443 in the Oracle Security List **and** in `sudo ufw status`. |
