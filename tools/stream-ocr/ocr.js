@@ -276,13 +276,15 @@ async function createOcrEngine() {
     const right = await readPart('right', img);
     const leftTag = await readPart('leftTag', img);
     const rightTag = await readPart('rightTag', img);
-    const clockText = parseClock(clock.text);
+    /* A weak read is often noise from a clip or a desk shot, so drop it. */
+    const MIN_CONFIDENCE = 40;
+    const clockText = clock.confidence >= MIN_CONFIDENCE ? parseClock(clock.text) : null;
     /* The BLAST overlay draws the team logo in place of a 0, so an empty
        score box means 0 when the clock is on screen. */
     const scoreA = parseScore(left.text) == null && clockText ? 0 : parseScore(left.text);
     const scoreB = parseScore(right.text) == null && clockText ? 0 : parseScore(right.text);
-    const teamA = parseTag(leftTag.text);
-    const teamB = parseTag(rightTag.text);
+    const teamA = leftTag.confidence >= MIN_CONFIDENCE ? parseTag(leftTag.text) : null;
+    const teamB = rightTag.confidence >= MIN_CONFIDENCE ? parseTag(rightTag.text) : null;
     const status = clockText
       ? (scoreA != null && scoreB != null ? 'ok' : 'partial')
       : (scoreA != null || scoreB != null ? 'partial' : 'no-read');
