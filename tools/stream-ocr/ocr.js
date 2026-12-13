@@ -66,7 +66,7 @@ function cropFrame(img, part) {
   const y = clamp(Math.round((box.y0 == null ? LAYOUT.y0 : box.y0) * h), 0, Math.max(0, h - 3));
   const cw = clamp(Math.round((box.x1 - box.x0) * w), 3, w - x);
   const ch = clamp(Math.round(((box.y1 == null ? LAYOUT.y1 : box.y1) - (box.y0 == null ? LAYOUT.y0 : box.y0)) * h), 3, h - y);
-  const scale = part === 'clock' ? 8 : (part === 'leftTag' || part === 'rightTag' ? 16 : 10);
+  const scale = part === 'clock' ? 7 : (part === 'leftTag' || part === 'rightTag' ? 10 : 8);
   return img.clone().crop(x, y, cw, ch).resize(cw * scale, ch * scale, Jimp.RESIZE_BICUBIC).grayscale();
 }
 
@@ -268,23 +268,42 @@ async function createOcrEngine() {
     };
   }
 
-  async function read(input) {
+  /* The tags change once per match, so reading them on every cycle only costs
+     time. A caller that passes tags:false reuses the last good tags. */
+  let lastTags = { teamA: null, teamB: null };
+
+  async function read(input, options) {
+    const opts = options || {};
     const img = await Jimp.read(input);
     const pips = readPips(img);
     const left = await readPart('left', img);
     const clock = await readPart('clock', img);
     const right = await readPart('right', img);
-    const leftTag = await readPart('leftTag', img);
-    const rightTag = await readPart('rightTag', img);
+
+    let leftTag = { text: '', confidence: 0 };
+    let rightTag = { text: '', confidence: 0 };
+    if (opts.tags !== false) {
+      leftTag = await readPart('leftTag', img);
+      rightTag = await readPart('rightTag', img);
+      /* A weak read is often noise from a clip or a desk shot, so drop it. */
+      const MIN_TAG_CONFIDENCE = 40;
+      const tagA = leftTag.confidence >= MIN_TAG_CONFIDENCE ? parseTag(leftTag.text) : null;
+      const tagB = rightTag.confidence >= MIN_TAG_CONFIDENCE ? parseTag(rightTag.text) : null;
+      if (tagA) lastTags.teamA = tagA;
+      if (tagB) lastTags.teamB = tagB;
+    }
+
     /* A weak read is often noise from a clip or a desk shot, so drop it. */
     const MIN_CONFIDENCE = 40;
     const clockText = clock.confidence >= MIN_CONFIDENCE ? parseClock(clock.text) : null;
     /* The BLAST overlay draws the team logo in place of a 0, so an empty
        score box means 0 when the clock is on screen. */
-    const scoreA = parseScore(left.text) == null && clockText ? 0 : parseScore(left.text);
-    const scoreB = parseScore(right.text) == null && clockText ? 0 : parseScore(right.text);
-    const teamA = leftTag.confidence >= MIN_CONFIDENCE ? parseTag(leftTag.text) : null;
-    const teamB = rightTag.confidence >= MIN_CONFIDENCE ? parseTag(rightTag.text) : null;
+    const rawScoreA = parseScore(left.text);
+    const rawScoreB = parseScore(right.text);
+    const scoreA = rawScoreA == null && clockText ? 0 : rawScoreA;
+    const scoreB = rawScoreB == null && clockText ? 0 : rawScoreB;
+    const teamA = lastTags.teamA;
+    const teamB = lastTags.teamB;
     const status = clockText
       ? (scoreA != null && scoreB != null ? 'ok' : 'partial')
       : (scoreA != null || scoreB != null ? 'partial' : 'no-read');

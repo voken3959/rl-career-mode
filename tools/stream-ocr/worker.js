@@ -137,7 +137,7 @@ async function liveMode(options) {
       args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required']
     });
     const context = await browser.newContext({
-      viewport: { width: 1600, height: 900 },
+      viewport: { width: 1920, height: 1080 },
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
     });
     const page = await context.newPage();
@@ -155,21 +155,43 @@ async function liveMode(options) {
         if (p && p.catch) p.catch(function () {});
       }
     });
-    const video = page.locator('video').first();
+    /* Capture with the browser protocol. The element screenshot API waits for
+       the page to stop moving, which cost more than a minute per cycle. */
+    const client = await context.newCDPSession(page);
+    async function grabFrame() {
+      const box = await page.evaluate(function () {
+        const v = document.querySelector('video');
+        if (!v) return null;
+        const r = v.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      });
+      if (!box || !box.width || !box.height) throw new Error('no video box');
+      const shot = await client.send('Page.captureScreenshot', {
+        format: 'png',
+        captureBeyondViewport: true,
+        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 }
+      });
+      return Buffer.from(shot.data, 'base64');
+    }
+
     const match = await streamTitle(page);
     const titleTeams = splitTitle(match);
     let failures = 0;
+    let cycle = 0;
 
     while (true) {
       let read = null;
       let error = null;
       const cycleStart = Date.now();
+      /* Read the tags every sixth cycle, or when they are still unknown. */
+      const wantTags = cycle % 6 === 0 || !latest.teamA || !latest.teamB;
       try {
-        const frame = await video.screenshot({ type: 'png' });
-        read = await engine.read(frame);
+        const frame = await grabFrame();
+        read = await engine.read(frame, { tags: wantTags });
       } catch (err) {
         error = err;
       }
+      cycle++;
 
       if (read) {
         read.teamA = read.teamA && tagMatchesName(read.teamA, titleTeams.teamA) ? read.teamA : (titleTeams.teamA || read.teamA || (latest && latest.teamA) || null);
@@ -181,7 +203,7 @@ async function liveMode(options) {
         latest = makeFeed(url, match, read, series);
         latestText = JSON.stringify(latest, null, 2);
         if (out && typeof out === 'string') writeAtomic(out, latestText + '\n');
-        console.log(new Date().toISOString(), read.status, (read.scoreA == null ? '?' : read.scoreA) + '-' + (read.scoreB == null ? '?' : read.scoreB), read.clock || 'no clock', '| series', (latest.seriesA == null ? '?' : latest.seriesA) + '-' + (latest.seriesB == null ? '?' : latest.seriesB), latest.phase, 'game', latest.game);
+        console.log(new Date().toISOString(), read.status, (read.scoreA == null ? '?' : read.scoreA) + '-' + (read.scoreB == null ? '?' : read.scoreB), read.clock || 'no clock', read.teamA || '?', 'v', read.teamB || '?', '| series', (latest.seriesA == null ? '?' : latest.seriesA) + '-' + (latest.seriesB == null ? '?' : latest.seriesB), latest.phase, 'game', latest.game, '| cycle', cycle);
         failures = 0;
       } else {
         failures++;
