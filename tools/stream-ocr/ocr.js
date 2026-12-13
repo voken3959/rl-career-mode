@@ -292,15 +292,26 @@ async function createOcrEngine() {
   /* A score of 0 is drawn as the team logo, which can look like a digit. A real
      digit also reads the same in a box shifted a little to one side, so the
      digit has to appear twice. */
-  async function readScoreBox(part, img) {
+  let lastScore = { A: null, B: null };
+
+  async function readScoreBox(part, img, side) {
     const centre = await readPart(part, img);
     const digit = parseScore(centre.text);
-    if (digit == null) return { digit: null, text: centre.text, confidence: centre.confidence };
+    if (digit == null) {
+      lastScore[side] = null;
+      return { digit: null, text: centre.text, confidence: centre.confidence };
+    }
+    /* The same digit as last time needs no check, and a score rarely changes. */
+    if (digit === lastScore[side]) {
+      return { digit: digit, text: centre.text, confidence: centre.confidence };
+    }
     const leftShift = parseScore((await readPart(part + 'L', img)).text);
     const rightShift = parseScore((await readPart(part + 'R', img)).text);
     if (leftShift === digit || rightShift === digit) {
+      lastScore[side] = digit;
       return { digit: digit, text: centre.text, confidence: centre.confidence };
     }
+    lastScore[side] = null;
     return { digit: null, text: centre.text, confidence: centre.confidence, unconfirmed: true };
   }
 
@@ -314,8 +325,8 @@ async function createOcrEngine() {
     if (img.bitmap.width > WORK_WIDTH) img.resize(WORK_WIDTH, Jimp.AUTO);
     const pips = readPips(img);
     const clock = await readPart('clock', img);
-    const left = await readScoreBox('left', img);
-    const right = await readScoreBox('right', img);
+    const left = await readScoreBox('left', img, 'A');
+    const right = await readScoreBox('right', img, 'B');
 
     let leftTag = { text: '', confidence: 0 };
     let rightTag = { text: '', confidence: 0 };
