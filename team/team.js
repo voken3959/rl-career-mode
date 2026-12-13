@@ -366,11 +366,8 @@
         : esc(e.name || '—');
       var result = e.result || '';
       var cls = result === 'Champion' ? 'tm-win' : result === 'Runner-up' ? 'tm-draw' : '';
-      var detail = e.finish && e.finish.out
-        ? '<small class="tm-place-note">' + e.finish.out + ' out · ' + e.finish.left + ' left</small>'
-        : '';
       var finish = result
-        ? '<span class="tm-tag ' + cls + '">' + esc(result) + '</span>' + detail
+        ? '<span class="tm-tag ' + cls + '">' + esc(result) + '</span>'
         : '—';
       return '<tr class="tm-row">' +
         '<td>' + esc(e.season || '—') + '</td>' +

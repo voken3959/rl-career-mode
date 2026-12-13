@@ -227,11 +227,5 @@
     return band.to + 1;
   }
 
-  /* Short text for a band, e.g. "8 out · 8 left". */
-  function detail(band) {
-    if (!band || !band.out) return '';
-    return band.out + ' out · ' + band.left + ' left';
-  }
-
-  window.RL_PLACEMENT = { ofEvent: ofEvent, bestPlace: bestPlace, detail: detail, ordinal: ordinal };
+  window.RL_PLACEMENT = { ofEvent: ofEvent, bestPlace: bestPlace, ordinal: ordinal };
 })();

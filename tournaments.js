@@ -1047,15 +1047,12 @@
       return '<tr>' +
         '<td class="tpx-place">' + esc(g.label) + '</td>' +
         '<td><div class="tpx-finish-teams">' + teams + '</div></td>' +
-        '<td class="tpx-finish-count">' + (g.out
-          ? '<b>' + g.out + '</b> out<small>' + g.left + ' left</small>'
-          : '<b>1st</b> winner') + '</td>' +
         '<td class="tpx-finish-round">' + (round ? esc(round) : '—') + '</td>' +
         '</tr>';
     }).join('');
     return '<section class="tpx-bstage tpx-finishes"><h3 class="tpx-h3">Finishes</h3>' +
-      '<p class="tpx-note">Each band comes from the round a team went out in. "8 out" is the number of teams that went out in that round, "8 left" is the number still in the event. A team that is still in the bracket has no band.</p>' +
-      '<div class="table-wrap"><table class="tpx-stable tpx-ftable"><thead><tr><th>Finish</th><th>Teams</th><th>In the round</th><th>Round</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="tpx-note">Each band comes from the round a team went out in. A team that is still in the bracket has no band.</p>' +
+      '<div class="table-wrap"><table class="tpx-stable tpx-ftable"><thead><tr><th>Finish</th><th>Teams</th><th>Round</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '</section>';
   }
 
