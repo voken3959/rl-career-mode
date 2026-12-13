@@ -278,11 +278,28 @@
       });
       seriesW += esW; seriesL += esL; mapsW += emW; mapsL += emL;
 
-      // A finish comes only from a published champion/runner-up or a published placement.
+      // A band comes from the published bracket: how far this team got.
+      var band = null;
+      try {
+        if (window.RL_PLACEMENT && window.RL_PLACEMENT.ofEvent) {
+          var pl = window.RL_PLACEMENT.ofEvent(ev);
+          var bandNames = pl && pl.teams ? Object.keys(pl.teams) : [];
+          for (var bi = 0; bi < bandNames.length; bi++) {
+            if (hasAlias(bandNames[bi])) { band = pl.teams[bandNames[bi]]; break; }
+          }
+        }
+      } catch (e) { /* no band: the page still works */ }
+
+      // A finish comes from a published champion/runner-up or placement first,
+      // then from the round the team went out in.
       var finishLabel = '', finishRank = null;
       if (isChampion) { finishLabel = 'Champion'; finishRank = 1; }
       else if (isRunnerUp) { finishLabel = 'Runner-up'; finishRank = 2; }
       else if (place) { finishLabel = place; finishRank = rankOfPlace(place); }
+      else if (band && band.label) {
+        finishLabel = band.label;
+        finishRank = window.RL_PLACEMENT.bestPlace(band);
+      }
 
       var honour = {
         eventId: ev.id || '',
@@ -321,6 +338,7 @@
         type: typeOf(ev.name),
         place: place,
         result: finishLabel,
+        finish: band ? { label: band.label, out: band.out, left: band.left, round: band.round || '' } : null,
         champion: isChampion,
         runnerUp: isRunnerUp,
         seriesW: esW,

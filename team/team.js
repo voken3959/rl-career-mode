@@ -264,7 +264,7 @@
       '<table class="tm-seasons" aria-label="Record by season">' +
       '<thead><tr><th>Season</th><th>Events</th><th>Series</th><th>Win %</th><th>Best finish</th></tr></thead>' +
       '<tbody>' + body + '</tbody></table>' +
-      '<p class="tm-meta">Series and win % count decided series only. Best finish uses a published champion, runner-up or placement.</p>' +
+      '<p class="tm-meta">Series and win % count decided series only. Best finish uses a published champion, runner-up or placement, then the round the team went out in.</p>' +
       '</section>';
   }
 
@@ -366,10 +366,16 @@
         : esc(e.name || '—');
       var result = e.result || '';
       var cls = result === 'Champion' ? 'tm-win' : result === 'Runner-up' ? 'tm-draw' : '';
+      var detail = e.finish && e.finish.out
+        ? '<small class="tm-place-note">' + e.finish.out + ' out · ' + e.finish.left + ' left</small>'
+        : '';
+      var finish = result
+        ? '<span class="tm-tag ' + cls + '">' + esc(result) + '</span>' + detail
+        : '—';
       return '<tr class="tm-row">' +
         '<td>' + esc(e.season || '—') + '</td>' +
         '<td>' + event + '</td>' +
-        '<td>' + (result ? '<span class="tm-tag ' + cls + '">' + esc(result) + '</span>' : '—') + '</td>' +
+        '<td>' + finish + '</td>' +
         '<td>' + record(e.seriesW, e.seriesL) + '</td>' +
         '</tr>';
     }).join('');

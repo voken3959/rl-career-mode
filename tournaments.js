@@ -1033,6 +1033,32 @@
       }).join('') + '</tbody></table>';
   }
 
+  // How far each team got, from the rounds in the bracket.
+  function finishesTable(ev) {
+    var P = window.RL_PLACEMENT;
+    if (!P || !P.ofEvent) return '';
+    var res = P.ofEvent(ev);
+    if (!res.groups.length) return '';
+    var rows = res.groups.map(function (g) {
+      var teams = g.teams.map(function (name) {
+        return '<span class="tpx-finish-team">' + crest(name, 16) + teamLink(name) + '</span>';
+      }).join('');
+      var round = [g.stage, g.round].filter(Boolean).join(' · ');
+      return '<tr>' +
+        '<td class="tpx-place">' + esc(g.label) + '</td>' +
+        '<td><div class="tpx-finish-teams">' + teams + '</div></td>' +
+        '<td class="tpx-finish-count">' + (g.out
+          ? '<b>' + g.out + '</b> out<small>' + g.left + ' left</small>'
+          : '<b>1st</b> winner') + '</td>' +
+        '<td class="tpx-finish-round">' + (round ? esc(round) : '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<section class="tpx-bstage tpx-finishes"><h3 class="tpx-h3">Finishes</h3>' +
+      '<p class="tpx-note">Each band comes from the round a team went out in. "8 out" is the number of teams that went out in that round, "8 left" is the number still in the event. A team that is still in the bracket has no band.</p>' +
+      '<div class="table-wrap"><table class="tpx-stable tpx-ftable"><thead><tr><th>Finish</th><th>Teams</th><th>In the round</th><th>Round</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</section>';
+  }
+
   function renderBracket(ev) {
     if (!ev.matches.length) {
       var p = placementsTable(ev);
@@ -1084,7 +1110,7 @@
         '<div class="tpx-bscroll">' + html + '</div>' +
         (projected ? '<p class="tpx-note">The later rounds are projected from the published results. The source has not scheduled them yet, so they show where each team will come from.</p>' : '') +
         '</div>';
-    }).join('');
+    }).join('') + finishesTable(ev);
   }
 
   function stageHasSides(matches) {

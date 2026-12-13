@@ -554,3 +554,6 @@ table.tm-h2h { min-width: 380px; }
   .tm-honour-list .tm-meta { grid-column: 2; }
   .tm-honour-kind { font-size: 11px; }
 }
+
+/* finish band detail under the result tag */
+.tm-place-note { display: block; margin-top: 4px; font-size: 11.5px; color: var(--u-mute); }
