@@ -23,7 +23,7 @@ Wants=network-online.target
 Type=simple
 User=$APP_USER
 WorkingDirectory=$APP_DIR
-ExecStart=NODE_BIN $APP_DIR/worker.js --url $STREAM_URL --interval $INTERVAL --serve $PORT --out $APP_DIR/ocr-live.json
+ExecStart=NODE_BIN $APP_DIR/worker.js --url $STREAM_URL --interval $INTERVAL --serve $PORT --out $APP_DIR/ocr-live.json --frames /dev/shm/rtp-frame.jpg
 Restart=always
 RestartSec=10
 Environment=NODE_ENV=production
@@ -76,6 +76,38 @@ done
 if systemctl list-unit-files 2>/dev/null | grep -q netfilter-persistent; then
   sudo netfilter-persistent save >/dev/null 2>&1 || true
 fi
+
+echo "==> ffmpeg and yt-dlp, which take one picture every 2 seconds"
+sudo apt-get install -y ffmpeg
+if [ ! -x /home/"$APP_USER"/yt-dlp ] && [ ! -x /usr/local/bin/yt-dlp ]; then
+  curl -fsSL -o /tmp/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+  sudo install -m 755 /tmp/yt-dlp /usr/local/bin/yt-dlp
+fi
+
+frames_unit() {
+  cat <<EOF
+[Unit]
+Description=Road To Pro fresh stream picture
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$APP_USER
+ExecStart=/bin/bash $APP_DIR/deploy/frames.sh rocketleague /dev/shm/rtp-frame.jpg
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+
+frames_unit | sudo tee /etc/systemd/system/rtp-frames.service >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl enable --now rtp-frames.service
+
+sleep 12
 
 echo "==> Service"
 mkdir -p "$APP_DIR"

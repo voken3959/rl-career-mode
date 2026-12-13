@@ -115,7 +115,7 @@ async function streamTitle(page) {
 }
 
 async function liveMode(options) {
-  const { url, out, interval, once, serve, bestOf } = options;
+  const { url, out, interval, once, serve, bestOf, frames } = options;
   const engine = await createOcrEngine();
   const series = createSeriesState({ bestOf: bestOf });
   let latest = makeFeed(url, null, {
@@ -205,7 +205,7 @@ async function liveMode(options) {
   }
 
   try {
-    await openSession();
+    if (!frames) await openSession();
     let failures = 0;
     let rebuilds = 0;
     let cycle = 0;
@@ -216,17 +216,29 @@ async function liveMode(options) {
       const cycleStart = Date.now();
       /* Read the tags every sixth cycle, and only then. A tag cycle costs more,
          so asking for it on every cycle made the feed crawl. */
-      const wantTags = cycle % 6 === 0;
+      /* With a picture file there is no second capture, so the tags cost only
+         one more read. */
+      const wantTags = frames ? true : cycle % 6 === 0;
       try {
-        const frame = await grabFrame(0.6);
-        /* The tags need more pixels than the price we pay every cycle. On a tag
-           cycle the page grows for one capture, then goes back. */
+        let frame = null;
         let tagFrame = null;
-        if (wantTags) {
-          await session.page.setViewportSize({ width: 1920, height: 1080 });
-          await session.page.waitForTimeout(400);
-          tagFrame = await grabFrame(1);
-          await session.page.setViewportSize({ width: 1280, height: 720 });
+        if (frames) {
+          /* Another program writes one fresh picture every few seconds. Read the
+             picture and never let an old picture pass for a new one. */
+          const stat = await fs.promises.stat(frames);
+          const ageMs = Date.now() - stat.mtimeMs;
+          if (ageMs > 20000) throw new Error('picture is ' + Math.round(ageMs / 1000) + ' s old');
+          frame = await fs.promises.readFile(frames);
+        } else {
+          frame = await grabFrame(0.6);
+          /* The tags need more pixels than the price we pay every cycle. On a tag
+             cycle the page grows for one capture, then goes back. */
+          if (wantTags) {
+            await session.page.setViewportSize({ width: 1920, height: 1080 });
+            await session.page.waitForTimeout(400);
+            tagFrame = await grabFrame(1);
+            await session.page.setViewportSize({ width: 1280, height: 720 });
+          }
         }
         read = await engine.read(frame, { tags: wantTags, tagFrame: tagFrame });
       } catch (err) {
@@ -235,7 +247,7 @@ async function liveMode(options) {
       cycle++;
 
       /* A closed or crashed page never comes back on its own. Make a new one. */
-      const pageGone = error && /closed|crash|disconnect|protocol|target/i.test(String(error.message || error));
+      const pageGone = !frames && error && /closed|crash|disconnect|protocol|target/i.test(String(error.message || error));
       if (pageGone) {
         await closeSession();
         await new Promise(function (resolve) { setTimeout(resolve, 3000); });
@@ -309,13 +321,15 @@ async function liveMode(options) {
   const intervalArg = arg('interval', 10);
   const intervalSec = intervalArg === true ? 10 : Number(intervalArg) || 10;
   const interval = Math.max(1, intervalSec) * 1000;
+  const framesArg = arg('frames', null);
   await liveMode({
     url: url,
     out: out,
     interval: interval,
     once: has('once'),
     serve: arg('serve', null),
-    bestOf: bestOf
+    bestOf: bestOf,
+    frames: framesArg && typeof framesArg === 'string' ? framesArg : null
   });
 })().catch(function (err) {
   console.error('OCR worker failed:', err && err.stack || err);
