@@ -1,61 +1,119 @@
-/* Hub landing page: fills the header counts and the "continue" line from the saved game.
-   Read-only. It never loads the game scripts, so the hub cannot touch a save. */
+/* Home page for the tournament site: header counts, the next events and the
+   latest champions, all read from window.RL_TOURNAMENTS. Read-only. */
 (function () {
   'use strict';
 
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
   function $(id) { return document.getElementById(id); }
-  function setText(id, value) { var el = $(id); if (el) el.textContent = value; }
+  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
   function esc(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
-
-  var RANKS = [
-    [3700, 'World Champion'], [3300, 'RLCS Pro'], [3000, 'RLCS Challenger'], [2760, 'Pro League'],
-    [2520, 'Supersonic Legend'], [2400, 'Grand Champion III'], [2280, 'Grand Champion II'], [2160, 'Grand Champion I'],
-    [2040, 'Champion III'], [1920, 'Champion II'], [1800, 'Champion I'],
-    [1680, 'Diamond III'], [1560, 'Diamond II'], [1440, 'Diamond I'],
-    [1320, 'Platinum III'], [1200, 'Platinum II'], [1080, 'Platinum I'],
-    [960, 'Gold III'], [840, 'Gold II'], [720, 'Gold I'],
-    [600, 'Silver III'], [480, 'Silver II'], [360, 'Silver I'],
-    [240, 'Bronze III'], [120, 'Bronze II'], [0, 'Bronze I']
-  ];
-  function rankOf(mmr) {
-    for (var i = 0; i < RANKS.length; i++) if (mmr >= RANKS[i][0]) return RANKS[i][1];
-    return 'Unranked';
+  function day(value) {
+    var parts = String(value || '').slice(0, 10).split('-');
+    if (parts.length !== 3) return '';
+    var month = MONTHS[Number(parts[1]) - 1] || '';
+    var year = Number(parts[0]);
+    var text = Number(parts[2]) + ' ' + month;
+    /* older events keep their year, so 2025 and 2026 cannot be confused */
+    if (year && year !== new Date().getFullYear()) text += ' ' + year;
+    return text;
+  }
+  function eventHref(ev) {
+    return '/tournament/?id=' + encodeURIComponent(ev.id);
   }
 
-  // Counts come from the same files the game uses.
-  var meta = window.PRO_PLAYERS_META || {};
-  var players = window.PRO_PLAYERS ? Object.keys(window.PRO_PLAYERS).length : 0;
-  var clubs = (window.TEAMS || []).filter(function (t) { return t.real; }).length;
-  var badges = Object.keys(window.TEAM_LOGOS || {}).length;
-  setText('hubPros', num(players));
-  setText('hubClubs', num(clubs));
-  setText('hubMmr', num(meta.withMmr || 0));
-  setText('hubBadges', num(badges));
+  var data = window.RL_TOURNAMENTS || {};
+  var events = Array.isArray(data.events) ? data.events : [];
 
-  // Continue line: club career first, then the player career.
+  /* ---------- header counts ---------- */
+  var matches = 0;
+  var teams = {};
+  var champs = 0;
+  var seasons = {};
+  events.forEach(function (ev) {
+    if (!ev) return;
+    if (ev.season) seasons[ev.season] = 1;
+    if (Array.isArray(ev.matches)) matches += ev.matches.length;
+    if (Array.isArray(ev.teamList)) ev.teamList.forEach(function (t) { if (t && t.name) teams[t.name] = 1; });
+    if (ev.champion) champs += 1;
+  });
+
+  function setText(id, value) { var el = $(id); if (el) el.textContent = value; }
+  setText('hubEvents', num(events.length));
+  setText('hubMatches', num(matches));
+  setText('hubTeams', num(Object.keys(teams).length));
+  setText('hubChamps', num(champs));
+
   var line = $('hubContinue');
-  if (!line) return;
-  var club = null, player = null;
-  try {
-    var slot = Number(localStorage.getItem('rtp-career-slot') || 0);
-    if (slot) club = JSON.parse(localStorage.getItem('rtp-career-v1-' + slot) || 'null');
-    player = JSON.parse(localStorage.getItem('rl-career-save-v1') || 'null');
-  } catch (e) { /* storage blocked or corrupt: treat as no save */ }
+  if (line && data.generated) {
+    line.textContent = 'Data updated ' + String(data.generated).slice(0, 10) +
+      '. A blank value means the source does not publish it.';
+  }
 
-  if (club && club.version === 1 && club.org) {
-    line.innerHTML = 'Continue: <b>' + esc(club.org) + '</b> · Season ' + esc(club.season || 1) +
-      (club.manager ? ' · manager ' + esc(club.manager) : '');
-  } else if (player) {
-    var mmr = Number(player.mmr) || 0;
-    line.innerHTML = 'Continue: <b>' + esc(player.name || 'Rookie') + '</b> · ' + esc(rankOf(mmr)) +
-      ' · ' + num(mmr) + ' MMR' +
-      (player.team && player.team !== 'Free Agent' ? ' · ' + esc(player.team) : '');
-  } else {
-    line.textContent = 'No career yet. Found a club or take over an organisation.';
+  /* ---------- rows ---------- */
+  function row(ev, tag) {
+    var where = ev.location || ev.region || '';
+    var meta = [ev.region, ev.teams ? ev.teams + ' teams' : '', ev.prize].filter(Boolean).join(' · ');
+    return '<a class="hub-row" href="' + esc(eventHref(ev)) + '">' +
+      '<span class="hub-row-when"><b>' + esc(day(ev.start)) + '</b><i>' + esc(where) + '</i></span>' +
+      '<span class="hub-row-main"><b>' + esc(ev.name || 'Event') + '</b>' +
+      '<small>' + esc(meta || 'Details on the event page') + '</small></span>' +
+      (tag ? '<span class="hub-row-tag ' + esc(tag.kind) + '">' + esc(tag.text) + '</span>' : '') +
+      '</a>';
+  }
+
+  /* ---------- live and next ---------- */
+  var shown = {};
+  var nextBox = $('hubNext');
+  if (nextBox) {
+    var now = Date.now();
+    var upcoming = events.filter(function (ev) {
+      if (!ev || !ev.end) return false;
+      return ev.status === 'live' || new Date(ev.end + 'T23:59:59Z').getTime() >= now;
+    }).sort(function (a, b) {
+      if (a.status === 'live' && b.status !== 'live') return -1;
+      if (b.status === 'live' && a.status !== 'live') return 1;
+      return String(a.start || '').localeCompare(String(b.start || ''));
+    }).slice(0, 6);
+
+    /* a quiet week still shows something: fill the list with the newest events */
+    if (upcoming.length < 6) {
+      var seen = {};
+      upcoming.forEach(function (ev) { seen[ev.id] = 1; });
+      events.filter(function (ev) { return ev && ev.id && !seen[ev.id] && ev.end; })
+        .sort(function (a, b) { return String(b.end || b.start || '').localeCompare(String(a.end || a.start || '')); })
+        .forEach(function (ev) { if (upcoming.length < 6) upcoming.push(ev); });
+    }
+
+    if (!upcoming.length) {
+      nextBox.innerHTML = '<p class="hub-empty">No live or upcoming event in the data yet. <a href="/tournaments">See every event</a>.</p>';
+    } else {
+      upcoming.forEach(function (ev) { shown[ev.id] = 1; });
+      nextBox.innerHTML = upcoming.map(function (ev) {
+        if (ev.status === 'live') return row(ev, { kind: 'live', text: 'Live' });
+        if (ev.champion) return row(ev, { kind: 'champ', text: ev.champion });
+        return row(ev, null);
+      }).join('');
+    }
+  }
+
+  /* ---------- latest champions ---------- */
+  var champBox = $('hubChampions');
+  if (champBox) {
+    var finals = events.filter(function (ev) { return ev && ev.champion && !shown[ev.id]; })
+      .sort(function (a, b) { return String(b.end || b.start || '').localeCompare(String(a.end || a.start || '')); })
+      .slice(0, 6);
+
+    if (!finals.length) {
+      champBox.innerHTML = '<p class="hub-empty">No finished event with a known champion in the data yet.</p>';
+    } else {
+      champBox.innerHTML = finals.map(function (ev) {
+        return row(ev, { kind: 'champ', text: ev.champion });
+      }).join('');
+    }
   }
 })();

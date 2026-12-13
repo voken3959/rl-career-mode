@@ -2,7 +2,7 @@
 
 # Road To Pro
 
-Road To Pro is a browser-based Rocket League career mode: start as a Bronze rookie and grind your way to the RLCS pro league.
+Road To Pro is a browser-based Rocket League tournament site. It holds every RLCS event from 2016 to today, with teams, brackets, results, rankings and stats.
 
 ## Play it
 
@@ -13,7 +13,7 @@ python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-The hub links every section: career, player, training, matches, clubs, the pro database, garage, friends, leaderboard, achievements and settings. The pro database lives at `/database`: filter and sort every pro, open a full profile, compare two players, view team squads and export the table as CSV. The career page itself lives at `/career`.
+The home page links the tournament section: events, power rankings, stats, season points, the pro database, the simulator and the teams you follow. The event list lives at `/tournaments`, one event at `/tournament/?id=…`. The pro database lives at `/database`: filter and sort every pro, open a full profile, compare two players, view team squads and export the table as CSV. The old career game pages are still in the repo, but no page links to them.
 
 No build step, no dependencies, no framework — just HTML, CSS and JavaScript.
 

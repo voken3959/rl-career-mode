@@ -15,7 +15,7 @@
     return href.replace(/\/+$/, '').replace(/^\//, '') || 'hub';
   }
 
-  var aliases = { dashboard: 'player', match3d: 'matches', 'score-reader': 'matches', team: 'tournaments', tournament: 'tournaments' };
+  var aliases = { dashboard: 'player', match3d: 'matches', 'score-reader': 'tournaments', team: 'tournaments', tournament: 'tournaments', ocr: 'tournaments' };
   var current = aliases[page] || page;
 
   if (nav) {
@@ -84,17 +84,17 @@
       grid.appendChild(node);
     });
 
-    var extra = document.createElement('a');
-    extra.href = '/settings';
-    extra.textContent = 'Settings';
-    if (page === 'settings') extra.setAttribute('aria-current', 'page');
-    grid.appendChild(extra);
-
     var reader = document.createElement('a');
     reader.href = '/score-reader';
     reader.textContent = 'Score reader';
     if (page === 'score-reader') reader.setAttribute('aria-current', 'page');
     grid.appendChild(reader);
+
+    var ocr = document.createElement('a');
+    ocr.href = '/ocr';
+    ocr.textContent = 'OCR beta';
+    if (page === 'ocr') ocr.setAttribute('aria-current', 'page');
+    grid.appendChild(ocr);
 
     var lastFocus = null;
 
@@ -180,15 +180,16 @@
       '<div class="site-foot-inner">' +
       '<div>' +
       '<p class="site-foot-brand">Road To Pro</p>' +
-      '<p>A fan-made Rocket League career game and RLCS archive. Run a club, build a player, follow the pro scene.</p>' +
+      '<p>A fan-made Rocket League tournament site. Every RLCS event, its teams, results, rankings and stats.</p>' +
       '<p class="site-foot-note">Not affiliated with Psyonix or Epic Games. Team names and marks belong to their owners.</p>' +
       '</div>' +
       '<div><h3>Explore</h3>' +
-      '<a href="/career">Career mode</a>' +
       '<a href="/tournaments">Tournaments</a>' +
+      '<a href="/rankings">Power rankings</a>' +
+      '<a href="/stats">Stats centre</a>' +
+      '<a href="/season">Season points</a>' +
       '<a href="/database">Pro database</a>' +
-      '<a href="/matches">Match centre</a>' +
-      '<a href="/score-reader">Score reader</a>' +
+      '<a href="/following">Following</a>' +
       '</div>' +
       '<div><h3>Data</h3>' +
       '<a href="https://liquipedia.net/rocketleague" target="_blank" rel="noopener">Liquipedia</a>' +

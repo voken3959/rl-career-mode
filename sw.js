@@ -4,7 +4,7 @@
  * left to the browser cache on first use, never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-12-5';
+const VERSION = 'rtp-2026-12-13-1';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -113,7 +113,7 @@ const OFFLINE_HTML =
   '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1016;color:#e8ebf0;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px">' +
   '<div><h1 style="margin:0 0 8px;font-size:24px">You are offline</h1>' +
   '<p style="margin:0 0 20px;color:#8b94a4">This page is not saved on this device yet. Open it once online and it stays available.</p>' +
-  '<a href="/" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#ffd23f;color:#0d1016;font-weight:700;text-decoration:none">Back to Hub</a></div>' +
+  '<a href="/" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#ffd23f;color:#0d1016;font-weight:700;text-decoration:none">Back to the home page</a></div>' +
   '</body></html>';
 
 async function precacheOne(cache, url) {
