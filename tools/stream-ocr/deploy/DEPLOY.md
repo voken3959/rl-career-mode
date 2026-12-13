@@ -240,4 +240,16 @@ sudo systemctl restart rtp-ocr
 | Site shows "The feed did not load" | The browser blocked mixed content, or CORS failed. Use `https:` and the worker's own server. |
 | Certificate error | Port 80 is closed, or DuckDNS points at the wrong IP. |
 | Works on the VM, not from outside | Two firewalls exist. Open 80 and 443 in the Oracle Security List **and** in `sudo ufw status`. |
-| `ssh` says no route or times out | The VM has no public IP. Open the instance, click **Attached VNICs → your VNIC → IPv4 addresses**, and assign a public IP. Then open port 22 in the Security List. |
+| `ssh` says no route or times out | The VM has no public IP. See below. |
+
+### Give the VM a public IP after it exists
+
+1. **Compute → Instances → your instance → Attached VNICs**. Click the VNIC.
+2. Under **Resources**, click **IP administration** (older console: **IP Addresses**).
+3. On the primary private IP row, click the **Actions** menu (three dots) and
+   select **Edit**.
+4. Under **Public IP type**, select **Ephemeral public IP**.
+5. Click **Update**.
+
+The VNIC page now shows a **Public IP address**. An ephemeral address is free and
+lives with the instance. It does not change while the instance runs.
