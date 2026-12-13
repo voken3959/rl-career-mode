@@ -31,6 +31,12 @@ Values for the **Create instance** form:
   *Select existing*.
 - **Subnet:** `Create new public subnet` if you have none, else *Select existing*.
 - **Public IPv4 address:** `Automatically assign a public IPv4 address` = **on**.
+  This box is off by default. Without it the VM cannot be reached from the
+  internet, so the feed and the certificate fail.
+- **Private IPv4:** leave `Automatically assign private IPv4 address` on.
+- **IPv6:** leave it off.
+- **CIDR block:** leave the value Oracle shows, for example `10.0.0.0/24`.
+- **Names:** keep the names Oracle fills in. You can rename them later.
 - **SSH keys:** *Paste public keys*, and paste the key from your computer.
 
 ### Step 1b — Open the ports, click by click
