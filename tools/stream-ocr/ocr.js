@@ -346,7 +346,18 @@ async function createOcrEngine() {
 
     /* A weak read is often noise from a clip or a desk shot, so drop it. */
     const MIN_CONFIDENCE = 40;
-    const clockText = clock.confidence >= MIN_CONFIDENCE ? parseClock(clock.text) : null;
+    let clockText = clock.confidence >= MIN_CONFIDENCE ? parseClock(clock.text) : null;
+    let clockConfidence = clock.confidence;
+    if (!clockText) {
+      /* The clock is the smallest read on the board. Try the full size picture
+         once before the whole cycle is thrown away. */
+      const retry = await readPart('clock', full);
+      const retryText = retry.confidence >= MIN_CONFIDENCE ? parseClock(retry.text) : null;
+      if (retryText) {
+        clockText = retryText;
+        clockConfidence = retry.confidence;
+      }
+    }
     /* The BLAST overlay draws the team logo in place of a 0, so an empty
        score box means 0 when the clock is on screen. */
     const rawScoreA = left.digit;
@@ -374,7 +385,7 @@ async function createOcrEngine() {
       confidence: {
         scoreA: left.confidence,
         scoreB: right.confidence,
-        clock: clock.confidence,
+        clock: clockConfidence,
         tagA: leftTag.confidence,
         tagB: rightTag.confidence
       },
