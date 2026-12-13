@@ -8,11 +8,11 @@ const Jimp = require('jimp');
 const { createWorker } = require('tesseract.js');
 
 const LAYOUT = {
-  left: { x0: 0.416, x1: 0.461 },
-  clock: { x0: 0.463, x1: 0.548 },
-  right: { x0: 0.536, x1: 0.590 },
-  leftTag: { x0: 0.400, x1: 0.432, y0: 0.112, y1: 0.136 },
-  rightTag: { x0: 0.575, x1: 0.612, y0: 0.112, y1: 0.136 },
+  left: { x0: 0.430, x1: 0.462 },
+  clock: { x0: 0.469, x1: 0.534 },
+  right: { x0: 0.540, x1: 0.574 },
+  leftTag: { x0: 0.392, x1: 0.416, y0: 0.113, y1: 0.133 },
+  rightTag: { x0: 0.585, x1: 0.609, y0: 0.113, y1: 0.133 },
   y0: 0.047,
   y1: 0.112
 };
@@ -20,7 +20,7 @@ const LAYOUT = {
 /* The series win pips sit under the score boxes: one slot per win for each
    team, with a centre marker between them. They are read by colour, not by
    OCR. Fractions of the video frame. */
-const PIPS = { x0: 0.418, x1: 0.582, y0: 0.1146, y1: 0.1325 };
+const PIPS = { x0: 0.420, x1: 0.582, y0: 0.113, y1: 0.133 };
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -276,9 +276,11 @@ async function createOcrEngine() {
     const right = await readPart('right', img);
     const leftTag = await readPart('leftTag', img);
     const rightTag = await readPart('rightTag', img);
-    const scoreA = parseScore(left.text);
-    const scoreB = parseScore(right.text);
     const clockText = parseClock(clock.text);
+    /* The BLAST overlay draws the team logo in place of a 0, so an empty
+       score box means 0 when the clock is on screen. */
+    const scoreA = parseScore(left.text) == null && clockText ? 0 : parseScore(left.text);
+    const scoreB = parseScore(right.text) == null && clockText ? 0 : parseScore(right.text);
     const teamA = parseTag(leftTag.text);
     const teamB = parseTag(rightTag.text);
     const status = clockText

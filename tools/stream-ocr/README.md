@@ -97,6 +97,15 @@ You can also host `ocr-live.json` on any static host. The site is static, so it
 cannot run this worker. The worker needs a machine that stays on during the
 match.
 
+## Overlay notes
+
+The crop boxes in `ocr.js` are fractions of the video frame and match the BLAST
+score bug at the top centre: logo, score, clock, score, logo, with the series
+pips and team tags on the row below.
+
+The bug draws the team logo in place of a score of 0. When a score box has no
+digit and the clock reads, the worker reports 0 for that team.
+
 ## Run 24/7 on a free server
 
 `deploy/DEPLOY.md` sets up the worker on a free Oracle Cloud VM with an HTTPS
