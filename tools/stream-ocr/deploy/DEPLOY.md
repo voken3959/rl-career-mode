@@ -15,12 +15,23 @@ You need:
 
 1. Sign in to <https://cloud.oracle.com> and pick a home region near you.
 2. **Compute → Instances → Create instance**.
-3. Image: **Canonical Ubuntu 24.04**. Shape: try **VM.Standard.A1.Flex** with
-   1 OCPU and 6 GB of memory. If Oracle says there is no Arm capacity, use
-   **VM.Standard.E2.1.Micro** (1 GB, AMD) instead. Both are free.
-4. Add your SSH public key, then create the instance. Note the public IP.
+3. Fill the form with the values below.
+4. Click **Create**. The page shows the **Public IP address** when the VM is
+   running. That is the address you use in `ssh ubuntu@...`.
 5. Open the ports. See Step 1b below. Leave 8787 closed: only the local proxy
    uses it.
+
+Values for the **Create instance** form:
+
+- **Name:** anything, for example `ocr-worker`.
+- **Image:** Canonical Ubuntu 24.04.
+- **Shape:** Arm `VM.Standard.A1.Flex`, 1 OCPU and 6 GB. If Oracle has no Arm
+  room, use `VM.Standard.E2.1.Micro` (1 GB, AMD). Both are free.
+- **Primary network:** `Create new virtual cloud network` if you have none, else
+  *Select existing*.
+- **Subnet:** `Create new public subnet` if you have none, else *Select existing*.
+- **Public IPv4 address:** `Automatically assign a public IPv4 address` = **on**.
+- **SSH keys:** *Paste public keys*, and paste the key from your computer.
 
 ### Step 1b — Open the ports, click by click
 
