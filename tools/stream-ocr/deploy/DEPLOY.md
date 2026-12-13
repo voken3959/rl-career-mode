@@ -24,7 +24,8 @@ You need:
 Values for the **Create instance** form:
 
 - **Name:** anything, for example `ocr-worker`.
-- **Image:** Canonical Ubuntu 24.04.
+- **Image:** Canonical Ubuntu 24.04. Not Oracle Linux: this guide uses `apt`
+  and the user `ubuntu`.
 - **Shape:** Arm `VM.Standard.A1.Flex`, 1 OCPU and 6 GB. If Oracle has no Arm
   room, use `VM.Standard.E2.1.Micro` (1 GB, AMD). Both are free.
 - **Primary network:** `Create new virtual cloud network` if you have none, else
@@ -209,3 +210,4 @@ sudo systemctl restart rtp-ocr
 | Site shows "The feed did not load" | The browser blocked mixed content, or CORS failed. Use `https:` and the worker's own server. |
 | Certificate error | Port 80 is closed, or DuckDNS points at the wrong IP. |
 | Works on the VM, not from outside | Two firewalls exist. Open 80 and 443 in the Oracle Security List **and** in `sudo ufw status`. |
+| `ssh` says no route or times out | The VM has no public IP. Open the instance, click **Attached VNICs → your VNIC → IPv4 addresses**, and assign a public IP. Then open port 22 in the Security List. |
