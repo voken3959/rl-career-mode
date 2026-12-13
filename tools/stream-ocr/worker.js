@@ -134,10 +134,10 @@ async function liveMode(options) {
     const { chromium } = require('playwright');
     browser = await chromium.launch({
       headless: true,
-      args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required']
+      args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--disable-background-timer-throttling']
     });
     const context = await browser.newContext({
-      viewport: { width: 1920, height: 1080 },
+      viewport: { width: 1280, height: 720 },
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
     });
     const page = await context.newPage();
@@ -154,6 +154,12 @@ async function liveMode(options) {
         const p = v.play();
         if (p && p.catch) p.catch(function () {});
       }
+      /* Chat and page animations cost CPU on a small machine and make the
+         screenshot wait. Take them out of the picture. */
+      document.querySelectorAll('iframe').forEach(function (f) { f.style.display = 'none'; });
+      const style = document.createElement('style');
+      style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+      document.head.appendChild(style);
     });
     /* Capture with the browser protocol. The element screenshot API waits for
        the page to stop moving, which cost more than a minute per cycle. */
@@ -169,7 +175,7 @@ async function liveMode(options) {
       const shot = await client.send('Page.captureScreenshot', {
         format: 'png',
         captureBeyondViewport: true,
-        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 }
+        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 0.6 }
       });
       return Buffer.from(shot.data, 'base64');
     }
@@ -203,11 +209,11 @@ async function liveMode(options) {
         latest = makeFeed(url, match, read, series);
         latestText = JSON.stringify(latest, null, 2);
         if (out && typeof out === 'string') writeAtomic(out, latestText + '\n');
-        console.log(new Date().toISOString(), read.status, (read.scoreA == null ? '?' : read.scoreA) + '-' + (read.scoreB == null ? '?' : read.scoreB), read.clock || 'no clock', read.teamA || '?', 'v', read.teamB || '?', '| series', (latest.seriesA == null ? '?' : latest.seriesA) + '-' + (latest.seriesB == null ? '?' : latest.seriesB), latest.phase, 'game', latest.game, '| cycle', cycle);
+        console.log(new Date().toISOString(), read.status, (read.scoreA == null ? '?' : read.scoreA) + '-' + (read.scoreB == null ? '?' : read.scoreB), read.clock || 'no clock', read.teamA || '?', 'v', read.teamB || '?', '| series', (latest.seriesA == null ? '?' : latest.seriesA) + '-' + (latest.seriesB == null ? '?' : latest.seriesB), latest.phase, 'game', latest.game, '| cycle', cycle, '| ms', Date.now() - cycleStart);
         failures = 0;
       } else {
         failures++;
-        console.warn(new Date().toISOString(), 'no OCR reading', failures, error ? String(error.message || error) : '');
+        console.warn(new Date().toISOString(), 'no OCR reading', failures, error ? String(error.message || error) : '', '| ms', Date.now() - cycleStart);
         if (once) {
           latest = makeFeed(url, match, {
             status: 'no-read', scoreA: null, scoreB: null, clock: null,
