@@ -7,8 +7,8 @@ You need:
 
 - An Oracle Cloud account. Oracle asks for a card to check who you are. It
   charges nothing for Always Free resources.
-- A free DuckDNS name, for HTTPS. A browser blocks a plain `http:` feed on the
-  HTTPS site, so the feed needs a real certificate.
+- No name or account. `sslip.io` turns your public IP into a host name for
+  free, so Caddy can make a certificate.
 - About 20 minutes.
 
 ## Step 1 — Make the VM
@@ -177,8 +177,13 @@ OCR_URL=https://www.twitch.tv/rocketleague OCR_PORT=8787 bash deploy/install.sh
 
 ## Step 4 — Give the feed an HTTPS address
 
-1. Make a free name at <https://www.duckdns.org>. Point it at the VM public IP.
-2. Install Caddy, a small web server that gets a certificate by itself:
+The site runs on `https:`. A browser blocks a plain `http:` feed there. Caddy is
+a small web server that gets a free certificate for you.
+
+Your name comes from your public IP. If the IP is `141.147.80.38`, the name is
+`141.147.80.38.sslip.io`. Add the dots as they are. Nothing to sign up for.
+
+1. Install Caddy:
 
 ```sh
 sudo apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl
@@ -188,32 +193,38 @@ sudo apt-get update -y
 sudo apt-get install -y caddy
 ```
 
-3. Replace the Caddy config. Change `YOURNAME` to your DuckDNS name:
+2. Point Caddy at the feed. Change the host name to your own:
 
 ```sh
 sudo tee /etc/caddy/Caddyfile >/dev/null <<'EOF'
-YOURNAME.duckdns.org {
+141.147.80.38.sslip.io {
   reverse_proxy 127.0.0.1:8787
 }
 EOF
 sudo systemctl reload caddy
 ```
 
-4. Test it from your own computer:
+3. Wait about 20 seconds for the certificate, then test from your own computer:
 
 ```sh
-curl -s https://YOURNAME.duckdns.org/ocr-live.json | head -20
+curl -s https://YOUR-VM-IP.sslip.io/ocr-live.json | head -20
 ```
 
+A working feed answers `200` and sends `Access-Control-Allow-Origin: *`.
+
 If the certificate fails, check that TCP 80 and 443 are open in the Oracle
-Security List and in `sudo ufw status`.
+Security List and in the VM `iptables`.
+
+Want a nicer name, such as `rlocr.duckdns.org`? Make it at
+<https://www.duckdns.org>, point it at the IP, and put that name in the Caddyfile
+instead. The steps are the same.
 
 ## Step 5 — Point the site at the feed
 
 Open this once and press **Use feed**:
 
 ```text
-https://rl-career-mode.vercel.app/ocr?feed=https://YOURNAME.duckdns.org/ocr-live.json
+https://rl-career-mode.vercel.app/ocr?feed=https://YOUR-VM-IP.sslip.io/ocr-live.json
 ```
 
 The page keeps the address in the browser. The live strip on the tournaments
@@ -242,7 +253,8 @@ sudo systemctl restart rtp-ocr
 | Service restarts again and again | `sudo journalctl -u rtp-ocr -n 50`. A missing Chromium library shows as `error while loading shared libraries`. |
 | Feed URL gives 502 | Is the worker up? `systemctl status rtp-ocr`. |
 | Site shows "The feed did not load" | The browser blocked mixed content, or CORS failed. Use `https:` and the worker's own server. |
-| Certificate error | Port 80 is closed, or DuckDNS points at the wrong IP. |
+| Certificate error | Port 80 is closed, or the name does not match your IP. |
+| Feed works, then stops after a reboot | The `iptables` rules were not saved. Run `sudo netfilter-persistent save`. |
 | Works on the VM, not from outside | Two firewalls exist. Open 80 and 443 in the Oracle Security List **and** with the `iptables` commands above. |
 | `ssh` says no route or times out | The VM has no public IP. See below. |
 
