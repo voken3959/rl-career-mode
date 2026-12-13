@@ -37,7 +37,35 @@ Values for the **Create instance** form:
 - **IPv6:** leave it off.
 - **CIDR block:** leave the value Oracle shows, for example `10.0.0.0/24`.
 - **Names:** keep the names Oracle fills in. You can rename them later.
-- **SSH keys:** *Paste public keys*, and paste the key from your computer.
+- **SSH keys:** *Paste public keys*, and paste the key from your computer. No
+  key yet? See Step 0 below.
+
+## Step 0 — Make a key (only if you have none)
+
+A key is a pair of files. One stays secret on your computer. One is public and
+you give it to Oracle. The key is how you log in to the VM, instead of a
+password.
+
+In Git Bash on your computer:
+
+```sh
+ssh-keygen -t ed25519
+cat ~/.ssh/id_ed25519.pub
+```
+
+Press Enter at each question. Copy the whole line that starts with `ssh-ed25519`
+and paste it in the **SSH keys** box. Never share the file `id_ed25519` that has
+no `.pub` at the end.
+
+When you connect later, name the private key:
+
+```sh
+ssh -i ~/.ssh/id_ed25519 ubuntu@YOUR-VM-IP
+```
+
+Oracle can also make the pair for you. Choose **Generate a key pair for me** in
+the form and download both files. Then use
+`ssh -i ~/Downloads/ssh-key-....key ubuntu@YOUR-VM-IP`.
 
 ### Step 1b — Open the ports, click by click
 
@@ -80,7 +108,7 @@ sudo ufw --force enable
 ## Step 2 — Connect and get the code
 
 ```sh
-ssh ubuntu@YOUR-VM-IP
+ssh -i ~/.ssh/id_ed25519 ubuntu@YOUR-VM-IP
 sudo apt-get update -y && sudo apt-get install -y git
 git clone https://github.com/voken3959/rl-career-mode.git
 ```
