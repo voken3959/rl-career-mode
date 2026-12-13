@@ -8,9 +8,16 @@ const Jimp = require('jimp');
 const { createWorker } = require('tesseract.js');
 
 const LAYOUT = {
-  left: { x0: 0.430, x1: 0.462 },
+  /* The centre of each box only. The zero is drawn as the team logo, which is
+     wide, so a narrow box turns that logo into an empty read, and an empty box
+     with a clock on screen means 0. */
+  left: { x0: 0.438, x1: 0.455 },
+  leftL: { x0: 0.432, x1: 0.449 },
+  leftR: { x0: 0.444, x1: 0.461 },
   clock: { x0: 0.469, x1: 0.534 },
-  right: { x0: 0.540, x1: 0.574 },
+  right: { x0: 0.547, x1: 0.567 },
+  rightL: { x0: 0.541, x1: 0.561 },
+  rightR: { x0: 0.553, x1: 0.573 },
   leftTag: { x0: 0.392, x1: 0.416, y0: 0.113, y1: 0.133 },
   rightTag: { x0: 0.585, x1: 0.609, y0: 0.113, y1: 0.133 },
   y0: 0.047,
@@ -21,6 +28,9 @@ const LAYOUT = {
    team, with a centre marker between them. They are read by colour, not by
    OCR. Fractions of the video frame. */
 const PIPS = { x0: 0.420, x1: 0.582, y0: 0.113, y1: 0.133 };
+
+/* Work at this width. Bigger frames only cost time. */
+const WORK_WIDTH = 960;
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -66,7 +76,7 @@ function cropFrame(img, part) {
   const y = clamp(Math.round((box.y0 == null ? LAYOUT.y0 : box.y0) * h), 0, Math.max(0, h - 3));
   const cw = clamp(Math.round((box.x1 - box.x0) * w), 3, w - x);
   const ch = clamp(Math.round(((box.y1 == null ? LAYOUT.y1 : box.y1) - (box.y0 == null ? LAYOUT.y0 : box.y0)) * h), 3, h - y);
-  const scale = part === 'clock' ? 7 : (part === 'leftTag' || part === 'rightTag' ? 10 : 8);
+  const scale = part === 'clock' ? 6 : (part === 'leftTag' || part === 'rightTag' ? 10 : 6);
   return img.clone().crop(x, y, cw, ch).resize(cw * scale, ch * scale, Jimp.RESIZE_BICUBIC).grayscale();
 }
 
@@ -272,19 +282,39 @@ async function createOcrEngine() {
      time. A caller that passes tags:false reuses the last good tags. */
   let lastTags = { teamA: null, teamB: null };
 
+  /* A score of 0 is drawn as the team logo, which can look like a digit. A real
+     digit also reads the same in a box shifted a little to one side, so the
+     digit has to appear twice. */
+  async function readScoreBox(part, img) {
+    const centre = await readPart(part, img);
+    const digit = parseScore(centre.text);
+    if (digit == null) return { digit: null, text: centre.text, confidence: centre.confidence };
+    const leftShift = parseScore((await readPart(part + 'L', img)).text);
+    const rightShift = parseScore((await readPart(part + 'R', img)).text);
+    if (leftShift === digit || rightShift === digit) {
+      return { digit: digit, text: centre.text, confidence: centre.confidence };
+    }
+    return { digit: null, text: centre.text, confidence: centre.confidence, unconfirmed: true };
+  }
+
   async function read(input, options) {
     const opts = options || {};
-    const img = await Jimp.read(input);
+    const full = await Jimp.read(input);
+    /* Tesseract cost grows with the pixels. The crops are scaled up again, so a
+       small frame costs less and reads the same. The tags are small letters, so
+       they keep the full frame. */
+    const img = full.clone();
+    if (img.bitmap.width > WORK_WIDTH) img.resize(WORK_WIDTH, Jimp.AUTO);
     const pips = readPips(img);
-    const left = await readPart('left', img);
     const clock = await readPart('clock', img);
-    const right = await readPart('right', img);
+    const left = await readScoreBox('left', img);
+    const right = await readScoreBox('right', img);
 
     let leftTag = { text: '', confidence: 0 };
     let rightTag = { text: '', confidence: 0 };
     if (opts.tags !== false) {
-      leftTag = await readPart('leftTag', img);
-      rightTag = await readPart('rightTag', img);
+      leftTag = await readPart('leftTag', full);
+      rightTag = await readPart('rightTag', full);
       /* A weak read is often noise from a clip or a desk shot, so drop it. */
       const MIN_TAG_CONFIDENCE = 40;
       const tagA = leftTag.confidence >= MIN_TAG_CONFIDENCE ? parseTag(leftTag.text) : null;
@@ -298,8 +328,8 @@ async function createOcrEngine() {
     const clockText = clock.confidence >= MIN_CONFIDENCE ? parseClock(clock.text) : null;
     /* The BLAST overlay draws the team logo in place of a 0, so an empty
        score box means 0 when the clock is on screen. */
-    const rawScoreA = parseScore(left.text);
-    const rawScoreB = parseScore(right.text);
+    const rawScoreA = left.digit;
+    const rawScoreB = right.digit;
     const scoreA = rawScoreA == null && clockText ? 0 : rawScoreA;
     const scoreB = rawScoreB == null && clockText ? 0 : rawScoreB;
     const teamA = lastTags.teamA;
