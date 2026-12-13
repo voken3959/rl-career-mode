@@ -229,7 +229,7 @@
       var row = o.eventId ? '<a href="' + esc(eventHref(o.eventId)) + '">' + esc(label) + '</a>' : esc(label);
       var kind = o.kind === 'title' ? 'Champion' : 'Runner-up';
       return '<li>' +
-        '<span class="tm-honour-kind ' + (o.kind === 'title' ? 'tm-win' : 'tm-draw') + '">' + kind + '</span>' +
+        '<span class="tm-honour-kind ' + (o.kind === 'title' ? 'tm-win' : 'tm-second') + '">' + kind + '</span>' +
         row +
         '<span class="tm-meta">' + esc(o.season || '—') + (o.date ? ' · ' + esc(fmtDate(o.date)) : '') + '</span>' +
         '</li>';
@@ -365,7 +365,8 @@
         ? '<a href="' + esc(eventHref(e.id)) + '">' + esc(e.name || 'Event') + '</a>'
         : esc(e.name || '—');
       var result = e.result || '';
-      var cls = result === 'Champion' ? 'tm-win' : result === 'Runner-up' ? 'tm-draw' : '';
+      /* champion green, runner-up gold, every other finish grey */
+      var cls = result === 'Champion' ? 'tm-win' : result === 'Runner-up' ? 'tm-second' : 'tm-place';
       var finish = result
         ? '<span class="tm-tag ' + cls + '">' + esc(result) + '</span>'
         : '—';

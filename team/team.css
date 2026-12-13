@@ -360,6 +360,12 @@ table.tm-h2h { min-width: 380px; }
 .tm-win { color: var(--u-good); }
 .tm-loss { color: var(--u-bad); }
 .tm-draw { color: var(--u-mute); }
+.tm-second { color: var(--u-accent-hi); }
+.tm-place { color: var(--u-mute); }
+
+/* runner-up is gold, the other finish bands are grey */
+.tm-tag.tm-second { background: var(--accent-soft); border-color: transparent; }
+.tm-tag.tm-place { background: rgba(255, 255, 255, .045); border-color: var(--u-line); }
 
 /* ---------- empty state ---------- */
 .tm-empty {
