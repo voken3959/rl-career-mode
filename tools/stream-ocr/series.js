@@ -164,17 +164,11 @@ function createSeriesState(options) {
       }
     }
 
+    /* The newest reading wins. An old frame is already stopped by the clock
+       check above, so a wrong digit goes away with the next frame. */
     if (scoreAllowed && read.scoreA != null && read.scoreB != null) {
-      if (final) {
-        const knownSum = (state.scoreA || 0) + (state.scoreB || 0);
-        if (state.scoreA == null || read.scoreA + read.scoreB >= knownSum) {
-          state.scoreA = read.scoreA;
-          state.scoreB = read.scoreB;
-        }
-      } else {
-        state.scoreA = read.scoreA;
-        state.scoreB = read.scoreB;
-      }
+      state.scoreA = read.scoreA;
+      state.scoreB = read.scoreB;
     }
 
     state.phase = final
