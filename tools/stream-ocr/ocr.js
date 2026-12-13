@@ -265,7 +265,11 @@ function readPips(img) {
 }
 
 async function createOcrEngine() {
-  const worker = await createWorker('eng', 1, { cachePath: path.join(__dirname, '.cache') });
+  const worker = await createWorker('eng', 1, {
+    cachePath: path.join(__dirname, '.cache'),
+    /* Tesseract prints page statistics to the log. Keep the log for readings. */
+    logger: function () {}
+  });
 
   async function readPart(part, img) {
     const prepared = prepare(img, part);

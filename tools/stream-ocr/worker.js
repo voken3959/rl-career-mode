@@ -137,7 +137,7 @@ async function liveMode(options) {
       args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--disable-background-timer-throttling']
     });
     const context = await browser.newContext({
-      viewport: { width: 1600, height: 900 },
+      viewport: { width: 1280, height: 720 },
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
     });
     const page = await context.newPage();
@@ -193,8 +193,15 @@ async function liveMode(options) {
       const wantTags = cycle % 6 === 0 || !latest.teamA || !latest.teamB;
       try {
         const frame = await grabFrame(0.6);
-        /* The tags need the full size, but only on the cycles that read them. */
-        const tagFrame = wantTags ? await grabFrame(1) : null;
+        /* The tags need more pixels than the price we pay every cycle. On a tag
+           cycle the page grows for one capture, then goes back. */
+        let tagFrame = null;
+        if (wantTags) {
+          await page.setViewportSize({ width: 1920, height: 1080 });
+          await page.waitForTimeout(400);
+          tagFrame = await grabFrame(1);
+          await page.setViewportSize({ width: 1280, height: 720 });
+        }
         read = await engine.read(frame, { tags: wantTags, tagFrame: tagFrame });
       } catch (err) {
         error = err;
