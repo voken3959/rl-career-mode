@@ -164,7 +164,7 @@ async function liveMode(options) {
     /* Capture with the browser protocol. The element screenshot API waits for
        the page to stop moving, which cost more than a minute per cycle. */
     const client = await context.newCDPSession(page);
-    async function grabFrame() {
+    async function grabFrame(scale) {
       const box = await page.evaluate(function () {
         const v = document.querySelector('video');
         if (!v) return null;
@@ -175,7 +175,7 @@ async function liveMode(options) {
       const shot = await client.send('Page.captureScreenshot', {
         format: 'png',
         captureBeyondViewport: true,
-        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 }
+        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: scale || 0.6 }
       });
       return Buffer.from(shot.data, 'base64');
     }
@@ -192,8 +192,10 @@ async function liveMode(options) {
       /* Read the tags every sixth cycle, or when they are still unknown. */
       const wantTags = cycle % 6 === 0 || !latest.teamA || !latest.teamB;
       try {
-        const frame = await grabFrame();
-        read = await engine.read(frame, { tags: wantTags });
+        const frame = await grabFrame(0.6);
+        /* The tags need the full size, but only on the cycles that read them. */
+        const tagFrame = wantTags ? await grabFrame(1) : null;
+        read = await engine.read(frame, { tags: wantTags, tagFrame: tagFrame });
       } catch (err) {
         error = err;
       }

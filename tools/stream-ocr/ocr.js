@@ -316,8 +316,11 @@ async function createOcrEngine() {
     let leftTag = { text: '', confidence: 0 };
     let rightTag = { text: '', confidence: 0 };
     if (opts.tags !== false) {
-      leftTag = await readPart('leftTag', full);
-      rightTag = await readPart('rightTag', full);
+      /* The tags are small letters. A caller can send a bigger capture for them,
+         because a full size capture every cycle costs too much time. */
+      const tagImage = opts.tagFrame ? await Jimp.read(opts.tagFrame) : full;
+      leftTag = await readPart('leftTag', tagImage);
+      rightTag = await readPart('rightTag', tagImage);
       /* A weak read is often noise from a clip or a desk shot, so drop it. */
       const MIN_TAG_CONFIDENCE = 40;
       const tagA = leftTag.confidence >= MIN_TAG_CONFIDENCE ? parseTag(leftTag.text) : null;
