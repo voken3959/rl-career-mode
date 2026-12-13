@@ -124,66 +124,90 @@ async function liveMode(options) {
   }, series);
   let latestText = JSON.stringify(latest, null, 2);
   let server = null;
-  let browser = null;
+  let session = null;
+  let match = null;
+  let titleTeams = {};
+
+  /* The browser sometimes dies on a small machine. Everything about the page
+     lives here, so a dead page can be thrown away and made again. */
+  async function openSession() {
+    const { chromium } = require('playwright');
+    const browser = await chromium.launch({
+      headless: true,
+      args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-gpu', '--renderer-process-limit=2']
+    });
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForSelector('video', { timeout: 60000 });
+      await page.waitForFunction(function () {
+        const v = document.querySelector('video');
+        return !!(v && v.videoWidth > 0 && v.readyState >= 2);
+      }, null, { timeout: 60000 });
+      await page.evaluate(function () {
+        const v = document.querySelector('video');
+        if (v) {
+          v.muted = true;
+          const p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        /* Chat and page animations cost CPU on a small machine and make the
+           screenshot wait. Take them out of the picture. */
+        document.querySelectorAll('iframe').forEach(function (f) { f.style.display = 'none'; });
+        const style = document.createElement('style');
+        style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+        document.head.appendChild(style);
+      });
+      const client = await context.newCDPSession(page);
+      session = { browser: browser, page: page, client: client };
+      match = await streamTitle(page);
+      titleTeams = splitTitle(match);
+      return session;
+    } catch (err) {
+      await browser.close().catch(function () {});
+      throw err;
+    }
+  }
+
+  async function closeSession() {
+    const old = session;
+    session = null;
+    if (old) await old.browser.close().catch(function () {});
+  }
 
   if (serve) {
     const port = serve === true ? 8787 : Number(serve) || 8787;
     server = startServer(port, function () { return latestText; });
   }
 
-  try {
-    const { chromium } = require('playwright');
-    browser = await chromium.launch({
-      headless: true,
-      args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--disable-background-timer-throttling']
-    });
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 720 },
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-    });
-    const page = await context.newPage();
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForSelector('video', { timeout: 60000 });
-    await page.waitForFunction(function () {
+  /* Capture with the browser protocol. The element screenshot API waits for
+     the page to stop moving, which cost more than a minute per cycle. */
+  async function grabFrame(scale) {
+    if (!session) throw new Error('browser is closed');
+    const page = session.page;
+    const box = await page.evaluate(function () {
       const v = document.querySelector('video');
-      return !!(v && v.videoWidth > 0 && v.readyState >= 2);
-    }, null, { timeout: 60000 });
-    await page.evaluate(function () {
-      const v = document.querySelector('video');
-      if (v) {
-        v.muted = true;
-        const p = v.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-      /* Chat and page animations cost CPU on a small machine and make the
-         screenshot wait. Take them out of the picture. */
-      document.querySelectorAll('iframe').forEach(function (f) { f.style.display = 'none'; });
-      const style = document.createElement('style');
-      style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
-      document.head.appendChild(style);
+      if (!v) return null;
+      const r = v.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
-    /* Capture with the browser protocol. The element screenshot API waits for
-       the page to stop moving, which cost more than a minute per cycle. */
-    const client = await context.newCDPSession(page);
-    async function grabFrame(scale) {
-      const box = await page.evaluate(function () {
-        const v = document.querySelector('video');
-        if (!v) return null;
-        const r = v.getBoundingClientRect();
-        return { x: r.x, y: r.y, width: r.width, height: r.height };
-      });
-      if (!box || !box.width || !box.height) throw new Error('no video box');
-      const shot = await client.send('Page.captureScreenshot', {
-        format: 'png',
-        captureBeyondViewport: true,
-        clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: scale || 0.6 }
-      });
-      return Buffer.from(shot.data, 'base64');
-    }
+    if (!box || !box.width || !box.height) throw new Error('no video box');
+    const shot = await session.client.send('Page.captureScreenshot', {
+      format: 'png',
+      captureBeyondViewport: true,
+      clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: scale || 0.6 }
+    });
+    return Buffer.from(shot.data, 'base64');
+  }
 
-    const match = await streamTitle(page);
-    const titleTeams = splitTitle(match);
+  try {
+    await openSession();
     let failures = 0;
+    let rebuilds = 0;
     let cycle = 0;
 
     while (true) {
@@ -199,16 +223,32 @@ async function liveMode(options) {
            cycle the page grows for one capture, then goes back. */
         let tagFrame = null;
         if (wantTags) {
-          await page.setViewportSize({ width: 1920, height: 1080 });
-          await page.waitForTimeout(400);
+          await session.page.setViewportSize({ width: 1920, height: 1080 });
+          await session.page.waitForTimeout(400);
           tagFrame = await grabFrame(1);
-          await page.setViewportSize({ width: 1280, height: 720 });
+          await session.page.setViewportSize({ width: 1280, height: 720 });
         }
         read = await engine.read(frame, { tags: wantTags, tagFrame: tagFrame });
       } catch (err) {
         error = err;
       }
       cycle++;
+
+      /* A closed or crashed page never comes back on its own. Make a new one. */
+      const pageGone = error && /closed|crash|disconnect|protocol|target/i.test(String(error.message || error));
+      if (pageGone) {
+        await closeSession();
+        await new Promise(function (resolve) { setTimeout(resolve, 3000); });
+        try {
+          await openSession();
+          rebuilds++;
+          console.warn(new Date().toISOString(), 'the browser was closed and is running again');
+        } catch (err) {
+          console.warn(new Date().toISOString(), 'could not start the browser again', String(err.message || err));
+          rebuilds++;
+          if (rebuilds > 6) throw new Error('the browser will not stay up');
+        }
+      }
 
       if (read) {
         read.teamA = read.teamA && tagMatchesName(read.teamA, titleTeams.teamA) ? read.teamA : (titleTeams.teamA || read.teamA || (latest && latest.teamA) || null);
@@ -227,10 +267,14 @@ async function liveMode(options) {
         console.warn(new Date().toISOString(), 'no OCR reading', failures, error ? String(error.message || error) : '', '| ms', Date.now() - cycleStart);
         /* Keep the file moving so a reader can tell the worker is alive while the
            stream is on a break. The read time stays as it was. */
-        if (!once && out && typeof out === 'string') {
+        if (!once) {
           const beat = Object.assign({}, latest, { checked: new Date().toISOString() });
-          writeAtomic(out, JSON.stringify(beat, null, 2) + '\n');
+          latestText = JSON.stringify(beat, null, 2);
+          if (out && typeof out === 'string') writeAtomic(out, latestText + '\n');
         }
+        /* Too many empty cycles in a row means the page is stuck. Let systemd
+           start the worker again. */
+        if (failures >= 30) throw new Error('no reading for 30 cycles');
         if (once) {
           latest = makeFeed(url, match, {
             status: 'no-read', scoreA: null, scoreB: null, clock: null,
@@ -247,7 +291,7 @@ async function liveMode(options) {
     }
   } finally {
     await engine.close();
-    if (browser) await browser.close().catch(function () {});
+    await closeSession();
     if (server) server.close();
   }
 }
