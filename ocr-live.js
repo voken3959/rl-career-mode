@@ -134,6 +134,8 @@
   }
 
   function numOrNull(value) {
+    /* Number(null) is 0, so check for a missing value first. */
+    if (value == null || value === '') return null;
     var n = Number(value);
     return isFinite(n) && n >= 0 ? n : null;
   }
@@ -235,8 +237,8 @@
 
     var showA = final && blastHasScore ? blast.a : feedA;
     var showB = final && blastHasScore ? blast.b : feedB;
-    if (showA == null && blast) showA = blast.a;
-    if (showB == null && blast) showB = blast.b;
+    if (showA == null && blastOk) showA = blast.a;
+    if (showB == null && blastOk) showB = blast.b;
 
     var clock = clockText(feed.clock);
     /* The worker may call a series final too early (a wrong best-of). The
@@ -303,17 +305,22 @@
     var stale = age > STALE_MS;
     var stateLabel = phase === 'final' ? 'Final' : (stale ? 'Stale' : 'Live');
 
-    section.innerHTML =
-      '<div class="tpx-ocr-head"><span class="tpx-ocr-tag">OCR beta</span>' +
-        '<span class="tpx-ocr-state ' + (stale ? 'stale' : 'live') + '">' +
-          stateLabel + ' · ' + ageText(age) +
-        '</span></div>' +
+    /* No series reading means no series line and no pips. A dash row would
+       look like a score, so leave it out. */
+    var seriesHtml = (showA == null && showB == null) ? '' :
       '<div class="tpx-ocr-series">' +
         '<span class="tpx-ocr-series-label">Series</span>' +
         '<b class="tpx-ocr-series-score">' + scoreText(showA) + ' – ' + scoreText(showB) + '</b>' +
         '<span class="tpx-ocr-series-note">First to ' + needed + (phase === 'final' ? ' · Final' : '') + '</span>' +
       '</div>' +
-      pipsMarkup(feed.pips, showA, showB, needed, phase === 'final') +
+      pipsMarkup(feed.pips, showA, showB, needed, phase === 'final');
+
+    section.innerHTML =
+      '<div class="tpx-ocr-head"><span class="tpx-ocr-tag">OCR beta</span>' +
+        '<span class="tpx-ocr-state ' + (stale ? 'stale' : 'live') + '">' +
+          stateLabel + ' · ' + ageText(age) +
+        '</span></div>' +
+      seriesHtml +
       '<div class="tpx-ocr-main">' +
         teamLink(found.a) +
         '<div class="tpx-ocr-mid">' + mid + '</div>' +
