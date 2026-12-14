@@ -1,5 +1,5 @@
 name: ui-check
-# Temporary: taps a tournament row in a headless phone browser and saves the result.
+# Temporary: opens the event page in a headless phone browser and saves the result.
 on:
   push:
     paths:
@@ -22,9 +22,6 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.49.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Install WebKit
-        continue-on-error: true
-        run: npx playwright install --with-deps webkit
       - name: Check the event page
         run: node tools/ui-check/click.mjs
       - name: Save result

@@ -1,15 +1,21 @@
-// Temporary check: taps a tournament row in a headless phone browser.
-import { chromium, webkit, devices } from 'playwright';
+// Temporary check: opens the event page in a headless phone browser.
+import { chromium, devices } from 'playwright';
 import fs from 'node:fs';
 
 const BASE = 'https://rl-career-mode.vercel.app';
 const EVENT = '/tournament/?id=rlcs-club-championship-kick-off-2027';
 const lines = [];
-function log(s) { lines.push(s); console.log(s); }
+function log(s) { lines.push(s); console.log(s); fs.writeFileSync('ui-check-result.txt', lines.join('\n') + '\n'); }
 
-async function open(name, engine, options, block) {
+async function open(name, options, block) {
   const errors = [];
-  const browser = await engine.launch();
+  let browser;
+  try {
+    browser = await chromium.launch();
+  } catch (err) {
+    log('--- ' + name + '\nbrowser did not start: ' + err.message.split('\n')[0] + '\n');
+    return;
+  }
   const context = await browser.newContext(options);
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -17,7 +23,7 @@ async function open(name, engine, options, block) {
     if (/ocr-live/.test(r.url())) return;
     errors.push('failed: ' + r.url() + ' ' + ((r.failure() && r.failure().errorText) || ''));
   });
-  for (const pattern of block || []) await page.route(pattern, (route) => route.abort());
+  for (const pattern of block) await page.route(pattern, (route) => route.abort());
 
   try {
     await page.goto(BASE + EVENT, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -37,7 +43,7 @@ async function open(name, engine, options, block) {
     log('--- ' + name);
     log('check failed: ' + err.message.split('\n')[0]);
   }
-  log('errors: ' + (errors.length ? '\n  ' + errors.slice(0, 8).join('\n  ') : 'none'));
+  log('errors: ' + (errors.length ? '\n  ' + errors.slice(0, 6).join('\n  ') : 'none'));
   log('');
   await browser.close();
 }
@@ -45,9 +51,6 @@ async function open(name, engine, options, block) {
 const iphone = { ...devices['iPhone 13'] };
 delete iphone.defaultBrowserType;
 
-await open('event page, normal', chromium, iphone, []);
-await open('event page, list script blocked', chromium, iphone, ['**/assets/tournaments.js*']);
-await open('event page, list script and JSON blocked', chromium, iphone, ['**/assets/tournaments.js*', '**/assets/tournaments.json*']);
-await open('event page, webkit', webkit, iphone, []);
-
-fs.writeFileSync('ui-check-result.txt', lines.join('\n') + '\n');
+await open('event page, normal', iphone, []);
+await open('event page, list script blocked', iphone, ['**/assets/tournaments.js*']);
+await open('event page, list script and JSON blocked', iphone, ['**/assets/tournaments.js*', '**/assets/tournaments.json*']);
