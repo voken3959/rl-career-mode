@@ -1,41 +1,18 @@
---- mobile first visit
-start: https://rl-career-mode.vercel.app/tournaments
-row id: rlcs-club-championship-kick-off-2027
-after: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
-drawer visible: true
-drawer title: RLCS Club Championship Kick-Off 2027
-page title: RLCS Club Championship Kick-Off 2027 — Road To Pro
-errors: 
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
-  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+--- iphone first visit (webkit)
+browser did not start: browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2104/pw_run.sh
 
---- mobile with service worker
-start: https://rl-career-mode.vercel.app/tournaments
-row id: rlcs-club-championship-kick-off-2027
-after: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
-drawer visible: true
-drawer title: RLCS Club Championship Kick-Off 2027
-page title: RLCS Club Championship Kick-Off 2027 — Road To Pro
-errors: 
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
-  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
-  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
-  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
-  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
-  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+--- iphone with service worker (webkit)
+browser did not start: browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2104/pw_run.sh
 
---- desktop
+--- desktop (chromium)
 start: https://rl-career-mode.vercel.app/tournaments
 row id: rlcs-club-championship-kick-off-2027
-after: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
-drawer visible: true
-drawer title: RLCS Club Championship Kick-Off 2027
+events before: 297, rows: 305
+after tap: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+after 6 s: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+events after: 297, drawer open: true
+body class: tpx-eventpage tpx-lock
 page title: RLCS Club Championship Kick-Off 2027 — Road To Pro
 errors: 
-  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
   console: Failed to load resource: net::ERR_CONNECTION_REFUSED
 
