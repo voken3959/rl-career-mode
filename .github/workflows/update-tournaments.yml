@@ -1,10 +1,15 @@
 # Refreshes the tournament database and the historic RLCS finals.
-# Runs every day, and by hand from the Actions tab (Run workflow).
-# It needs no secrets: BLAST.tv and Wikipedia are public.
+# Runs every three hours, and by hand from the Actions tab (Run workflow).
+# It also runs when the builder changes, and needs no secrets: BLAST.tv and Wikipedia are public.
 name: update-tournaments
 on:
   schedule:
-    - cron: '23 5 * * *' # 05:23 UTC every day
+    - cron: '17 */3 * * *' # every three hours
+  push:
+    paths:
+      - 'tools/build-tournaments.mjs'
+      - 'tools/build-rlcs-history.mjs'
+      - '.github/workflows/update-tournaments.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,7 +34,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           if [ -z "$(git status --porcelain -- assets/tournaments.json assets/tournaments.js assets/rlcs-history.json assets/rlcs-history.js)" ]; then
-            echo "No tournament change today."
+            echo "No tournament change."
             exit 0
           fi
           git add assets/tournaments.json assets/tournaments.js assets/rlcs-history.json assets/rlcs-history.js
