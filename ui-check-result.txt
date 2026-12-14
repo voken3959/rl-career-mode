@@ -1,0 +1,15 @@
+--- iPhone, tournaments list
+browser did not start: browserType.launch: 
+
+--- iPhone, home page
+browser did not start: browserType.launch: 
+
+--- desktop, tournaments list
+start: https://rl-career-mode.vercel.app/tournaments
+after tap: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+after 6 s: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+events: 297, drawer open: true
+drawer title: RLCS Club Championship Kick-Off 2027
+ua: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36
+errors: none
+
