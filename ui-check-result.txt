@@ -1,0 +1,41 @@
+--- mobile first visit
+start: https://rl-career-mode.vercel.app/tournaments
+row id: rlcs-club-championship-kick-off-2027
+after: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+drawer visible: true
+drawer title: RLCS Club Championship Kick-Off 2027
+page title: RLCS Club Championship Kick-Off 2027 — Road To Pro
+errors: 
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+
+--- mobile with service worker
+start: https://rl-career-mode.vercel.app/tournaments
+row id: rlcs-club-championship-kick-off-2027
+after: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+drawer visible: true
+drawer title: RLCS Club Championship Kick-Off 2027
+page title: RLCS Club Championship Kick-Off 2027 — Road To Pro
+errors: 
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+
+--- desktop
+start: https://rl-career-mode.vercel.app/tournaments
+row id: rlcs-club-championship-kick-off-2027
+after: https://rl-career-mode.vercel.app/tournament?id=rlcs-club-championship-kick-off-2027
+drawer visible: true
+drawer title: RLCS Club Championship Kick-Off 2027
+page title: RLCS Club Championship Kick-Off 2027 — Road To Pro
+errors: 
+  failed: http://localhost:8787/ocr-live.json net::ERR_CONNECTION_REFUSED
+  console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+
