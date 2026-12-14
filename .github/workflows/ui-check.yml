@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/ui-check/**'
       - '.github/workflows/ui-check.yml'
+      - 'tournament/**'
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,7 +25,7 @@ jobs:
       - name: Install WebKit
         continue-on-error: true
         run: npx playwright install --with-deps webkit
-      - name: Tap a tournament
+      - name: Check the event page
         run: node tools/ui-check/click.mjs
       - name: Save result
         if: always()
@@ -34,4 +35,5 @@ jobs:
           git add ui-check-result.txt || true
           git diff --cached --quiet && exit 0
           git commit -m "UI check result"
+          git pull --rebase origin main || true
           git push || true
