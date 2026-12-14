@@ -1,0 +1,37 @@
+name: ui-check
+# Temporary: taps a tournament in a headless Safari-engine phone browser.
+on:
+  push:
+    paths:
+      - 'tools/ui-check/**'
+      - '.github/workflows/ui-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install package
+        run: npm install --no-save --no-package-lock playwright@1.49.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Install WebKit
+        run: npx playwright install webkit
+      - name: Check the tap
+        run: node tools/ui-check/click.mjs
+      - name: Save result
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add ui-check-result.txt || true
+          git diff --cached --quiet && exit 0
+          git commit -m "UI check result"
+          git pull --rebase origin main || true
+          git push || true
