@@ -9,6 +9,7 @@ on:
     paths:
       - 'tools/build-tournaments.mjs'
       - 'tools/build-rlcs-history.mjs'
+      - 'tools/check-champions.mjs'
       - '.github/workflows/update-tournaments.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +28,8 @@ jobs:
           node-version: 20
       - name: Fetch tournaments and standings
         run: node tools/build-tournaments.mjs --refresh
+      - name: Drop a champion from a final that is not over
+        run: node tools/check-champions.mjs
       - name: Fetch historic finals
         run: node tools/build-rlcs-history.mjs
       - name: Commit changes
