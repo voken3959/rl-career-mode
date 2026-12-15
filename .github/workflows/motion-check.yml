@@ -1,0 +1,52 @@
+name: motion-check
+# Temporary: checks the motion layer on the live site in a headless browser.
+on:
+  push:
+    paths:
+      - 'tools/motion-check/**'
+      - '.github/workflows/motion-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check
+        run: |
+          node --check motion.js && echo motion.js OK
+          node --check shell.js && echo shell.js OK
+          node --check sw.js && echo sw.js OK
+      - name: Wait for the deploy
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://rl-career-mode.vercel.app/motion.js || true)
+            echo "motion.js: $code"
+            if [ "$code" = "200" ]; then break; fi
+            sleep 6
+          done
+          for i in $(seq 1 20); do
+            if curl -s https://rl-career-mode.vercel.app/shell.js | grep -q 'motion.js'; then echo 'shell.js serves the motion layer'; break; fi
+            sleep 6
+          done
+      - name: Install package
+        run: npm install --no-save --no-package-lock playwright@1.49.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check the motion layer
+        run: node tools/motion-check/check.mjs
+      - name: Save result
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add motion-check.txt || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Motion check result"
+          git pull --rebase origin main || true
+          git push || true
