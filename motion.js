@@ -158,7 +158,7 @@
 
   /* ---------- 2: the tab highlight slides ---------- */
 
-  function makeIndicator(rootEl, activeSel, storeKey) {
+  function makeIndicator(rootEl, activeSel, storeKey, forcedFromX) {
     if (reduce) return null;
     var ind = doc.createElement('span');
     ind.className = 'm-ind';
@@ -203,11 +203,13 @@
     var first = null;
     if (storeKey) {
       try { first = sessionStorage.getItem(storeKey); sessionStorage.removeItem(storeKey); } catch (err) { first = null; }
+    } else if (typeof forcedFromX === 'number' && isFinite(forcedFromX)) {
+      first = String(forcedFromX);
     }
     place(first != null && first !== '' ? Number(first) : undefined);
 
     new MutationObserver(function () { place(); }).observe(rootEl, {
-      subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-current']
+      subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-current', 'aria-selected']
     });
     var rid = 0;
     window.addEventListener('resize', function () {
@@ -238,6 +240,32 @@
     if (views) makeIndicator(views, 'button.on, button[aria-pressed="true"]', null);
   }
 
+  /* The event panel is rebuilt on every tab press: keep the old highlight
+     position, then let the new highlight slide from there. */
+  function setupDrawerTabs() {
+    if (reduce) return;
+    var drawer = doc.getElementById('tpxDrawer');
+    if (!drawer) return;
+    var prevX = null;
+    doc.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#tpxDrawer .tpx-tabs button') : null;
+      if (!b) return;
+      var ind = drawer.querySelector('.tpx-tabs .m-ind');
+      if (!ind) return;
+      var m = /translate\((-?[\d.]+)px/.exec(ind.style.transform || '');
+      if (m) prevX = Number(m[1]);
+    }, true);
+    function wire() {
+      var bar = drawer.querySelector('.tpx-tabs');
+      if (!bar || bar.querySelector('.m-ind')) return;
+      var x = prevX;
+      prevX = null;
+      makeIndicator(bar, 'button.on, [aria-selected="true"]', null, x);
+    }
+    new MutationObserver(wire).observe(drawer, { childList: true, subtree: true });
+    wire();
+  }
+
   /* ---------- 4 + 9: the panel grows from the row; closing returns from the left ---------- */
 
   function setupDrawer() {
@@ -248,6 +276,7 @@
       if (!row) return;
       var r = row.getBoundingClientRect();
       last = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      try { sessionStorage.setItem('m:rowy', String(Math.round(last.y))); } catch (err) {}
     }, true);
     ['tpxDrawer', 'tpxMatch'].forEach(function (id) {
       var el = doc.getElementById(id);
@@ -258,8 +287,17 @@
         wasHidden = el.hidden;
         if (!el.hidden) {
           var r = el.getBoundingClientRect();
+          var oy = last ? last.y - r.top : NaN;
+          if (!isFinite(oy)) {
+            /* a new page: use the row height saved before the tap, if any */
+            try {
+              var saved = Number(sessionStorage.getItem('m:rowy'));
+              sessionStorage.removeItem('m:rowy');
+              if (isFinite(saved) && saved > 0) oy = Math.max(40, Math.min(r.height - 40, saved - r.top));
+            } catch (err) {}
+          }
+          oy = isFinite(oy) ? Math.max(0, Math.min(r.height, oy)) : r.height * 0.45;
           var ox = last ? Math.max(0, Math.min(r.width, last.x - r.left)) : r.width;
-          var oy = last ? Math.max(0, Math.min(r.height, last.y - r.top)) : r.height * 0.45;
           animate(el, [
             { transform: 'translateX(34px) scale(.95)', opacity: 0, transformOrigin: ox + 'px ' + oy + 'px' },
             { transform: 'none', opacity: 1, transformOrigin: ox + 'px ' + oy + 'px' }
@@ -269,6 +307,11 @@
             { transform: 'translateX(-18px)', opacity: .55 },
             { transform: 'none', opacity: 1 }
           ], { duration: 300, easing: EASE });
+        } else {
+          animate(doc.querySelector('#tpxDrawer .tpx-dbody'), [
+            { transform: 'translateX(-18px)', opacity: .55 },
+            { transform: 'none', opacity: 1 }
+          ], { duration: 280, easing: EASE });
         }
       }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
     });
@@ -339,6 +382,11 @@
     }
     function writeStore(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (err) {} }
     function nameOf(li) { var n = li.querySelector('.fol-name'); return n ? n.textContent.trim() : ''; }
+    function ordered(list) {
+      return (Array.isArray(list) ? list.slice() : [])
+        .sort(function (a, b) { return (b.at || 0) - (a.at || 0); })
+        .map(function (x) { return x.name; });
+    }
 
     /* keep this order for the next render: the page sorts by at, newest first */
     function persist() {
@@ -636,6 +684,7 @@
     setupCountUp();
     setupTabs();
     setupDrawer();
+    setupDrawerTabs();
     setupSortFlip();
     setupFollowing();
     setupExpandButtons();

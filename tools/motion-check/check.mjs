@@ -18,6 +18,10 @@ async function newPage(opts) {
   return { context, page, errors };
 }
 
+function sortedTeams() {
+  return JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map((t) => t.name);
+}
+
 /* ---------- desktop: tournaments page ---------- */
 async function desktop() {
   const { context, page, errors } = await newPage({ viewport: { width: 1280, height: 900 } });
@@ -35,9 +39,7 @@ async function desktop() {
     press: document.querySelectorAll('.m-pressable').length,
     label: !!document.querySelector('.icon-btn .m-label'),
     indDur: (() => { const i = document.querySelector('#tabs .m-ind'); return i ? getComputedStyle(i).transitionDuration : ''; })(),
-    kpi: Array.from(document.querySelectorAll('#headerStats .hstat-value')).map((e) => e.textContent).join('|'),
-    row: (document.querySelector('#tpxBody tr') || {}).outerHTML ? document.querySelector('#tpxBody tr').outerHTML.slice(0, 300) : '',
-    head: (document.getElementById('tpxHead') || {}).innerHTML ? document.getElementById('tpxHead').innerHTML.slice(0, 300) : ''
+    kpi: Array.from(document.querySelectorAll('#headerStats .hstat-value')).map((e) => e.textContent).join('|')
   }));
   ok('motion.js runs', s.motion);
   ok('motion.css loads', s.css);
@@ -47,8 +49,6 @@ async function desktop() {
   ok('pressable controls are marked', s.press > 20, String(s.press));
   ok('star button has its hidden label', s.label);
   log('header numbers: ' + s.kpi);
-  log('row html: ' + s.row);
-  log('head html: ' + s.head);
 
   /* 1 press shrink + spring */
   const b = await page.locator('#tpxCsv').boundingBox();
@@ -84,45 +84,58 @@ async function desktop() {
   const after = await page.evaluate(() => document.querySelector('#tpxViews .m-ind').style.transform);
   ok('the highlight moved to the new tab', before !== after && !!after, before + ' -> ' + after);
 
-  /* 10 sort glide */
+  /* 10 sort glide: click the sort button inside the Dates header */
   await page.locator('#tpxViews button[data-view="events"]').click();
   await page.waitForTimeout(600);
-  await page.locator('#tpxHead th', { hasText: 'Dates' }).first().click();
+  await page.locator('#tpxHead [data-sortkey="date"]').click();
   await page.waitForTimeout(70);
   const sort = await page.evaluate(() => ({
     moving: Array.from(document.querySelectorAll('#tpxBody tr')).filter((tr) => tr.getAnimations && tr.getAnimations().length > 0).length,
-    keys: Array.from(document.querySelectorAll('#tpxBody tr')).slice(0, 3).map((tr) => tr.getAttribute('data-open') + '|' + tr.getAttribute('data-id') + '|' + tr.getAttribute('data-key')),
     first: (document.querySelector('#tpxBody tr') || {}).textContent ? document.querySelector('#tpxBody tr').textContent.trim().slice(0, 40) : ''
   }));
-  ok('sorted rows glide to their new place', sort.moving > 0, sort.moving + ' rows moving; keys ' + sort.keys.join(' ; '));
-  log('first row after sort: ' + sort.first);
+  ok('sorted rows glide to their new place', sort.moving > 0, sort.moving + ' rows moving; first ' + sort.first);
   await page.waitForTimeout(700);
 
-  /* 4 + 9 panel grows from the row */
+  /* 4 + 9: tap a row -> the event page opens the panel with the grow animation */
   const rowBox = await page.locator('#tpxBody tr').first().boundingBox();
   if (rowBox) {
     await page.mouse.click(rowBox.x + 6, rowBox.y + rowBox.height / 2);
-  }
-  await page.waitForTimeout(90);
-  const d1 = await page.evaluate(() => {
-    const el = document.getElementById('tpxDrawer');
-    return { url: location.pathname, open: !!el && !el.hidden, anims: el && el.getAnimations ? el.getAnimations().length : 0 };
-  });
-  ok('the event panel opens with the grow animation', d1.open && d1.anims > 0, JSON.stringify(d1));
-  await page.waitForTimeout(700);
-  if (d1.open) {
-    const scrim = await page.locator('#tpxScrim').boundingBox();
-    if (scrim) {
-      await page.mouse.click(scrim.x + 6, scrim.y + scrim.height / 2);
-      await page.waitForTimeout(90);
-      const back = await page.evaluate(() => {
-        const m = document.getElementById('main');
-        return { closed: document.getElementById('tpxDrawer').hidden, anims: m.getAnimations ? m.getAnimations().length : 0 };
+    await page.waitForURL(/\/tournament\?id=/, { timeout: 30000 });
+    await page.waitForFunction(() => { const d = document.getElementById('tpxDrawer'); return !!(d && !d.hidden); }, null, { timeout: 30000, polling: 16 });
+    const d1 = await page.evaluate(() => {
+      const el = document.getElementById('tpxDrawer');
+      const ind = el.querySelector('.tpx-tabs .m-ind');
+      return {
+        url: location.pathname + location.search,
+        open: !el.hidden,
+        anims: el.getAnimations ? el.getAnimations().length : 0,
+        tabInd: !!ind,
+        indX: ind ? ind.style.transform : ''
+      };
+    });
+    ok('the event page opens the panel with the grow animation', d1.open && d1.anims > 0, JSON.stringify({ url: d1.url, anims: d1.anims }));
+    ok('the panel tabs have the sliding highlight', d1.tabInd, d1.indX);
+    if (d1.tabInd) {
+      await page.waitForTimeout(600);
+      await page.locator('#tpxDrawer .tpx-tabs button').nth(1).click();
+      await page.waitForTimeout(600);
+      const d2 = await page.evaluate(() => {
+        const ind = document.querySelector('#tpxDrawer .tpx-tabs .m-ind');
+        return { x: ind ? ind.style.transform : '', on: Array.from(document.querySelectorAll('#tpxDrawer .tpx-tabs button.on')).map((b) => b.textContent.trim()).join(',') };
       });
-      ok('closing returns from the left', back.closed && back.anims > 0, JSON.stringify(back));
-    } else {
-      log('FAIL close: no scrim box');
+      ok('the highlight slides to the panel tab that was pressed', d2.x !== d1.indX && !!d2.x, d1.indX + ' -> ' + d2.x + ' (' + d2.on + ')');
     }
+    await page.waitForTimeout(400);
+    const backLink = page.locator('.tpx-eventback');
+    if (await backLink.count()) {
+      await backLink.first().click();
+      await page.waitForURL(/\/tournaments$/, { timeout: 30000 });
+      ok('the back link returns to the list', true, page.url());
+    } else {
+      log('FAIL back link: not found');
+    }
+  } else {
+    log('FAIL tap: no row box');
   }
   ok('no page errors on desktop', errors.length === 0, errors.slice(0, 4).join(' | '));
   await context.close();
@@ -185,17 +198,17 @@ async function following() {
   await page.waitForTimeout(120);
   const t1 = await page.evaluate(() => {
     const toast = document.querySelector('#mToasts .m-toast');
-    return { toast: toast ? toast.textContent.trim() : '', store: JSON.parse(localStorage.getItem('rtp-follows-v1')).teams.map((t) => t.name) };
+    return { toast: toast ? toast.textContent.trim() : '' };
   });
   ok('Remove shows an Undo toast at once', /Removed Gentle Mates/.test(t1.toast) && /Undo/.test(t1.toast), t1.toast);
   await page.waitForTimeout(500);
-  const t2 = await page.evaluate(() => JSON.parse(localStorage.getItem('rtp-follows-v1')).teams.map((t) => t.name));
+  const t2 = await page.evaluate(sortedTeams);
   ok('the team leaves after the exit animation', t2.join(',') === 'Team Vitality,NRG', t2.join(','));
 
   await page.locator('#mToasts .m-toast-btn').first().click();
   await page.waitForTimeout(900);
   const t3 = await page.evaluate(() => ({
-    store: JSON.parse(localStorage.getItem('rtp-follows-v1')).teams.map((t) => t.name),
+    store: (function () { return JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).map(function (t) { return t.name; }); })(),
     view: Array.from(document.querySelectorAll('#folContent .fol-name')).map((e) => e.textContent)
   }));
   ok('Undo brings the team back to the same spot', t3.store.join(',') === 'Gentle Mates,Team Vitality,NRG' && t3.view.join(',') === 'Gentle Mates,Team Vitality,NRG', t3.store.join(',') + ' / ' + t3.view.join(','));
@@ -208,20 +221,20 @@ async function following() {
     await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2 + 120, { steps: 12 });
     await page.waitForTimeout(160);
     const during = await page.evaluate(() => ({
-      ph: !!document.querySelector('.m-placeholder'),
+      ph: !!document.querySelector('.m-placeholder') && !!document.querySelector('.m-placeholder').nextElementSibling,
+      phMoved: (function () { const ph = document.querySelector('.m-placeholder'); const items = Array.from(document.querySelectorAll('#folContent .fol-item')); return ph ? items.indexOf(ph.nextElementSibling) > 0 : false; })(),
       lifted: !!document.querySelector('.fol-item.m-dragging'),
-      moving: Array.from(document.querySelectorAll('#folContent .fol-item')).filter((li) => li.getAnimations && li.getAnimations().length > 0).length,
-      order: Array.from(document.querySelectorAll('#folContent .fol-name')).map((e) => e.textContent)
+      moving: Array.from(document.querySelectorAll('#folContent .fol-item')).filter((li) => li.getAnimations && li.getAnimations().length > 0).length
     }));
     await page.mouse.up();
     await page.waitForTimeout(500);
     const after = await page.evaluate(() => ({
-      order: Array.from(document.querySelectorAll('#folContent .fol-name')).map((e) => e.textContent),
-      store: JSON.parse(localStorage.getItem('rtp-follows-v1')).teams.map((t) => t.name)
+      view: Array.from(document.querySelectorAll('#folContent .fol-name')).map((e) => e.textContent),
+      store: JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).map(function (t) { return t.name; })
     }));
     ok('dragging lifts the row and opens a gap', during.ph && during.lifted, JSON.stringify(during));
-    ok('the other rows move out of the way while dragging', during.moving > 0 || during.order[0] !== 'Gentle Mates', during.moving + ' moving; ' + during.order.join(','));
-    ok('the row moved and the new order is saved', after.order[0] !== 'Gentle Mates' && after.store.join(',') === after.order.join(','), after.order.join(',') + ' / ' + after.store.join(','));
+    ok('the gap and the other rows move while dragging', during.phMoved || during.moving > 0, 'phMoved ' + during.phMoved + ', moving ' + during.moving);
+    ok('the row moved and the new order is saved', after.view[0] !== 'Gentle Mates' && after.store.join(',') === after.view.join(','), after.view.join(',') + ' / ' + after.store.join(','));
   } else {
     log('FAIL drag: no handle box');
   }

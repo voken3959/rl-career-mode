@@ -38,8 +38,12 @@
   }
   #tabs.m-has-ind .tab { position: relative; z-index: 1; }
   #tabs.m-has-ind .tab::after { display: none !important; }
-  .tpx-views.m-has-ind > button { position: relative; z-index: 1; background: transparent !important; }
+  .tpx-views.m-has-ind > button,
+  .tpx-tabs.m-has-ind > button { position: relative; z-index: 1; background: transparent !important; }
   .tpx-views.m-has-ind .m-ind {
+    border-radius: 999px; background: rgba(201, 241, 59, .16); border-color: rgba(201, 241, 59, .34);
+  }
+  .tpx-tabs.m-has-ind .m-ind {
     border-radius: 999px; background: rgba(201, 241, 59, .16); border-color: rgba(201, 241, 59, .34);
   }
 
