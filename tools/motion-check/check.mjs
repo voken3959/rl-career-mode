@@ -18,10 +18,6 @@ async function newPage(opts) {
   return { context, page, errors };
 }
 
-function sortedTeams() {
-  return JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map((t) => t.name);
-}
-
 /* ---------- desktop: tournaments page ---------- */
 async function desktop() {
   const { context, page, errors } = await newPage({ viewport: { width: 1280, height: 900 } });
@@ -101,19 +97,21 @@ async function desktop() {
   if (rowBox) {
     await page.mouse.click(rowBox.x + 6, rowBox.y + rowBox.height / 2);
     await page.waitForURL(/\/tournament\?id=/, { timeout: 30000 });
-    await page.waitForFunction(() => { const d = document.getElementById('tpxDrawer'); return !!(d && !d.hidden); }, null, { timeout: 30000, polling: 16 });
+    await page.waitForFunction(() => { const d = document.getElementById('tpxDrawer'); return !!(d && !d.hidden); }, null, { timeout: 20000, polling: 16 });
     const d1 = await page.evaluate(() => {
       const el = document.getElementById('tpxDrawer');
       const ind = el.querySelector('.tpx-tabs .m-ind');
+      const h2 = el.querySelector('.tpx-dtitle h2');
       return {
         url: location.pathname + location.search,
         open: !el.hidden,
         anims: el.getAnimations ? el.getAnimations().length : 0,
         tabInd: !!ind,
-        indX: ind ? ind.style.transform : ''
+        indX: ind ? ind.style.transform : '',
+        title: h2 ? h2.textContent : ''
       };
     });
-    ok('the event page opens the panel with the grow animation', d1.open && d1.anims > 0, JSON.stringify({ url: d1.url, anims: d1.anims }));
+    ok('a tapped row opens its event panel with the grow animation', d1.open && d1.anims > 0, JSON.stringify({ url: d1.url, anims: d1.anims, title: d1.title }));
     ok('the panel tabs have the sliding highlight', d1.tabInd, d1.indX);
     if (d1.tabInd) {
       await page.waitForTimeout(600);
@@ -138,6 +136,27 @@ async function desktop() {
     log('FAIL tap: no row box');
   }
   ok('no page errors on desktop', errors.length === 0, errors.slice(0, 4).join(' | '));
+  await context.close();
+}
+
+/* ---------- Wikipedia season finals page (rlcs-history.js ids) ---------- */
+async function finals() {
+  const { context, page, errors } = await newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(BASE + '/tournament/?id=rlcs-season-1-finals', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  log('== /tournament?id=rlcs-season-1-finals');
+  try {
+    await page.waitForFunction(() => { const d = document.getElementById('tpxDrawer'); return !!(d && !d.hidden); }, null, { timeout: 20000, polling: 16 });
+    const f = await page.evaluate(() => {
+      const el = document.getElementById('tpxDrawer');
+      const h2 = el.querySelector('.tpx-dtitle h2');
+      return { open: !el.hidden, title: h2 ? h2.textContent : '', text: el.textContent.slice(0, 120) };
+    });
+    ok('a Wikipedia season finals page opens its panel', f.open && /Season 1 Finals/.test(f.title), f.title);
+  } catch (err) {
+    const f = await page.evaluate(() => ({ main: (document.getElementById('main') || {}).textContent.trim().slice(0, 120) }));
+    ok('a Wikipedia season finals page opens its panel', false, 'timeout; main text: ' + f.main);
+  }
+  ok('no page errors on the finals page', errors.length === 0, errors.slice(0, 4).join(' | '));
   await context.close();
 }
 
@@ -202,13 +221,13 @@ async function following() {
   });
   ok('Remove shows an Undo toast at once', /Removed Gentle Mates/.test(t1.toast) && /Undo/.test(t1.toast), t1.toast);
   await page.waitForTimeout(500);
-  const t2 = await page.evaluate(sortedTeams);
+  const t2 = await page.evaluate(() => JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).map(function (t) { return t.name; }));
   ok('the team leaves after the exit animation', t2.join(',') === 'Team Vitality,NRG', t2.join(','));
 
   await page.locator('#mToasts .m-toast-btn').first().click();
   await page.waitForTimeout(900);
   const t3 = await page.evaluate(() => ({
-    store: (function () { return JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).map(function (t) { return t.name; }); })(),
+    store: JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).map(function (t) { return t.name; }),
     view: Array.from(document.querySelectorAll('#folContent .fol-name')).map((e) => e.textContent)
   }));
   ok('Undo brings the team back to the same spot', t3.store.join(',') === 'Gentle Mates,Team Vitality,NRG' && t3.view.join(',') === 'Gentle Mates,Team Vitality,NRG', t3.store.join(',') + ' / ' + t3.view.join(','));
@@ -221,9 +240,8 @@ async function following() {
     await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2 + 120, { steps: 12 });
     await page.waitForTimeout(160);
     const during = await page.evaluate(() => ({
-      ph: !!document.querySelector('.m-placeholder') && !!document.querySelector('.m-placeholder').nextElementSibling,
-      phMoved: (function () { const ph = document.querySelector('.m-placeholder'); const items = Array.from(document.querySelectorAll('#folContent .fol-item')); return ph ? items.indexOf(ph.nextElementSibling) > 0 : false; })(),
       lifted: !!document.querySelector('.fol-item.m-dragging'),
+      phMoved: (function () { const ph = document.querySelector('.m-placeholder'); if (!ph) return false; const items = Array.from(document.querySelectorAll('#folContent .fol-item')); return items.indexOf(ph.nextElementSibling) > 0; })(),
       moving: Array.from(document.querySelectorAll('#folContent .fol-item')).filter((li) => li.getAnimations && li.getAnimations().length > 0).length
     }));
     await page.mouse.up();
@@ -232,8 +250,8 @@ async function following() {
       view: Array.from(document.querySelectorAll('#folContent .fol-name')).map((e) => e.textContent),
       store: JSON.parse(localStorage.getItem('rtp-follows-v1') || '{}').teams.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).map(function (t) { return t.name; })
     }));
-    ok('dragging lifts the row and opens a gap', during.ph && during.lifted, JSON.stringify(during));
-    ok('the gap and the other rows move while dragging', during.phMoved || during.moving > 0, 'phMoved ' + during.phMoved + ', moving ' + during.moving);
+    ok('dragging lifts the row and opens a gap', during.lifted && during.phMoved, JSON.stringify(during));
+    ok('the other rows move out of the way while dragging', during.moving > 0, String(during.moving));
     ok('the row moved and the new order is saved', after.view[0] !== 'Gentle Mates' && after.store.join(',') === after.view.join(','), after.view.join(',') + ' / ' + after.store.join(','));
   } else {
     log('FAIL drag: no handle box');
@@ -259,7 +277,7 @@ async function reduced() {
   await context.close();
 }
 
-for (const [name, fn] of [['desktop', desktop], ['mobile', mobile], ['following', following], ['reduced', reduced]]) {
+for (const [name, fn] of [['desktop', desktop], ['finals', finals], ['mobile', mobile], ['following', following], ['reduced', reduced]]) {
   try {
     await fn();
   } catch (err) {

@@ -21,11 +21,19 @@
       '</div></div>';
   }
 
+  /* BLAST events live in RL_TOURNAMENTS; the Season 1-8 finals come from
+     RLCS_HISTORY (rlcs-history.js). An id can be in either list. */
   function found() {
-    var data = window.RL_TOURNAMENTS;
-    if (!data || !Array.isArray(data.events)) return false;
-    for (var i = 0; i < data.events.length; i++) {
-      if (data.events[i] && data.events[i].id === id) return true;
+    var lists = [
+      window.RL_TOURNAMENTS && window.RL_TOURNAMENTS.events,
+      window.RLCS_HISTORY && window.RLCS_HISTORY.events
+    ];
+    for (var l = 0; l < lists.length; l++) {
+      var data = lists[l];
+      if (!data || !Array.isArray(data)) continue;
+      for (var i = 0; i < data.length; i++) {
+        if (data[i] && data[i].id === id) return true;
+      }
     }
     return false;
   }
