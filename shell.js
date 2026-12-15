@@ -1,8 +1,22 @@
 /* Road To Pro — shared shell.
- * Adds the mobile "More" menu and the site footer. No dependencies.
+ * Adds the mobile "More" menu, the motion layer and the site footer. No dependencies.
  */
 (function () {
   'use strict';
+
+  /* ---------- motion layer: styles and script for every page ---------- */
+  (function () {
+    if (document.querySelector('link[data-motion]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = '/motion.css?v=1';
+    l.setAttribute('data-motion', '');
+    document.head.appendChild(l);
+    var s = document.createElement('script');
+    s.src = '/motion.js?v=1';
+    s.setAttribute('data-motion', '');
+    document.head.appendChild(s);
+  })();
 
   var BASE = 'https://rl-career-mode.vercel.app';
   var nav = document.getElementById('tabs');
@@ -14,7 +28,6 @@
     var href = item.getAttribute('href') || '';
     return href.replace(/\/+$/, '').replace(/^\//, '') || 'hub';
   }
-
   var aliases = { dashboard: 'player', match3d: 'matches', 'score-reader': 'tournaments', team: 'tournaments', tournament: 'tournaments', ocr: 'tournaments' };
   var current = aliases[page] || page;
 
@@ -37,8 +50,8 @@
   if (nav) {
     var more = document.createElement('button');
     more.type = 'button';
-    more.className = 'tab tab-more';
-    more.textContent = 'More';
+    more.className = 'tab tab-more m-morph';
+    more.innerHTML = 'More<span class="m-ico" aria-hidden="true"><i></i><i></i></span>';
     more.setAttribute('aria-expanded', 'false');
     more.setAttribute('aria-controls', 'shellMore');
 
@@ -89,7 +102,6 @@
     reader.textContent = 'Score reader';
     if (page === 'score-reader') reader.setAttribute('aria-current', 'page');
     grid.appendChild(reader);
-
     var ocr = document.createElement('a');
     ocr.href = '/ocr';
     ocr.textContent = 'OCR beta';
@@ -150,7 +162,6 @@
     window.addEventListener('resize', function () {
       if (window.innerWidth > 760) closeSheet();
     });
-
     window.shellCloseMenu = closeSheet;
   }
 

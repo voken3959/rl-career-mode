@@ -1,0 +1,133 @@
+/* Road To Pro — motion layer. Loaded by shell.js on every page.
+   1 press spring, 2 sliding tab highlight, 3 count-up, 4 grow from the row,
+   5 magnetic buttons, 6 mouse spotlight, 7 icon morph, 8 label on demand,
+   9 forward/back slide, 10 sorting and drag reorder, 11 interruptible,
+   12 animated undo. All of it is off under prefers-reduced-motion. */
+
+@view-transition { navigation: auto; }
+
+:root {
+  --m-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --m-ease: cubic-bezier(.22, .8, .24, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* 1 + 5: the press scale and the magnetic lean share one transform */
+  .m-pressable {
+    transform: translate(var(--m-mx, 0px), var(--m-my, 0px)) scale(var(--m-s, 1)) !important;
+    transition: transform .42s var(--m-spring), background-color .18s var(--m-ease),
+      border-color .18s var(--m-ease), color .18s var(--m-ease), opacity .18s var(--m-ease),
+      box-shadow .18s var(--m-ease) !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-pressable.m-down {
+    --m-s: .95;
+    transition: transform .09s cubic-bezier(.3, 0, .4, 1), background-color .18s var(--m-ease) !important;
+  }
+
+  /* 2: the highlight is one element that slides; it never jumps */
+  .m-has-ind { position: relative; }
+  .m-ind {
+    position: absolute; left: 0; top: 0; z-index: 0; width: 0; height: 0; opacity: 0;
+    border-radius: 12px; background: rgba(236, 238, 240, .09);
+    border: 1px solid rgba(236, 238, 240, .16); pointer-events: none;
+    transition: transform .36s var(--m-spring), width .36s var(--m-spring),
+      height .2s var(--m-ease), opacity .2s var(--m-ease);
+    will-change: transform, width;
+  }
+  #tabs.m-has-ind .tab { position: relative; z-index: 1; }
+  #tabs.m-has-ind .tab::after { display: none !important; }
+  .tpx-views.m-has-ind > button { position: relative; z-index: 1; background: transparent !important; }
+  .tpx-views.m-has-ind .m-ind {
+    border-radius: 999px; background: rgba(201, 241, 59, .16); border-color: rgba(201, 241, 59, .34);
+  }
+
+  /* 6: the spotlight is one fixed layer; the light sits under the pointer */
+  #mSpot {
+    position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0;
+    transition: opacity .35s var(--m-ease);
+    background: radial-gradient(240px circle at var(--m-x, 50vw) var(--m-y, 50vh),
+      rgba(201, 241, 59, .10), rgba(201, 241, 59, .045) 42%, transparent 72%);
+    mix-blend-mode: screen;
+  }
+  #mSpot.on { opacity: 1; }
+
+  /* 7: two bars: a chevron (down) that becomes an X */
+  #tabs .tab-more.m-morph::after { display: none !important; }
+  .m-ico { position: relative; display: inline-block; width: 12px; height: 12px; flex: none; }
+  .m-ico i {
+    position: absolute; left: 2px; right: 2px; top: 50%; height: 1.6px; margin-top: -.8px;
+    border-radius: 2px; background: currentColor; transition: transform .36s var(--m-spring);
+  }
+  .m-ico i:first-child { transform: translate(-2px, .6px) rotate(45deg); }
+  .m-ico i:last-child { transform: translate(2px, .6px) rotate(-45deg); }
+  .tab-more[aria-expanded="true"] .m-ico i:first-child { transform: translate(0, 0) rotate(45deg); }
+  .tab-more[aria-expanded="true"] .m-ico i:last-child { transform: translate(0, 0) rotate(-45deg); }
+
+  /* 8: the label takes room only on hover or keyboard focus */
+  .icon-btn.m-expand {
+    width: auto !important; min-width: 36px; padding-left: 10px; padding-right: 10px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0; overflow: hidden;
+  }
+  .icon-btn.m-expand .m-label {
+    display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    font-size: 13px; font-weight: 600; line-height: 1;
+    transition: max-width .32s var(--m-spring), opacity .2s var(--m-ease), margin-left .32s var(--m-spring);
+  }
+  .icon-btn.m-expand:hover .m-label,
+  .icon-btn.m-expand:focus-visible .m-label { max-width: 90px; opacity: 1; margin-left: 7px; }
+
+  /* 9: forward slides in from the right; back slides in from the left */
+  ::view-transition-old(root) { animation: m-vt-out .22s var(--m-ease) both; }
+  ::view-transition-new(root) { animation: m-vt-in .34s var(--m-ease) both; }
+  html[data-mvt="back"]::view-transition-old(root) { animation-name: m-vt-out-back; }
+  html[data-mvt="back"]::view-transition-new(root) { animation-name: m-vt-in-back; }
+  @keyframes m-vt-in { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes m-vt-out { from { transform: none; opacity: 1; } to { transform: translateX(-20px); opacity: 0; } }
+  @keyframes m-vt-in-back { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes m-vt-out-back { from { transform: none; opacity: 1; } to { transform: translateX(20px); opacity: 0; } }
+
+  /* 10: drag handles, the empty slot, and the lifted row */
+  .m-drag {
+    flex: none; width: 26px; min-height: 40px; align-self: stretch;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    border: 0; border-radius: 8px; background: transparent; color: rgba(236, 238, 240, .45);
+    cursor: grab; touch-action: none;
+  }
+  .m-drag:hover { color: #eceef0; background: rgba(236, 238, 240, .08); }
+  .m-drag:active { cursor: grabbing; }
+  .m-drag svg { fill: currentColor; }
+  .m-placeholder {
+    list-style: none; box-sizing: border-box; border-radius: 12px;
+    background: rgba(201, 241, 59, .07); border: 1px dashed rgba(201, 241, 59, .38);
+  }
+  .fol-item.m-dragging {
+    position: fixed !important; z-index: 270; margin: 0 !important; pointer-events: none;
+    border-radius: 12px; background: var(--turf-lift, #14171a);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .6); will-change: transform; box-sizing: border-box;
+  }
+
+  /* 12: the undo toast */
+  #mToasts {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 400; display: flex; flex-direction: column;
+    gap: 8px; align-items: center; width: min(92vw, 420px); pointer-events: none;
+  }
+  .m-toast {
+    pointer-events: auto; display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 11px 12px 11px 16px; border-radius: 14px; background: #1a1d21; color: #eceef0;
+    border: 1px solid rgba(236, 238, 240, .18); box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
+    font-size: 14px; box-sizing: border-box;
+  }
+  .m-toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-toast-btn {
+    flex: none; padding: 7px 12px; border-radius: 9px; border: 0; background: #c9f13b;
+    color: #0d1016; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mSpot, .m-ind { display: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
