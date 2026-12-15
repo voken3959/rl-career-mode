@@ -7,15 +7,28 @@ PASS highlight has a slide transition -- 0.36s, 0.36s, 0.2s, 0.2s
 PASS pressable controls are marked -- 35
 PASS star button has its hidden label
 header numbers: 305|14|10,310|$30M
+row html: <tr data-open="rlcs-club-championship-kick-off-2027" tabindex="0" role="button"><td class="tpx-rank">1</td><td class="tpx-namecol"><span class="tpx-evname">RLCS Club Championship Kick-Off 2027</span><span class="tpx-evsub">1 stage</span><span class="tpx-evmore">9–13 Dec 2026 · Gentle Mates</span></t
+head html: <tr><th class="tpx-rank">#</th><th class="tpx-namecol"><button type="button" data-sortkey="name" class="m-pressable">Event</button></th><th class="tpx-seasoncol">Season</th><th class="tpx-datecol on"><button type="button" data-sortkey="date" class="m-pressable">Dates <span class="arrow">▼</span></bu
 PASS press shrinks the button -- matrix(0.985, 0, 0, 0.985, 0, 0)
 PASS release springs it back -- matrix(1, 0, 0, 1, 0, -1)
-PASS a changed number counts up to it -- mid 342, end 400
+PASS a changed number counts up to it -- mid 346, end 400
 PASS the highlight moved to the new tab -- translate(0px, 0px) -> translate(68px, 0px)
-FAIL sorted rows glide to their new place -- 0 rows moving
-FAIL the event panel opens with the grow animation -- {"open":false,"anims":0}
-FAIL close: no scrim box
-PASS no page errors on desktop
+FAIL sorted rows glide to their new place -- 0 rows moving; keys rlcs-club-championship-kick-off-2027|null|null ; rlcs-club-kick-off-open-eu-2027|null|null ; rlcs-club-kick-off-open-na-2027|null|null
+first row after sort: 1RLCS Club Championship Kick-Off 20271 s
+FAIL desktop block: page.evaluate: Execution context was destroyed, most likely because of a navigation
 == mobile /tournaments
 PASS More button has two morph bars -- {"bars":2,"display":"flex","before":"matrix(0.707107, 0.707107, -0.707107, 0.707107, -2, 0.6)","shown":6}
 PASS More sheet opens and the icon turns into an X -- matrix(0.707107, 0.707107, -0.707107, 0.707107, -2, 0.6) -> matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)
 PASS no page errors on mobile
+== /following
+PASS drag handles on every followed team -- 3
+PASS Remove shows an Undo toast at once -- Removed Gentle MatesUndo
+PASS the team leaves after the exit animation -- Team Vitality,NRG
+FAIL Undo brings the team back to the same spot -- Team Vitality,NRG,Gentle Mates / Gentle Mates,Team Vitality,NRG
+PASS dragging lifts the row and opens a gap -- {"ph":true,"lifted":true,"moving":1,"order":["Gentle Mates","Team Vitality","NRG"]}
+PASS the other rows move out of the way while dragging -- 1 moving; Gentle Mates,Team Vitality,NRG
+FAIL the row moved and the new order is saved -- Team Vitality,Gentle Mates,NRG / Team Vitality,NRG,Gentle Mates
+PASS no page errors on Following
+== reduced motion
+PASS reduced motion turns the motion off -- {"spot":false,"ind":0,"press":0,"motion":true}
+done
