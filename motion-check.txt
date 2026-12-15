@@ -1,0 +1,21 @@
+== desktop /tournaments
+PASS motion.js runs
+PASS motion.css loads
+PASS spotlight layer exists
+PASS highlight on tabs and on the view switcher -- 1/1
+PASS highlight has a slide transition -- 0.36s, 0.36s, 0.2s, 0.2s
+PASS pressable controls are marked -- 35
+PASS star button has its hidden label
+header numbers: 305|14|10,310|$30M
+PASS press shrinks the button -- matrix(0.985, 0, 0, 0.985, 0, 0)
+PASS release springs it back -- matrix(1, 0, 0, 1, 0, -1)
+PASS a changed number counts up to it -- mid 342, end 400
+PASS the highlight moved to the new tab -- translate(0px, 0px) -> translate(68px, 0px)
+FAIL sorted rows glide to their new place -- 0 rows moving
+FAIL the event panel opens with the grow animation -- {"open":false,"anims":0}
+FAIL close: no scrim box
+PASS no page errors on desktop
+== mobile /tournaments
+PASS More button has two morph bars -- {"bars":2,"display":"flex","before":"matrix(0.707107, 0.707107, -0.707107, 0.707107, -2, 0.6)","shown":6}
+PASS More sheet opens and the icon turns into an X -- matrix(0.707107, 0.707107, -0.707107, 0.707107, -2, 0.6) -> matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)
+PASS no page errors on mobile
