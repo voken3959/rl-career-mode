@@ -66,7 +66,6 @@
     opts = opts || {};
     var headers = Object.assign({ apikey: SUPABASE_KEY }, opts.headers || {});
     if (opts.token) headers.Authorization = 'Bearer ' + opts.token;
-    else if (!headers.Authorization) headers.Authorization = 'Bearer ' + SUPABASE_KEY;
     if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
     var res;
     try {

@@ -25,7 +25,7 @@ The game lives at `/predict`. Players sign in with Google, pick the champion of 
    - Create a Google Cloud OAuth client (Web application).
    - Add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
    - Paste the Google client ID and client secret into Supabase.
-5. Open **Project Settings → API** and copy the project URL and `anon` public key into `assets/predict-config.js`. Never put the `service_role` key in that file.
+5. Open **Project Settings → API Keys** and copy the project URL and the public key into `assets/predict-config.js`. Use the **Publishable key** (`sb_publishable_...`) or the legacy **anon** `public` key. Never put the secret/service_role key in that file. Supabase is retiring the legacy `anon` key, so the publishable key is the better choice.
 6. Deploy. The CSP in `vercel.json` already allows `https://*.supabase.co` for API calls.
 
 ## Updating results
