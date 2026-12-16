@@ -2,13 +2,17 @@
    1 press spring, 2 sliding tab highlight, 3 count-up, 4 grow from the row,
    5 magnetic buttons, 6 mouse spotlight, 7 icon morph, 8 label on demand,
    9 forward/back slide, 10 sorting and drag reorder, 11 interruptible,
-   12 animated undo. All of it is off under prefers-reduced-motion. */
+   12 animated undo.
+   Colours use the site tokens (warm accent from comfy.css).
+   All of it is off under prefers-reduced-motion. */
 
 @view-transition { navigation: auto; }
 
 :root {
   --m-spring: cubic-bezier(.34, 1.56, .64, 1);
   --m-ease: cubic-bezier(.22, .8, .24, 1);
+  --m-accent: var(--u-accent, #f3b271);
+  --m-on: var(--u-on, #241a10);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -26,11 +30,12 @@
     transition: transform .09s cubic-bezier(.3, 0, .4, 1), background-color .18s var(--m-ease) !important;
   }
 
-  /* 2: the highlight is one element that slides; it never jumps */
+  /* 2: the highlight is one element that slides; it never jumps.
+     It uses the same warm accent as the rest of the site. */
   .m-has-ind { position: relative; }
   .m-ind {
     position: absolute; left: 0; top: 0; z-index: 0; width: 0; height: 0; opacity: 0;
-    border-radius: 12px; background: rgba(236, 238, 240, .09);
+    box-sizing: border-box; border-radius: 12px; background: rgba(236, 238, 240, .09);
     border: 1px solid rgba(236, 238, 240, .16); pointer-events: none;
     transition: transform .36s var(--m-spring), width .36s var(--m-spring),
       height .2s var(--m-ease), opacity .2s var(--m-ease);
@@ -38,13 +43,23 @@
   }
   #tabs.m-has-ind .tab { position: relative; z-index: 1; }
   #tabs.m-has-ind .tab::after { display: none !important; }
+  /* main nav: a soft warm tint with the accent line under the current page */
+  #tabs.m-has-ind .m-ind {
+    border-radius: 10px 10px 0 0;
+    background: rgba(243, 178, 113, .12);
+    border: 0; border-bottom: 3px solid var(--m-accent);
+  }
   .tpx-views.m-has-ind > button,
   .tpx-tabs.m-has-ind > button { position: relative; z-index: 1; background: transparent !important; }
+  /* the view switcher (Events | Champions): a solid accent fill, like its own .on style */
   .tpx-views.m-has-ind .m-ind {
-    border-radius: 999px; background: rgba(201, 241, 59, .16); border-color: rgba(201, 241, 59, .34);
+    border-radius: 0; border: 0; background: var(--m-accent);
   }
+  /* the event panel tabs: only the accent line under the active tab */
+  .tpx-tabs.m-has-ind > button { border-bottom-color: transparent !important; }
   .tpx-tabs.m-has-ind .m-ind {
-    border-radius: 999px; background: rgba(201, 241, 59, .16); border-color: rgba(201, 241, 59, .34);
+    border-radius: 0; background: transparent; border: 0;
+    border-bottom: 2px solid var(--m-accent);
   }
 
   /* 6: the spotlight is one fixed layer; the light sits under the pointer */
@@ -52,7 +67,7 @@
     position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0;
     transition: opacity .35s var(--m-ease);
     background: radial-gradient(240px circle at var(--m-x, 50vw) var(--m-y, 50vh),
-      rgba(201, 241, 59, .10), rgba(201, 241, 59, .045) 42%, transparent 72%);
+      rgba(243, 178, 113, .10), rgba(243, 178, 113, .045) 42%, transparent 72%);
     mix-blend-mode: screen;
   }
   #mSpot.on { opacity: 1; }
@@ -96,19 +111,19 @@
   .m-drag {
     flex: none; width: 26px; min-height: 40px; align-self: stretch;
     display: inline-flex; align-items: center; justify-content: center; padding: 0;
-    border: 0; border-radius: 8px; background: transparent; color: rgba(236, 238, 240, .45);
+    border: 0; border-radius: 8px; background: transparent; color: var(--u-mute, #838c9a);
     cursor: grab; touch-action: none;
   }
-  .m-drag:hover { color: #eceef0; background: rgba(236, 238, 240, .08); }
+  .m-drag:hover { color: var(--u-text, #eceef1); background: var(--u-s2, #22262e); }
   .m-drag:active { cursor: grabbing; }
   .m-drag svg { fill: currentColor; }
   .m-placeholder {
     list-style: none; box-sizing: border-box; border-radius: 12px;
-    background: rgba(201, 241, 59, .07); border: 1px dashed rgba(201, 241, 59, .38);
+    background: rgba(243, 178, 113, .08); border: 1px dashed rgba(243, 178, 113, .42);
   }
   .fol-item.m-dragging {
     position: fixed !important; z-index: 270; margin: 0 !important; pointer-events: none;
-    border-radius: 12px; background: var(--turf-lift, #14171a);
+    border-radius: 12px; background: var(--turf-lift, #1b1e25);
     box-shadow: 0 18px 42px rgba(0, 0, 0, .6); will-change: transform; box-sizing: border-box;
   }
 
@@ -120,14 +135,17 @@
   }
   .m-toast {
     pointer-events: auto; display: flex; align-items: center; gap: 14px; width: 100%;
-    padding: 11px 12px 11px 16px; border-radius: 14px; background: #1a1d21; color: #eceef0;
-    border: 1px solid rgba(236, 238, 240, .18); box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
+    padding: 11px 12px 11px 16px; border-radius: 14px;
+    background: var(--u-s1, #1b1e25); color: var(--u-text, #eceef1);
+    border: 1px solid var(--u-line2, rgba(255, 255, 255, .12));
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
     font-size: 14px; box-sizing: border-box;
   }
   .m-toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .m-toast-btn {
-    flex: none; padding: 7px 12px; border-radius: 9px; border: 0; background: #c9f13b;
-    color: #0d1016; font-weight: 700; font-size: 13px; cursor: pointer;
+    flex: none; padding: 7px 12px; border-radius: 9px; border: 0;
+    background: var(--m-accent); color: var(--m-on);
+    font-weight: 700; font-size: 13px; cursor: pointer;
   }
 }
 
