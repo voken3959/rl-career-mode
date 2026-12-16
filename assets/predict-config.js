@@ -4,7 +4,7 @@
    The public key is safe in the browser. Never put the secret/service_role key here.
    See predict/README.md for the full setup steps. */
 window.RTP_PREDICT_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://minbqbzgzcwuwozcmtfn.supabase.co',
+  supabaseAnonKey: 'sb_publishable_ti6qVqwSCsXNGPB95It6wg_9c-sWzS8',
   googleProvider: 'google'
 };
