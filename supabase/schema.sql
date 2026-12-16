@@ -1,12 +1,16 @@
 -- Road To Pro — 2027 Season Predictor schema
 -- Run this in Supabase → SQL Editor. It is safe to run again.
 --
+-- Players fill out a whole tournament bracket before the event starts.
+-- The whole bracket locks at the event start time.
+--
 -- Tables:
 --   predict_events    official 2027 events and results (read-only for players)
+--   predict_fixtures  every fixture in each 2027 event (read-only for players)
 --   predict_profiles  leaderboard names (players can edit only their own row)
---   predictions       locked picks (insert-only; no update or delete)
+--   predict_picks     locked bracket picks (insert-only; no update or delete)
 -- Function:
---   predict_leaderboard()  public leaderboard, ranked by points
+--   predict_leaderboard()  public leaderboard, ranked by correct fixture picks
 
 create table if not exists public.predict_events (
   event_id text primary key,
@@ -19,6 +23,21 @@ create table if not exists public.predict_events (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.predict_fixtures (
+  fixture_id text primary key,
+  event_id text not null references public.predict_events(event_id) on delete cascade,
+  stage text not null default '',
+  name text not null default '',
+  match_type text not null default '',
+  starts_at timestamptz not null,
+  team_a text not null check (char_length(team_a) between 1 and 120),
+  team_b text not null check (char_length(team_b) between 1 and 120),
+  winner text check (winner is null or winner = team_a or winner = team_b),
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+create index if not exists predict_fixtures_event_idx on public.predict_fixtures (event_id, sort_order);
+
 create table if not exists public.predict_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null check (char_length(display_name) between 1 and 40),
@@ -26,21 +45,29 @@ create table if not exists public.predict_profiles (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.predictions (
+create table if not exists public.predict_picks (
   user_id uuid not null references auth.users(id) on delete cascade,
-  event_id text not null references public.predict_events(event_id) on delete restrict,
+  fixture_id text not null references public.predict_fixtures(fixture_id) on delete restrict,
   pick text not null check (char_length(pick) between 1 and 120),
   created_at timestamptz not null default now(),
-  primary key (user_id, event_id)
+  primary key (user_id, fixture_id)
 );
 
--- Events are public to read. Only the service role can change them.
+-- Events and fixtures are public to read. Only the service role can change them.
 alter table public.predict_events enable row level security;
 revoke all on public.predict_events from anon, authenticated;
 grant select on public.predict_events to anon, authenticated;
 drop policy if exists "predict_events are public" on public.predict_events;
 create policy "predict_events are public"
   on public.predict_events for select
+  using (true);
+
+alter table public.predict_fixtures enable row level security;
+revoke all on public.predict_fixtures from anon, authenticated;
+grant select on public.predict_fixtures to anon, authenticated;
+drop policy if exists "predict_fixtures are public" on public.predict_fixtures;
+create policy "predict_fixtures are public"
+  on public.predict_fixtures for select
   using (true);
 
 -- Profiles: each player can read and change only their own name.
@@ -61,27 +88,29 @@ create policy "predict_profiles update own"
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
--- Predictions: insert-only. Players can read their own picks and add a pick
+-- Bracket picks: insert-only. Players can read their own picks and add picks
 -- only before the event starts. There is no update or delete grant or policy.
-alter table public.predictions enable row level security;
-revoke all on public.predictions from anon, authenticated;
-grant select, insert on public.predictions to authenticated;
-drop policy if exists "predictions read own" on public.predictions;
-create policy "predictions read own"
-  on public.predictions for select to authenticated
+alter table public.predict_picks enable row level security;
+revoke all on public.predict_picks from anon, authenticated;
+grant select, insert on public.predict_picks to authenticated;
+drop policy if exists "predict_picks read own" on public.predict_picks;
+create policy "predict_picks read own"
+  on public.predict_picks for select to authenticated
   using (auth.uid() = user_id);
-drop policy if exists "predictions insert own before lock" on public.predictions;
-create policy "predictions insert own before lock"
-  on public.predictions for insert to authenticated
+drop policy if exists "predict_picks insert own before lock" on public.predict_picks;
+create policy "predict_picks insert own before lock"
+  on public.predict_picks for insert to authenticated
   with check (
     auth.uid() = user_id
     and exists (
       select 1
-      from public.predict_events e
-      where e.event_id = predictions.event_id
+      from public.predict_fixtures f
+      join public.predict_events e on e.event_id = f.event_id
+      where f.fixture_id = predict_picks.fixture_id
         and e.season = '2027'
         and e.status <> 'completed'
         and e.start_at > now()
+        and predict_picks.pick in (f.team_a, f.team_b)
     )
   );
 
@@ -97,13 +126,13 @@ begin
 end;
 $$;
 revoke all on function public.prevent_prediction_change() from public;
-drop trigger if exists predictions_immutable on public.predictions;
-create trigger predictions_immutable
-  before update or delete on public.predictions
+drop trigger if exists predict_picks_immutable on public.predict_picks;
+create trigger predict_picks_immutable
+  before update or delete on public.predict_picks
   for each row execute function public.prevent_prediction_change();
 
 -- Public leaderboard. Security definer lets it read all profiles and picks
--- without exposing any other player's picks.
+-- without exposing any other player's picks. One point per correct fixture.
 create or replace function public.predict_leaderboard()
 returns table (
   rank bigint,
@@ -124,19 +153,19 @@ as $$
       p.user_id,
       coalesce(nullif(trim(pr.display_name), ''), 'Player') as display_name,
       count(*) as picks,
-      count(*) filter (where e.status = 'completed' and e.champion is not null) as settled,
-      count(*) filter (where e.status = 'completed' and e.champion is not null and p.pick = e.champion) as correct,
+      count(*) filter (where f.winner is not null) as settled,
+      count(*) filter (where f.winner is not null and p.pick = f.winner) as correct,
       max(p.created_at) as last_pick_at
-    from public.predictions p
-    join public.predict_events e on e.event_id = p.event_id
+    from public.predict_picks p
+    join public.predict_fixtures f on f.fixture_id = p.fixture_id
     left join public.predict_profiles pr on pr.id = p.user_id
     group by p.user_id, pr.display_name
   )
   select
-    row_number() over (order by (correct * 3) desc, settled desc, last_pick_at asc, user_id asc) as rank,
+    row_number() over (order by correct desc, settled desc, last_pick_at asc, user_id asc) as rank,
     user_id,
     display_name,
-    (correct * 3)::bigint as points,
+    correct::bigint as points,
     correct,
     settled,
     picks,
@@ -148,7 +177,7 @@ revoke all on function public.predict_leaderboard() from public;
 grant execute on function public.predict_leaderboard() to anon, authenticated;
 
 -- Seed the current 2027 events. Re-running this file refreshes names, dates
--- and champions. For later data updates, run tools/sync-predict-events.mjs.
+-- and champions. Fixtures come from tools/sync-predict-events.mjs.
 insert into public.predict_events (event_id, name, season, start_at, status, champion, runner_up)
 values
   ('rlcs-club-league-open-apac-2027', 'RLCS Club League Open APAC 2027', '2027', '2027-01-16T00:00:00Z', 'upcoming', null, null),

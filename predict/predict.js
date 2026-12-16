@@ -1,7 +1,8 @@
 /* Road To Pro — 2027 Season Predictor.
-   Picks are stored in Supabase and are insert-only. The page never calls an
-   update or delete endpoint. The database also blocks changes with RLS,
-   revoked grants and a trigger. */
+   Players fill out the whole tournament bracket before the event starts. The
+   whole bracket locks at the event start time. Picks are stored in Supabase
+   and are insert-only. The page never calls an update or delete endpoint.
+   The database also blocks changes with RLS, revoked grants and a trigger. */
 (function () {
   'use strict';
 
@@ -11,15 +12,20 @@
   var GOOGLE_PROVIDER = String(CFG.googleProvider || 'google');
   var SESSION_KEY = 'rtp-predict-session-v1';
   var PKCE_KEY = 'rtp-predict-pkce-v1';
+  var DRAFTS_KEY = 'rtp-predict-drafts-v1';
   var SEASON = '2027';
-  var POINTS = 3;
+  var POINTS = 1;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var state = {
     events: [],
+    eventsById: {},
+    fixtures: [],
+    fixtureMap: {},
+    fixturesByEvent: {},
     picks: {},
-    selected: {},
-    pendingLock: '',
+    drafts: {},
+    pendingLockEvent: '',
     busyEvent: '',
     session: null,
     user: null,
@@ -27,6 +33,7 @@
     lbError: '',
     loadingEvents: true,
     eventsError: '',
+    fixturesError: '',
     authBusy: false,
     authMsg: '',
     msg: ''
@@ -40,6 +47,7 @@
     });
   }
   function slug(v) { return String(v == null ? '' : v).replace(/[^a-zA-Z0-9_-]/g, '-'); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
   function configured() { return !!(SUPABASE_URL && SUPABASE_KEY); }
   function setMsg(text) { state.msg = text || ''; setText('prMsg', state.msg); }
   function setAuthMsg(text) { state.authMsg = text || ''; setText('prAuthMsg', state.authMsg); }
@@ -59,6 +67,12 @@
   function fmtDate(value) {
     var p = parseDate(value);
     return p ? p.d + ' ' + MONTHS[p.m - 1] + ' ' + p.y : '';
+  }
+  function fmtDateTime(value) {
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() +
+      ' · ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ' UTC';
   }
 
   /* ---------- Supabase REST + auth ---------- */
@@ -266,15 +280,48 @@
     } catch (e) { /* profile is optional; leaderboard falls back to Player */ }
   }
 
+  /* ---------- local drafts ---------- */
+  function safeKey(k) { return k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; }
+
+  function readDrafts() {
+    var out = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '{}');
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        Object.keys(raw).forEach(function (k) {
+          if (!safeKey(k)) return;
+          var v = raw[k];
+          if (typeof v === 'string' && v.trim() && v.length <= 120 && k.length <= 180) out[k] = v.trim();
+        });
+      }
+    } catch (e) { /* storage blocked or bad JSON */ }
+    return out;
+  }
+  function writeDrafts() {
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(state.drafts)); } catch (e) { /* storage blocked */ }
+  }
+  function cleanDrafts() {
+    var changed = false;
+    Object.keys(state.drafts).forEach(function (fid) {
+      var f = state.fixtureMap[fid];
+      if (!f || state.picks[fid] || (state.drafts[fid] !== f.teamA && state.drafts[fid] !== f.teamB)) {
+        delete state.drafts[fid];
+        changed = true;
+      }
+    });
+    if (changed) writeDrafts();
+  }
+
   async function loadPicks(session) {
     if (!session || !session.user) { state.picks = {}; return; }
     var uid = encodeURIComponent(session.user.id);
-    var rows = await rest('/rest/v1/predictions?select=event_id,pick,created_at&user_id=eq.' + uid + '&order=created_at.asc', { method: 'GET' });
+    var rows = await rest('/rest/v1/predict_picks?select=fixture_id,pick,created_at&user_id=eq.' + uid + '&order=created_at.asc', { method: 'GET' });
     var map = {};
     (Array.isArray(rows) ? rows : []).forEach(function (r) {
-      if (r && r.event_id && r.pick) map[String(r.event_id)] = String(r.pick);
+      if (r && r.fixture_id && r.pick) map[String(r.fixture_id)] = String(r.pick);
     });
     state.picks = map;
+    cleanDrafts();
   }
 
   async function loadLeaderboard() {
@@ -305,12 +352,13 @@
     state.session = null;
     state.user = null;
     state.picks = {};
-    state.selected = {};
-    state.pendingLock = '';
+    state.drafts = {};
+    state.pendingLockEvent = '';
     state.busyEvent = '';
     state.authMsg = '';
     state.msg = '';
     clearStoredSession();
+    writeDrafts();
     if (old && configured()) {
       try { await apiFetch('/auth/v1/logout', { method: 'POST', token: old.access_token }); } catch (e) { /* session is already gone locally */ }
     }
@@ -318,51 +366,65 @@
     loadLeaderboard();
   }
 
-  /* ---------- events ---------- */
-  function isOpen(ev) { return !ev.completed && ev.startAt > Date.now(); }
+  /* ---------- events + fixtures ---------- */
+  function isEventOpen(ev) { return !!ev && !ev.completed && ev.startAt > Date.now(); }
   function findEvent(id) {
     for (var i = 0; i < state.events.length; i++) if (state.events[i].id === id) return state.events[i];
     return null;
+  }
+  function fixturesForEvent(id) { return state.fixturesByEvent[id] || []; }
+  function findFixture(id) { return state.fixtureMap[id] || null; }
+  function isFixtureSettled(f) { return !!(f && f.winner); }
+
+  function setFixtures(rows) {
+    var byEvent = {}, flat = [], map = {};
+    (Array.isArray(rows) ? rows : []).forEach(function (r) {
+      if (!r || !r.fixture_id || !r.event_id) return;
+      var eventId = String(r.event_id);
+      if (!state.eventsById[eventId]) return;
+      var starts = Date.parse(r.starts_at || '') || 0;
+      var f = {
+        id: String(r.fixture_id),
+        eventId: eventId,
+        stage: String(r.stage || ''),
+        name: String(r.name || 'Fixture'),
+        matchType: String(r.match_type || ''),
+        startsAtRaw: String(r.starts_at || ''),
+        startsAt: starts,
+        teamA: String(r.team_a || ''),
+        teamB: String(r.team_b || ''),
+        winner: r.winner ? String(r.winner) : '',
+        sortOrder: Number(r.sort_order) || 0
+      };
+      if (!f.teamA || !f.teamB) return;
+      flat.push(f);
+      map[f.id] = f;
+      if (!byEvent[eventId]) byEvent[eventId] = [];
+      byEvent[eventId].push(f);
+    });
+    Object.keys(byEvent).forEach(function (eventId) {
+      byEvent[eventId].sort(function (a, b) {
+        return a.sortOrder - b.sortOrder || a.startsAt - b.startsAt || a.name.localeCompare(b.name);
+      });
+    });
+    state.fixtures = flat;
+    state.fixtureMap = map;
+    state.fixturesByEvent = byEvent;
+    cleanDrafts();
   }
 
   async function loadEvents() {
     state.loadingEvents = true;
     state.eventsError = '';
+    state.fixturesError = '';
     renderEvents();
     try {
-      var results = await Promise.all([
-        fetch('/assets/tournaments.json', { cache: 'no-cache' }).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }),
-        fetch('/assets/pro-players.json', { cache: 'no-cache' }).then(function (r) {
-          return r.ok ? r.json() : { players: {} };
-        }).catch(function () { return { players: {} }; })
-      ]);
-      var data = results[0], pro = results[1];
-      var poolSet = {};
-      Object.keys((pro && pro.players) || {}).forEach(function (k) {
-        var p = pro.players[k];
-        if (p && p.team) poolSet[String(p.team).trim()] = 1;
-      });
+      var res = await fetch('/assets/tournaments.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
       var raw = (data && data.events) || [];
       var y27 = raw.filter(function (e) { return e && String(e.season) === SEASON; });
-      y27.forEach(function (e) {
-        (e.teamList || []).forEach(function (t) {
-          var n = t && t.name ? String(t.name).trim() : '';
-          if (n) poolSet[n] = 1;
-        });
-      });
-      var pool = Object.keys(poolSet).filter(Boolean).sort(function (a, b) { return a.localeCompare(b); });
       state.events = y27.map(function (e) {
-        var teams = [], seen = {};
-        (e.teamList || []).forEach(function (t) {
-          var n = t && t.name ? String(t.name).trim() : '';
-          if (n && !seen[n]) { seen[n] = 1; teams.push(n); }
-        });
-        var hasList = teams.length > 0;
-        if (!hasList) teams = pool.slice();
-        teams.sort(function (a, b) { return a.localeCompare(b); });
         var start = String(e.start || '').slice(0, 10);
         var startAt = start ? Date.parse(start + 'T00:00:00Z') : 0;
         var completed = e.status === 'completed' || !!e.champion;
@@ -377,8 +439,6 @@
           status: String(e.status || ''),
           champion: e.champion ? String(e.champion) : '',
           runnerUp: e.runnerUp ? String(e.runnerUp) : '',
-          teams: teams,
-          hasList: hasList,
           startAt: startAt,
           completed: completed
         };
@@ -386,6 +446,20 @@
       state.events.sort(function (a, b) {
         return (a.startAt || 0) - (b.startAt || 0) || a.name.localeCompare(b.name);
       });
+      state.eventsById = {};
+      state.events.forEach(function (e) { state.eventsById[e.id] = e; });
+
+      if (configured()) {
+        try {
+          var rows = await rest('/rest/v1/predict_fixtures?select=fixture_id,event_id,stage,name,match_type,starts_at,team_a,team_b,winner,sort_order&order=starts_at.asc,sort_order.asc', { method: 'GET' });
+          setFixtures(rows);
+        } catch (err) {
+          setFixtures([]);
+          state.fixturesError = 'Could not load fixtures: ' + (err.message || 'request failed') + '. If this is a new setup, run supabase/schema.sql in Supabase and sync the fixtures.';
+        }
+      } else {
+        setFixtures([]);
+      }
       state.loadingEvents = false;
     } catch (err) {
       state.loadingEvents = false;
@@ -406,12 +480,12 @@
       if (out) out.hidden = true;
     } else if (signed) {
       setText('prAuthTitle', 'Signed in as ' + displayName(state.user));
-      setText('prAuthText', 'Your locked picks are saved to your account. Sign in on another device to see them.');
+      setText('prAuthText', 'Your locked brackets are saved to your account. Sign in on another device to see them.');
       if (google) google.hidden = true;
       if (out) out.hidden = false;
     } else {
       setText('prAuthTitle', 'Sign in to play');
-      setText('prAuthText', 'Sign in with Google to lock your 2027 picks and join the leaderboard.');
+      setText('prAuthText', 'Sign in with Google to fill out whole tournament brackets and join the leaderboard.');
       if (google) google.hidden = false;
       if (out) out.hidden = true;
     }
@@ -419,15 +493,29 @@
     setText('prAuthMsg', state.authMsg || '');
   }
 
+  function openFixtureCount() {
+    var count = 0;
+    state.fixtures.forEach(function (f) {
+      var ev = state.eventsById[f.eventId];
+      if (ev && isEventOpen(ev) && !f.winner) count++;
+    });
+    return count;
+  }
+  function settledFixtureCount() {
+    var count = 0;
+    state.fixtures.forEach(function (f) { if (f.winner) count++; });
+    return count;
+  }
+
   function ownScore() {
     var picks = 0, correct = 0, settled = 0;
-    state.events.forEach(function (ev) {
-      var pick = state.picks[ev.id];
+    state.fixtures.forEach(function (f) {
+      var pick = state.picks[f.id];
       if (!pick) return;
       picks++;
-      if (ev.completed && ev.champion) {
+      if (f.winner) {
         settled++;
-        if (pick === ev.champion) correct++;
+        if (pick === f.winner) correct++;
       }
     });
     return { picks: picks, correct: correct, settled: settled, points: correct * POINTS };
@@ -444,11 +532,13 @@
     setText('prKpiPicks', state.loadingEvents ? '–' : String(s.picks));
     setText('prKpiPoints', state.loadingEvents ? '–' : String(s.points));
     setText('prKpiRank', row ? '#' + row.rank : '–');
+    var openFixtures = openFixtureCount();
     var line;
     if (state.loadingEvents) line = 'Loading 2027 events…';
     else if (state.eventsError) line = 'Could not load the 2027 events.';
-    else if (!state.session) line = 'Sign in to lock picks. ' + state.events.filter(isOpen).length + ' events are open now.';
-    else if (!s.picks) line = 'No locked picks yet. Choose a champion for any open event below.';
+    else if (!configured()) line = 'Sign-in is not set up yet.';
+    else if (!state.session) line = 'Sign in to lock brackets. ' + openFixtures + ' fixture' + (openFixtures === 1 ? '' : 's') + ' open now.';
+    else if (!s.picks) line = 'No locked brackets yet. Fill out every fixture in an open tournament, then lock the bracket.';
     else line = s.picks + ' locked pick' + (s.picks === 1 ? '' : 's') + ' · ' + s.correct + ' correct of ' + s.settled + ' settled · ' + s.points + ' point' + (s.points === 1 ? '' : 's') + '.';
     setText('prScoreline', line);
 
@@ -477,7 +567,7 @@
       return;
     }
     if (!state.leaderboard.length) {
-      wrap.innerHTML = '<p class="pr-empty">No locked picks yet. Sign in and lock a pick to join the leaderboard.</p>';
+      wrap.innerHTML = '<p class="pr-empty">No locked brackets yet. Sign in, fill out a whole tournament bracket and lock it to join the leaderboard.</p>';
       return;
     }
     var rows = state.leaderboard.map(function (r) {
@@ -493,47 +583,130 @@
     wrap.innerHTML = '<div class="pr-lb-wrap"><table class="pr-lb"><thead><tr><th>Rank</th><th>Player</th><th>Points</th><th>Correct</th><th>Picks</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
-  function eventCardHTML(ev) {
-    var open = isOpen(ev);
-    var pick = state.picks[ev.id] || '';
+  function teamClass(f, team, pick, draft) {
+    var cls = 'pr-team';
+    if (f.winner === team) cls += ' is-winner';
+    if (pick === team) cls += pick && f.winner && pick !== f.winner ? ' is-miss' : ' is-picked';
+    else if (draft === team) cls += ' is-selected';
+    return cls;
+  }
+
+  function fixtureRowHTML(f, ev) {
+    var eventOpen = isEventOpen(ev);
     var signed = !!(state.session && state.user);
+    var pick = state.picks[f.id] || '';
+    var draft = !pick && eventOpen && signed ? (state.drafts[f.id] || '') : '';
+    var canPick = eventOpen && signed && !pick;
+    var teamsHTML;
+
+    if (canPick) {
+      var teamButton = function (team) {
+        var selected = draft === team;
+        return '<button type="button" class="rd-btn ghost pr-team-btn' + (selected ? ' is-selected' : '') + '" ' +
+          'data-select-fixture="' + esc(f.id) + '" data-select-team="' + esc(team) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+          esc(team) + '</button>';
+      };
+      teamsHTML = teamButton(f.teamA) + '<span class="pr-vs">vs</span>' + teamButton(f.teamB);
+    } else {
+      teamsHTML = '<span class="' + teamClass(f, f.teamA, pick, draft) + '">' + esc(f.teamA) + '</span>' +
+        '<span class="pr-vs">vs</span>' +
+        '<span class="' + teamClass(f, f.teamB, pick, draft) + '">' + esc(f.teamB) + '</span>';
+    }
+
+    var result = '';
+    if (pick) {
+      if (f.winner) {
+        var ok = pick === f.winner;
+        result = '<p class="pk-feedback ' + (ok ? 'pk-fb-ok' : 'pk-fb-miss') + '">Your pick: ' + esc(pick) + ' · ' +
+          (ok ? 'Correct +' + POINTS : 'Missed · 0 points' + (f.winner ? ' · Winner: ' + esc(f.winner) : '')) + '</p>';
+      } else {
+        result = '<p class="pr-fixture-result"><span class="pr-lock-badge">Locked</span> ' + esc(pick) + '</p>';
+      }
+    } else if (f.winner) {
+      result = '<p class="pr-fixture-result">Winner: <b>' + esc(f.winner) + '</b> · No pick entered.</p>';
+    } else if (!eventOpen) {
+      result = '<p class="pr-fixture-result">Picks closed — the tournament has started.</p>';
+    } else if (!signed) {
+      result = '<p class="pr-fixture-result">Sign in to pick this fixture.</p>';
+    } else if (draft) {
+      result = '<p class="pr-fixture-result">Selected: <b>' + esc(draft) + '</b> · Not locked yet.</p>';
+    } else {
+      result = '<p class="pr-fixture-result">Pick a winner.</p>';
+    }
+
+    var meta = [];
+    if (f.matchType) meta.push(f.matchType);
+    var when = fmtDateTime(f.startsAtRaw);
+    if (when) meta.push(when);
+
+    return '<div class="pr-fixture' + (f.winner ? ' is-done' : '') + '" data-fixture="' + esc(f.id) + '">' +
+      '<div class="pr-fixture-top"><span class="pr-fixture-name">' + esc(f.name || 'Fixture') + '</span>' +
+      (meta.length ? '<span class="pr-fixture-meta">' + esc(meta.join(' · ')) + '</span>' : '') + '</div>' +
+      '<div class="pr-fixture-teams">' + teamsHTML + '</div>' +
+      result +
+      '</div>';
+  }
+
+  function fixturesHTML(ev) {
+    var list = fixturesForEvent(ev.id);
+    if (!list.length) {
+      return '<p class="pk-note pr-no-fixtures">Fixtures are not published yet. The full bracket opens for picks when the schedule is added.</p>';
+    }
+    var html = '<div class="pr-fixtures">';
+    var curStage = null;
+    list.forEach(function (f) {
+      if (f.stage !== curStage) {
+        curStage = f.stage;
+        html += '<div class="pr-stage">' + esc(curStage || 'Fixtures') + '</div>';
+      }
+      html += fixtureRowHTML(f, ev);
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function eventActionsHTML(ev, fixtures) {
+    if (ev.completed) return '';
+    var open = isEventOpen(ev);
+    var signed = !!(state.session && state.user);
+    if (!fixtures.length) {
+      if (!open) return '<p class="pk-note">Picks closed — this tournament has started.</p>';
+      return '<p class="pk-note">Fixtures are not published yet. Check back when the bracket is out.</p>';
+    }
+    var pickedCount = fixtures.filter(function (f) { return !!state.picks[f.id]; }).length;
+    if (pickedCount > 0) {
+      return '<div class="pr-locked"><span class="pr-lock-badge">Bracket locked</span><b>' +
+        pickedCount + ' of ' + fixtures.length + ' fixtures picked</b>' +
+        '<p>Your bracket is final. It cannot be changed.</p></div>';
+    }
+    if (!open) return '<p class="pk-note">Picks closed — this tournament has started.</p>';
+    if (!signed) {
+      return '<p class="pr-signin-note">Sign in to fill out the whole bracket and lock it before the tournament starts.</p>';
+    }
+    var selectedCount = fixtures.filter(function (f) { return !!state.drafts[f.id]; }).length;
+    var armed = state.pendingLockEvent === ev.id;
+    var busy = state.busyEvent === ev.id;
+    var ready = selectedCount === fixtures.length;
+    var btnText = busy ? 'Locking…' : armed ? 'Click again to lock all ' + fixtures.length + ' picks' : 'Lock bracket';
+    return '<div class="pr-bracket-actions">' +
+      '<button type="button" class="rd-btn primary pr-lock-btn' + (armed ? ' is-armed' : '') + '" data-lock-event="' + esc(ev.id) + '"' + (busy ? ' disabled' : '') + '>' + esc(btnText) + '</button>' +
+      '<p class="pk-feedback" data-event-feedback="' + esc(ev.id) + '">' + selectedCount + ' of ' + fixtures.length + ' fixtures picked.' +
+      (ready ? ' Ready to lock.' : ' Pick a winner for every fixture.') + '</p>' +
+      '</div>';
+  }
+
+  function eventCardHTML(ev) {
+    var fs = fixturesForEvent(ev.id);
+    var open = isEventOpen(ev);
     var status = ev.completed ? 'Completed' : open ? 'Open' : 'Locked';
     var stateClass = ev.completed || !open ? 'pk-state-done' : 'pk-state-up';
     var meta = esc(ev.region) + (ev.start ? ' · ' + esc(fmtDate(ev.start)) : '');
     var body = '';
-    if (ev.completed) {
-      body += '<p class="pk-champion"><span>Champion</span><b>' + esc(ev.champion || 'Not recorded') + '</b></p>';
-      if (pick) {
-        var ok = ev.champion && pick === ev.champion;
-        body += '<p class="pk-feedback ' + (ok ? 'pk-fb-ok' : 'pk-fb-miss') + '">Your locked pick: ' + esc(pick) + ' · ' + (ok ? 'Correct +' + POINTS : 'Missed · 0 points') + '</p>';
-      } else {
-        body += '<p class="pk-note">No pick was entered before this event closed.</p>';
-      }
-    } else if (pick) {
-      body += '<div class="pr-locked"><span class="pr-lock-badge">Locked</span><b>' + esc(pick) + '</b><p>This pick is final. It cannot be changed.</p></div>';
-    } else if (!open) {
-      body += '<p class="pk-note">Picks closed — this event has started.</p>';
-    } else if (!signed) {
-      body += '<p class="pr-signin-note">Sign in to lock your pick for this event.</p>';
-    } else {
-      var selId = 'pr-s-' + slug(ev.id);
-      var selected = state.selected[ev.id] || '';
-      var opts = '<option value="">Choose a team…</option>';
-      ev.teams.forEach(function (name) {
-        opts += '<option value="' + esc(name) + '"' + (name === selected ? ' selected' : '') + '>' + esc(name) + '</option>';
-      });
-      var busy = state.busyEvent === ev.id;
-      var armed = state.pendingLock === ev.id;
-      body += '<div class="pk-pickrow">' +
-        '<label class="pk-picklabel" for="' + selId + '">Your champion pick</label>' +
-        '<select class="select pk-select" id="' + selId + '" data-pick-event="' + esc(ev.id) + '">' + opts + '</select>' +
-        '<button type="button" class="rd-btn primary pr-lock-btn' + (armed ? ' is-armed' : '') + '" data-lock-event="' + esc(ev.id) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Locking…' : armed ? 'Click again to lock' : 'Lock pick') + '</button>' +
-        '<p class="pk-feedback" data-feedback="' + esc(ev.id) + '">' + (selected ? 'Not locked yet. Click Lock pick to make it final.' : 'Choose a team, then lock the pick.') + '</p>' +
-        '</div>';
+    if (ev.completed && ev.champion) {
+      body += '<p class="pk-champion"><span>Champion</span><b>' + esc(ev.champion) + '</b></p>';
     }
-    var teamNote = ev.hasList
-      ? ev.teams.length + ' teams listed'
-      : 'Team list not published yet — choose from the 2027 pro team pool (' + ev.teams.length + ' teams).';
+    body += fixturesHTML(ev);
+    body += eventActionsHTML(ev, fs);
     return '<article class="pk-card pr-card ' + (ev.completed ? 'is-done' : 'is-upcoming') + '" data-event="' + esc(ev.id) + '">' +
       '<div class="pk-cardtop">' +
       '<span class="pk-badge">' + esc(ev.typeLabel) + '</span>' +
@@ -541,7 +714,6 @@
       '<span class="pk-state ' + stateClass + '">' + status + '</span>' +
       '</div>' +
       '<h3 class="pk-name"><a href="/tournament?id=' + encodeURIComponent(ev.id) + '">' + esc(ev.name) + '</a></h3>' +
-      '<p class="pr-teamnote">' + esc(teamNote) + '</p>' +
       body +
       '</article>';
   }
@@ -569,16 +741,21 @@
       if (retry) retry.addEventListener('click', loadEvents);
       return;
     }
-    var open = state.events.filter(isOpen);
-    var closed = state.events.filter(function (e) { return !e.completed && !isOpen(e); });
+    var open = state.events.filter(isEventOpen);
+    var closed = state.events.filter(function (e) { return !e.completed && !isEventOpen(e); });
     var done = state.events.filter(function (e) { return e.completed; });
     var html = '';
-    if (open.length) html += sectionHTML('Open for picks', open, 'Lock a pick before the event starts. Once locked, it cannot be changed.');
-    if (closed.length) html += sectionHTML('Closed', closed, 'These events have started. Picks are closed.');
-    if (done.length) html += sectionHTML('Completed', done, 'Official results from the 2027 season.');
+    if (state.fixturesError) {
+      html += '<div class="pk-error pr-fixtures-error"><p>' + esc(state.fixturesError) + '</p></div>';
+    }
+    if (open.length) html += sectionHTML('Open for picks', open, 'Fill out every fixture before the tournament starts. The whole bracket locks at tournament start.');
+    if (closed.length) html += sectionHTML('Picks closed', closed, 'These tournaments have started. Picks are closed.');
+    if (done.length) html += sectionHTML('Completed', done, 'Official fixture results from the 2027 season.');
     if (!html) html = '<p class="pk-status">No 2027 events found yet.</p>';
     list.innerHTML = html;
-    setText('prCount', state.events.length + ' events · ' + open.length + ' open · ' + done.length + ' completed');
+    var openFixtures = openFixtureCount();
+    var settledFixtures = settledFixtureCount();
+    setText('prCount', state.events.length + ' tournaments · ' + openFixtures + ' fixtures open · ' + settledFixtures + ' fixtures settled');
   }
 
   function renderAll() {
@@ -589,64 +766,53 @@
   }
 
   /* ---------- actions ---------- */
-  function findSelect(id) {
-    var list = $('prEvents');
-    if (!list) return null;
-    var nodes = list.querySelectorAll('select[data-pick-event]');
-    for (var i = 0; i < nodes.length; i++) if (nodes[i].getAttribute('data-pick-event') === id) return nodes[i];
-    return null;
-  }
-  function findLockButton(id) {
-    var list = $('prEvents');
-    if (!list) return null;
-    var nodes = list.querySelectorAll('button[data-lock-event]');
-    for (var i = 0; i < nodes.length; i++) if (nodes[i].getAttribute('data-lock-event') === id) return nodes[i];
-    return null;
-  }
-  function findFeedback(id) {
-    var list = $('prEvents');
-    if (!list) return null;
-    var nodes = list.querySelectorAll('[data-feedback]');
-    for (var i = 0; i < nodes.length; i++) if (nodes[i].getAttribute('data-feedback') === id) return nodes[i];
-    return null;
-  }
-  function resetLockButtons() {
-    var list = $('prEvents');
-    if (!list) return;
-    var nodes = list.querySelectorAll('button[data-lock-event]');
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = 'Lock pick';
-      nodes[i].classList.remove('is-armed');
-    }
-  }
-
-  async function lockPick(id, pick) {
+  async function lockBracket(eventId) {
     if (!state.session || !state.user) { setMsg('Sign in first.'); return; }
-    state.busyEvent = id;
-    state.pendingLock = '';
+    var ev = findEvent(eventId);
+    if (!ev || !isEventOpen(ev)) { setMsg('Picks are closed for this tournament.'); return; }
+    var fs = fixturesForEvent(eventId);
+    if (!fs.length) return;
+    var rows = [];
+    var missing = 0;
+    fs.forEach(function (f) {
+      var team = state.drafts[f.id] || '';
+      if (!team) { missing++; return; }
+      rows.push({ user_id: state.user.id, fixture_id: f.id, pick: team });
+    });
+    if (missing || rows.length !== fs.length) {
+      setMsg('Pick a winner for every fixture first. ' + missing + ' fixture' + (missing === 1 ? ' is' : 's are') + ' still open.');
+      state.pendingLockEvent = '';
+      renderEvents();
+      return;
+    }
+    state.busyEvent = eventId;
+    state.pendingLockEvent = '';
     setMsg('');
     renderEvents();
     try {
-      await rest('/rest/v1/predictions', {
+      await rest('/rest/v1/predict_picks', {
         method: 'POST',
         headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ user_id: state.user.id, event_id: id, pick: pick })
+        body: JSON.stringify(rows)
       });
-      state.picks[id] = pick;
-      delete state.selected[id];
+      rows.forEach(function (r) {
+        state.picks[r.fixture_id] = r.pick;
+        delete state.drafts[r.fixture_id];
+      });
+      writeDrafts();
       state.busyEvent = '';
-      setMsg('Pick locked: ' + pick + '. It cannot be changed.');
+      setMsg('Bracket locked: ' + rows.length + ' picks for ' + ev.name + '. They cannot be changed.');
       renderAll();
       loadLeaderboard();
     } catch (err) {
       state.busyEvent = '';
       if (err.status === 409) {
-        setMsg('You already locked a pick for this event.');
+        setMsg('Some picks for this tournament are already locked.');
         try { await loadPicks(state.session); } catch (e) { /* keep current state */ }
       } else if (err.status === 401 || err.status === 403) {
-        setMsg('This pick was rejected. The event may be closed, or you may have already locked a pick.');
+        setMsg('This bracket was rejected. The tournament may have started, or the picks are not valid.');
       } else {
-        setMsg('Could not lock pick: ' + (err.message || 'request failed'));
+        setMsg('Could not lock the bracket: ' + (err.message || 'request failed'));
       }
       renderAll();
     }
@@ -660,45 +826,51 @@
 
     var list = $('prEvents');
     if (list) {
-      list.addEventListener('change', function (e) {
-        var t = e.target;
-        if (!t || !t.getAttribute || !t.getAttribute('data-pick-event')) return;
-        var id = t.getAttribute('data-pick-event');
-        state.selected[id] = t.value;
-        if (state.pendingLock === id) {
-          state.pendingLock = '';
-          resetLockButtons();
-        }
-        var fb = findFeedback(id);
-        if (fb) fb.textContent = t.value ? 'Not locked yet. Click Lock pick to make it final.' : 'Choose a team, then lock the pick.';
-      });
       list.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('button[data-lock-event]') : null;
-        if (!btn) return;
-        var id = btn.getAttribute('data-lock-event');
-        var ev = findEvent(id);
-        if (!ev || !isOpen(ev)) return;
-        var sel = findSelect(id);
-        var pick = sel ? String(sel.value || '').trim() : '';
-        if (!pick) {
-          setMsg('Choose a team first.');
-          if (sel) sel.focus();
+        var selectBtn = e.target && e.target.closest ? e.target.closest('button[data-select-fixture]') : null;
+        if (selectBtn) {
+          if (!state.session || !state.user) { setMsg('Sign in first.'); return; }
+          var fid = selectBtn.getAttribute('data-select-fixture');
+          var team = selectBtn.getAttribute('data-select-team');
+          var f = findFixture(fid);
+          var ev = f ? findEvent(f.eventId) : null;
+          if (!f || !ev || !isEventOpen(ev) || state.picks[fid]) return;
+          if (team !== f.teamA && team !== f.teamB) return;
+          state.drafts[fid] = team;
+          if (state.pendingLockEvent) state.pendingLockEvent = '';
+          writeDrafts();
+          setMsg('');
+          renderEvents();
           return;
         }
-        if (state.pendingLock !== id) {
-          resetLockButtons();
-          state.pendingLock = id;
-          btn.textContent = 'Click again to lock';
-          btn.classList.add('is-armed');
-          setMsg('Click again to lock this pick. You cannot change it later.');
+
+        var lockBtn = e.target && e.target.closest ? e.target.closest('button[data-lock-event]') : null;
+        if (!lockBtn) return;
+        var eventId = lockBtn.getAttribute('data-lock-event');
+        var event = findEvent(eventId);
+        if (!event || !isEventOpen(event)) return;
+        var fixtures = fixturesForEvent(eventId);
+        if (!fixtures.length) return;
+        var missing = fixtures.filter(function (fx) { return !state.drafts[fx.id]; });
+        if (missing.length) {
+          state.pendingLockEvent = '';
+          setMsg('Pick a winner for all ' + fixtures.length + ' fixtures first. ' + missing.length + ' fixture' + (missing.length === 1 ? ' is' : 's are') + ' still open.');
+          renderEvents();
           return;
         }
-        lockPick(id, pick);
+        if (state.pendingLockEvent !== eventId) {
+          state.pendingLockEvent = eventId;
+          setMsg('Click again to lock all ' + fixtures.length + ' picks for ' + event.name + '. You cannot change them later.');
+          renderEvents();
+          return;
+        }
+        lockBracket(eventId);
       });
     }
   }
 
   async function init() {
+    state.drafts = readDrafts();
     wire();
     renderAuth();
     renderLeaderboard();
@@ -725,14 +897,19 @@
     getState: function () {
       return {
         events: state.events.length,
-        open: state.events.filter(isOpen).length,
+        open: state.events.filter(isEventOpen).length,
         completed: state.events.filter(function (e) { return e.completed; }).length,
+        fixtures: state.fixtures.length,
+        openFixtures: openFixtureCount(),
+        settledFixtures: settledFixtureCount(),
         picks: Object.keys(state.picks).length,
+        drafts: Object.keys(state.drafts).length,
         signedIn: !!(state.session && state.user),
         leaderboard: state.leaderboard.length,
         configured: configured(),
         loadingEvents: state.loadingEvents,
-        eventsError: state.eventsError
+        eventsError: state.eventsError,
+        fixturesError: state.fixturesError
       };
     },
     refreshLeaderboard: loadLeaderboard

@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1016" />
-  <meta name="description" content="Road To Pro 2027 Season Predictor: pick the champion of every 2027 RLCS tournament. Picks lock forever, and the top player at the end of the season wins the leaderboard." />
+  <meta name="description" content="Road To Pro 2027 Season Predictor: fill out the whole bracket for every 2027 RLCS tournament before it starts. Picks lock forever, and the top player at the end of the season wins the leaderboard." />
   <meta property="og:title" content="2027 Season Predictor — Road To Pro" />
-  <meta property="og:description" content="Pick every 2027 tournament champion. Lock your picks once. Climb the season leaderboard." />
+  <meta property="og:description" content="Pick every fixture in each 2027 tournament before it starts. Lock your whole bracket once. Climb the season leaderboard." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rl-career-mode.vercel.app/predict" />
   <meta property="og:site_name" content="Road To Pro" />
   <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="2027 Season Predictor — Road To Pro" />
-  <meta name="twitter:description" content="Pick every 2027 tournament champion. Lock your picks once. Climb the season leaderboard." />
+  <meta name="twitter:description" content="Pick every fixture in each 2027 tournament before it starts. Lock your whole bracket once. Climb the season leaderboard." />
   <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <link rel="canonical" href="https://rl-career-mode.vercel.app/predict" />
   <title>2027 Season Predictor — Road To Pro</title>
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/pickems/pickems.css?v=1" />
-  <link rel="stylesheet" href="/predict/predict.css?v=1" />
+  <link rel="stylesheet" href="/predict/predict.css?v=2" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
@@ -67,7 +67,7 @@
       <div>
         <div class="rd-kicker">RLCS 2027 · season predictor</div>
         <h1 class="page-title">2027 Season Predictor</h1>
-        <p class="pkx-lede">Pick the champion of every 2027 tournament. Lock each pick once — it cannot be changed. The leaderboard ranks everyone by correct picks, and the top player at the end of the 2027 season wins. Want single-event picks without an account? <a href="/pickems">Open Pick'ems</a>.</p>
+        <p class="pkx-lede">Pick every fixture in each 2027 tournament before it starts. Fill out the whole bracket, then lock it once — it cannot be changed. The leaderboard ranks everyone by correct fixture picks, and the top player at the end of the 2027 season wins. Want single-event picks without an account? <a href="/pickems">Open Pick'ems</a>.</p>
       </div>
     </div>
 
@@ -87,7 +87,7 @@
       <div class="pk-panel-main">
         <h2 id="prCardTitle">Your 2027 card</h2>
         <p class="pk-scoreline" id="prScoreline">Loading 2027 events…</p>
-        <p class="pk-hint">3 points for each correct champion pick. Picks are final once locked. Results update the leaderboard as events finish.</p>
+        <p class="pk-hint">1 point for each correct fixture pick. Fill out the whole tournament before it starts. Your bracket locks at tournament start and cannot be changed.</p>
       </div>
       <div class="pk-panel-actions">
         <button type="button" class="rd-btn ghost" id="prRefresh">Refresh leaderboard</button>
@@ -99,7 +99,7 @@
       <div class="pr-section-head">
         <div>
           <h2 id="prLbTitle">2027 Season Leaderboard</h2>
-          <p class="pk-note">Ranked by points, then settled picks. The top player at the end of the 2027 season wins.</p>
+          <p class="pk-note">Ranked by correct fixture picks, then settled picks. The top player at the end of the 2027 season wins.</p>
         </div>
       </div>
       <div class="pr-winner" id="prWinner" hidden></div>
@@ -119,10 +119,10 @@
     <section class="pk-how" aria-labelledby="prHowTitle">
       <h2 id="prHowTitle">How the 2027 Season Predictor works</h2>
       <div class="pk-howgrid">
-        <div><b>Pick every champion</b><p>Each 2027 tournament has one champion pick. Events with a published team list use that list. Events without one use the 2027 pro team pool.</p></div>
-        <div><b>Locked forever</b><p>When you lock a pick, it is saved to your account. The database rejects any change or delete, so nobody can edit a pick later.</p></div>
-        <div><b>3 points per correct pick</b><p>Correct champion picks earn 3 points. Wrong picks earn 0. Picks close when the event starts.</p></div>
-        <div><b>Season leaderboard</b><p>Every player with a locked pick appears on the leaderboard. Points update when official results are added. The top player at the end of the season wins.</p></div>
+        <div><b>Pick every fixture</b><p>Each 2027 tournament lists every fixture. Pick a winner for every fixture to complete the whole bracket before the tournament starts.</p></div>
+        <div><b>Locked before the start</b><p>When you lock a bracket, all your picks are saved to your account at once. The whole bracket locks at tournament start, and the database rejects any change or delete.</p></div>
+        <div><b>1 point per correct pick</b><p>Each correct fixture pick earns 1 point. Wrong picks earn 0. Picks close when the tournament starts.</p></div>
+        <div><b>Season leaderboard</b><p>Every player with a locked bracket appears on the leaderboard. Points update when official results are added. The top player at the end of the season wins.</p></div>
       </div>
       <p class="pk-note">Sign-in uses Google through Supabase. Only your leaderboard name, locked picks and points are stored.</p>
     </section>
@@ -131,6 +131,6 @@
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=3"></script>
   <script src="/assets/predict-config.js?v=4"></script>
-  <script src="/predict/predict.js?v=3"></script>
+  <script src="/predict/predict.js?v=4"></script>
 </body>
 </html>
