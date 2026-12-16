@@ -1,0 +1,56 @@
+# Refreshes the start.gg live scores and upcoming open events.
+# Runs every 20 minutes, and by hand from the Actions tab (Run workflow).
+# Needs the repository secret STARTGG_TOKEN: a personal token from start.gg
+# Developer Settings (https://start.gg/admin/profile/developer). Without the
+# secret the script skips and the last good data stays. It never force-pushes.
+name: update-startgg
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  push:
+    paths:
+      - 'tools/build-startgg.mjs'
+      - '.github/workflows/update-startgg.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-startgg
+  cancel-in-progress: false
+jobs:
+  startgg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch start.gg live and upcoming events
+        env:
+          STARTGG_TOKEN: ${{ secrets.STARTGG_TOKEN }}
+        run: node tools/build-startgg.mjs
+      - name: Check the generated file
+        run: |
+          node --check assets/startgg.js
+          node -e '
+            const fs = require("fs"), vm = require("vm");
+            const ctx = { window: {} };
+            vm.createContext(ctx);
+            vm.runInContext(fs.readFileSync("assets/startgg.js", "utf8"), ctx);
+            const d = ctx.window.RL_STARTGG;
+            if (!d || !Array.isArray(d.live) || !Array.isArray(d.upcoming)) throw new Error("start.gg data looks broken");
+            console.log("start.gg live:", d.live.length, "| upcoming:", d.upcoming.length);
+          '
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- assets/startgg.json assets/startgg.js)" ]; then
+            echo "No start.gg change."
+            exit 0
+          fi
+          git add assets/startgg.json assets/startgg.js
+          git commit -m "Update start.gg live scores and upcoming events"
+          git pull --rebase origin main
+          git push origin HEAD:main

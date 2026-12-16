@@ -18,11 +18,17 @@
   function two(v) { return v == null ? null : Math.round(v * 100) / 100; }
   function avg(list) { return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : 0; }
   function has(v) { return typeof v === 'number' && isFinite(v); }
+  function teamHref(name) { return '/team?name=' + encodeURIComponent(name || ''); }
+  function playerHref(name) { return '/database?player=' + encodeURIComponent(name || ''); }
+  var PLAYER_SORTS = ['ovr', 'pot', 'twos', 'ones', 'threes', 'winPct', 'rating', 'seasons', 'age', 'name', 'team'];
+  var TEAM_SORTS = ['name', 'region', 'count', 'avgOvr', 'avgMmr', 'coach'];
+  function defaultSortFor(mode) { return mode === 'teams' ? 'avgOvr' : 'ovr'; }
   function flag(code) {
     var c = String(code || '').toLowerCase();
-    return /^[a-z]{2}$/.test(c)
-      ? '<img class="flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy">'
-      : '';
+    if (!/^[a-z]{2}$/.test(c)) return '';
+    var cc = c.toUpperCase();
+    if (typeof window.rtpFlagHtml === 'function') return window.rtpFlagHtml(c, 'flag');
+    return '<span class="rtp-flag flag" role="img" aria-label="' + cc + '" title="' + cc + '">' + cc + '</span>';
   }
   var regionNames = null;
   try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { regionNames = null; }
@@ -191,6 +197,8 @@
 
   /* ------------------------------ state ------------------------------ */
   var state = { mode: 'players', q: '', region: 'all', role: 'all', sort: 'ovr', dir: -1, onlyMmr: false, open: null, tab: 'overview', compare: [], teamCompare: [] };
+  var lastFocus = null;
+  var BASE_META = null;
   var MMR_DETAIL = {};
   // The player file carries the numbers; the MMR file carries the account (handle, platform, check confidence).
   fetch('/assets/pro-mmr.json?v=' + encodeURIComponent((window.PRO_PLAYERS_META && window.PRO_PLAYERS_META.version) || '2'))
@@ -242,18 +250,23 @@
   }
 
   function teamRows() {
+    var q = state.q.trim().toLowerCase();
     var groups = new Map();
     PLAYERS.forEach(function (p) {
+      if (state.role !== 'all' && p.role !== state.role) return;
+      if (state.onlyMmr && !(p.mmr && has(p.mmr.twos))) return;
       if (!groups.has(p.team)) groups.set(p.team, []);
       groups.get(p.team).push(p);
     });
     var rows = [];
     groups.forEach(function (players, name) {
       var meta = TEAM_BY_NAME.get(name) || {};
+      var region = meta.region || players[0].region;
+      if (state.region !== 'all' && region !== state.region) return;
       var mmrList = players.map(function (p) { return p.mmr && p.mmr.twos; }).filter(has);
       rows.push({
         name: name,
-        region: meta.region || players[0].region,
+        region: region,
         coach: meta.coach || '',
         players: players,
         count: players.length,
@@ -261,27 +274,41 @@
         avgMmr: mmrList.length ? avg(mmrList) : null
       });
     });
-    var q = state.q.trim().toLowerCase();
-    return rows.filter(function (t) {
-      if (state.region !== 'all' && t.region !== state.region) return false;
-      if (!q) return true;
-      return (t.name + ' ' + t.region + ' ' + t.coach + ' ' + t.players.map(function (p) { return p.name; }).join(' ')).toLowerCase().indexOf(q) !== -1;
-    }).sort(function (a, b) {
-      var d = b.avgOvr - a.avgOvr;
-      if (state.dir === 1) d = -d;
-      return d || a.name.localeCompare(b.name);
+    if (q) {
+      rows = rows.filter(function (t) {
+        return (t.name + ' ' + t.region + ' ' + t.coach + ' ' + t.players.map(function (p) { return p.name; }).join(' ')).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    var key = TEAM_SORTS.indexOf(state.sort) !== -1 ? state.sort : 'avgOvr';
+    var dir = state.dir === 1 ? 1 : -1;
+    function val(t) {
+      if (key === 'name' || key === 'region' || key === 'coach') return String(t[key] || '').toLowerCase();
+      if (key === 'count') return t.count;
+      if (key === 'avgMmr') return has(t.avgMmr) ? t.avgMmr : null;
+      return t.avgOvr;
+    }
+    rows.sort(function (a, b) {
+      var va = val(a), vb = val(b);
+      if (va == null && vb == null) return a.name.localeCompare(b.name);
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      var d = typeof va === 'string' ? va.localeCompare(vb) : va - vb;
+      return dir * d || a.name.localeCompare(b.name);
     });
+    return rows;
   }
 
   /* ------------------------------ shell ------------------------------ */
   function chips() {
     var regions = [{ id: 'all', label: 'All regions', n: PLAYERS.length }].concat(REGIONS.map(function (r) { return { id: r.id, label: r.id, n: r.n }; }));
     $('#dbxRegions').innerHTML = regions.map(function (r) {
-      return '<button type="button" class="dbx-chip' + (state.region === r.id ? ' on' : '') + '" data-region="' + esc(r.id) + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
+      var on = state.region === r.id;
+      return '<button type="button" class="dbx-chip' + (on ? ' on' : '') + '" data-region="' + esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
     }).join('');
     var roles = [{ id: 'all', label: 'All roles', n: PLAYERS.length }].concat(ROLES.map(function (r) { return { id: r.id, label: r.id, n: r.n }; }));
     $('#dbxRoles').innerHTML = roles.map(function (r) {
-      return '<button type="button" class="dbx-chip' + (state.role === r.id ? ' on' : '') + '" data-role="' + esc(r.id) + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
+      var on = state.role === r.id;
+      return '<button type="button" class="dbx-chip' + (on ? ' on' : '') + '" data-role="' + esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
     }).join('');
   }
 
@@ -298,9 +325,10 @@
       { key: 'seasons', label: 'Seasons', cls: 'num c-seasons' },
       { key: 'winPct', label: 'Win %', cls: 'num c-win' }
     ];
-    return '<tr><th class="dbx-check" aria-label="Compare"></th><th class="num">#</th>' + cols.map(function (c) {
+    return '<tr><th class="dbx-check" scope="col" aria-label="Compare"></th><th class="num" scope="col">#</th>' + cols.map(function (c) {
       var on = state.sort === c.key;
-      return '<th class="' + (c.cls || '') + (on ? ' on' : '') + '">' +
+      var attrs = ' scope="col"' + (on ? ' aria-sort="' + (state.dir === -1 ? 'descending' : 'ascending') + '"' : '');
+      return '<th class="' + (c.cls || '') + (on ? ' on' : '') + '"' + attrs + '>' +
         (c.sort === false || c.key === 'region' ? esc(c.label) :
           '<button type="button" data-sort="' + c.key + '">' + esc(c.label) + (on ? ' <span class="arrow">' + (state.dir === -1 ? '▼' : '▲') + '</span>' : '') + '</button>') +
         '</th>';
@@ -313,8 +341,8 @@
     return '<tr data-player="' + esc(p.name) + '"' + (picked ? ' class="sel"' : '') + '>' +
       '<td class="dbx-check"><input type="checkbox" data-pick="' + esc(p.name) + '"' + (picked ? ' checked' : '') + ' aria-label="Compare ' + esc(p.name) + '"></td>' +
       '<td class="num rank">' + (i + 1) + '</td>' +
-      '<td class="pname"><span class="cellplayer">' + flag(p.country) + '<span class="nm">' + esc(p.name) + '</span></span></td>' +
-      '<td class="c-team"><span class="cellteam">' + crest(p.team, 20) + '<span>' + esc(p.team) + '</span></span></td>' +
+      '<td class="pname"><a class="cellplayer dbx-open" href="' + esc(playerHref(p.name)) + '" data-open-player="' + esc(p.name) + '" aria-haspopup="dialog" aria-expanded="false">' + flag(p.country) + '<span class="nm">' + esc(p.name) + '</span></a></td>' +
+      '<td class="c-team"><a class="cellteam dbx-teamlink" href="' + esc(teamHref(p.team)) + '" title="Open ' + esc(p.team) + ' team page">' + crest(p.team, 20) + '<span>' + esc(p.team) + '</span></a></td>' +
       '<td class="c-region"><span class="tag">' + esc(p.region) + '</span></td>' +
       '<td class="num c-age">' + (has(p.age) ? p.age : '<span class="unknown">?</span>') + '</td>' +
       '<td class="num ovr">' + p.ovr + '</td>' +
@@ -335,9 +363,11 @@
       { key: 'avgMmr', label: 'Avg 2v2', cls: 'num' },
       { key: 'coach', label: 'Coach', cls: 'c-team' }
     ];
-    return '<tr><th class="dbx-check"></th><th class="num">#</th>' + cols.map(function (c) {
+    return '<tr><th class="dbx-check" scope="col" aria-label="Compare"></th><th class="num" scope="col">#</th>' + cols.map(function (c) {
       var on = state.sort === c.key;
-      return '<th class="' + (c.cls || '') + (on ? ' on' : '') + '">' + esc(c.label) + '</th>';
+      var attrs = ' scope="col"' + (on ? ' aria-sort="' + (state.dir === -1 ? 'descending' : 'ascending') + '"' : '');
+      return '<th class="' + (c.cls || '') + (on ? ' on' : '') + '"' + attrs + '>' +
+        '<button type="button" data-sort="' + c.key + '">' + esc(c.label) + (on ? ' <span class="arrow">' + (state.dir === -1 ? '▼' : '▲') + '</span>' : '') + '</button></th>';
     }).join('') + '</tr>';
   }
 
@@ -346,13 +376,73 @@
     return '<tr class="teamrow' + (picked ? ' sel' : '') + '" data-team="' + esc(t.name) + '">' +
       '<td class="dbx-check"><input type="checkbox" data-pickteam="' + esc(t.name) + '"' + (picked ? ' checked' : '') + ' aria-label="Compare ' + esc(t.name) + '"></td>' +
       '<td class="num rank">' + (i + 1) + '</td>' +
-      '<td class="pname"><span class="cellteam">' + crest(t.name, 22) + '<span>' + esc(t.name) + '</span></span></td>' +
+      '<td class="pname"><a class="cellteam dbx-teamopen" href="' + esc(teamHref(t.name)) + '" title="Open ' + esc(t.name) + ' team page">' + crest(t.name, 22) + '<span>' + esc(t.name) + '</span></a></td>' +
       '<td class="c-region"><span class="tag">' + esc(t.region) + '</span></td>' +
-      '<td class="num">' + t.count + '</td>' +
+      '<td class="num"><button type="button" class="dbx-linkb" data-team-squad="' + esc(t.name) + '" title="Show this team in the Players view" aria-label="Show ' + esc(t.name) + ' players">' + t.count + ' →</button></td>' +
       '<td class="num ovr">' + Math.round(t.avgOvr) + '</td>' +
       '<td class="num">' + (has(t.avgMmr) ? num(Math.round(t.avgMmr)) : '<span class="unknown">Unknown</span>') + '</td>' +
       '<td class="c-team">' + (t.coach ? esc(t.coach) : '<span class="unknown">–</span>') + '</td>' +
       '</tr>';
+  }
+
+  function fillSortSelect() {
+    var sel = $('#dbxSort');
+    if (!sel) return;
+    var opts = state.mode === 'teams'
+      ? [['avgOvr', 'Sort: Squad OVR'], ['avgMmr', 'Sort: Avg 2v2'], ['count', 'Sort: players'], ['name', 'Sort: team name'], ['region', 'Sort: region'], ['coach', 'Sort: coach']]
+      : [['ovr', 'Sort: OVR'], ['twos', 'Sort: 2v2 MMR'], ['ones', 'Sort: 1v1 MMR'], ['threes', 'Sort: 3v3 MMR'], ['winPct', 'Sort: career win %'], ['rating', 'Sort: match rating'], ['seasons', 'Sort: seasons played'], ['age', 'Sort: age'], ['name', 'Sort: name']];
+    if (sel.getAttribute('data-mode') !== state.mode) {
+      sel.innerHTML = opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+      sel.setAttribute('data-mode', state.mode);
+    }
+    var vals = opts.map(function (o) { return o[0]; });
+    sel.value = vals.indexOf(state.sort) !== -1 ? state.sort : (state.mode === 'teams' ? 'avgOvr' : 'ovr');
+  }
+
+  function markExpanded(name) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-player]'), function (a) {
+      a.setAttribute('aria-expanded', a.getAttribute('data-open-player') === name ? 'true' : 'false');
+    });
+  }
+
+  function syncUrl() {
+    try {
+      var u = new URL(location.href);
+      var p = u.searchParams;
+      function set(k, v, def) { if (v != null && v !== '' && v !== def) p.set(k, v); else p.delete(k); }
+      set('mode', state.mode, 'players');
+      set('q', state.q.trim(), '');
+      set('region', state.region, 'all');
+      set('role', state.role, 'all');
+      set('sort', state.sort, defaultSortFor(state.mode));
+      if (state.onlyMmr) p.set('onlyMmr', '1'); else p.delete('onlyMmr');
+      if (state.open) p.set('player', state.open); else p.delete('player');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* file:// or an old browser */ }
+  }
+
+  function readUrl() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return ''; }
+    var mode = params.get('mode');
+    if (mode !== 'players' && mode !== 'teams' && mode !== 'records') mode = 'players';
+    state.mode = mode;
+    state.sort = defaultSortFor(mode);
+    state.dir = -1;
+    var sort = params.get('sort');
+    if (sort && ((mode === 'teams' && TEAM_SORTS.indexOf(sort) !== -1) || (mode !== 'teams' && PLAYER_SORTS.indexOf(sort) !== -1))) {
+      state.sort = sort;
+      state.dir = (sort === 'name' || sort === 'age' || sort === 'region' || sort === 'coach') ? 1 : -1;
+    }
+    var q = params.get('q');
+    if (q) { state.q = q; $('#dbxSearch').value = q; }
+    var region = params.get('region');
+    if (region && REGIONS.some(function (r) { return r.id === region; })) state.region = region;
+    var role = params.get('role');
+    if (role && ROLES.some(function (r) { return r.id === role; })) state.role = role;
+    if (params.get('onlyMmr') === '1') { state.onlyMmr = true; $('#dbxOnlyMmr').checked = true; }
+    fillSortSelect();
+    return params.get('player') || '';
   }
 
   function render() {
@@ -360,8 +450,13 @@
     var teams = state.mode === 'teams';
     var records = state.mode === 'records';
     var rows = teams ? teamRows() : filteredPlayers();
+    fillSortSelect();
     $('#dbxHead').innerHTML = teams ? teamHead() : playerHead();
     $('#dbxBody').innerHTML = rows.map(function (r, i) { return teams ? teamRow(r, i) : playerRow(r, i); }).join('');
+    var table = $('#dbxTable');
+    if (table) table.setAttribute('aria-label', teams ? 'Teams' : 'Players');
+    var empty = $('#dbxEmpty');
+    if (empty) empty.textContent = teams ? 'No teams match those filters.' : 'No players match those filters.';
     $('#dbxEmpty').hidden = rows.length > 0 || records;
     $('#dbxCard').hidden = records;
     $('#dbxRecords').hidden = !records;
@@ -385,6 +480,8 @@
     var picked = teams ? state.teamCompare.length : state.compare.length;
     $('#dbxCompare').disabled = picked !== 2;
     $('#dbxCompare').textContent = 'Compare (' + picked + ')';
+    markExpanded(state.open);
+    syncUrl();
     if (records) renderRecords();
   }
 
@@ -403,7 +500,7 @@
   }
   function teamLine(entry, fmt) {
     var t = entry.item;
-    return '<a class="dbx-recname" href="/team/?name=' + encodeURIComponent(t.name) + '">' +
+    return '<a class="dbx-recname" href="/team?name=' + encodeURIComponent(t.name) + '">' +
       crest(t.name, 18) + '<span>' + esc(t.name) + '</span></a>' +
       '<span class="val">' + fmt(entry, t) + '</span>';
   }
@@ -477,7 +574,7 @@
     return kv('Nationality', (flag(p.country) + ' ' + esc(countryName(p.country) || 'Unknown')).trim(), !p.country) +
       kv('Age', has(p.age) ? p.age + ' years<span style="color:var(--u-mute);font-weight:400">' + birth + '</span>' : 'Unknown', !has(p.age)) +
       kv('Region', esc(p.region)) +
-      kv('Team', crest(p.team, 18) + ' ' + esc(p.team)) +
+      kv('Team', crest(p.team, 18) + ' <a class="dbx-tlink" href="' + esc(teamHref(p.team)) + '">' + esc(p.team) + '</a>') +
       kv('Role', esc(p.role)) +
       kv('Debut', debut ? esc(seasonLabel(debut)) : 'Unknown', !debut) +
       kv('Seasons played', seasons.length) +
@@ -505,7 +602,7 @@
       var delta = older ? h.overall - older.overall : null;
       var cls = delta == null ? '' : delta > 0 ? 'up' : delta < 0 ? 'down' : '';
       return '<li><div class="ts">' + esc(h.season) + '</div>' +
-        '<div class="tt">' + crest(h.team, 18) + '<span>' + esc(h.team) + '</span></div>' +
+        '<div class="tt">' + crest(h.team, 18) + '<a href="' + esc(teamHref(h.team)) + '">' + esc(h.team) + '</a></div>' +
         '<div class="to">Overall <b>' + h.overall + '</b>' +
         (delta == null ? '' : ' <span class="' + cls + '">' + (delta > 0 ? '+' : '') + delta + '</span>') +
         (h.estimated ? ' <span class="est">estimated season</span>' : '') + '</div></li>';
@@ -572,34 +669,80 @@
     return '<ul class="dbx-trophies">' + list.map(function (t) {
       return '<li class="' + (t.runnerUp ? 'ru' : 'win') + '">' +
         '<span class="mark">' + (t.runnerUp ? '2' : '1') + '</span>' +
-        '<div><a class="ev" href="/tournament/?id=' + encodeURIComponent(t.id || '') + '">' + esc(t.name) + '</a>' +
-        '<a class="tm" href="/team/?name=' + encodeURIComponent(t.team) + '">' + crest(t.team, 15) + esc(t.team) + '</a></div>' +
+        '<div><a class="ev" href="/tournament?id=' + encodeURIComponent(t.id || '') + '">' + esc(t.name) + '</a>' +
+        '<a class="tm" href="/team?name=' + encodeURIComponent(t.team) + '">' + crest(t.team, 15) + esc(t.team) + '</a></div>' +
         '<span class="badge">' + (t.runnerUp ? 'Runner-up' : 'Champion') + '</span>' +
         '<span class="yr">' + esc(seasonLabel(t.season) || '—') + '</span></li>';
     }).join('') + '</ul>' +
       '<p class="dbx-note">Titles are counted only when the event champion and the player\'s season and club both match the archive. Runner-up finishes follow the same rule.</p>';
   }
 
-  function setPlayerUrl(name) {
-    try {
-      var u = new URL(location.href);
-      if (name) u.searchParams.set('player', name);
-      else u.searchParams.delete('player');
-      history.replaceState(null, '', u.pathname + u.search + u.hash);
-    } catch (e) { /* file:// or an old browser */ }
+  function captureBaseMeta() {
+    var c = document.head.querySelector('link[rel="canonical"]');
+    function m(attr, key) { var el = document.head.querySelector('meta[' + attr + '="' + key + '"]'); return el ? el.getAttribute('content') : ''; }
+    BASE_META = {
+      title: document.title,
+      desc: m('name', 'description'),
+      ogTitle: m('property', 'og:title'),
+      ogDesc: m('property', 'og:description'),
+      ogUrl: m('property', 'og:url'),
+      twTitle: m('name', 'twitter:title'),
+      twDesc: m('name', 'twitter:description'),
+      canonical: c ? c.getAttribute('href') : ''
+    };
+  }
+  function setMeta(attr, key, value) {
+    var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+    if (el) el.setAttribute('content', value);
+  }
+  function updatePlayerMeta(p) {
+    if (!BASE_META) captureBaseMeta();
+    var canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!p) {
+      document.title = BASE_META.title;
+      if (BASE_META.desc) setMeta('name', 'description', BASE_META.desc);
+      if (BASE_META.ogDesc) setMeta('property', 'og:description', BASE_META.ogDesc);
+      if (BASE_META.twDesc) setMeta('name', 'twitter:description', BASE_META.twDesc);
+      setMeta('property', 'og:title', BASE_META.ogTitle || BASE_META.title);
+      setMeta('name', 'twitter:title', BASE_META.twTitle || BASE_META.title);
+      if (BASE_META.ogUrl) setMeta('property', 'og:url', BASE_META.ogUrl);
+      if (canonical && BASE_META.canonical) canonical.setAttribute('href', BASE_META.canonical);
+      return;
+    }
+    var title = p.name + ' — ' + p.team + ' — Road To Pro';
+    var stats = p.stats || {};
+    var bits = [p.role, p.region, 'OVR ' + p.ovr];
+    var twos = p.mmr && has(p.mmr.twos) ? p.mmr.twos : null;
+    if (twos != null) bits.push('2v2 MMR ' + num(twos));
+    if (has(stats.winPct)) bits.push('win rate ' + one(stats.winPct) + '%');
+    var desc = p.name + ' (' + p.team + '): ' + bits.join(', ') + '. Career history, live ranked MMR and match stats on Road To Pro.';
+    var url = location.origin + playerHref(p.name);
+    document.title = title;
+    setMeta('name', 'description', desc);
+    setMeta('property', 'og:description', desc);
+    setMeta('name', 'twitter:description', desc);
+    setMeta('property', 'og:title', title);
+    setMeta('name', 'twitter:title', title);
+    setMeta('property', 'og:url', url);
+    if (canonical) canonical.setAttribute('href', url);
   }
 
   function openPlayer(name) {
     var p = PLAYERS.find(function (x) { return x.name === name; });
     if (!p) return;
+    if ($('#dbxDrawer').hidden) lastFocus = document.activeElement;
     state.open = name;
     state.tab = state.tab || 'overview';
-    setPlayerUrl(name);
+    syncUrl();
     renderDrawer(p);
+    updatePlayerMeta(p);
     $('#dbxDrawer').hidden = false;
     $('#dbxScrim').hidden = false;
     document.body.style.overflow = 'hidden';
     $('#dbxDrawer').scrollTop = 0;
+    markExpanded(name);
+    var heading = $('#dbxDrawerTitle');
+    if (heading && heading.focus) { try { heading.focus({ preventScroll: true }); } catch (e) { heading.focus(); } }
   }
 
   function renderDrawer(p) {
@@ -619,8 +762,8 @@
     $('#dbxDrawer').innerHTML =
       '<div class="dbx-dhead">' +
         '<span class="crest">' + crest(p.team, 44) + '</span>' +
-        '<div><h2>' + esc(p.name) + '</h2><p>' + flag(p.country) + ' ' + esc(countryName(p.country) || 'Unknown country') + ' · ' + esc(p.team) + ' · ' + esc(p.role) + '</p></div>' +
-        '<button type="button" class="dbx-x" data-close aria-label="Close">×</button>' +
+        '<div><h2 id="dbxDrawerTitle" tabindex="-1">' + esc(p.name) + '</h2><p>' + flag(p.country) + ' ' + esc(countryName(p.country) || 'Unknown country') + ' · <a class="dbx-tlink" href="' + esc(teamHref(p.team)) + '">' + esc(p.team) + '</a> · ' + esc(p.role) + '</p></div>' +
+        '<button type="button" class="dbx-x" data-close aria-label="Close profile">×</button>' +
       '</div>' +
       '<div class="dbx-dstats">' +
         '<div><b>' + p.ovr + '</b><span>OVR</span></div>' +
@@ -628,10 +771,10 @@
         '<div><b>' + (MMR_RANK.get(p.name) ? '#' + MMR_RANK.get(p.name) : '–') + '</b><span>By 2v2</span></div>' +
         '<div><b>' + (p.history ? p.history.length : 0) + '</b><span>Seasons</span></div>' +
       '</div>' +
-      '<nav class="dbx-tabs">' + tabs.map(function (t) {
-        return '<button type="button" data-dtab="' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+      '<nav class="dbx-tabs" role="tablist" aria-label="Profile sections">' + tabs.map(function (t) {
+        return '<button type="button" role="tab" data-dtab="' + t[0] + '" aria-selected="' + (state.tab === t[0] ? 'true' : 'false') + '" class="' + (state.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
       }).join('') + '</nav>' +
-      '<div class="dbx-body">' + body + '</div>' +
+      '<div class="dbx-body" role="tabpanel">' + body + '</div>' +
       '<div class="dbx-dfoot">' + followBtns +
         '<button type="button" class="rd-btn ' + (inCompare ? 'ghost' : 'primary') + '" data-addcompare="' + esc(p.name) + '">' + (inCompare ? 'Remove from compare' : 'Add to compare') + '</button>' +
         '<button type="button" class="rd-btn ghost" data-copylink="' + esc(p.name) + '">Copy link</button>' +
@@ -639,15 +782,32 @@
   }
 
   function closeDrawer() {
+    var name = state.open;
     state.open = null;
-    setPlayerUrl(null);
+    state.tab = 'overview';
+    syncUrl();
     $('#dbxDrawer').hidden = true;
     $('#dbxScrim').hidden = true;
     document.body.style.overflow = '';
+    updatePlayerMeta(null);
+    markExpanded(null);
+    var opener = null;
+    if (name) {
+      var links = document.querySelectorAll('[data-open-player]');
+      for (var i = 0; i < links.length; i++) if (links[i].getAttribute('data-open-player') === name) { opener = links[i]; break; }
+    }
+    var target = (lastFocus && lastFocus !== document.body && document.contains(lastFocus) && document.querySelector('#dbxDrawer').contains(lastFocus) === false) ? lastFocus : opener;
+    lastFocus = null;
+    if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
   }
 
   function copyLink(btn, name) {
     var url = location.origin + location.pathname + '?player=' + encodeURIComponent(name);
+    try {
+      var cu = new URL(location.href);
+      cu.searchParams.set('player', name);
+      url = cu.origin + cu.pathname + cu.search;
+    } catch (e) { /* keep the simple link */ }
     function ok() {
       if (!btn) return;
       btn.textContent = 'Link copied';
@@ -694,7 +854,7 @@
       metric('Shooting %', function (p) { return one(p.stats && p.stats.shootingPct); }, true) +
       metric('Demos / game', function (p) { return two(p.stats && p.stats.demosPerGame); }, true);
     function head(p) {
-      return '<div>' + flag(p.country) + ' <b>' + esc(p.name) + '</b><small>' + esc(p.team) + ' · ' + esc(p.role) + '</small></div>';
+      return '<div>' + flag(p.country) + ' <b>' + esc(p.name) + '</b><small><a class="dbx-tlink" href="' + esc(teamHref(p.team)) + '">' + esc(p.team) + '</a> · ' + esc(p.role) + '</small></div>';
     }
     $('#dbxCmp').innerHTML =
       '<div class="dbx-mhead"><div><h2>Player comparison</h2><p>Numbers from the same database. Highlighted cells are the better value.</p></div><button type="button" class="dbx-x" data-closecmp aria-label="Close">×</button></div>' +
@@ -827,7 +987,7 @@
   $('#dbxSearch').addEventListener('input', function (e) { state.q = e.target.value; render(); });
   $('#dbxSort').addEventListener('change', function (e) {
     state.sort = e.target.value;
-    state.dir = ['name', 'age'].indexOf(state.sort) !== -1 ? 1 : -1;
+    state.dir = ['name', 'age', 'region', 'coach'].indexOf(state.sort) !== -1 ? 1 : -1;
     render();
   });
   $('#dbxOnlyMmr').addEventListener('change', function (e) { state.onlyMmr = e.target.checked; render(); });
@@ -844,7 +1004,12 @@
   $('#dbxCsv').setAttribute('title', 'Download the current filter as a CSV file');
 
   document.querySelectorAll('.dbx-modes button').forEach(function (b) {
-    b.addEventListener('click', function () { state.mode = b.dataset.mode; render(); });
+    b.addEventListener('click', function () {
+      state.mode = b.dataset.mode;
+      if (state.mode === 'teams' && TEAM_SORTS.indexOf(state.sort) === -1) { state.sort = 'avgOvr'; state.dir = -1; }
+      if (state.mode === 'players' && PLAYER_SORTS.indexOf(state.sort) === -1) { state.sort = 'ovr'; state.dir = -1; }
+      render();
+    });
   });
 
   $('#dbxRegions').addEventListener('click', function (e) {
@@ -865,8 +1030,7 @@
     if (!b) return;
     var key = b.dataset.sort;
     if (state.sort === key) state.dir = -state.dir;
-    else { state.sort = key; state.dir = ['name', 'age'].indexOf(key) !== -1 ? 1 : -1; }
-    $('#dbxSort').value = ['ovr', 'twos', 'ones', 'threes', 'winPct', 'seasons', 'age', 'name'].indexOf(key) !== -1 ? key : 'ovr';
+    else { state.sort = key; state.dir = ['name', 'age', 'region', 'coach'].indexOf(key) !== -1 ? 1 : -1; }
     render();
   });
 
@@ -875,8 +1039,24 @@
     if (pickTeam) { toggleTeamCompare(pickTeam.dataset.pickteam); return; }
     var pick = e.target.closest('[data-pick]');
     if (pick) { toggleCompare(pick.dataset.pick); return; }
+    var opener = e.target.closest('[data-open-player]');
+    if (opener) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1 || e.button === 2) return;
+      e.preventDefault();
+      openPlayer(opener.getAttribute('data-open-player'));
+      return;
+    }
+    if (e.target.closest('a')) return;
+    var squad = e.target.closest('[data-team-squad]');
+    if (squad) {
+      state.q = squad.getAttribute('data-team-squad');
+      state.mode = 'players'; state.sort = 'ovr'; state.dir = -1;
+      $('#dbxSearch').value = state.q;
+      render();
+      return;
+    }
     var team = e.target.closest('[data-team]');
-    if (team) { state.q = team.dataset.team; state.mode = 'players'; $('#dbxSearch').value = state.q; render(); return; }
+    if (team) { state.q = team.dataset.team; state.mode = 'players'; state.sort = 'ovr'; state.dir = -1; $('#dbxSearch').value = state.q; render(); return; }
     var row = e.target.closest('[data-player]');
     if (row) openPlayer(row.dataset.player);
   });
@@ -885,7 +1065,13 @@
   $('#dbxDrawer').addEventListener('click', function (e) {
     if (e.target.closest('[data-close]')) return closeDrawer();
     var t = e.target.closest('[data-dtab]');
-    if (t) { state.tab = t.dataset.dtab; renderDrawer(PLAYERS.find(function (p) { return p.name === state.open; })); return; }
+    if (t) {
+      state.tab = t.dataset.dtab;
+      renderDrawer(PLAYERS.find(function (p) { return p.name === state.open; }));
+      var tabBtn = $('#dbxDrawer [data-dtab="' + state.tab + '"]');
+      if (tabBtn) tabBtn.focus();
+      return;
+    }
     var add = e.target.closest('[data-addcompare]');
     if (add) {
       toggleCompare(add.dataset.addcompare);
@@ -904,29 +1090,41 @@
     if (e.target.closest('[data-closecmp]') || e.target.id === 'dbxCmpWrap') closeCompare();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    if (!$('#dbxCmpWrap').hidden) closeCompare();
-    else if (!$('#dbxDrawer').hidden) closeDrawer();
+    if (e.key === 'Escape') {
+      if (!$('#dbxCmpWrap').hidden) closeCompare();
+      else if (!$('#dbxDrawer').hidden) closeDrawer();
+      return;
+    }
+    if (e.key === 'Tab' && !$('#dbxDrawer').hidden) {
+      var panel = $('#dbxDrawer');
+      var focusables = panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled])');
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      var active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panel || active === $('#dbxDrawerTitle'))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault(); first.focus();
+      }
+    }
   });
 
   /* ------------------------------ boot ------------------------------ */
-  (function deepLink() {
-    var name = '';
-    try { name = new URLSearchParams(location.search).get('player') || ''; } catch (e) { name = ''; }
-    if (!name) return;
-    var p = PLAYERS.find(function (x) { return x.name === name; });
-    if (!p) {
-      var note = $('#dbxDeepNote');
-      note.hidden = false;
-      note.textContent = 'No pro is named “' + name + '” in this database. The full table is shown instead.';
-      return;
-    }
-    openPlayer(p.name);
-  })();
-
   $('#dbxKpiPros').textContent = num(PLAYERS.length);
   $('#dbxKpiTeams').textContent = num(new Set(PLAYERS.map(function (p) { return p.team; })).size);
   $('#dbxKpiMmr').textContent = num(MMRS);
   $('#dbxKpiRegions').textContent = num(REGIONS.length);
+  var deepPlayer = readUrl();
   render();
+  if (deepPlayer) {
+    var deepTarget = PLAYERS.find(function (x) { return x.name === deepPlayer; });
+    if (deepTarget) openPlayer(deepTarget.name);
+    else {
+      var note = $('#dbxDeepNote');
+      if (note) {
+        note.hidden = false;
+        note.textContent = 'No pro is named “' + deepPlayer + '” in this database. The full table is shown instead.';
+      }
+    }
+  }
 })();

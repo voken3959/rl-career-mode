@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1016" />
+  <meta name="description" content="Road To Pro Pick'ems: pick the champion of RLCS events and keep score. Results stay hidden until you reveal them, and picks stay on your device." />
+  <meta property="og:title" content="Pick'ems — Road To Pro" />
+  <meta property="og:description" content="Pick the champion of RLCS events and keep score. Spoiler-safe by default and saved on your device." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rl-career-mode.vercel.app/pickems" />
+  <meta property="og:site_name" content="Road To Pro" />
+  <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pick'ems — Road To Pro" />
+  <meta name="twitter:description" content="Pick the champion of RLCS events and keep score. Spoiler-safe by default and saved on your device." />
+  <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <link rel="canonical" href="https://rl-career-mode.vercel.app/pickems" />
+  <title>Pick'ems — Road To Pro</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/skin.css?v=19" />
+  <link rel="stylesheet" href="/career.css?v=18" />
+  <link rel="stylesheet" href="/ui.css?v=6" />
+  <link rel="stylesheet" href="/anim.css?v=1" />
+  <link rel="stylesheet" href="/clean.css?v=8" />
+  <link rel="stylesheet" href="/live.css?v=6" />
+  <link rel="stylesheet" href="/comfy.css?v=1" />
+  <link rel="stylesheet" href="/pickems/pickems.css?v=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="/shell.css?v=1" />
+</head>
+<body data-page="pickems">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/road-to-pro.png" srcset="/assets/road-to-pro-640.webp 640w, /assets/road-to-pro.png 2172w" sizes="200px" alt="Road To Pro" width="2172" height="724" decoding="async" />
+      <span class="brand-tag">Pick'ems</span>
+    </a>
+    <div class="header-stats" id="headerStats">
+      <div class="hstat"><div class="hstat-label">Score</div><div class="hstat-value" id="pkKpiScore">–</div></div>
+      <div class="hstat"><div class="hstat-label">Correct</div><div class="hstat-value" id="pkKpiCorrect">–</div></div>
+      <div class="hstat"><div class="hstat-label">Picks</div><div class="hstat-value" id="pkKpiPicks">–</div></div>
+    </div>
+    <a class="icon-btn" href="/following" title="Following" aria-label="Following">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+        <path d="M12 4.5l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.5-4.8 2.5.9-5.5-4-3.9 5.5-.8L12 4.5Z" />
+      </svg>
+    </a>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Main navigation">
+    <a class="tab" href="/">Home</a>
+    <a class="tab" href="/tournaments">Tournaments</a>
+    <a class="tab" href="/rankings">Rankings</a>
+    <a class="tab" href="/stats">Stats</a>
+    <a class="tab" href="/season">Season</a>
+    <a class="tab" href="/database">Database</a>
+    <a class="tab" href="/simulator">Simulator</a>
+    <a class="tab" href="/following">Following</a>
+  </nav>
+
+  <main id="main" class="pkx">
+    <div class="pkx-head">
+      <div>
+        <div class="rd-kicker">RLCS · pick the winners</div>
+        <h1 class="page-title">Pick'ems</h1>
+        <p class="pkx-lede">Pick the champion of RLCS events and keep score. Picks stay on this device, and results stay hidden until you reveal them.</p>
+      </div>
+    </div>
+
+    <section class="pk-panel" aria-labelledby="pkPanelTitle">
+      <div class="pk-panel-main">
+        <h2 id="pkPanelTitle">Your Pick'ems card</h2>
+        <p class="pk-scoreline" id="pkScoreline">Loading events…</p>
+        <p class="pk-hint" id="pkRevealNote">Results are hidden by default. Champions and scores stay hidden until you reveal them.</p>
+      </div>
+      <div class="pk-panel-actions">
+        <button type="button" class="rd-btn primary" id="pkReveal" aria-pressed="false" disabled>Reveal results</button>
+        <button type="button" class="rd-btn ghost" id="pkCopy" disabled>Copy picks</button>
+        <button type="button" class="rd-btn ghost" id="pkClear" disabled>Clear picks</button>
+      </div>
+    </section>
+    <p class="pk-msg" id="pkMsg" role="status" aria-live="polite"></p>
+
+    <div class="pk-filters" id="pkFilters" role="search" aria-label="Filter events">
+      <label class="pk-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="pkSearch" type="search" placeholder="Search event, team or region" autocomplete="off" aria-label="Search events" />
+      </label>
+      <label class="pk-field"><span>Season</span>
+        <select id="pkSeason" class="select" aria-label="Filter by season"><option value="all">All seasons</option></select>
+      </label>
+      <label class="pk-field"><span>Region</span>
+        <select id="pkRegion" class="select" aria-label="Filter by region"><option value="all">All regions</option></select>
+      </label>
+      <label class="pk-field"><span>Type</span>
+        <select id="pkType" class="select" aria-label="Filter by event type"><option value="all">All types</option></select>
+      </label>
+      <label class="pk-field"><span>Status</span>
+        <select id="pkFStatus" class="select" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="completed">Completed</option>
+          <option value="upcoming">Upcoming</option>
+        </select>
+      </label>
+      <button type="button" class="rd-btn ghost" id="pkReset">Reset filters</button>
+    </div>
+
+    <div class="pk-sub">
+      <span class="pk-count" id="pkCount" role="status" aria-live="polite">Loading events…</span>
+      <span class="pk-updated" id="pkUpdated"></span>
+    </div>
+
+    <p class="pk-status" id="pkStatus" role="status">Loading events…</p>
+
+    <div class="pk-error" id="pkError" hidden>
+      <p>The Pick'ems data did not load. <span id="pkErrorMsg">Check your connection and try again.</span></p>
+      <button type="button" class="rd-btn ghost" id="pkRetry">Try again</button>
+    </div>
+
+    <div class="pk-empty" id="pkEmpty" hidden>
+      <p>No events match those filters.</p>
+      <button type="button" class="rd-btn ghost" id="pkEmptyReset">Reset filters</button>
+    </div>
+
+    <div class="pk-list" id="pkList" hidden></div>
+
+    <div class="pk-more" id="pkMoreWrap" hidden>
+      <button type="button" class="rd-btn ghost" id="pkMore">Show more events</button>
+    </div>
+
+    <section class="pk-how" aria-labelledby="pkHowTitle">
+      <h2 id="pkHowTitle">How Pick'ems work</h2>
+      <div class="pk-howgrid">
+        <div><b>3 points per correct pick</b><p>Pick the champion of any event with a published team list. Each correct pick earns 3 points.</p></div>
+        <div><b>Private on this device</b><p>Picks and the results switch live in this browser only. No account, no server and no tracking.</p></div>
+        <div><b>Results hidden by default</b><p>Completed events show no champion and no score until you click Reveal results. Completed events lock while results are visible.</p></div>
+        <div><b>Upcoming events</b><p>Events without a published team list cannot be picked yet. They open for picks when the team list arrives.</p></div>
+      </div>
+      <p class="pk-note" id="pkSourceNote">Event data comes from BLAST.tv and Wikipedia through Road To Pro's tournament database.</p>
+    </section>
+  </main>
+
+  <script defer src="/assets/pwa.js"></script>
+  <script defer src="/shell.js?v=2"></script>
+  <script src="/pickems/pickems.js?v=1"></script>
+</body>
+</html>

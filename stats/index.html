@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1016" />
-  <meta name="description" content="Road To Pro stats centre: RLCS pro player and team career stats. Filter by region, role and games, then sort every column." />
+  <meta name="description" content="Road To Pro stats centre: RLCS pro player and team career stats, plus a series and scoreline explorer built from every completed match. Filter by region, role, season and team." />
   <meta property="og:title" content="Stats centre — Road To Pro" />
-  <meta property="og:description" content="RLCS pro player and team career stats. Filter by region, role and games, then sort every column." />
+  <meta property="og:description" content="RLCS pro player and team career stats, plus a series and scoreline explorer built from every completed match." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rl-career-mode.vercel.app/stats" />
   <meta property="og:site_name" content="Road To Pro" />
   <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Stats centre — Road To Pro" />
-  <meta name="twitter:description" content="RLCS pro player and team career stats. Filter by region, role and games, then sort every column." />
+  <meta name="twitter:description" content="RLCS pro player and team career stats, plus a series and scoreline explorer built from every completed match." />
   <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <link rel="canonical" href="https://rl-career-mode.vercel.app/stats" />
   <title>Stats centre — Road To Pro</title>
@@ -26,12 +26,13 @@
   <link rel="stylesheet" href="/clean.css?v=8" />
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
-  <link rel="stylesheet" href="/stats.css?v=1" />
+  <link rel="stylesheet" href="/stats.css?v=2" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
+  <link rel="stylesheet" href="/assets/flags.css?v=1" />
 </head>
-<body data-page="tournaments">
+<body data-page="stats">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="/">
@@ -67,20 +68,21 @@
       <div>
         <div class="rd-kicker">RLCS · career numbers</div>
         <h1 class="page-title">Stats centre</h1>
-        <p class="stx-lede">Every pro in the database, with the numbers BLAST publishes. Filter by region, role or games played, then sort by any number. These are career totals, not one event.</p>
+        <p class="stx-lede">Every pro in the database, with the numbers BLAST publishes, plus a series and scoreline explorer built from every completed match. Filter by region, role or games played, then sort by any number.</p>
       </div>
     </div>
 
     <div class="stx-bar">
-      <div class="stx-tabs" id="stxTabs" role="tablist" aria-label="Players or teams">
-        <button type="button" data-tab="players" role="tab" class="on" aria-selected="true">Players</button>
-        <button type="button" data-tab="teams" role="tab" aria-selected="false">Teams</button>
+      <div class="stx-tabs" id="stxTabs" role="tablist" aria-label="Stats views">
+        <button type="button" id="stxTabPlayers" data-tab="players" role="tab" class="on" aria-selected="true" aria-controls="stxCareer">Players</button>
+        <button type="button" id="stxTabTeams" data-tab="teams" role="tab" aria-selected="false" aria-controls="stxCareer">Teams</button>
+        <button type="button" id="stxTabSeries" data-tab="series" role="tab" aria-selected="false" aria-controls="stxSeries">Series &amp; scorelines</button>
       </div>
-      <label class="stx-search">
+      <label class="stx-search" id="stxSearchWrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="stxSearch" type="search" placeholder="Search player, team or country" autocomplete="off" aria-label="Search stats" />
       </label>
-      <label class="stx-field"><span>Region</span>
+      <label class="stx-field" id="stxRegionWrap"><span>Region</span>
         <select id="stxRegion" class="select" aria-label="Filter by region"><option value="all">All regions</option></select>
       </label>
       <label class="stx-field" id="stxRoleWrap"><span>Role</span>
@@ -98,28 +100,114 @@
       <button type="button" class="rd-btn ghost" id="stxReset">Reset filters</button>
     </div>
 
-    <div class="stx-sub">
-      <span class="stx-count" id="stxCount">–</span>
-      <span class="stx-src">BLAST career stats · updated <span id="stxUpdated">Unknown</span></span>
-    </div>
-
-    <div class="stx-card">
-      <div class="stx-wrap">
-        <table class="stx-table" id="stxTable">
-          <thead id="stxHead"></thead>
-          <tbody id="stxBody"></tbody>
-        </table>
+    <div id="stxCareer" role="tabpanel" aria-label="Career totals">
+      <div class="stx-sub">
+        <span class="stx-count" id="stxCount" aria-live="polite">–</span>
+        <span class="stx-src">BLAST career stats · updated <span id="stxUpdated">Unknown</span></span>
       </div>
-      <p class="stx-empty" id="stxEmpty" hidden>No one matches those filters.</p>
+
+      <div class="stx-card" style="margin-top:14px">
+        <div class="stx-wrap">
+          <table class="stx-table" id="stxTable">
+            <caption class="stx-sr" id="stxCaption">Career stats</caption>
+            <thead id="stxHead"></thead>
+            <tbody id="stxBody"></tbody>
+          </table>
+        </div>
+        <p class="stx-empty" id="stxEmpty" hidden>No one matches those filters.</p>
+      </div>
+
+      <p class="stx-note" style="margin-top:14px">Career totals from BLAST, updated <span id="stxUpdated2">Unknown</span>. These are career numbers, not one event. Team rows are built from these player totals. A player with no published stat line shows “Unknown”. <a href="https://blast.tv/rl/stats/players" target="_blank" rel="noopener">See the source on BLAST.tv ↗</a></p>
     </div>
 
-    <p class="stx-note">Career totals from BLAST, updated <span id="stxUpdated2">Unknown</span>. These are career numbers, not one event. Team rows are built from these player totals. A player with no published stat line shows “Unknown”. <a href="https://blast.tv/rl/stats/players" target="_blank" rel="noopener">See the source on BLAST.tv ↗</a></p>
+    <section class="stx-series" id="stxSeries" role="tabpanel" aria-labelledby="stxTabSeries" hidden>
+      <div class="sx-controls">
+        <label class="stx-field"><span>Season</span>
+          <select id="sxSeason" class="select" aria-label="Filter series by season"><option value="all">All seasons</option></select>
+        </label>
+        <label class="stx-field"><span>Region</span>
+          <select id="sxRegion" class="select" aria-label="Filter series by region"><option value="all">All regions</option></select>
+        </label>
+        <label class="stx-field"><span>Team</span>
+          <select id="sxTeam" class="select" aria-label="Filter series by team"><option value="">All teams</option></select>
+        </label>
+        <button type="button" class="rd-btn ghost" id="sxReset">Reset</button>
+        <span class="sx-scope" id="sxScope" role="status" aria-live="polite"></span>
+      </div>
+
+      <p class="sx-status" id="sxStatus" role="status" aria-live="polite">Loading series data…</p>
+
+      <div class="sx-error" id="sxError" hidden>
+        <p>The series data did not load. <span id="sxErrorMsg">Check your connection and try again.</span></p>
+        <button type="button" class="rd-btn ghost" id="sxRetry">Try again</button>
+      </div>
+
+      <div id="sxContent" hidden>
+        <div class="sx-kpis" id="sxKpis"></div>
+
+        <div class="sx-grid">
+          <div class="stx-card sx-card">
+            <h2>Scoreline distribution</h2>
+            <p class="sx-hint">Winner games to loser games. A clean sweep is 3–0 or 4–0.</p>
+            <div class="stx-wrap">
+              <table class="stx-table sx-table" id="sxDistTable">
+                <caption class="stx-sr" id="sxDistCaption">Series score distribution</caption>
+                <thead>
+                  <tr><th scope="col">Score (W–L)</th><th scope="col" class="num">Series</th><th scope="col">Share</th></tr>
+                </thead>
+                <tbody id="sxDist"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="stx-card sx-card">
+            <div class="sx-cardhead">
+              <h2>Team records</h2>
+              <label class="sx-board">Rank by
+                <select id="sxBoard" class="select" aria-label="Rank teams by">
+                  <option value="winpct">Win rate</option>
+                  <option value="wins">Series wins</option>
+                  <option value="sweeps">Clean sweeps</option>
+                </select>
+              </label>
+            </div>
+            <div class="stx-wrap">
+              <table class="stx-table sx-table" id="sxTeamsTable">
+                <caption class="stx-sr" id="sxTeamsCaption">Team series records</caption>
+                <thead>
+                  <tr><th scope="col" class="num">#</th><th scope="col">Team</th><th scope="col" class="num">W–L</th><th scope="col" class="num">Win %</th><th scope="col" class="num">Sweeps</th><th scope="col">Last 5</th></tr>
+                </thead>
+                <tbody id="sxTeams"></tbody>
+              </table>
+            </div>
+            <p class="sx-hint" id="sxBoardNote"></p>
+          </div>
+        </div>
+
+        <div class="stx-card sx-card" id="sxTeamCard" hidden>
+          <h2 id="sxTeamTitle">Recent series</h2>
+          <p class="sx-hint">Newest first. The score is shown from this team's side.</p>
+          <div class="stx-wrap">
+            <table class="stx-table sx-table" id="sxTeamTable">
+              <caption class="stx-sr" id="sxTeamCaption">Recent series for the selected team</caption>
+              <thead>
+                <tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Stage and round</th><th scope="col">Opponent</th><th scope="col" class="num">Score (W–L)</th></tr>
+              </thead>
+              <tbody id="sxTeamBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="stx-note" id="sxNote"></p>
+      </div>
+    </section>
   </main>
 
   <script src="/assets/team-logos.js?v=5"></script>
   <script src="/teams.js?v=18"></script>
   <script src="/assets/pro-players.js?v=7"></script>
-  <script src="/stats.js?v=1"></script>
+  <script src="/assets/flags.js?v=1"></script>
+  <script src="/stats.js?v=2"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

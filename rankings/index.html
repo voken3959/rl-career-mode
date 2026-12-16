@@ -27,13 +27,13 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/database.css?v=5" />
-  <link rel="stylesheet" href="/tournaments.css?v=28" />
-  <link rel="stylesheet" href="/rankings.css?v=1" />
+  <link rel="stylesheet" href="/tournaments.css?v=30" />
+  <link rel="stylesheet" href="/rankings.css?v=2" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
 </head>
-<body data-page="tournaments">
+<body data-page="rankings">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="/">
@@ -82,23 +82,24 @@
       <span class="rank-window" id="rankWindow">Last 12 months</span>
     </div>
 
-    <div class="tpx-chips" id="rankRegions" aria-label="Filter by region"></div>
+    <div class="tpx-chips" id="rankRegions" role="group" aria-label="Filter by region"></div>
 
     <div class="tpx-sub">
-      <span class="tpx-count" id="rankCount">Loading…</span>
+      <span class="tpx-count" id="rankCount" role="status" aria-live="polite">Loading…</span>
       <span class="tpx-updated" id="rankUpdated"></span>
       <button type="button" class="tpx-reset" id="rankReset">Clear filters</button>
     </div>
 
     <div class="tpx-card">
       <div class="table-wrap">
-        <table class="tpx-table rank-table">
+        <table class="tpx-table rank-table" aria-label="Power rankings">
           <thead>
             <tr>
-              <th class="num" scope="col">#</th>
+              <th class="num" scope="col" title="Rank"><span aria-hidden="true">#</span><span class="rank-sr">Rank</span></th>
+              <th class="num" scope="col" title="Rank change over the last 30 days">Move</th>
               <th scope="col">Team</th>
               <th scope="col">Region</th>
-              <th class="num" scope="col">Elo</th>
+              <th class="num" scope="col" title="Elo rating. The line shows the last 7 weeks.">Elo</th>
               <th class="num" scope="col">Record</th>
               <th class="num" scope="col">Series</th>
               <th scope="col">Last event</th>
@@ -114,19 +115,20 @@
       <h2 id="rankHowH">How this works</h2>
       <div class="rank-howgrid">
         <div><b>1500 start</b><p>Every team starts the window at 1500 points.</p></div>
-        <div><b>K = 24</b><p>A win moves a team up. A loss moves it down. A win over a higher-rated team moves it more.</p></div>
+        <div><b>K = 24, with a margin bonus</b><p>A win over a higher-rated team moves it more. A 4–0 win counts for more than a 4–3 win.</p></div>
         <div><b>12-month window</b><p>Only series from the last 12 months count, so old form drops out.</p></div>
         <div><b>5 series minimum</b><p>A team needs at least 5 completed series to appear. Fewer is too noisy to rank.</p></div>
+        <div><b>Move and trend</b><p>Move is the rank change over the last 30 days. The line under Elo shows the rating across 8 weekly checkpoints.</p></div>
       </div>
     </section>
 
-    <p class="tpx-note" id="rankNote">Ratings use every completed series in our BLAST-sourced match database for the window shown above. A missing region shows <span class="unknown">Unknown</span>. This is our own form guide: it is not an official RLCS ranking and not BLAST's Power Rankings. <a href="/tournaments">Browse the source matches</a>.</p>
+    <p class="tpx-note" id="rankNote">Ratings use every completed series in our BLAST-sourced match database for the window shown above. Regions come from the regional events each team played in, not from a current roster. Move is the rank change over the last 30 days (NEW means the team was not ranked then). The line under Elo shows the rating at each of the last 8 weekly checkpoints. A 4–0 series counts for more than a 4–3 series. This is our own form guide: it is not an official RLCS ranking and not BLAST's Power Rankings. <a href="/tournaments">Browse the source matches</a>.</p>
   </main>
 
   <script src="/assets/team-logos.js?v=5"></script>
   <script src="/teams.js?v=18"></script>
-  <script src="/assets/team-elo.js?v=1"></script>
-  <script src="/rankings.js?v=1"></script>
+  <script src="/assets/team-elo.js?v=2"></script>
+  <script src="/rankings.js?v=2"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

@@ -72,6 +72,16 @@ const TARGET_LIMIT_Z = HALF_W - 4;
 const dom = {
   container: document.getElementById('scene'),
   loading: document.getElementById('loading'),
+  startBtn: document.getElementById('startBtn'),
+  retryBtn: document.getElementById('retryBtn'),
+  loadingTitle: document.getElementById('loadingTitle'),
+  loadingLede: document.getElementById('loadingLede'),
+  loadingProgress: document.getElementById('loadingProgress'),
+  loadingBar: document.getElementById('loadingBar'),
+  loadingFill: document.getElementById('loadingFill'),
+  loadingSub: document.getElementById('loadingSub'),
+  loadingError: document.getElementById('loadingError'),
+  loadingMeta: document.getElementById('loadingMeta'),
   scoreBlue: document.getElementById('scoreBlue'),
   scoreOrange: document.getElementById('scoreOrange'),
   clock: document.getElementById('clock'),
@@ -548,34 +558,9 @@ function createCar(team, isPlayer) {
   group.add(chassis);
   const wheels = [];
 
-  // Use the supplied Fennec GLB as the car body. It is loaded once and cloned
-  // per car; its wheels are part of the model, so they pitch with the chassis.
-  if (carModelTemplate) {
-    const model = carModelTemplate.clone(true);
-    model.traverse(child => {
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-        // Clone materials so team colors do not leak between cars.
-        if (child.material) {
-          if (Array.isArray(child.material)) {
-            child.material = child.material.map(mat => (mat ? mat.clone() : mat));
-          } else {
-            child.material = child.material.clone();
-          }
-        }
-        const mats = Array.isArray(child.material) ? child.material : [child.material];
-        mats.forEach(mat => {
-          if (mat && mat.name === 'Fennec_-_Body') mat.color.setHex(color);
-        });
-      }
-    });
-    chassis.add(model);
-  } else {
-    const fallback = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.1, 2.4), new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.5 }));
-    fallback.position.y = 1.05;
-    chassis.add(fallback);
-  }
+  // The Fennec GLB is loaded lazily when the user starts the viewer. Until then the car
+  // uses a plain box; applyCarModelToCars() swaps in the real body once it has parsed.
+  chassis.add(carModelTemplate ? cloneCarBody(color) : fallbackCarBody(color));
 
   const flame = new THREE.Mesh(
     new THREE.ConeGeometry(0.38, 1.6, 10),
@@ -652,33 +637,88 @@ function createCar(team, isPlayer) {
   };
 }
 
-// The Fennec model is loaded once and cloned for every car. It is scaled so its length matches the hitbox.
-const carModelTemplate = await (async () => {
-  try {
-    const loadedScene = await new Promise((resolve, reject) => {
-      new GLTFLoader().load('assets/fennec.glb', (gltf) => resolve(gltf.scene), undefined, reject);
-    });
-    const box = new THREE.Box3().setFromObject(loadedScene);
-    const size = box.getSize(new THREE.Vector3());
-    const scale = (RL_MODE ? 118 * RL_S : 4.1) / size.x;
-    loadedScene.scale.setScalar(scale);
-    const box2 = new THREE.Box3().setFromObject(loadedScene);
-    const center = box2.getCenter(new THREE.Vector3());
-    loadedScene.position.x -= center.x;
-    loadedScene.position.z -= center.z;
-    loadedScene.position.y -= box2.min.y;
-    loadedScene.traverse(child => {
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
+// The Fennec model is loaded lazily when the user starts the viewer (see startExperience).
+// Until it arrives the cars use a plain box, so the scene builds without waiting for the
+// 1.9 MB model and the page opens instantly. The model is cloned for every car and scaled
+// so its length matches the hitbox.
+let carModelTemplate = null;
+
+function setupCarModel(sceneRoot) {
+  const box = new THREE.Box3().setFromObject(sceneRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const scale = (RL_MODE ? 118 * RL_S : 4.1) / size.x;
+  sceneRoot.scale.setScalar(scale);
+  const box2 = new THREE.Box3().setFromObject(sceneRoot);
+  const center = box2.getCenter(new THREE.Vector3());
+  sceneRoot.position.x -= center.x;
+  sceneRoot.position.z -= center.z;
+  sceneRoot.position.y -= box2.min.y;
+  sceneRoot.traverse(child => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
+  carModelTemplate = sceneRoot;
+  applyCarModelToCars();
+}
+
+function cloneCarBody(color) {
+  const model = carModelTemplate.clone(true);
+  model.traverse(child => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      // Clone materials so team colors do not leak between cars.
+      if (child.material) {
+        if (Array.isArray(child.material)) {
+          child.material = child.material.map(mat => (mat ? mat.clone() : mat));
+        } else {
+          child.material = child.material.clone();
+        }
       }
-    });
-    return loadedScene;
-  } catch (error) {
-    console.error('Could not load car model', error);
-    return null;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach(mat => {
+        if (mat && mat.name === 'Fennec_-_Body') mat.color.setHex(color);
+      });
+    }
+  });
+  return model;
+}
+
+function fallbackCarBody(color) {
+  const fallback = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.1, 2.4), new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.5 }));
+  fallback.position.y = 1.05;
+  fallback.name = 'car-fallback';
+  return fallback;
+}
+
+// Swap the placeholder boxes for the real Fennec model on cars that are already built.
+function applyCarModelToCars() {
+  if (!carModelTemplate) return;
+  for (const car of allCars) {
+    const fallback = car.chassis.getObjectByName('car-fallback');
+    if (!fallback) continue;
+    const color = car.team === 'blue' ? 0x1f8fff : 0xff6a1a;
+    car.chassis.add(cloneCarBody(color));
+    car.chassis.remove(fallback);
+    if (fallback.geometry) fallback.geometry.dispose();
+    if (fallback.material) fallback.material.dispose();
   }
-})();
+}
+
+function parseCarModel(buffer) {
+  return new Promise((resolve, reject) => {
+    new GLTFLoader().parse(buffer, 'assets/', (gltf) => {
+      try {
+        setupCarModel(gltf.scene);
+        resolve(true);
+      } catch (error) {
+        reject(error);
+      }
+    }, reject);
+  });
+}
 
 // Three cars per side are built once; the selected mode (1v1, 2v2 or 3v3) decides which take part. `cars` holds
 // the active ones, blue first then orange, in the same order as the engine's cars.
@@ -757,27 +797,228 @@ const SPEED_TO_KMH = RL_MODE ? 0.036 / RL_S : 2.2;
 
 const rl = RL_MODE ? new RLMatch(skillKey, teamSize) : null;
 let rlStatus = RL_MODE ? 'loading' : 'off';
-if (rl) {
-  rl.loadPolicy('rl/whiskers.bin')
-    .then(() => { rlStatus = 'ready'; })
-    .catch(error => { rlStatus = 'failed'; console.error(error); notify('BOT FAILED TO LOAD', error.message, 'neutral'); });
-  // Optional learned air-dribble policy (see training/README.md). Absent by default: the scripted controller plays.
-  rl.loadAirNet('assets/airdribble.json')
-    .then(() => console.info('Learned air-dribble policy loaded.'))
-    .catch(() => {});
-  // Optional self-play bot trained with training/fast/train_match.py, played with ?tier=own.
-  rl.loadOwn('assets/ownbot.json')
-    .then(() => {
-      console.info('Own self-play bot loaded (use ?tier=own).');
-      SKILLS.own.desc = 'Your self-trained bot, playing on its own with nothing scripted. 1v1 only, other modes use Whiskers.';
-      if (skillKey === 'own') { applySkillUI(); setMode(1); }
-    })
-    .catch(() => {});
-  // Nexto drives the Pro tier. It is optional: if it fails to load, Whiskers plays instead.
-  rl.loadNexto('rl/nexto.bin')
-    .then(() => console.info('Nexto loaded for the Pro tier.'))
-    .catch(error => console.warn('Nexto unavailable, using Whiskers for Pro.', error));
+
+/* ============================== LAZY ASSETS AND START SCREEN ============================== */
+
+// Nothing here loads on page open. startExperience() runs when the user presses "Watch 3D match",
+// and the extra bots load only when their tier is picked (Pro -> Nexto, Own -> own bot).
+// The bot files are big: Whiskers 11 MB, the own bot 3.4 MB, Nexto 1.7 MB, car model 1.9 MB.
+const ASSETS = {
+  glb: { url: 'assets/fennec.glb', label: 'Car model', bytes: 1893548, fromBuffer: true, apply: buffer => parseCarModel(buffer) },
+  whiskers: { url: 'rl/whiskers.bin', label: 'Whiskers bot', bytes: 11022952, apply: url => rl.loadPolicy(url) },
+  nexto: { url: 'rl/nexto.bin', label: 'Nexto bot', bytes: 1776128, apply: url => rl.loadNexto(url) },
+  own: { url: 'assets/ownbot.json', label: 'Own bot', bytes: 3518962, apply: url => rl.loadOwn(url) },
+  air: { url: 'assets/airdribble.json', label: 'Air-dribble policy', bytes: 157986, apply: url => rl.loadAirNet(url) }
+};
+const assetLoads = {};    // key -> Promise; a rejected load is removed so Retry fetches again
+const assetProgress = {}; // key -> Set of progress callbacks
+let started = false;
+let starting = false;
+
+function fmtBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(bytes / 1024)) + ' KB';
 }
+
+function startPlan() {
+  const plan = [{ key: 'glb', required: false }];
+  if (RL_MODE) {
+    plan.push({ key: 'whiskers', required: true });
+    if (skillKey === 'pro') plan.push({ key: 'nexto', required: false });
+    if (skillKey === 'own') plan.push({ key: 'own', required: true });
+  }
+  return plan;
+}
+
+function fetchBytes(url, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.responseType = 'arraybuffer';
+    xhr.timeout = 120000;
+    xhr.onprogress = event => {
+      if (onProgress) onProgress(event.loaded || 0, event.lengthComputable ? event.total : 0);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+        if (onProgress) onProgress(xhr.response.byteLength, xhr.response.byteLength);
+        resolve(xhr.response);
+      } else {
+        reject(new Error('Could not load ' + url + ' (HTTP ' + xhr.status + ').'));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error while loading ' + url + '. Check your connection.'));
+    xhr.ontimeout = () => reject(new Error('Loading ' + url + ' timed out. Check your connection and try again.'));
+    xhr.onabort = () => reject(new Error('Loading ' + url + ' was cancelled.'));
+    xhr.send();
+  });
+}
+
+// Load one asset once. The bytes come through fetchBytes (for progress), then go to the
+// existing RL loaders through a short-lived blob URL, which is revoked right after.
+function loadAsset(key) {
+  if (assetLoads[key]) return assetLoads[key];
+  const spec = ASSETS[key];
+  const job = (async () => {
+    const buffer = await fetchBytes(spec.url, (loaded, total) => {
+      const listeners = assetProgress[key];
+      if (listeners) listeners.forEach(fn => fn(loaded, total));
+    });
+    if (spec.fromBuffer) {
+      await spec.apply(buffer);
+    } else {
+      const blobUrl = URL.createObjectURL(new Blob([buffer]));
+      try { await spec.apply(blobUrl); }
+      finally { URL.revokeObjectURL(blobUrl); }
+    }
+    return true;
+  })();
+  assetLoads[key] = job;
+  job.catch(() => { if (assetLoads[key] === job) delete assetLoads[key]; });
+  return job;
+}
+
+function reportFileProgress(prefix, label, loaded, total) {
+  if (!dom.loadingSub || !dom.loadingBar) return;
+  if (total > 0) {
+    const pct = Math.max(0, Math.min(100, Math.round((loaded / total) * 100)));
+    dom.loadingBar.classList.remove('indeterminate');
+    dom.loadingBar.setAttribute('aria-valuenow', String(pct));
+    dom.loadingFill.style.width = pct + '%';
+    dom.loadingSub.textContent = prefix + label + ' — ' + fmtBytes(loaded) + ' of ' + fmtBytes(total) + ' (' + pct + '%)';
+  } else {
+    dom.loadingBar.classList.add('indeterminate');
+    dom.loadingBar.removeAttribute('aria-valuenow');
+    dom.loadingFill.style.width = '';
+    dom.loadingSub.textContent = prefix + label + (loaded > 0 ? ' — ' + fmtBytes(loaded) + ' loaded' : ' — starting download…');
+  }
+}
+
+function loadAssetWithProgress(key, prefix, label) {
+  const set = assetProgress[key] || (assetProgress[key] = new Set());
+  const listener = (loaded, total) => reportFileProgress(prefix, label, loaded, total);
+  set.add(listener);
+  listener(0, 0);
+  return new Promise((resolve, reject) => {
+    loadAsset(key).then(resolve, reject).finally(() => set.delete(listener));
+  });
+}
+
+function updateLoadingMeta() {
+  if (!dom.loadingMeta) return;
+  const modeLabel = teamSize + 'v' + teamSize;
+  const plan = startPlan();
+  let bytes = 0;
+  plan.forEach(item => { bytes += ASSETS[item.key].bytes || 0; });
+  dom.loadingMeta.textContent = (RL_MODE ? skill.label + ' · ' : 'Classic engine · ') + modeLabel +
+    ' · about ' + fmtBytes(bytes) + ' to download when you start';
+}
+
+function onOwnBotReady() {
+  console.info('Own self-play bot loaded (use ?tier=own).');
+  SKILLS.own.desc = 'Your self-trained bot, playing on its own with nothing scripted. 1v1 only, other modes use Whiskers.';
+  if (skillKey === 'own') {
+    applySkillUI();
+    if (teamSize !== 1) setMode(1);
+  }
+}
+
+// Extra bots for a tier picked after kick-off. Until the file arrives, Whiskers keeps playing.
+function ensureTierAssets(tier) {
+  if (!RL_MODE || !started) return;
+  if (tier === 'pro' && !assetLoads.nexto) {
+    notify('LOADING NEXTO', '1.7 MB · Whiskers plays until it arrives.', 'neutral');
+    loadAsset('nexto')
+      .then(() => { console.info('Nexto loaded for the Pro tier.'); notify('NEXTO READY', 'Pro tier now uses Nexto.', 'neutral'); })
+      .catch(error => { console.warn('Nexto unavailable, using Whiskers for Pro.', error); notify('NEXTO UNAVAILABLE', 'Whiskers plays on.', 'neutral'); });
+  }
+  if (tier === 'own' && !assetLoads.own) {
+    notify('LOADING OWN BOT', '3.4 MB · Whiskers plays until it arrives.', 'neutral');
+    loadAsset('own')
+      .then(() => { onOwnBotReady(); notify('OWN BOT READY', 'The own bot is playing.', 'neutral'); })
+      .catch(error => { console.warn('Own bot unavailable, using Whiskers.', error); notify('OWN BOT UNAVAILABLE', 'Whiskers plays on.', 'neutral'); });
+  }
+}
+
+function showStartError(error) {
+  const message = error && error.message ? error.message : 'The bot files could not be loaded.';
+  dom.loadingTitle.textContent = 'The match could not start';
+  dom.loadingLede.textContent = 'The 3D viewer needs its bot files before kick-off. Nothing else on the site is affected.';
+  dom.loadingProgress.hidden = true;
+  dom.loadingError.textContent = message;
+  dom.loadingError.hidden = false;
+  dom.startBtn.hidden = true;
+  dom.retryBtn.hidden = false;
+  if (dom.retryBtn && dom.retryBtn.focus) dom.retryBtn.focus();
+}
+
+async function startExperience() {
+  if (starting || started) return;
+  starting = true;
+  dom.loadingError.hidden = true;
+  dom.loadingError.textContent = '';
+  dom.retryBtn.hidden = true;
+  dom.startBtn.hidden = true;
+  const plan = startPlan();
+  dom.loadingProgress.hidden = false;
+  dom.loadingTitle.textContent = 'Loading the bots';
+  dom.loadingLede.textContent = 'The files download once; later visits can reuse your browser cache. Kick-off starts when they are ready.';
+  if (RL_MODE) rlStatus = 'loading';
+  for (let i = 0; i < plan.length; i++) {
+    const item = plan[i];
+    const spec = ASSETS[item.key];
+    const prefix = plan.length > 1 ? 'Step ' + (i + 1) + ' of ' + plan.length + ' · ' : '';
+    try {
+      await loadAssetWithProgress(item.key, prefix, spec.label);
+    } catch (error) {
+      if (item.required) {
+        rlStatus = 'failed';
+        starting = false;
+        console.error(error);
+        showStartError(error);
+        return;
+      }
+      console.warn(spec.label + ' unavailable; continuing without it.', error);
+    }
+  }
+  if (RL_MODE) rlStatus = 'ready';
+  if (RL_MODE && skillKey === 'own') onOwnBotReady();
+  started = true;
+  starting = false;
+  dom.loading.classList.add('hidden');
+  dom.loadingProgress.hidden = true;
+  dom.loadingError.hidden = true;
+  dom.retryBtn.hidden = true;
+  dom.startBtn.hidden = false;
+  dom.loadingTitle.textContent = 'Watch the bots play';
+  dom.loadingLede.textContent = '';
+  setGameChromeInert(false);
+  // The overlay that held focus is now hidden: hand focus to the main pause control.
+  if (dom.playBtn && dom.playBtn.focus) dom.playBtn.focus({ preventScroll: true });
+  resetPositions(skillKey === 'bronze'
+    ? 'Kickoff! The Bronze rookie looks completely lost already.'
+    : 'Kickoff at ' + skill.label + ' level. Play is under way.');
+  // The air-dribble policy is optional (158 KB) and loads in the background after kick-off.
+  if (rl && !assetLoads.air) {
+    loadAsset('air').then(() => console.info('Learned air-dribble policy loaded.')).catch(() => {});
+  }
+}
+
+if (dom.startBtn) dom.startBtn.addEventListener('click', startExperience);
+if (dom.retryBtn) dom.retryBtn.addEventListener('click', startExperience);
+
+// The game HUD sits behind the start screen. Keep its controls out of the tab order and
+// the accessibility tree until the match really starts, so Tab goes from the site bar to
+// the start screen only.
+const gameChrome = Array.from(document.querySelectorAll('.hud-top, .panel, .boost-hud, .hud-bottom, .replay-badge'));
+function setGameChromeInert(on) {
+  gameChrome.forEach(el => {
+    if (on) el.setAttribute('inert', '');
+    else el.removeAttribute('inert');
+  });
+}
+setGameChromeInert(true);
 
 const rlForward = new THREE.Vector3();
 const rlUp = new THREE.Vector3();
@@ -2781,6 +3022,7 @@ function applySkillUI() {
   dom.statSpeed.textContent = skill.speed + ' u/s';
   dom.statAccuracy.textContent = Math.round(skill.accuracy * 100) + '%';
   dom.statWhiff.textContent = Math.round(skill.whiff * 100) + '%';
+  updateLoadingMeta();
 }
 
 function setCameraMode(mode) {
@@ -2810,6 +3052,7 @@ function refreshCameraButtons() {
   else setCameraMode(cameraMode);
   if (dom.modeSelect) dom.modeSelect.value = String(teamSize);
   if (dom.modeBtn) dom.modeBtn.textContent = teamSize + 'v' + teamSize;
+  updateLoadingMeta();
 }
 
 function setMode(n) {
@@ -2850,6 +3093,7 @@ dom.skillSelect.addEventListener('change', () => {
   dom.playBtn.textContent = 'Pause';
   if (replay.active) endReplay();
   resetPositions('Fresh kickoff at ' + skill.label + ' level.');
+  if (started) ensureTierAssets(skillKey);
 });
 
 document.querySelectorAll('.cam-btn').forEach(button => {
@@ -2919,6 +3163,7 @@ if (soundBtn) soundBtn.addEventListener('click', () => { sfx.setMuted(!sfx.muted
 refreshSoundButton();
 
 document.addEventListener('keydown', event => {
+  if (!started) return; // the start screen owns the keyboard until the match begins
   if (event.key === 'Escape') {
     const pauseSheet = document.getElementById('pauseSheet');
     const resultPanel = document.getElementById('resultPanel');
@@ -3174,7 +3419,6 @@ function stepReplay(dt) {
 
 let lastTime = performance.now();
 let accumulator = 0;
-let loadingHidden = false;
 
 // The simulation runs at 60 Hz and nothing is interpolated, so drawing faster than that only repeats frames. On
 // 120/144 Hz monitors this halves the rendering work; the schedule keeps the average at 60 without judder.
@@ -3188,7 +3432,7 @@ function animate(now) {
   const frameDelta = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  if (!paused && !skipping) {
+  if (started && !paused && !skipping) {
     accumulator += frameDelta * speedMultiplier;
     let iterations = 0;
     while (accumulator >= 1 / 60 && iterations < 3 + 3 * speedMultiplier) {
@@ -3204,11 +3448,6 @@ function animate(now) {
   updateFx(frameDelta);
   updateUI();
   renderer.render(scene, camera);
-
-  if (!loadingHidden) {
-    loadingHidden = true;
-    window.setTimeout(() => dom.loading.classList.add('hidden'), 350);
-  }
 }
 
 function carOverlapDepth(a, b) {
@@ -3468,3 +3707,5 @@ resetPositions(skillKey === 'bronze'
   ? 'Kickoff! The Bronze rookie looks completely lost already.'
   : 'Kickoff at ' + skill.label + ' level. Play is under way.');
 requestAnimationFrame(animate);
+// Land keyboard users on the Watch button. The match stays paused until it is pressed.
+if (dom.startBtn) dom.startBtn.focus({ preventScroll: true });

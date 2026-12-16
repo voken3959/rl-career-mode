@@ -5,6 +5,8 @@
 
   var DEFAULT_FEED = 'http://localhost:8787/ocr-live.json';
   var POLL_MS = 1000;
+  var FETCH_TIMEOUT_MS = 4000;
+  var MAX_FAILS = 4;
   /* The worker reads a frame every few seconds on a small machine, so a feed
      that is 20 seconds old is still current news. */
   var STALE_MS = 25000;
@@ -30,6 +32,8 @@
   var emptyEl = $('ocrEmpty');
   var emptyTitleEl = $('ocrEmptyTitle');
   var emptyTextEl = $('ocrEmptyText');
+  var stopBtn = $('ocrStop');
+  var useBtn = $('ocrUse');
 
   var query = new URLSearchParams(window.location.search);
   var storedFeed = null;
@@ -39,7 +43,9 @@
     feedUrl: query.get('feed') || storedFeed || DEFAULT_FEED,
     data: null,
     timer: null,
-    loading: false
+    loading: false,
+    running: false,
+    fails: 0
   };
 
   if (input) input.value = state.feedUrl;
@@ -61,7 +67,7 @@
     if (!text) return null;
     var hit = window.RL_OCR_TAGS && window.RL_OCR_TAGS.resolve ? window.RL_OCR_TAGS.resolve(text) : null;
     if (!hit || !hit.name) return { name: text, href: '', tag: text };
-    return { name: hit.name, href: '/team/?name=' + encodeURIComponent(hit.name), tag: text };
+    return { name: hit.name, href: '/team?name=' + encodeURIComponent(hit.name), tag: text };
   }
 
   function paintTeam(nameEl, labelEl, team, sideLabel) {
@@ -249,23 +255,68 @@
     return null;
   }
 
-  function schedule() {
-    if (state.timer) clearTimeout(state.timer);
-    state.timer = setTimeout(load, POLL_MS);
+  function clearTimer() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+  }
+
+  function isVisible() {
+    return document.visibilityState !== 'hidden';
+  }
+
+  function backoffFor(fails) {
+    return Math.min(POLL_MS * Math.pow(2, fails - 1), 8000);
+  }
+
+  function schedule(delay) {
+    clearTimer();
+    if (!state.running || !isVisible()) return;
+    state.timer = setTimeout(load, delay == null ? POLL_MS : delay);
+  }
+
+  function setRunningUi() {
+    if (stopBtn) stopBtn.hidden = !state.running;
+    if (useBtn) useBtn.textContent = state.running ? 'Restart feed' : 'Start feed';
+  }
+
+  function stopPolling(message, tone) {
+    state.running = false;
+    state.fails = 0;
+    clearTimer();
+    setRunningUi();
+    if (message) setStatus(message, tone || 'idle');
+  }
+
+  function startPolling() {
+    state.running = true;
+    state.fails = 0;
+    setRunningUi();
+    clearTimer();
+    if (!isVisible()) { setStatus('Paused · tab hidden', 'idle'); return; }
+    load();
   }
 
   function load() {
+    if (!state.running) return;
+    if (!isVisible()) { clearTimer(); return; }
     if (state.loading) return;
     state.loading = true;
     var url = resolveFeed(state.feedUrl);
     if (!url) {
       state.loading = false;
       fail('That feed URL is not valid. Use an http(s) URL or a path on this site.', 'Bad feed URL', 'error');
-      schedule();
+      stopPolling();
       return;
     }
 
-    fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } })
+    var failed = false;
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var abortTimer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, FETCH_TIMEOUT_MS) : null;
+
+    fetch(url, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: ctrl ? ctrl.signal : undefined
+    })
       .then(function (response) {
         if (response.status === 404) {
           return { notFound: true };
@@ -278,13 +329,15 @@
         });
       })
       .then(function (result) {
+        if (!state.running) return;
         if (result && result.notFound) {
+          failed = true;
           if (state.data) {
             keepLast('Feed offline', 'error');
           } else {
             showEmpty(
               'No OCR feed yet',
-              'There is no JSON feed at this URL. Start the worker, or point the feed URL at a hosted file. This page does not watch the stream itself.',
+              'There is no JSON feed at this URL. Start the worker, or point the feed URL at a hosted file, then press Start feed again. This page does not watch the stream itself.',
               'idle',
               'No feed'
             );
@@ -299,8 +352,10 @@
         throw new Error('The feed is not a JSON object.');
       })
       .catch(function (error) {
+        if (!state.running) return;
+        failed = true;
         var message = String(error && error.message || error || 'The feed did not load.');
-        if (/Failed to fetch|NetworkError|CORS/i.test(message)) {
+        if (/Failed to fetch|NetworkError|CORS|abort/i.test(message)) {
           message = 'The feed did not load. Check that it is online and allows cross-origin reads (CORS).';
         }
         if (state.data) {
@@ -311,7 +366,32 @@
       })
       .then(function () {
         state.loading = false;
-        schedule();
+        if (abortTimer) clearTimeout(abortTimer);
+        if (!state.running) return;
+        if (failed) {
+          state.fails += 1;
+          if (state.fails >= MAX_FAILS) {
+            state.running = false;
+            clearTimer();
+            setRunningUi();
+            if (state.data) {
+              keepLast('Stopped · feed not reachable', 'error');
+            } else {
+              showEmpty(
+                'OCR feed is not reachable',
+                'The page stopped trying after ' + MAX_FAILS + ' attempts. Check that the worker is running and the feed URL is right, then press Start feed.',
+                'error',
+                'Stopped'
+              );
+            }
+            return;
+          }
+          setStatus(state.data ? 'Feed error · retrying' : 'Waiting for feed · retrying', state.data ? 'error' : 'idle');
+          schedule(backoffFor(state.fails));
+          return;
+        }
+        state.fails = 0;
+        schedule(POLL_MS);
       });
   }
 
@@ -326,18 +406,42 @@
         return;
       }
       try { window.localStorage.setItem('ocrFeedUrl', raw || DEFAULT_FEED); } catch (e) { /* private mode */ }
-      var next = new URL(window.location.href);
-      if (!raw || raw === DEFAULT_FEED) next.searchParams.delete('feed');
-      else next.searchParams.set('feed', input.value.trim());
-      window.location.assign(next.toString());
+      try {
+        var next = new URL(window.location.href);
+        if (!raw || raw === DEFAULT_FEED) next.searchParams.delete('feed');
+        else next.searchParams.set('feed', raw);
+        window.history.replaceState(null, '', next.pathname + next.search + next.hash);
+      } catch (e) { /* old browser: keep the URL as is */ }
+      state.feedUrl = raw || DEFAULT_FEED;
+      state.data = null;
+      stopPolling();
+      showEmpty(
+        'Waiting for the first reading',
+        'The page is reading the feed URL above. If nothing arrives, check that the worker is running.',
+        'idle',
+        'Connecting…'
+      );
+      startPolling();
     });
   }
 
+  if (stopBtn) {
+    stopBtn.addEventListener('click', function () {
+      stopPolling('Stopped', 'idle');
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!state.running) return;
+    if (!isVisible()) { clearTimer(); return; }
+    if (!state.loading) load();
+  });
+
   showEmpty(
     'No OCR feed yet',
-    'Start the worker on a server, or point the feed URL at a hosted JSON file. This page does not watch the stream itself.',
+    'Press Start feed to read the feed URL above. The page does not watch the stream itself; nothing is uploaded.',
     'idle',
-    'Waiting for feed'
+    'Waiting to start'
   );
-  load();
+  setRunningUi();
 })();

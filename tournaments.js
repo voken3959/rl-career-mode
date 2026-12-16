@@ -26,9 +26,10 @@
   function has(v) { return typeof v === 'number' && isFinite(v); }
   function flag(code) {
     var c = String(code || '').toLowerCase();
-    return /^[a-z]{2}$/.test(c)
-      ? '<img class="tpx-flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy">'
-      : '';
+    if (!/^[a-z]{2}$/.test(c)) return '';
+    var cc = c.toUpperCase();
+    if (typeof window.rtpFlagHtml === 'function') return window.rtpFlagHtml(c, 'tpx-flag');
+    return '<span class="rtp-flag tpx-flag" role="img" aria-label="' + cc + '" title="' + cc + '">' + cc + '</span>';
   }
   function crest(name, size) {
     var t = TEAM_BY_NAME.get(name) || { name: name, short: String(name || '?').slice(0, 2), color: 'hsl(210 35% 42%)', real: true };
@@ -93,13 +94,36 @@
     var m = /\b(EU|NA|SAM|MENA|OCE|APAC|SSA)\b/.exec(String(name || ''));
     return m ? m[1] : '';
   }
-  function typeOf(name) {
+  var TYPE_LABELS = {
+    worlds: 'Worlds', major: 'Majors', international: 'International',
+    regional: 'Regional', open: 'Opens & qualifiers', club: 'Club Championship', other: 'Other'
+  };
+  var TYPES = ['worlds', 'major', 'international', 'regional', 'open', 'club', 'other'];
+  var OLD_TYPES = { Worlds: 'worlds', Major: 'major', International: 'international', Regional: 'regional', Open: 'open', Club: 'club', Other: 'other' };
+  // Fallback rules for events without a type field (for example early seasons).
+  function fallbackType(name) {
     var n = String(name || '');
-    if (/world championship|\bworlds\b/i.test(n)) return 'Worlds';
-    if (/\bmajor\b/i.test(n)) return 'Major';
-    if (/\bopen\b/i.test(n)) return 'Open';
-    if (/regional|\blcq\b|last chance|qualif|tiebreak/i.test(n)) return 'Regional';
-    return 'Other';
+    if (/^RLCS Season \d+ Finals?$/i.test(n)) return 'worlds';
+    if (/world championship|\bworlds\b/i.test(n)) return 'worlds';
+    if (/\bmajor\b/i.test(n)) return 'major';
+    if (/esports world cup|kix-?off/i.test(n)) return 'international';
+    if (/club (championship|league|open)/i.test(n)) return 'club';
+    if (/\bopen\b|\bcup\b|qualifier|\blcq\b|last chance|tiebreak/i.test(n)) return 'open';
+    if (/regional|invitational/i.test(n)) return 'regional';
+    return 'other';
+  }
+  function typeKey(v) {
+    var t = String(v || '').toLowerCase();
+    if (TYPE_LABELS[t]) return t;
+    return OLD_TYPES[v] || '';
+  }
+  function typeOf(e) {
+    if (e && typeof e === 'object') {
+      var k = typeKey(e.type);
+      if (k) return k;
+      return fallbackType(e.name);
+    }
+    return fallbackType(e);
   }
   function statusOf(e) {
     var s = dayTime(e.start), en = dayTime(e.end || e.start);
@@ -267,6 +291,9 @@
       source: e.source || '',
       src: src
     };
+    // Type from the data file (worlds, major, ...). Early seasons fall back to the name.
+    ev.type = typeOf(e);
+    ev.typeLabel = (e && e.typeLabel) ? String(e.typeLabel) : (TYPE_LABELS[ev.type] || 'Other');
     // Always derive the status from the dates, so a stale data file cannot show "Live now" forever.
     ev.status = statusOf(ev);
     return ev;
@@ -304,7 +331,6 @@
       return seen[b] - seen[a] || a.localeCompare(b);
     }).map(function (k) { return { id: k, n: seen[k] }; });
   })();
-  var TYPES = ['Worlds', 'Major', 'Open', 'Regional', 'Other'];
 
   /* ------------------------------ state ------------------------------ */
   var state = {
@@ -315,11 +341,43 @@
 
   /* ---------------- shared state: URL, spoilers ---------------- */
   var SPOILER_KEY = 'rtp-tpx-spoiler';
+  var REVEAL_KEY = 'rtp-tpx-revealed-v1';
   var URL_TIMER = null;
   var HISTORY_GUARD = false;
-  try { state.spoiler = window.localStorage.getItem(SPOILER_KEY) === '1'; } catch (e) { state.spoiler = false; }
+  var REVEALED = {};
+  /* Spoilers start hidden. A stored '0' means the reader chose to show them. */
+  state.spoiler = true;
+  state.champReveal = false;
+  try {
+    if (window.localStorage.getItem(SPOILER_KEY) === '0') state.spoiler = false;
+    var storedReveal = JSON.parse(window.localStorage.getItem(REVEAL_KEY) || '{}');
+    if (storedReveal && typeof storedReveal === 'object') REVEALED = storedReveal;
+  } catch (e) { state.spoiler = true; }
 
   function hideScores() { return !!state.spoiler; }
+  function saveRevealed() {
+    try {
+      var ids = Object.keys(REVEALED);
+      if (ids.length > 300) ids.slice(0, ids.length - 300).forEach(function (k) { delete REVEALED[k]; });
+      window.localStorage.setItem(REVEAL_KEY, JSON.stringify(REVEALED));
+    } catch (e) {}
+  }
+  /* True when this event's winner and scores must stay hidden. */
+  function spoilersOn(ev) {
+    return hideScores() && !(ev && REVEALED[ev.id]);
+  }
+  function revealEvent(id) {
+    if (!id) return;
+    REVEALED[id] = 1;
+    saveRevealed();
+    var ev = EVENTS.find(function (x) { return x.id === id; });
+    render();
+    if (state.open) renderDrawer(ev || EVENTS.find(function (x) { return x.id === state.open; }));
+    if (MATCH_VIEW) {
+      syncMatchHeader(MATCH_VIEW.ev, MATCH_VIEW.m);
+      loadMatchStats(MATCH_VIEW.ev, MATCH_VIEW.m);
+    }
+  }
 
   // Renamed orgs count as one club in the champions ranking.
   function canonTeam(name) {
@@ -338,7 +396,8 @@
     var r = p.get('region');
     if (r && (r === 'all' || REGIONS.some(function (x) { return x.id === r; }))) state.region = r;
     var t = p.get('type');
-    if (t && (t === 'all' || TYPES.indexOf(t) !== -1)) state.type = t;
+    var tk = t && t !== 'all' ? typeKey(t) : '';
+    if (tk) state.type = tk;
     var k = p.get('sort');
     if (k && ['date', 'name', 'teams', 'prize'].indexOf(k) !== -1) state.sort = k;
     if (p.get('dir') === '1') state.dir = 1;
@@ -376,15 +435,18 @@
     if (b) {
       b.classList.toggle('on', hideScores());
       b.setAttribute('aria-pressed', hideScores() ? 'true' : 'false');
-      b.textContent = hideScores() ? 'Scores hidden' : 'Hide scores';
+      b.textContent = hideScores() ? 'Spoilers hidden' : 'Hide spoilers';
+      b.title = hideScores() ? 'Winners and scores are hidden. Click to show them.' : 'Hide winners and every series and game score.';
     }
     var pill = $('#tpxSpoilPill');
-    if (pill) pill.hidden = !hideScores();
+    if (pill) { pill.hidden = !hideScores(); pill.textContent = 'Spoilers hidden'; }
     document.body.classList.toggle('tpx-hide-scores', hideScores());
   }
 
   function setSpoiler(v) {
     state.spoiler = !!v;
+    /* Turning spoilers back on covers every result again. */
+    if (state.spoiler) { REVEALED = {}; saveRevealed(); state.champReveal = false; }
     try { window.localStorage.setItem(SPOILER_KEY, state.spoiler ? '1' : '0'); } catch (e) {}
     paintSpoiler();
     render();
@@ -447,15 +509,15 @@
       return { id: r.id, label: r.id, n: r.n };
     }));
     $('#tpxRegions').innerHTML = regions.map(function (r) {
-      return '<button type="button" class="tpx-chip' + (state.region === r.id ? ' on' : '') + '" data-region="' + esc(r.id) + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
+      return '<button type="button" class="tpx-chip' + (state.region === r.id ? ' on' : '') + '" data-region="' + esc(r.id) + '" aria-pressed="' + (state.region === r.id ? 'true' : 'false') + '">' + esc(r.label) + ' <small>' + r.n + '</small></button>';
     }).join('');
     var counts = {};
-    EVENTS.forEach(function (e) { var t = typeOf(e.name); counts[t] = (counts[t] || 0) + 1; });
+    EVENTS.forEach(function (e) { var t = typeOf(e); counts[t] = (counts[t] || 0) + 1; });
     var types = [{ id: 'all', label: 'All types', n: EVENTS.length }].concat(TYPES.filter(function (t) { return counts[t]; }).map(function (t) {
-      return { id: t, label: t, n: counts[t] };
+      return { id: t, label: TYPE_LABELS[t] || t, n: counts[t] };
     }));
     $('#tpxTypes').innerHTML = types.map(function (t) {
-      return '<button type="button" class="tpx-chip' + (state.type === t.id ? ' on' : '') + '" data-type="' + esc(t.id) + '">' + esc(t.label) + ' <small>' + t.n + '</small></button>';
+      return '<button type="button" class="tpx-chip' + (state.type === t.id ? ' on' : '') + '" data-type="' + esc(t.id) + '" aria-pressed="' + (state.type === t.id ? 'true' : 'false') + '">' + esc(t.label) + ' <small>' + t.n + '</small></button>';
     }).join('');
   }
 
@@ -470,13 +532,14 @@
   function matchesFilters(e) {
     if (state.season !== 'all' && String(e.season) !== state.season) return false;
     if (state.region !== 'all' && e.region !== state.region) return false;
-    if (state.type !== 'all' && typeOf(e.name) !== state.type) return false;
+    if (state.type !== 'all' && typeOf(e) !== state.type) return false;
     var q = state.q.trim().toLowerCase();
     if (!q) return true;
-    var hay = [e.name, e.season, e.region, e.location, e.champion, e.runnerUp]
-      .concat(e.teamList.map(function (t) { return t.name; }))
-      .join(' ').toLowerCase();
-    return hay.indexOf(q) !== -1;
+    var hay = [e.name, e.season, e.region, e.location];
+    // Do not let the search box reveal a hidden winner.
+    if (!hideScores()) hay.push(e.champion, e.runnerUp);
+    hay = hay.concat(e.teamList.map(function (t) { return t.name; }));
+    return hay.join(' ').toLowerCase().indexOf(q) !== -1;
   }
 
   function sortEvents(list) {
@@ -504,33 +567,36 @@
   /* ------------------------------ table ------------------------------ */
   function headCell(key, label, cls) {
     var on = state.sort === key;
-    return '<th class="' + (cls || '') + (on ? ' on' : '') + '">' +
-      '<button type="button" data-sortkey="' + key + '">' + esc(label) + (on ? ' <span class="arrow">' + (state.dir === -1 ? '▼' : '▲') + '</span>' : '') + '</button></th>';
+    var sort = on ? (state.dir === -1 ? 'descending' : 'ascending') : 'none';
+    return '<th scope="col" aria-sort="' + sort + '" class="' + (cls || '') + (on ? ' on' : '') + '">' +
+      '<button type="button" data-sortkey="' + key + '">' + esc(label) + (on ? ' <span class="arrow" aria-hidden="true">' + (state.dir === -1 ? '▼' : '▲') + '</span>' : '') + '</button></th>';
   }
 
   function championCell(e) {
     if (!e.champion) return '<span class="unknown">—</span>';
+    if (spoilersOn(e)) return '<span class="tpx-secret">Hidden</span>';
     return '<a class="tpx-teamcell tpx-champlink" href="' + esc(teamPageHref(e.champion)) + '">' + crest(e.champion, 16) + '<span>' + esc(e.champion) + '</span></a>';
   }
 
   function renderTable() {
     var rows = filtered();
-    $('#tpxHead').innerHTML = '<tr><th class="tpx-rank">#</th>' +
+    $('#tpxHead').innerHTML = '<tr><th scope="col" class="tpx-rank">#</th>' +
       headCell('name', 'Event', 'tpx-namecol') +
-      '<th class="tpx-seasoncol">Season</th>' +
+      '<th scope="col" class="tpx-seasoncol">Season</th>' +
       headCell('date', 'Dates', 'tpx-datecol') +
-      '<th class="tpx-regioncol">Region</th>' +
+      '<th scope="col" class="tpx-regioncol">Region</th>' +
       headCell('teams', 'Teams', 'num tpx-teamscol') +
       headCell('prize', 'Prize', 'num tpx-prizecol') +
-      '<th class="tpx-champcol">Champion</th></tr>';
+      '<th scope="col" class="tpx-champcol">Champion</th></tr>';
     $('#tpxBody').innerHTML = rows.map(function (e, i) {
       var liveNow = e.status === 'live' && hasLiveMatch(e);
+      var hidden = spoilersOn(e);
       var sub = e.status === 'upcoming' ? 'Upcoming' : e.status === 'live' ? (liveNow ? 'Live now' : 'Match day') :
         (e.stages.length ? e.stages.length + (e.stages.length === 1 ? ' stage' : ' stages') : (hasResults(e) ? 'Final result' : 'No match data'));
-      return '<tr data-open="' + esc(e.id) + '" tabindex="0" role="button">' +
+      return '<tr data-open="' + esc(e.id) + '">' +
         '<td class="tpx-rank">' + (i + 1) + '</td>' +
-        '<td class="tpx-namecol"><span class="tpx-evname">' + esc(e.name) + (liveNow ? ' <span class="tpx-live">Live</span>' : '') + '</span><span class="tpx-evsub">' + esc(sub) + '</span>' +
-        '<span class="tpx-evmore">' + esc(fmtRange(e.start, e.end)) + (e.champion ? ' · ' + esc(e.champion) : '') + '</span></td>' +
+        '<td class="tpx-namecol"><a class="tpx-evname" href="/tournament?id=' + encodeURIComponent(e.id) + '">' + esc(e.name) + (liveNow ? ' <span class="tpx-live">Live</span>' : '') + '</a><span class="tpx-evsub">' + esc(sub) + '</span>' +
+        '<span class="tpx-evmore">' + esc(fmtRange(e.start, e.end)) + (e.champion && !hidden ? ' · ' + esc(e.champion) : '') + '</span></td>' +
         '<td class="tpx-seasoncol">' + esc(e.season) + '</td>' +
         '<td class="tpx-datecol">' + esc(fmtRange(e.start, e.end)) + '</td>' +
         '<td class="tpx-regioncol"><span class="tag">' + esc(e.region) + '</span></td>' +
@@ -555,11 +621,19 @@
     });
   }
 
-  function renderChampions() {
-    var list = EVENTS.filter(function (e) { return !!e.champion && matchesFilters(e); });
-    var total = EVENTS.filter(function (e) { return !!e.champion; }).length;
+    function renderChampions() {
     var host = $('#tpxChamps');
     if (!host) return;
+    if (hideScores() && !state.champReveal) {
+      $('#tpxCount').textContent = 'Champions hidden';
+      host.innerHTML = '<div class="tpx-champcover"><h2>Champions are hidden</h2>' +
+        '<p>Spoilers are hidden, so the winners list stays covered. Reveal it only if you want to see every champion.</p>' +
+        '<button type="button" class="rd-btn primary" data-reveal-all>Reveal champions</button></div>';
+      return;
+    }
+    var list = EVENTS.filter(function (e) { return !!e.champion && matchesFilters(e); });
+
+    var total = EVENTS.filter(function (e) { return !!e.champion; }).length;
     $('#tpxCount').textContent = list.length + ' of ' + total + ' decided events';
     if (!list.length) {
       host.innerHTML = '<div class="tpx-empty">' + (total ? 'No decided event matches those filters.' : 'No champions are published yet.') + '</div>';
@@ -588,9 +662,9 @@
     var seasonHtml = seasons.map(function (s) {
       var rows = bySeason[s].slice().sort(function (a, b) { return (dayTime(b.start) || 0) - (dayTime(a.start) || 0); });
       return '<section class="tpx-cseason"><h3 class="tpx-h3">' + esc(s) + ' <small>' + rows.length + (rows.length === 1 ? ' event' : ' events') + '</small></h3>' +
-        '<div class="tpx-ctablewrap"><table class="tpx-stable tpx-ctable"><thead><tr><th>Event</th><th>Date</th><th>Champion</th><th>Runner-up</th><th>Region</th><th class="num">Prize</th></tr></thead><tbody>' +
+        '<div class="tpx-ctablewrap"><table class="tpx-stable tpx-ctable"><caption class="tpx-sr">' + esc(s) + ' events, champions and runners-up</caption><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Champion</th><th scope="col">Runner-up</th><th scope="col">Region</th><th scope="col" class="num">Prize</th></tr></thead><tbody>' +
         rows.map(function (e) {
-          return '<tr><td><a class="tpx-clink" href="/tournament/?id=' + encodeURIComponent(e.id) + '">' + esc(e.name) + '</a></td>' +
+          return '<tr><td><a class="tpx-clink" href="/tournament?id=' + encodeURIComponent(e.id) + '">' + esc(e.name) + '</a></td>' +
             '<td>' + esc(fmtRange(e.start, e.end)) + '</td>' +
             '<td><span class="tpx-teamcell">' + crest(e.champion, 16) + '<a class="tpx-clink" href="' + esc(teamPageHref(e.champion)) + '">' + esc(e.champion) + '</a></span></td>' +
             '<td>' + (e.runnerUp ? '<span class="tpx-teamcell">' + crest(e.runnerUp, 16) + '<a class="tpx-clink" href="' + esc(teamPageHref(e.runnerUp)) + '">' + esc(e.runnerUp) + '</a></span>' : '<span class="unknown">—</span>') + '</td>' +
@@ -604,7 +678,7 @@
         '<ol class="tpx-titles">' + rankHtml + '</ol>' +
         (keys.length > top.length ? '<p class="tpx-champnote">Showing the top ' + top.length + ' of ' + keys.length + '.</p>' : '') +
       '</section>' +
-      '<div class="tpx-champseasons">' + seasonHtml + '</div></div>';
+      '<div class="tpx-champseasons">' + seasonHtml + '</div></div>' + historyNoteHtml();
   }
 
   function render() {
@@ -615,14 +689,18 @@
   }
 
   /* ------------------------------ drawer ------------------------------ */
+  function hasBracketSource(ev) {
+    return ev.status !== 'completed' && ev.src === 'blast' && (ev.matches.length > 0 || ev.stages.length > 0 || ev.teamList.length > 0);
+  }
+
   function openEvent(id) {
     var ev = EVENTS.find(function (e) { return e.id === id; });
     if (!ev) return;
-    if (ev.status !== 'completed' && ev.src === 'blast') loadBrackets(ev);
+    if (hasBracketSource(ev)) loadBrackets(ev);
     state.open = id;
     state.tab = 'overview';
     state.stage = 0;
-    if (EVENT_PAGE) document.title = ev.name + ' — Road To Pro';
+    paintEventHead(ev);
     renderDrawer(ev);
     $('#tpxScrim').hidden = false;
     $('#tpxDrawer').hidden = false;
@@ -644,7 +722,7 @@
   function openEventById(id) { openEvent(id); }
   function goEvent(id) {
     if (!id) return;
-    window.location.href = '/tournament/?id=' + encodeURIComponent(id);
+    window.location.href = '/tournament?id=' + encodeURIComponent(id);
   }
 
   /* ------------------------------ next match banner ------------------------------ */
@@ -655,7 +733,7 @@
 
   function teamPageHref(name) {
     var t = TEAM_BY_NAME.get(name);
-    return '/team/?name=' + encodeURIComponent(t ? t.name : name);
+    return '/team?name=' + encodeURIComponent(t ? t.name : name);
   }
 
   function teamLink(name, extra) {
@@ -710,12 +788,13 @@
     var idx = ev.matches.indexOf(m);
     var a = '<a class="tpx-next-team" data-team="' + esc(m.a) + '" href="' + esc(teamPageHref(m.a)) + '">' + crest(m.a, 18) + '<span>' + esc(m.a) + '</span></a>';
     var b = '<a class="tpx-next-team" data-team="' + esc(m.b) + '" href="' + esc(teamPageHref(m.b)) + '">' + crest(m.b, 18) + '<span>' + esc(m.b) + '</span></a>';
-    var scored = !hideScores() && live && (has(m.sa) || has(m.sb));
+    var hide = spoilersOn(ev);
+    var scored = !hide && live && (has(m.sa) || has(m.sb));
     var score = scored ? '<span class="tpx-next-score">' + (m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb) + '</span>' : '';
     var atMs = m.at ? new Date(m.at).getTime() : NaN;
     var stamp = !live && isFinite(atMs) ? atMs : NaN;
     var clock = live
-      ? (hideScores() ? '' : '<span class="tpx-next-clock" id="tpxNextClock" data-live="1">' + esc(gameClockText(m)) + '</span>')
+      ? (hide ? '' : '<span class="tpx-next-clock" id="tpxNextClock" data-live="1">' + esc(gameClockText(m)) + '</span>')
       : (isFinite(stamp)
         ? '<span class="tpx-next-clock" id="tpxNextClock" data-at="' + stamp + '">Starts in ' + countdownText(stamp - Date.now()) + '</span>'
         : '<span class="tpx-next-clock" id="tpxNextClock">Start time unknown</span>');
@@ -786,10 +865,51 @@
     startNextClock();
   }
 
+  /* Name a source by its real host: BLAST events, Liquipedia (hand-added 2027
+     events), Wikipedia (early finals), rocketleague.com and Esports Earnings
+     (Season 9 and RLCS X titles). */
+  function sourceLabel(url) {
+    var host = '';
+    try { host = new URL(String(url), location.href).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
+    if (!host) return 'Source';
+    if (/(^|\.)wikipedia\.org$/i.test(host)) return 'Wikipedia';
+    if (/(^|\.)liquipedia\.net$/i.test(host)) return 'Liquipedia';
+    if (/(^|\.)rocketleague\.com$/i.test(host)) return 'Rocket League';
+    if (/(^|\.)esportsearnings\.com$/i.test(host)) return 'Esports Earnings';
+    if (/(^|\.)blast\.tv$/i.test(host)) return 'BLAST.tv';
+    return host;
+  }
+
   function sourceLink(ev) {
     if (!ev.source) return '';
-    var label = ev.src === 'wiki' ? 'Wikipedia' : 'BLAST.tv';
-    return '<a class="tpx-src" href="' + esc(ev.source) + '" target="_blank" rel="noopener">' + label + ' ↗</a>';
+    var href = String(ev.source);
+    if (!/^https?:\/\//i.test(href)) return '';
+    return '<a class="tpx-src" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(sourceLabel(href)) + ' ↗</a>';
+  }
+
+  /* History coverage: what the early-seasons file covers, what it does not,
+     and where it comes from. No champions or results are shown here. */
+  function historyNoteHtml() {
+    var note = HIST.coverageNote ? String(HIST.coverageNote) : '';
+    var gaps = Array.isArray(HIST.gaps) ? HIST.gaps : [];
+    var sources = Array.isArray(HIST.sources) ? HIST.sources : [];
+    if (!note && !gaps.length && !sources.length) return '';
+    var html = '<div class="tpx-note tpx-histnote" role="note" aria-label="History coverage"><b>History coverage.</b> ';
+    if (HIST.coverage) html += esc(String(HIST.coverage)) + '. ';
+    if (note) html += esc(note) + ' ';
+    gaps.forEach(function (g) {
+      if (!g) return;
+      html += '<br><b>' + esc(g.season || 'Gap') + '</b>' + (g.dates ? ' (' + esc(g.dates) + ')' : '') + ': ' + esc(g.reason || '') + ' ';
+    });
+    if (sources.length) {
+      html += '<br>Sources: ' + sources.map(function (s) {
+        var url = s && s.url ? String(s.url) : '';
+        var label = s && s.label ? String(s.label) : sourceLabel(url);
+        if (!/^https?:\/\//i.test(url)) return esc(label);
+        return '<a class="tpx-src" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>';
+      }).join(' · ');
+    }
+    return html + '</div>';
   }
 
   function stagesWithRows(ev) {
@@ -797,6 +917,8 @@
   }
 
   function renderOverview(ev) {
+    var hidden = spoilersOn(ev);
+    var hasOutcome = !!(ev.champion || ev.runnerUp);
     var rows = [
       ['Season', ev.season || 'Unknown'],
       ['Dates', fmtRange(ev.start, ev.end)],
@@ -804,13 +926,20 @@
       ['Location', ev.location || 'Unknown'],
       ['Teams', has(ev.teams) ? String(ev.teams) : 'Unknown'],
       ['Prize pool', ev.prize || 'Unknown'],
-      ['Champion', ev.champion || 'Unknown'],
-      ['Runner-up', ev.runnerUp || 'Unknown']
+      ['Champion', hidden && hasOutcome ? 'Hidden' : (ev.champion || 'Unknown')],
+      ['Runner-up', hidden && hasOutcome ? 'Hidden' : (ev.runnerUp || 'Unknown')]
     ];
-    var html = '<div class="tpx-kv">' + rows.map(function (r) {
+    var html = '';
+    if (hidden && hasOutcome) {
+      html += '<div class="tpx-revealbox"><div><b>Results are hidden</b>' +
+        '<p>Spoilers are on. The winner and scores for this event stay covered until you ask to see them.</p></div>' +
+        '<button type="button" class="rd-btn primary" data-reveal-event="' + esc(ev.id) + '">Reveal winner</button></div>';
+    }
+    html += '<div class="tpx-kv">' + rows.map(function (r) {
       var isTeam = r[0] === 'Champion' || r[0] === 'Runner-up';
-      var value = isTeam && r[1] !== 'Unknown' ? teamLink(r[1]) : esc(r[1]);
-      return '<div><span>' + esc(r[0]) + '</span><b' + (r[1] === 'Unknown' ? ' class="unknown"' : '') + '>' + value + '</b></div>';
+      var masked = r[1] === 'Hidden';
+      var value = isTeam && !masked && r[1] !== 'Unknown' ? teamLink(r[1]) : esc(r[1]);
+      return '<div><span>' + esc(r[0]) + '</span><b' + (r[1] === 'Unknown' ? ' class="unknown"' : masked ? ' class="tpx-secretval"' : '') + '>' + value + '</b></div>';
     }).join('') + '</div>';
     if (ev.stages.length) {
       html += '<h3 class="tpx-h3">Stages</h3><ul class="tpx-stagelist">' + ev.stages.map(function (s) {
@@ -819,7 +948,9 @@
       }).join('') + '</ul>';
     }
     if (!ev.matches.length && !ev.placements.length) {
-      html += '<p class="tpx-note">No match data published for this event. Only the header facts are shown.</p>';
+      html += '<p class="tpx-note">' + (ev.status === 'upcoming'
+        ? 'This event has not started. Matches, teams and results appear here when the source publishes them.'
+        : 'No match data published for this event. Only the header facts are shown.') + '</p>';
     }
     html += '<div class="tpx-srcline">Source: ' + (sourceLink(ev) || 'Unknown') + '</div>';
     return html;
@@ -836,13 +967,15 @@
         return '<option value="' + i + '"' + (i === state.stage ? ' selected' : '') + '>' + esc(s.stage || 'Stage ' + (i + 1)) + '</option>';
       }).join('') + '</select></label>' : '';
     var st = stages[state.stage];
+    var hide = spoilersOn(ev);
     var rows = st.rows.slice().sort(function (a, b) {
+      /* While results are hidden, keep the table in alphabetical order so the order gives nothing away. */
+      if (hide) return String(a.team).localeCompare(String(b.team));
       var da = (a.gw || 0) - (a.gl || 0), db = (b.gw || 0) - (b.gl || 0);
       return (b.w || 0) - (a.w || 0) || db - da || (b.gw || 0) - (a.gw || 0) || String(a.team).localeCompare(String(b.team));
     });
-    return sel + '<table class="tpx-stable"><thead><tr><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">Diff</th><th class="num">Games</th></tr></thead><tbody>' +
+    return sel + '<table class="tpx-stable"><caption class="tpx-sr">' + esc(st.stage || 'Stage') + ' standings</caption><thead><tr><th scope="col">Team</th><th scope="col" class="num">W</th><th scope="col" class="num">L</th><th scope="col" class="num">Diff</th><th scope="col" class="num">Games</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        var hide = hideScores();
         var known = !hide && (has(r.gw) || has(r.gl));
         var gw = has(r.gw) ? r.gw : 0, gl = has(r.gl) ? r.gl : 0;
         var d = gw - gl;
@@ -852,7 +985,7 @@
           '<td class="num">' + (known ? (d > 0 ? '+' + d : d) : '—') + '</td>' +
           '<td class="num tpx-games">' + (known ? gw + '–' + gl : '—') + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<p class="tpx-note">' + (hideScores() ? 'Scores are hidden. Turn off “Hide scores” to see series records.' : 'Series record, built from match scores. Ties are split by game difference.') + '</p>';
+      '<p class="tpx-note">' + (hide ? 'Results are hidden. Reveal winner to see series records, or turn off “Spoilers hidden”.' : 'Series record, built from match scores. Ties are split by game difference.') + '</p>';
   }
 
   function roundInfo(name) {
@@ -934,7 +1067,7 @@
 
   function bracketMatch(m, ev, out) {
     var st = matchState(m, ev);
-    var hide = hideScores();
+    var hide = spoilersOn(ev);
     var done = st === 'final';
     var live = st === 'live';
     var w = done && !hide ? (m.winner || matchWinner(m)) : '';
@@ -1077,11 +1210,13 @@
     if (!order.length) {
       return '<p class="tpx-emptybox">This event uses group tables, not a knockout bracket. Open the Standings tab.</p>';
     }
+    var hideBracket = spoilersOn(ev);
     return order.map(function (stageName) {
       var rounds = completeBracket(bracketRounds(stages[stageName], stageHasSides(stages[stageName]), formats[stageName]), ev, formats[stageName]);
       var projected = rounds.some(function (r) { return r.ph; });
       var hasSides = rounds.some(function (r) { return r.side === 'upper'; }) && rounds.some(function (r) { return r.side === 'lower'; });
-      var out = knockedOutTeams(stages[stageName], ev);
+      /* Crossed-out teams give the winner away, so hide them while spoilers are on. */
+      var out = hideBracket ? [] : knockedOutTeams(stages[stageName], ev);
       var anyOut = out.length > 0;
       var html = '';
       if (hasSides) {
@@ -1107,7 +1242,7 @@
         '<div class="tpx-bscroll">' + html + '</div>' +
         (projected ? '<p class="tpx-note">The later rounds are projected from the published results. The source has not scheduled them yet, so they show where each team will come from.</p>' : '') +
         '</div>';
-    }).join('') + finishesTable(ev);
+    }).join('') + (spoilersOn(ev) ? '' : finishesTable(ev));
   }
 
   function stageHasSides(matches) {
@@ -1137,7 +1272,7 @@
 
   function matchCard(m, ev) {
     var st = matchState(m, ev);
-    var hide = hideScores();
+    var hide = spoilersOn(ev);
     var done = st === 'final';
     var live = st === 'live';
     var w = done && !hide ? (m.winner || matchWinner(m)) : '';
@@ -1346,7 +1481,7 @@
     }, 0);
   }
 
-  function gameCard(g, i, ids, a, b) {
+  function gameCard(g, i, ids, a, b, hide) {
     var players = g.players || [];
     var ga = gameGoals(players, ids, a), gb = gameGoals(players, ids, b);
     var winner = ga === gb ? '' : (ga > gb ? a : b);
@@ -1358,8 +1493,8 @@
       '<div class="tpx-mgtitle"><b>Game ' + (i + 1) + '</b><span title="' + esc(g.name || '') + '">' + esc(mapName(g.name)) + '</span></div>' +
       '<div class="tpx-mgright"><small>' + [dur, ot].filter(Boolean).join(' · ') + replay + '</small></div>' +
       '</div>' +
-      '<div class="tpx-mgline"><span>' + esc(a) + '</span><b>' + (hideScores() ? '–' : ga + ' – ' + gb) + '</b><span>' + esc(b) + '</span></div>' +
-      (!hideScores() && winner ? '<div class="tpx-mgwin">' + esc(winner) + ' won this game</div>' : '') +
+      '<div class="tpx-mgline"><span>' + esc(a) + '</span><b>' + (hide ? '–' : ga + ' – ' + gb) + '</b><span>' + esc(b) + '</span></div>' +
+      (!hide && winner ? '<div class="tpx-mgwin">' + esc(winner) + ' won this game</div>' : '') +
       statTable(players, ids, a, b) + '</div>';
   }
 
@@ -1413,10 +1548,11 @@
 
   function matchShell(ev, m) {
     var st = matchState(m, ev);
+    var hide = spoilersOn(ev);
     var label = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
-    var score = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
+    var score = hide ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var w = m.winner || matchWinner(m);
-    var winner = !hideScores() && st === 'final' && w ? '<span class="tpx-mwinner">' + esc(w === 'a' ? m.a : m.b) + ' won</span>' : '';
+    var winner = !hide && st === 'final' && w ? '<span class="tpx-mwinner">' + esc(w === 'a' ? m.a : m.b) + ' won</span>' : '';
     return '<div class="tpx-mvhead">' +
       '<div class="tpx-mvtop"><button type="button" class="tpx-mvback" id="tpxMBack">← Back</button>' +
         '<div class="tpx-mvkicker">' + esc(ev.name) + (m.stage ? ' · ' + esc(m.stage) : '') + '</div>' +
@@ -1453,7 +1589,7 @@
     m.winner = matchWinner(m);
     recordScore(m);
     var num = document.querySelector('.tpx-mvnum');
-    if (num) num.textContent = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
+    if (num) num.textContent = spoilersOn(ev) ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var state = document.querySelector('.tpx-mvstate');
     if (state) state.textContent = matchState(m, ev) === 'final' ? 'Final' : matchState(m, ev) === 'live' ? 'Live' : 'Scheduled';
     if (matchState(m, ev) === 'final') {
@@ -1463,9 +1599,24 @@
     }
   }
 
+  /* BLAST and the odds feed may be slow or down. Never wait forever. */
+  function fetchWithTimeout(url, opts, ms) {
+    opts = opts || {};
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, ms || 8000);
+    opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (err) { clearTimeout(timer); throw err; });
+  }
+  function fetchFailText(err) {
+    return err && err.name === 'AbortError'
+      ? 'Live match stats timed out. BLAST did not answer in time.'
+      : 'Live match stats are unavailable right now.';
+  }
+
   function fetchRawEvent(ev) {
     if (!RAW_CACHE[ev.id]) {
-      RAW_CACHE[ev.id] = fetch('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' })
+      RAW_CACHE[ev.id] = fetchWithTimeout('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' }, 8000)
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .catch(function (err) { delete RAW_CACHE[ev.id]; throw err; });
     }
@@ -1474,7 +1625,7 @@
 
   function fetchStats(mid) {
     if (!STAT_CACHE[mid]) {
-      STAT_CACHE[mid] = fetch('https://api.blast.tv/v1/statistics/rl/matches/' + encodeURIComponent(mid), { cache: 'no-store' })
+      STAT_CACHE[mid] = fetchWithTimeout('https://api.blast.tv/v1/statistics/rl/matches/' + encodeURIComponent(mid), { cache: 'no-store' }, 8000)
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .catch(function (err) { delete STAT_CACHE[mid]; throw err; });
     }
@@ -1513,7 +1664,7 @@
       if (total > 0) times.push('Total map time ' + secsText(total));
       if (ot > 0) times.push('overtime ' + secsText(ot));
       html += '<h3 class="tpx-h3">Games</h3>' + (times.length ? '<p class="tpx-mgsummary">' + times.join(' · ') + '</p>' : '') +
-        '<div class="tpx-mgames">' + maps.map(function (g, i) { return gameCard(g, i, ids, m.a, m.b); }).join('') + '</div>';
+        '<div class="tpx-mgames">' + maps.map(function (g, i) { return gameCard(g, i, ids, m.a, m.b, spoilersOn(ev)); }).join('') + '</div>';
     }
     if (summary.length) {
       html += '<h3 class="tpx-h3">Series totals</h3>' + statTable(summary, ids, m.a, m.b);
@@ -1615,25 +1766,25 @@
     return Math.round(Math.max(8, Math.min(92, p * 100)));
   }
 
-  function recordText(s) {
-    return s.played && !hideScores() ? s.w + '–' + s.l : '—';
+  function recordText(s, hide) {
+    return s.played && !hide ? s.w + '–' + s.l : '—';
   }
-  function gamesText(s) {
-    return s.played && !hideScores() ? s.gw + '–' + s.gl : '—';
+  function gamesText(s, hide) {
+    return s.played && !hide ? s.gw + '–' + s.gl : '—';
   }
-  function rateText(s) {
-    return s.played && !hideScores() ? Math.round((s.w / s.played) * 100) + '%' : '—';
+  function rateText(s, hide) {
+    return s.played && !hide ? Math.round((s.w / s.played) * 100) + '%' : '—';
   }
   function one(v, plus) {
     if (v == null) return '—';
     return (plus && v > 0 ? '+' : '') + v.toFixed(1);
   }
 
-  function previewTable(m, sa, sb, pa, pb) {
+  function previewTable(m, sa, sb, pa, pb, hide) {
     var rows = [
-      ['Record here', recordText(sa), recordText(sb)],
-      ['Games won here', gamesText(sa), gamesText(sb)],
-      ['Win rate here', rateText(sa), rateText(sb)],
+      ['Record here', recordText(sa, hide), recordText(sb, hide)],
+      ['Games won here', gamesText(sa, hide), gamesText(sb, hide)],
+      ['Win rate here', rateText(sa, hide), rateText(sb, hide)],
       ['Avg player rating', pa ? one(pa.ovr) : '—', pb ? one(pb.ovr) : '—'],
       ['Career win rate', pa && pa.careerWin != null ? pa.careerWin.toFixed(1) + '%' : '—', pb && pb.careerWin != null ? pb.careerWin.toFixed(1) + '%' : '—']
     ];
@@ -1644,10 +1795,10 @@
       }).join('') + '</tbody></table></div>';
   }
 
-  function h2hBlock(rows) {
+  function h2hBlock(rows, hide) {
     return '<h3 class="tpx-h3">Head to head at this event</h3><ul class="tpx-pvh2h">' + rows.map(function (r) {
       return '<li><span>' + esc(r.name || 'Match') + (r.date ? ' · ' + esc(fmtDay(r.date)) : '') + '</span>' +
-        '<b>' + (hideScores() ? esc(r.a) + ' vs ' + esc(r.b) : esc(r.a) + ' ' + r.sa + ' – ' + r.sb + ' ' + esc(r.b)) + '</b></li>';
+        '<b>' + (hide ? esc(r.a) + ' vs ' + esc(r.b) : esc(r.a) + ' ' + r.sa + ' – ' + r.sb + ' ' + esc(r.b)) + '</b></li>';
     }).join('') + '</ul>';
   }
 
@@ -1691,7 +1842,7 @@
   function marketOdds(a, b) {
     if (ODDS_LIST && Date.now() - ODDS_AT < 60000) return Promise.resolve(oddsFromList(ODDS_LIST, a, b));
     if (ODDS_LOAD) return ODDS_LOAD.then(function (list) { return oddsFromList(list, a, b); });
-    ODDS_LOAD = fetch('https://gamma-api.polymarket.com/events?tag_slug=rocket-league&active=true&closed=false&limit=100', { cache: 'no-store' })
+    ODDS_LOAD = fetchWithTimeout('https://gamma-api.polymarket.com/events?tag_slug=rocket-league&active=true&closed=false&limit=100', { cache: 'no-store' }, 5000)
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (list) {
         ODDS_LIST = Array.isArray(list) ? list : [];
@@ -1737,10 +1888,15 @@
       if (odds) html += chanceBlock(m, odds.a, odds.b, true, odds.volume, odds.url, estimate);
       else if (estimate != null) html += chanceBlock(m, estimate, 100 - estimate, false, 0, '', null);
       else html += '<p class="tpx-note">No public market price and no public player ratings for these teams, so the page does not guess a win chance.</p>';
-      html += previewTable(m, sa, sb, pa, pb);
-      if (h2h.length) html += h2hBlock(h2h);
+      var hide = spoilersOn(ev);
+      html += previewTable(m, sa, sb, pa, pb, hide);
+      if (h2h.length) html += h2hBlock(h2h, hide);
       html += '<p class="tpx-note">BLAST has no game stats until the match starts.</p>';
       host2.innerHTML = html;
+    }).catch(function () {
+      if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
+      var host3 = $('#tpxMStats');
+      if (host3) host3.innerHTML = '<h3 class="tpx-h3">Match preview</h3><p class="tpx-emptybox">Match preview is unavailable right now. The event data on this page still works.</p>';
     });
   }
 
@@ -1766,9 +1922,9 @@
           { team: { id: m.tidA || '', name: m.a }, score: m.sa },
           { team: { id: m.tidB || '', name: m.b }, score: m.sb }
         ] }, data || {});
-      }).catch(function () {
+      }).catch(function (err) {
         if (silent || !MATCH_VIEW || MATCH_VIEW.m !== m) return;
-        showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : 'Could not load stats from BLAST. Try again later.', 'Check your connection and open the match again.');
+        showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : fetchFailText(err), 'The event data on this page still comes from the bundled tournament database. Check your connection, then open the match again.');
       });
       return;
     }
@@ -1783,9 +1939,9 @@
       return fetchStats(r.matchId).then(function (data) {
         paint(r, data || {});
       });
-    }).catch(function () {
+    }).catch(function (err) {
       if (silent || !MATCH_VIEW || MATCH_VIEW.m !== m) return;
-      showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : 'Could not load stats from BLAST. Try again later.', 'Check your connection and open the match again.');
+      showMatchMessage(matchState(m, ev) === 'scheduled' ? 'This match has not started. BLAST has no stats yet.' : fetchFailText(err), 'The event data on this page still comes from the bundled tournament database. Check your connection, then open the match again.');
     });
   }
 
@@ -1793,8 +1949,9 @@
     if (!MATCH_VIEW || MATCH_VIEW.m !== m) return;
     var st = matchState(m, ev);
     var w = m.winner || matchWinner(m);
+    var hide = spoilersOn(ev);
     var num = $('#tpxMatch .tpx-mvnum');
-    if (num) num.textContent = hideScores() ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
+    if (num) num.textContent = hide ? 'vs' : ((has(m.sa) || has(m.sb)) ? ((m.sa == null ? '–' : m.sa) + ' – ' + (m.sb == null ? '–' : m.sb)) : 'vs');
     var state = $('#tpxMatch .tpx-mvstate');
     if (state) state.textContent = st === 'final' ? 'Final' : st === 'live' ? 'Live' : 'Scheduled';
     if (st === 'final') {
@@ -1805,7 +1962,7 @@
     var meta = $('#tpxMatch .tpx-mvmeta');
     if (meta) {
       var win = meta.querySelector('.tpx-mwinner');
-      if (!hideScores() && st === 'final' && w) {
+      if (!hide && st === 'final' && w) {
         if (!win) {
           win = document.createElement('span');
           win.className = 'tpx-mwinner';
@@ -1830,12 +1987,12 @@
   }
 
   function matchUrl(ev, m) {
-    return location.origin + '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
+    return location.origin + '/tournament?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
   }
 
   function setMatchUrl(ev, m, push) {
     if (!EVENT_PAGE || !history.replaceState || HISTORY_GUARD) return;
-    var url = '/tournament/?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
+    var url = '/tournament?id=' + encodeURIComponent(ev.id) + (m && m.sid ? '&match=' + encodeURIComponent(m.sid) : '');
     try {
       if (push && history.pushState) history.pushState(null, '', url);
       else history.replaceState(null, '', url);
@@ -1888,7 +2045,7 @@
     host.innerHTML = '';
     if (EVENT_PAGE && was && was.ev) {
       setMatchUrl(was.ev, null);
-      document.title = was.ev.name + ' — Road To Pro';
+      paintEventHead(was.ev);
     }
     if (was && was.trigger && document.contains(was.trigger)) was.trigger.focus({ preventScroll: true });
   }
@@ -1918,6 +2075,10 @@
 
   // Where a team is now, or where it finished.
   function teamStatus(ev, name) {
+    if (spoilersOn(ev)) {
+      if (ev.status === 'completed' || ev.champion) return { text: 'Result hidden', tone: 'idle' };
+      return { text: ev.status === 'live' ? 'Event live' : 'In the event', tone: 'idle' };
+    }
     if (ev.champion && ev.champion === name) return { text: 'Champion', tone: 'champ' };
     if (ev.runnerUp && ev.runnerUp === name) return { text: 'Runner-up', tone: 'champ' };
     var place = ev.placements.filter(function (p) { return p.team === name; })[0];
@@ -1937,11 +2098,14 @@
 
   function renderTeams(ev) {
     if (ev.teamList.length) {
+      var canFollow = !!(window.RTPFollow && window.RTPFollow.buttonHtml);
       return '<div class="tpx-teams">' + ev.teamList.map(function (t) {
         var st = teamStatus(ev, t.name);
+        var follow = canFollow ? window.RTPFollow.buttonHtml('team', t.name) : '';
         return '<div class="tpx-teamcard">' + crest(t.name, 26) + '<div><b>' + teamLink(t.name) + '</b>' +
           (t.country ? '<small>' + flag(t.country) + ' ' + esc(t.country) + '</small>' : '') +
-          '<span class="tpx-tstatus ' + esc(st.tone) + '">' + esc(st.text) + '</span></div></div>';
+          '<span class="tpx-tstatus ' + esc(st.tone) + '">' + esc(st.text) + '</span>' +
+          (follow ? '<div class="tpx-teamactions">' + follow + '</div>' : '') + '</div></div>';
       }).join('') + '</div>';
     }
     var p = placementsTable(ev);
@@ -2004,7 +2168,9 @@
     }
 
     var qa = [];
+    var hideFaq = spoilersOn(ev);
     qa.push(['Who won ' + ev.name + '?',
+      ev.champion && hideFaq ? 'The winner is hidden by the spoiler setting. Use Reveal winner on the Overview tab.' :
       ev.champion ? ev.champion + ' won ' + ev.name + '.' : (ev.status === 'completed' ? 'The winner is not in our source.' : 'No winner yet.')]);
     if (ev.location) qa.push(['Where is the event?', ev.location + '.']);
     qa.push(['When is the event?', fmtRange(ev.start, ev.end) + '.']);
@@ -2026,7 +2192,7 @@
     }).join('') + '</div>';
 
     html += '<h3 class="tpx-h3">Simulate</h3><div class="tpx-infolinks">' +
-      '<a class="tpx-infolink" href="/simulator/?id=' + encodeURIComponent(ev.id) + '">Simulate this event ↗</a></div>' +
+      '<a class="tpx-infolink" href="/simulator?id=' + encodeURIComponent(ev.id) + '">Simulate this event ↗</a></div>' +
       '<p class="tpx-note">A what-if simulation from our ratings. It does not change real results.</p>';
 
     html += '<div class="tpx-srcline">Event data: ' + (sourceLink(ev) || 'Unknown') +
@@ -2034,7 +2200,81 @@
     return html;
   }
 
+  var PROD_ORIGIN = 'https://rl-career-mode.vercel.app';
+
+  // Short, spoiler-free description used for the meta tags and structured data.
+  function eventDescription(ev) {
+    var parts = [ev.name + ' — ' + fmtRange(ev.start, ev.end) + '.'];
+    if (ev.region) parts.push('Region: ' + ev.region + '.');
+    if (ev.location) parts.push('Location: ' + ev.location + '.');
+    if (ev.prize) parts.push('Prize pool: ' + ev.prize + '.');
+    parts.push('Teams, standings, bracket and match results on Road To Pro.');
+    return parts.join(' ');
+  }
+
+  function setMetaContent(sel, value) {
+    var el = document.head.querySelector(sel);
+    if (!el) return;
+    if (el.tagName === 'LINK') el.setAttribute('href', value);
+    else el.setAttribute('content', value);
+  }
+
+  // schema.org SportsEvent built only from real event fields. No winner is named here.
+  function eventJsonLd(ev) {
+    var pageUrl = PROD_ORIGIN + '/tournament?id=' + encodeURIComponent(ev.id);
+    var ld = {
+      '@context': 'https://schema.org',
+      '@type': 'SportsEvent',
+      name: ev.name,
+      description: eventDescription(ev),
+      url: pageUrl,
+      image: PROD_ORIGIN + '/assets/og.png',
+      sport: 'Rocket League'
+    };
+    if (ev.start) ld.startDate = ev.start;
+    if (ev.end || ev.start) ld.endDate = ev.end || ev.start;
+    ld.eventStatus = 'https://schema.org/EventScheduled';
+    if (ev.location) {
+      if (/\bonline\b/i.test(ev.location)) {
+        ld.eventAttendanceMode = 'https://schema.org/OnlineEventAttendanceMode';
+      } else {
+        ld.eventAttendanceMode = 'https://schema.org/OfflineEventAttendanceMode';
+        ld.location = { '@type': 'Place', name: ev.location };
+      }
+    }
+    if (/RLCS|Rocket League Championship/i.test(ev.name)) {
+      ld.organizer = { '@type': 'Organization', name: 'Rocket League Championship Series' };
+    }
+    var teams = (ev.teamList || []).map(function (t) { return t && t.name; }).filter(Boolean);
+    if (teams.length) ld.competitor = teams.map(function (n) { return { '@type': 'SportsTeam', name: n }; });
+    return ld;
+  }
+
+  // Event page head: title, description, canonical and SportsEvent JSON-LD.
+  function paintEventHead(ev) {
+    if (!EVENT_PAGE || !ev) return;
+    var desc = eventDescription(ev);
+    document.title = ev.name + ' — Road To Pro';
+    setMetaContent('meta[name="description"]', desc);
+    setMetaContent('meta[property="og:title"]', ev.name + ' — Road To Pro');
+    setMetaContent('meta[property="og:description"]', desc);
+    setMetaContent('meta[name="twitter:title"]', ev.name + ' — Road To Pro');
+    setMetaContent('meta[name="twitter:description"]', desc);
+    var canonical = PROD_ORIGIN + '/tournament?id=' + encodeURIComponent(ev.id);
+    setMetaContent('link[rel="canonical"]', canonical);
+    setMetaContent('meta[property="og:url"]', canonical);
+    var script = document.getElementById('tpxEventLd');
+    if (!script) {
+      script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.id = 'tpxEventLd';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(eventJsonLd(ev)).replace(/</g, '\\u003c');
+  }
+
   function renderDrawer(ev) {
+    if (!ev) return;
     stopNextClock();
     var stageCount = stagesWithRows(ev).length;
     var tabs = [['overview', 'Overview']];
@@ -2050,10 +2290,12 @@
       : state.tab === 'info' ? renderInfo(ev)
       : renderOverview(ev);
     $('#tpxDrawer').classList.toggle('tpx-wide', state.tab === 'bracket');
+    /* On the event page the event name is the page heading. */
+    var tTag = EVENT_PAGE ? 'h1' : 'h2';
     $('#tpxDrawer').innerHTML =
       '<div class="tpx-dhead">' +
         '<div class="tpx-dtitle"><div class="tpx-dkicker">' + esc(ev.season) + ' · ' + esc(ev.region) + '</div>' +
-        '<h2>' + esc(ev.name) + '</h2><p>' + esc(fmtRange(ev.start, ev.end)) + (ev.location ? ' · ' + esc(ev.location) : '') + '</p></div>' +
+        '<' + tTag + ' id="tpxDTitle">' + esc(ev.name) + '</' + tTag + '><p>' + esc(fmtRange(ev.start, ev.end)) + (ev.location ? ' · ' + esc(ev.location) : '') + '</p></div>' +
         (EVENT_PAGE ? '<a class="tpx-eventback" href="/tournaments">← All tournaments</a>' : '<button type="button" class="tpx-x" id="tpxClose" aria-label="Close">×</button>') +
       '</div>' +
       '<div class="tpx-dmeta">' +
@@ -2062,14 +2304,17 @@
         '<span>' + (has(ev.teams) ? ev.teams + ' teams' : 'Team count unknown') + '</span>' +
         '<span>' + ev.matches.length + ' matches</span>' +
         sourceLink(ev) +
-        (EVENT_PAGE ? '' : '<a class="tpx-src tpx-permalink" href="/tournament/?id=' + encodeURIComponent(ev.id) + '" target="_blank" rel="noopener">Event page ↗</a>') +
+        (EVENT_PAGE ? '<button type="button" class="tpx-spoiler" id="tpxSpoiler" aria-pressed="true" title="Winners and scores are hidden. Click to show them.">Spoilers hidden</button>'
+          : '<a class="tpx-src tpx-permalink" href="/tournament?id=' + encodeURIComponent(ev.id) + '" target="_blank" rel="noopener">Event page ↗</a>') +
       '</div>' +
       nextBanner(ev) +
-      '<div class="tpx-tabs" role="tablist">' + tabs.map(function (t) {
-        return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '" aria-selected="' + (state.tab === t[0]) + '">' + t[1] + (t[0] === 'standings' && stageCount ? ' <small>' + stageCount + '</small>' : '') + '</button>';
+      '<div class="tpx-tabs" role="tablist" aria-label="Event sections">' + tabs.map(function (t) {
+        var on = state.tab === t[0];
+        return '<button type="button" role="tab" id="tpxTab-' + t[0] + '" aria-controls="tpxTabPanel" data-tab="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-selected="' + (on ? 'true' : 'false') + '" tabindex="' + (on ? '0' : '-1') + '">' + t[1] + (t[0] === 'standings' && stageCount ? ' <small>' + stageCount + '</small>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="tpx-dbody">' + body + '</div>';
+      '<div class="tpx-dbody" id="tpxTabPanel" role="tabpanel" tabindex="-1" aria-labelledby="tpxTab-' + esc(state.tab) + '">' + body + '</div>';
     startNextClock();
+    if (EVENT_PAGE) paintSpoiler();
   }
 
   /* ------------------------------ CSV ------------------------------ */
@@ -2081,7 +2326,8 @@
     var rows = filtered();
     var lines = [['Event', 'Season', 'Start', 'End', 'Region', 'Teams', 'Prize', 'Champion', 'Runner-up', 'Source']];
     rows.forEach(function (e) {
-      lines.push([e.name, e.season, e.start, e.end, e.region, has(e.teams) ? e.teams : '', e.prize || '', e.champion || '', e.runnerUp || '', e.source]);
+      var hide = spoilersOn(e);
+      lines.push([e.name, e.season, e.start, e.end, e.region, has(e.teams) ? e.teams : '', e.prize || '', hide ? '' : (e.champion || ''), hide ? '' : (e.runnerUp || ''), e.source]);
     });
     var csv = lines.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
     var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
@@ -2184,7 +2430,7 @@
 
   function fetchBrackets(ev) {
     if (!BRACKET_CACHE[ev.id]) {
-      BRACKET_CACHE[ev.id] = fetch('https://api.blast.tv/v2/games/rl/tournaments/' + encodeURIComponent(ev.id) + '/brackets', { cache: 'no-store' })
+      BRACKET_CACHE[ev.id] = fetchWithTimeout('https://api.blast.tv/v2/games/rl/tournaments/' + encodeURIComponent(ev.id) + '/brackets', { cache: 'no-store' }, 8000)
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .catch(function (err) { delete BRACKET_CACHE[ev.id]; throw err; });
     }
@@ -2358,7 +2604,7 @@
     var before = liveSignature();
     var ok = false;
     Promise.all(live.map(function (ev) {
-      return fetch('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' })
+      return fetchWithTimeout('https://api.blast.tv/v2/tournaments/' + encodeURIComponent(ev.id) + '/matches', { cache: 'no-store' }, 8000)
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (raw) {
           applyLive(ev, raw);
@@ -2398,8 +2644,15 @@
       var b = e.target.closest('[data-view]');
       if (!b || b.dataset.view === state.view) return;
       state.view = b.dataset.view;
+      state.champReveal = false;
       render();
       writeUrl(true);
+    });
+    var champsHost = $('#tpxChamps');
+    if (champsHost) champsHost.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-reveal-all]')) return;
+      state.champReveal = true;
+      renderChampions();
     });
     var spoiler = $('#tpxSpoiler');
     if (spoiler) spoiler.addEventListener('click', function () { setSpoiler(!state.spoiler); });
@@ -2451,6 +2704,9 @@
     $('#tpxDrawer').addEventListener('click', function (e) {
       // A link inside a card keeps its own behaviour and must not open the match behind it.
       if (e.target.closest('a[href]')) return;
+      var revealBtn = e.target.closest('[data-reveal-event]');
+      if (revealBtn) { revealEvent(revealBtn.getAttribute('data-reveal-event')); return; }
+      if (e.target.closest('#tpxSpoiler')) { setSpoiler(!state.spoiler); return; }
       var tab = e.target.closest('[data-tab]');
       if (tab) {
         if (tab.getAttribute('aria-disabled') === 'true') return;
@@ -2475,6 +2731,23 @@
       }
     });
     $('#tpxDrawer').addEventListener('keydown', function (e) {
+      if (e.target.closest && e.target.closest('[role="tab"]') &&
+          (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) {
+        var tabList = $$('#tpxDrawer [role="tab"]');
+        var at = tabList.indexOf(e.target.closest('[role="tab"]'));
+        if (at !== -1) {
+          e.preventDefault();
+          var next = e.key === 'Home' ? 0 : e.key === 'End' ? tabList.length - 1
+            : (at + (e.key === 'ArrowRight' ? 1 : -1) + tabList.length) % tabList.length;
+          var tabName = tabList[next].getAttribute('data-tab');
+          state.tab = tabName;
+          state.stage = 0;
+          renderDrawer(EVENTS.find(function (x) { return x.id === state.open; }));
+          var fresh = document.getElementById('tpxTab-' + tabName);
+          if (fresh) fresh.focus();
+        }
+        return;
+      }
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var el = e.target.closest('[data-m]');
       if (!el) return;
@@ -2558,7 +2831,7 @@
     else if (EVENT_PAGE) window.location.replace('/tournaments');
   })();
   refreshLive();
-  EVENTS.filter(function (e) { return e.status !== 'completed' && e.src === 'blast'; }).forEach(loadBrackets);
+  EVENTS.filter(hasBracketSource).forEach(loadBrackets);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') refreshLive();
   });

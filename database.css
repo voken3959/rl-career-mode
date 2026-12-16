@@ -118,6 +118,22 @@ html body[data-page="database"] .icon-btn { display: grid; place-items: center; 
 .dbx-table .ovr { font-weight: 700; color: var(--u-accent-hi); }
 .dbx-table .unknown { color: var(--u-mute); font-size: 12px; }
 .dbx-table tr.teamrow td { cursor: pointer; }
+
+/* keyboard and link affordances */
+.dbx-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.dbx-table a, .dbx-open, .dbx-teamopen { color: inherit; text-decoration: none; }
+.dbx-open:hover .nm, .dbx-table .cellteam:hover span { color: var(--u-accent-hi); text-decoration: underline; text-underline-offset: 2px; }
+.dbx-open:focus-visible, .dbx-table a:focus-visible, .dbx-linkb:focus-visible, .dbx-reset:focus-visible, .dbx-chip:focus-visible, .dbx-modes button:focus-visible, .dbx-tabs button:focus-visible, .dbx-x:focus-visible, .dbx-arrow:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; }
+.dbx-linkb { padding: 2px 5px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dbx-linkb:hover { color: var(--u-accent-hi); text-decoration: underline; }
+.dbx-tlink { color: var(--u-accent-hi); text-decoration: none; }
+.dbx-tlink:hover { text-decoration: underline; text-underline-offset: 2px; }
+.dbx-dhead p a { color: var(--u-accent-hi); }
+.dbx-dhead h2:focus { outline: none; }
+.dbx-timeline .tt a { color: inherit; text-decoration: none; }
+.dbx-timeline .tt a:hover { color: var(--u-accent-hi); text-decoration: underline; }
+.dbx-cmpnames a { color: inherit; text-decoration: none; }
+.dbx-cmpnames a:hover { color: var(--u-accent-hi); }
 .dbx-check { width: 34px; text-align: center; }
 .dbx-check input { accent-color: var(--u-accent); cursor: pointer; }
 

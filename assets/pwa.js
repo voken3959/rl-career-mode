@@ -1,6 +1,6 @@
 /* Road To Pro — install prompt and update toast.
  * Registers /sw.js, offers "Reload" when a new worker is waiting,
- * and shows a small install chip on phones beforeinstallation.
+ * and shows a small install chip on phones before installation.
  * Styles are injected here so no page CSS has to change.
  */
 (function () {
@@ -65,6 +65,18 @@
 
   /* ---------- updates ---------- */
   var updateToast = null;
+  var reloading = false;
+
+  /* The worker now waits for our go-ahead on updates (first install still
+     activates at once). When it takes over after the Reload click, the
+     controllerchange event fires and we reload once. */
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!reloading) return;
+      reloading = false;
+      location.reload();
+    });
+  }
 
   function showUpdate(worker) {
     if (updateToast && !updateToast.hidden) return;
@@ -79,8 +91,15 @@
         '<button type="button" class="rtp-pwa-close" aria-label="Dismiss update">×</button>';
       document.body.appendChild(updateToast);
       updateToast.querySelector('.rtp-pwa-btn').addEventListener('click', function () {
-        if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
-        setTimeout(function () { location.reload(); }, 350);
+        if (!worker) { location.reload(); return; }
+        reloading = true;
+        worker.postMessage({ type: 'SKIP_WAITING' });
+        /* Fallback reload if the new worker cannot take over in time. */
+        setTimeout(function () {
+          if (!reloading) return;
+          reloading = false;
+          location.reload();
+        }, 1500);
       });
       updateToast.querySelector('.rtp-pwa-close').addEventListener('click', function () {
         updateToast.hidden = true;

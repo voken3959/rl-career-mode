@@ -47,10 +47,22 @@
         if (href) return href;
       } catch (e) {}
     }
-    return '/team/?name=' + encodeURIComponent(name || '');
+    return '/team?name=' + encodeURIComponent(name || '');
   }
   function eventHref(id) {
-    return '/tournament/?id=' + encodeURIComponent(id || '');
+    return '/tournament?id=' + encodeURIComponent(id || '');
+  }
+  function playerHref(name) {
+    return '/database?player=' + encodeURIComponent(name || '');
+  }
+  function followBtn(type, name, meta) {
+    if (window.RTPFollow && typeof window.RTPFollow.buttonHtml === 'function') {
+      try { return window.RTPFollow.buttonHtml(type, name, meta || {}); } catch (e) { /* use the fallback below */ }
+    }
+    var m = meta || {};
+    return '<button type="button" class="rd-btn ghost rtp-followbtn" data-rtp-follow="' + esc(type) + '"' +
+      ' data-rtp-name="' + esc(name) + '" data-rtp-team="' + esc(m.team || '') + '"' +
+      ' data-rtp-country="' + esc(m.country || '') + '" aria-pressed="false">Follow</button>';
   }
   function dateOnly(v) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
@@ -100,6 +112,22 @@
   function record(w, l) {
     if (!has(w) && !has(l)) return '—';
     return num(w) + '–' + num(l);
+  }
+  function gamesRecord(o) {
+    var w = has(o.gamesW) ? o.gamesW : o.mapsW;
+    var l = has(o.gamesL) ? o.gamesL : o.mapsL;
+    return record(w, l);
+  }
+  function winPct(o) {
+    if (has(o.winRate)) return o.winRate + '%';
+    var total = (has(o.seriesW) ? o.seriesW : 0) + (has(o.seriesL) ? o.seriesL : 0);
+    if (total > 0 && has(o.seriesW)) return Math.round(o.seriesW * 100 / total) + '%';
+    return '—';
+  }
+  function streakHtml(st) {
+    if (!st || (st.type !== 'W' && st.type !== 'L') || !has(st.n) || st.n <= 0) return '—';
+    var text = st.n + ' series ' + (st.type === 'W' ? 'won' : 'lost') + ' in a row';
+    return '<i class="tm-tag ' + (st.type === 'W' ? 'tm-win' : 'tm-loss') + '" title="' + esc(text) + '" aria-label="' + esc(text) + '">' + st.type + st.n + '</i>';
   }
   function typeOf(name) {
     if (DATA && typeof DATA.typeOf === 'function') return DATA.typeOf(name);
@@ -152,7 +180,10 @@
       rosterHtml = '<p class="tm-meta">Roster not published.</p>';
     } else {
       rosterHtml = '<div class="tm-roster" aria-label="Roster">' +
-        players.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') +
+        players.map(function (p) {
+          return '<a class="tm-player" href="' + esc(playerHref(p)) + '" title="Open ' + esc(p) + ' in the pro database">' + esc(p) + '</a>' +
+            followBtn('player', p, { team: d.name });
+        }).join('') +
         (coach ? '<span>Coach: ' + esc(coach) + '</span>' : '') +
         (sub ? '<span>Sub: ' + esc(sub) + '</span>' : '') +
         '</div>' + (asOf ? '<p class="tm-meta">Roster as of ' + esc(asOf) + '.</p>' : '');
@@ -171,6 +202,7 @@
         '<div class="tm-tags">' + (region ? '<span class="tm-tag">' + esc(region) + '</span>' : '') + '</div>' +
         '<div class="tm-hero-actions">' +
           '<button type="button" class="tm-share" data-share>Share team</button>' +
+          followBtn('team', d.name) +
           '<span class="tm-share-status" id="tmShareStatus" role="status" aria-live="polite"></span>' +
         '</div>' +
       '</div>' +
@@ -186,9 +218,10 @@
     }).join('') : '—';
     return '<section class="tm-kpis" aria-label="Team record">' +
       '<div class="tm-kpi"><b>' + num(s.events != null ? s.events : (d.events || []).length) + '</b><span>Events</span></div>' +
-      '<div class="tm-kpi"><b>' + record(s.seriesW, s.seriesL) + '</b><span>Series</span></div>' +
-      '<div class="tm-kpi"><b>' + record(s.mapsW, s.mapsL) + '</b><span>Maps</span></div>' +
-      '<div class="tm-kpi"><b>' + (has(s.winRate) ? s.winRate + '%' : '—') + '</b><span>Win rate</span></div>' +
+      '<div class="tm-kpi"><b>' + record(s.seriesW, s.seriesL) + '</b><span>Series W–L</span></div>' +
+      '<div class="tm-kpi"><b>' + gamesRecord(s) + '</b><span>Games W–L</span></div>' +
+      '<div class="tm-kpi"><b>' + winPct(s) + '</b><span>Win %</span></div>' +
+      '<div class="tm-kpi"><b>' + streakHtml(s.streak) + '</b><span>Streak</span></div>' +
       '<div class="tm-kpi"><b>' + formHtml + '</b><span>Last 5</span></div>' +
       '</section>';
   }
@@ -256,15 +289,17 @@
         '<td>' + esc(s.season || '—') + '</td>' +
         '<td>' + num(s.events) + '</td>' +
         '<td>' + record(s.seriesW, s.seriesL) + '</td>' +
-        '<td>' + (has(s.winRate) ? s.winRate + '%' : '—') + '</td>' +
+        '<td>' + gamesRecord(s) + '</td>' +
+        '<td>' + winPct(s) + '</td>' +
+        '<td>' + streakHtml(s.streak) + '</td>' +
         '<td>' + esc(s.best || '—') + '</td>' +
         '</tr>';
     }).join('');
     return '<section class="tm-card"><h2>By season</h2>' +
       '<table class="tm-seasons" aria-label="Record by season">' +
-      '<thead><tr><th>Season</th><th>Events</th><th>Series</th><th>Win %</th><th>Best finish</th></tr></thead>' +
+      '<thead><tr><th>Season</th><th>Events</th><th>Series W–L</th><th>Games W–L</th><th>Win %</th><th>Streak</th><th>Best finish</th></tr></thead>' +
       '<tbody>' + body + '</tbody></table>' +
-      '<p class="tm-meta">Series and win % count decided series only. Best finish uses a published champion, runner-up or placement, then the round the team went out in.</p>' +
+      '<p class="tm-meta">Series and win % count decided series only. Games W–L counts games in decided series. Streak is the latest run of series wins or losses in that season. Best finish uses a published champion, runner-up or placement, then the round the team went out in.</p>' +
       '</section>';
   }
 
@@ -321,8 +356,11 @@
       var event = m.eventId
         ? '<a href="' + esc(eventHref(m.eventId)) + '">' + esc(m.eventName || 'Event') + '</a>'
         : esc(m.eventName || '—');
+      var dateCell = m.eventId
+        ? '<a href="' + esc(eventHref(m.eventId)) + '">' + esc(fmtDate(m.date)) + '</a>'
+        : esc(fmtDate(m.date));
       return '<tr class="tm-row ' + cls + '">' +
-        '<td>' + esc(fmtDate(m.date)) + '</td>' +
+        '<td>' + dateCell + '</td>' +
         '<td>' + event + '</td>' +
         '<td>' + esc(m.name || m.stage || '—') + '</td>' +
         '<td>' + (opponent ? '<a href="' + esc(teamHref(opponent)) + '">' + esc(opponent) + '</a>' : '—') + '</td>' +
@@ -375,6 +413,9 @@
         '<td>' + event + '</td>' +
         '<td>' + finish + '</td>' +
         '<td>' + record(e.seriesW, e.seriesL) + '</td>' +
+        '<td>' + gamesRecord(e) + '</td>' +
+        '<td>' + winPct(e) + '</td>' +
+        '<td>' + streakHtml(e.streak) + '</td>' +
         '</tr>';
     }).join('');
     return '<section class="tm-card">' +
@@ -385,7 +426,7 @@
         chips('ev', 'type', types, state.evType) +
       '</div>' +
       (rows.length ? '<table class="tm-events" aria-label="Events">' +
-        '<thead><tr><th>Season</th><th>Event</th><th>Result</th><th>Series</th></tr></thead>' +
+        '<thead><tr><th>Season</th><th>Event</th><th>Result</th><th>Series W–L</th><th>Games W–L</th><th>Win %</th><th>Streak</th></tr></thead>' +
         '<tbody>' + body + '</tbody></table>'
         : '<p class="tm-empty">No events match these filters.</p>') +
       (!state.evAll && filtered.length > 25 ? '<button type="button" class="tm-more" data-showall="events">Show all ' + filtered.length + '</button>' : '') +
@@ -405,13 +446,14 @@
   function updateMeta(d) {
     var name = d && d.name ? d.name : '';
     if (!name) return resetMeta();
-    var url = PAGE_URL + '/team/?name=' + encodeURIComponent(name);
+    var url = PAGE_URL + '/team?name=' + encodeURIComponent(name);
     var s = (d.summary || {});
     var bits = [];
     if (has(s.events)) bits.push(s.events + ' events');
     if (has(s.seriesW) && has(s.seriesL)) bits.push(s.seriesW + '–' + s.seriesL + ' series');
+    if (has(s.gamesW) && has(s.gamesL)) bits.push(s.gamesW + '–' + s.gamesL + ' games');
     if (has(d.honours && d.honours.titles) && d.honours.titles) bits.push(d.honours.titles + (d.honours.titles === 1 ? ' title' : ' titles'));
-    var desc = name + ' — roster, honours, season records, head-to-head and recent RLCS results on Road To Pro.' +
+    var desc = name + ' — roster, honours, season and event records, head-to-head and recent RLCS results on Road To Pro.' +
       (bits.length ? ' ' + bits.join(', ') + '.' : '');
     document.title = name + ' — Road To Pro';
     setMeta('property', 'og:title', name + ' — Road To Pro');
@@ -444,6 +486,7 @@
       '<div class="tm-split">' + seasonCard(d) + versusCard(d) + '</div>' +
       resultsCard(d) + eventsCard(d);
     $('#tmContent').innerHTML = html;
+    if (window.RTPFollow && typeof window.RTPFollow.paint === 'function') window.RTPFollow.paint();
   }
 
   function renderUnknown(raw) {
@@ -518,7 +561,7 @@
 
   function shareTeam() {
     var name = state.raw || '';
-    var url = name ? PAGE_URL + '/team/?name=' + encodeURIComponent(name) : window.location.href;
+    var url = name ? PAGE_URL + '/team?name=' + encodeURIComponent(name) : window.location.href;
     var status = $('#tmShareStatus');
     function say(text) {
       if (!status) return;

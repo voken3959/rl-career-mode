@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1016" />
-  <meta name="description" content="Teams and players you follow on Road To Pro. Saved in this browser only." />
+  <meta name="description" content="Teams and players you follow on Road To Pro. Saved in this browser only. Add upcoming Rocket League events to your calendar." />
   <meta property="og:title" content="Following — Road To Pro" />
-  <meta property="og:description" content="Teams and players you follow on Road To Pro. Saved in this browser only." />
+  <meta property="og:description" content="Teams and players you follow on Road To Pro. Saved in this browser only. Add upcoming Rocket League events to your calendar." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rl-career-mode.vercel.app/following" />
   <meta property="og:site_name" content="Road To Pro" />
   <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Following — Road To Pro" />
-  <meta name="twitter:description" content="Teams and players you follow on Road To Pro. Saved in this browser only." />
+  <meta name="twitter:description" content="Teams and players you follow on Road To Pro. Saved in this browser only. Add upcoming Rocket League events to your calendar." />
   <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <link rel="canonical" href="https://rl-career-mode.vercel.app/following" />
   <title>Following — Road To Pro</title>
@@ -29,7 +29,7 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
-  <link rel="stylesheet" href="/follow.css?v=1" />
+  <link rel="stylesheet" href="/follow.css?v=2" />
 </head>
 <body data-page="following">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,21 +59,27 @@
   <main id="main" class="fol-page">
     <div class="fol-kicker">Your list</div>
     <h1 class="fol-title">Following</h1>
-    <p class="fol-lede">Teams and players you want to keep an eye on. Press Follow on any team page or player profile.</p>
+    <p class="fol-lede">Teams and players you want to keep an eye on. Press Follow on any team page, team list or player profile. You can also add upcoming events to your calendar.</p>
     <p class="fol-note" id="folNote">Saved in this browser. It does not sync.</p>
 
     <p class="fol-count" id="folCount">Loading…</p>
     <div id="folContent"></div>
 
-    <p class="fol-foot">Your list stays on this device. This page never sends it anywhere.</p>
+    <section class="fol-cal" id="folCal" aria-labelledby="folCalTitle">
+      <h2 id="folCalTitle">Calendar reminders</h2>
+      <div id="folCalBody"></div>
+    </section>
+    <p class="fol-live" id="folLive" role="status" aria-live="polite"></p>
+
+    <p class="fol-foot">Your list stays on this device and is never sent anywhere. This page loads no third-party content. Calendar files are built in your browser.</p>
   </main>
 
   <script src="/assets/team-logos.js?v=5"></script>
   <script src="/teams.js?v=18"></script>
   <script src="/pro-nats.js?v=3"></script>
   <script src="/assets/pro-players.js?v=7"></script>
-  <script src="/follow.js?v=1"></script>
-  <script src="/following/following.js?v=1"></script>
+  <script src="/follow.js?v=2"></script>
+  <script src="/following/following.js?v=2"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

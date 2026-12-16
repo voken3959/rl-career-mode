@@ -29,6 +29,7 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
+  <link rel="stylesheet" href="/assets/flags.css?v=1" />
 </head>
 <body data-page="dashboard">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -60,6 +61,9 @@
 
   <span id="main" tabindex="-1" class="skip-target">Main content</span>
   <main id="app" class="app"></main>
+  <noscript>
+    <p style="padding:24px;text-align:center">This page needs JavaScript to run the career mode. <a href="/database">Open the pro database</a> instead.</p>
+  </noscript>
 
   <div class="modal-backdrop hidden" id="modalBackdrop">
     <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
@@ -73,6 +77,7 @@
   <script src="/assets/pro-players.js?v=7"></script>
   <script src="/play2d.js?v=3"></script>
   <script src="/career-core.js?v=23"></script>
+  <script src="/assets/flags.js?v=1"></script>
   <script src="/career-ui.js?v=31"></script>
   <script src="/game.js?v=37"></script>
   <script src="/manager.js?v=3"></script>

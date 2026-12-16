@@ -809,7 +809,9 @@ let proCountry = {}; // optional player countries file; empty until one is publi
 function flagOf(name) {
   const profile = proProfile(name);
   const c = String((profile && profile.country) || proCountry[name] || (window.PRO_NATS && window.PRO_NATS[name]) || '').toLowerCase();
-  return /^[a-z]{2}$/.test(c) ? '<img class="flag" src="https://flagcdn.com/w20/' + c + '.png" alt="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '" loading="lazy" onerror="this.remove()">' : '';
+  if (!/^[a-z]{2}$/.test(c)) return '';
+  if (typeof window.rtpFlagHtml === 'function') return window.rtpFlagHtml(c, 'flag');
+  return '<span class="rtp-flag flag" role="img" aria-label="' + c.toUpperCase() + '" title="' + c.toUpperCase() + '">' + c.toUpperCase() + '</span>';
 }
 window.flagOf = flagOf;
 let proMmr = {}; // optional real MMR from tools/fetch-pro-data.mjs

@@ -165,6 +165,28 @@
     return d.tournaments.concat(d.history);
   }
 
+  // Latest run of the same result at the newest end of decided series.
+  // Missing start times sort as oldest. Equal times keep their data order.
+  function streakOf(list) {
+    var out = { type: '', n: 0 };
+    var decided = (list || []).filter(function (m) { return m && (m.result === 'W' || m.result === 'L'); });
+    if (!decided.length) return out;
+    var sorted = decided.map(function (m, i) { return { m: m, i: i }; }).sort(function (a, b) {
+      var ta = startTime(a.m), tb = startTime(b.m);
+      if (isNaN(ta) && isNaN(tb)) return a.i - b.i;
+      if (isNaN(ta)) return -1;
+      if (isNaN(tb)) return 1;
+      if (ta !== tb) return ta - tb;
+      return a.i - b.i;
+    });
+    out.type = sorted[sorted.length - 1].m.result;
+    for (var j = sorted.length - 1; j >= 0; j--) {
+      if (sorted[j].m.result !== out.type) break;
+      out.n++;
+    }
+    return out;
+  }
+
   function resolve(value) {
     var raw = clean(value);
     if (!raw) return null;
@@ -258,7 +280,9 @@
         if (placements[i] && hasAlias(placements[i].team)) { place = clean(placements[i].place); break; }
       }
       var esW = 0, esL = 0, emW = 0, emL = 0;
+      var evDecided = [];
       evMatches.forEach(function (m) {
+        if (m.result === 'W' || m.result === 'L') evDecided.push(m);
         if (m.result !== 'W' && m.result !== 'L') return;
         if (m.result === 'W') esW++; else esL++;
         emW += has(m.forScore) ? m.forScore : 0;
@@ -316,11 +340,12 @@
       if (seasonKey) {
         var sm = seasonMap[seasonKey] || (seasonMap[seasonKey] = {
           season: seasonKey, events: 0, seriesW: 0, seriesL: 0,
-          mapsW: 0, mapsL: 0, best: '', bestRank: null, latest: 0
+          mapsW: 0, mapsL: 0, best: '', bestRank: null, latest: 0, matches: []
         });
         sm.events++;
         sm.seriesW += esW; sm.seriesL += esL;
         sm.mapsW += emW; sm.mapsL += emL;
+        Array.prototype.push.apply(sm.matches, evDecided);
         if (finishRank != null && (sm.bestRank == null || finishRank < sm.bestRank)) {
           sm.best = finishLabel; sm.bestRank = finishRank;
         }
@@ -344,7 +369,11 @@
         seriesW: esW,
         seriesL: esL,
         mapsW: emW,
-        mapsL: emL
+        mapsL: emL,
+        gamesW: emW,
+        gamesL: emL,
+        winRate: (esW + esL) ? Math.round(esW * 100 / (esW + esL)) : null,
+        streak: streakOf(evDecided)
       });
     });
 
@@ -366,14 +395,7 @@
     });
     var recent = decidedMatches.slice(0, 100);
     var last5 = decidedMatches.slice(0, 5).map(function (m) { return m.result; });
-    var streak = { type: '', n: 0 };
-    if (decidedMatches.length) {
-      streak.type = decidedMatches[0].result;
-      for (var j = 0; j < decidedMatches.length; j++) {
-        if (decidedMatches[j].result !== streak.type) break;
-        streak.n++;
-      }
-    }
+    var streak = streakOf(allMatches);
 
     var today = localDateNumber(new Date());
     var unfinished = allMatches.filter(function (m) { return m.result !== 'W' && m.result !== 'L'; });
@@ -413,7 +435,10 @@
         seriesL: s.seriesL,
         mapsW: s.mapsW,
         mapsL: s.mapsL,
+        gamesW: s.mapsW,
+        gamesL: s.mapsL,
         winRate: total ? Math.round(s.seriesW * 100 / total) : null,
+        streak: streakOf(s.matches),
         best: s.best,
         bestRank: s.bestRank,
         latest: s.latest
@@ -447,6 +472,8 @@
         seriesL: seriesL,
         mapsW: mapsW,
         mapsL: mapsL,
+        gamesW: mapsW,
+        gamesL: mapsL,
         winRate: series ? Math.round(seriesW * 100 / series) : null,
         last5: last5,
         streak: streak
@@ -587,7 +614,7 @@
 
   function href(name) {
     var r = resolve(name);
-    return '/team/?name=' + encodeURIComponent(r ? r.name : clean(name));
+    return '/team?name=' + encodeURIComponent(r ? r.name : clean(name));
   }
 
   window.TeamData = {

@@ -1,7 +1,9 @@
 /* Live OCR strip for the tournaments page. Reads the worker feed, finds the
    live event and match, and links the teams. It does not invent a reading.
    The series wins come from the broadcast pips; BLAST is the check for the
-   final result. */
+   final result.
+   OFF by default: no request and no timer until someone opts in with ?ocr=1,
+   a data-ocr-live attribute on the script tag, or window.RTPOcrLive.start(). */
 (function () {
   'use strict';
 
@@ -12,7 +14,14 @@
   var POLL_MS = 1000;
   var STALE_MS = 5000;
   var OLD_MS = 15000;
+  var FETCH_TIMEOUT_MS = 4000;
+  var MAX_FAILS = 4;
+  var MAX_BACKOFF_MS = 8000;
+  var STORE_KEY = 'rtp-ocr-live';
   var loading = false;
+  var timer = null;
+  var running = false;
+  var fails = 0;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -37,7 +46,7 @@
   }
 
   function teamHref(name) {
-    return '/team/?name=' + encodeURIComponent(canonical(name));
+    return '/team?name=' + encodeURIComponent(canonical(name));
   }
 
   function teamLink(name) {
@@ -330,19 +339,155 @@
     section.hidden = false;
   }
 
+  function storeGet() {
+    try { return window.localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function storeSet(value) {
+    try {
+      if (value) window.localStorage.setItem(STORE_KEY, value);
+      else window.localStorage.removeItem(STORE_KEY);
+    } catch (e) { /* private mode */ }
+  }
+
+  function queryParam(name) {
+    try { return new URLSearchParams(window.location.search).get(name); } catch (e) { return null; }
+  }
+
+  function isVisible() {
+    return document.visibilityState !== 'hidden';
+  }
+
+  function clearTimer() {
+    if (timer) { window.clearTimeout(timer); timer = null; }
+  }
+
+  function isMixedContent() {
+    return window.location.protocol === 'https:' && /^http:\/\//i.test(feedUrl());
+  }
+
+  /* A quiet line in the same box, used when polling is off or the feed is
+     missing. Not a score, and not dressed like one. */
+  function showHint(text, withStop) {
+    section.hidden = false;
+    section.innerHTML =
+      '<div class="tpx-ocr-head"><span class="tpx-ocr-tag">OCR beta</span>' +
+        '<span class="tpx-ocr-state stale">Off</span></div>' +
+      '<p style="margin:8px 0 0;color:var(--u-mute,#8b94a4);font-size:12px;line-height:1.5">' + esc(text) + '</p>' +
+      (withStop
+        ? '<p style="margin:8px 0 0"><button type="button" data-ocr-live-stop style="padding:5px 10px;border:1px solid var(--u-line2,rgba(255,255,255,.16));border-radius:8px;background:transparent;color:var(--u-dim,#8b94a4);font:inherit;font-size:12px;cursor:pointer">Turn off live OCR</button></p>'
+        : '');
+    var btn = section.querySelector('[data-ocr-live-stop]');
+    if (btn) btn.addEventListener('click', function () { stop(true); });
+  }
+
+  function stop(removeOptIn) {
+    running = false;
+    loading = false;
+    fails = 0;
+    clearTimer();
+    if (removeOptIn) {
+      storeSet(null);
+      try {
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('ocr')) {
+          url.searchParams.delete('ocr');
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        }
+      } catch (e) { /* very old browser */ }
+    }
+    hide();
+  }
+
+  function schedule(delay) {
+    clearTimer();
+    if (!running || !isVisible()) return;
+    timer = window.setTimeout(load, delay);
+  }
+
   function load() {
+    if (!running || !isVisible()) { clearTimer(); return; }
     if (loading) return;
     loading = true;
-    fetch(feedUrl(), { cache: 'no-store', headers: { Accept: 'application/json' } })
+
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var abortTimer = ctrl ? window.setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, FETCH_TIMEOUT_MS) : null;
+
+    fetch(feedUrl(), {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: ctrl ? ctrl.signal : undefined
+    })
       .then(function (res) {
         if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'error'));
         return res.json();
       })
-      .then(function (feed) { render(feed); })
-      .catch(function () { hide(); })
-      .then(function () { loading = false; });
+      .then(function (feed) {
+        if (!running) return;
+        fails = 0;
+        render(feed);
+        schedule(POLL_MS);
+      })
+      .catch(function () {
+        if (!running) return;
+        hide();
+        fails += 1;
+        if (fails >= MAX_FAILS) {
+          running = false;
+          clearTimer();
+          showHint('OCR live is on, but the feed is not running. Start the OCR worker on this computer, or turn live OCR off.', true);
+        } else {
+          schedule(Math.min(POLL_MS * Math.pow(2, fails), MAX_BACKOFF_MS));
+        }
+      })
+      .then(function () {
+        loading = false;
+        if (abortTimer) window.clearTimeout(abortTimer);
+      });
   }
 
-  load();
-  window.setInterval(load, POLL_MS);
+  function start() {
+    storeSet('1');
+    running = true;
+    fails = 0;
+    clearTimer();
+    if (isMixedContent()) {
+      running = false;
+      showHint('Live OCR needs the local site. Open the tournaments page on http://localhost to read the local OCR feed, or use the OCR page.', true);
+      return;
+    }
+    if (!isVisible()) return;
+    load();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!running) return;
+    if (!isVisible()) { clearTimer(); return; }
+    if (!loading) load();
+  });
+  window.addEventListener('pagehide', clearTimer);
+
+  /* Public control for other pages or a manual button. */
+  window.RTPOcrLive = {
+    start: start,
+    stop: function () { stop(true); },
+    isEnabled: function () { return running; }
+  };
+
+  (function bootstrap() {
+    var script = document.currentScript;
+    var rawAttr = script && script.getAttribute ? script.getAttribute('data-ocr-live') : null;
+    var attrOn = rawAttr !== null && /^(1|true|on|yes|)$/i.test(String(rawAttr).trim());
+    var q = queryParam('ocr');
+    var ql = q == null ? '' : String(q).trim().toLowerCase();
+    if (ql === '0' || ql === 'off' || ql === 'false' || ql === 'no') {
+      storeSet(null);
+      return;
+    }
+    var fromUrl = q !== null && (ql === '1' || ql === 'on' || ql === 'true' || ql === 'yes' || ql === '');
+    if (fromUrl) storeSet('1');
+    var optIn = attrOn || fromUrl || storeGet() === '1';
+    if (!optIn) return;
+    start();
+  })();
 })();

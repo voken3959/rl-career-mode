@@ -1,0 +1,123 @@
+# Refreshes the data that is derived from the tournament database and the pro list.
+#
+# ratings job (every day at 05:43 UTC):
+#   - assets/team-elo.js        power ratings from the local match data
+#   - assets/rlcs-leaderboard.js season leaderboard / Club Points snapshot
+#   - assets/event-extras.js    prize splits for events that have none yet
+#
+# pro-db job (first day of the month at 05:40 UTC, or by hand):
+#   - rebuilds assets/pro-players.json/.js from BLAST.tv and Rocket Draft
+#   - refreshes live MMR and applies it, so ratings stay in step
+#
+# It needs no secrets. It only commits files that really changed and never force-pushes.
+name: update-data
+on:
+  schedule:
+    - cron: '43 5 * * *' # 05:43 UTC every day, ratings and extras
+    - cron: '40 5 1 * *' # 05:40 UTC on the first of each month, pro database too
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  ratings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build team Elo
+        run: node tools/build-team-elo.mjs
+      - name: Build season leaderboard
+        run: node tools/build-leaderboard.mjs
+      - name: Add prize splits for new events
+        run: node tools/build-event-extras.mjs
+      - name: Check the generated files
+        run: |
+          node --check assets/team-elo.js
+          node --check assets/rlcs-leaderboard.js
+          node --check assets/event-extras.js
+          node -e '
+            const fs = require("fs"), vm = require("vm");
+            function load(file, name) {
+              const ctx = { window: {} };
+              vm.createContext(ctx);
+              vm.runInContext(fs.readFileSync(file, "utf8"), ctx);
+              return ctx.window[name];
+            }
+            const elo = load("assets/team-elo.js", "TEAM_ELO");
+            if (!elo || !Array.isArray(elo.teams) || elo.teams.length < 50) throw new Error("team Elo looks empty");
+            const lb = load("assets/rlcs-leaderboard.js", "RLCS_LEADERBOARD");
+            if (!lb || !lb.tables || !Object.keys(lb.tables).length) throw new Error("leaderboard looks empty");
+            const ex = load("assets/event-extras.js", "EVENT_EXTRAS");
+            if (!ex || Object.keys(ex.events || {}).length < 200) throw new Error("event extras lost rows");
+            console.log("Elo teams:", elo.teams.length, "| leaderboard year:", lb.year, "| event splits:", Object.keys(ex.events).length);
+          '
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git diff --quiet -- assets/team-elo.js assets/rlcs-leaderboard.js assets/event-extras.js; then
+            echo "No derived data change."
+            exit 0
+          fi
+          git add assets/team-elo.js assets/rlcs-leaderboard.js assets/event-extras.js
+          git commit -m "Update team Elo, season leaderboard and event splits"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  pro-db:
+    # Monthly rebuild, or any manual run from the Actions tab.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '40 5 1 * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cache fetch cache (BLAST, Rocket Draft, MMR)
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/.cache-pro-db
+            tools/.cache-mmr.json
+            tools/.cache-blast-players.json
+          key: pro-db-${{ github.run_id }}
+          restore-keys: |
+            pro-db-
+      - name: Rebuild the pro database
+        run: node tools/build-pro-db.mjs --refresh
+      - name: Fetch live MMR
+        run: node tools/fetch-pro-mmr.mjs
+      - name: Apply live MMR to the ratings
+        run: node tools/apply-mmr-ratings.mjs
+      - name: Keep the run safe
+        run: |
+          node -e '
+            const db = require("./assets/pro-players.json");
+            const players = Object.values(db.players || {});
+            if (players.length < 200) { console.error("Too few players: " + players.length); process.exit(1); }
+            for (const p of players) {
+              if (!Number.isFinite(p.ovr) || p.ovr < 40 || p.ovr > 99) { console.error("Bad OVR for " + p.name); process.exit(1); }
+            }
+            const mmr = require("./assets/pro-mmr.json");
+            const n = Object.keys(mmr).length;
+            if (n < 200) { console.error("Too few MMR rows: " + n); process.exit(1); }
+            console.log("Players:", players.length, "| OVR updated:", db.meta.updated, "| MMR rows:", n);
+          '
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git diff --quiet -- assets/pro-players.json assets/pro-players.js assets/pro-mmr.json; then
+            echo "No pro database change."
+            exit 0
+          fi
+          git add assets/pro-players.json assets/pro-players.js assets/pro-mmr.json
+          git commit -m "Rebuild pro database and refresh live MMR"
+          git pull --rebase origin main
+          git push origin HEAD:main

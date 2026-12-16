@@ -26,7 +26,9 @@
   // The real pro organisations of the RLCS 2027 Club Championship (Kick-Off, London, 9-13 Dec 2026). Order is roughly how strong
   // they are; req is the MMR a player needs to sign. Rosters are only filled in where they were announced or reported by
   // several outlets (pro-gamer.gg 28 Nov 2026, Sheep Esports, esports.gg). Everything else says "not announced" instead of guessing.
-  const ROSTERS_AS_OF = '10 Dec 2026';
+  // Snapshot label, not a live date: these are the published 2027 pre-season rosters
+  // (reports from late November to mid December 2026), not "today's" roster.
+  const ROSTERS_AS_OF = 'December 2026 (2027 pre-season)';
   const DOMAINS = {'team-falcons': ['falcons.gg'], 'spacestation-gaming': ['spacestation.gg', 'spacestationgaming.com'], 'karmine-corp': ['karminecorp.fr'], 'fut-esports': ['futesports.com', 'fut.gg'], 'gentle-mates': ['gentlemates.com', 'gentlemates.gg'], 'team-vitality': ['vitality.gg'], 'nrg': ['nrg.gg'], 'gen-g-mobil1-racing': ['geng.gg'], 'shopify-rebellion': ['shopifyrebellion.gg', 'rebellion.gg'], 'twisted-minds': ['twistedminds.gg', 'twistedminds.sa'], 'ninjas-in-pyjamas': ['nip.gg'], 'all-gamers-global': ['allgamers.gg'], 'manchester-city-esports': ['mancity.com'], 'furia': ['furia.gg'], 'faze-clan': ['fazeclan.com'], 'wildcard': ['wildcard.gg'], 'pwr': ['pwr.gg', 'pwrgg.com'], 'geekay-esports': ['geekay.com'], 'team-heretics': ['heretics.gg'], 'wolves-esports': ['wolves.gg'], 'pioneers': ['pioneers.gg'], 'm80': ['m80.gg'], 'pcs-stride': ['g2esports.com']};
   // Every team on the RLCS 2027 season roster list (rocketdraft.app/rlcs/2027), 72 teams. Requirements come from the roster's average rating.
   const REAL = [

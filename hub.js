@@ -23,7 +23,7 @@
     return text;
   }
   function eventHref(ev) {
-    return '/tournament/?id=' + encodeURIComponent(ev.id);
+    return '/tournament?id=' + encodeURIComponent(ev.id);
   }
 
   var data = window.RL_TOURNAMENTS || {};
@@ -52,6 +52,42 @@
   if (line && data.generated) {
     line.textContent = 'Data updated ' + String(data.generated).slice(0, 10) +
       '. A blank value means the source does not publish it.';
+  }
+
+  /* ---------- hero: live or next event (never shows a champion) ---------- */
+  var heroNext = $('hubHeroNext');
+  if (heroNext) {
+    var nowMs = Date.now();
+    var liveEv = events.filter(function (ev) { return ev && ev.id && ev.status === 'live'; })[0];
+    var upcomingEv = events.filter(function (ev) {
+      if (!ev || !ev.id || ev.status === 'live') return false;
+      if (ev.status === 'upcoming') return true;
+      if (ev.champion) return false;
+      return !!(ev.end && new Date(ev.end + 'T23:59:59Z').getTime() >= nowMs);
+    }).sort(function (a, b) { return String(a.start || '').localeCompare(String(b.start || '')); })[0];
+    var pick = liveEv || upcomingEv || null;
+    var kind = liveEv ? 'live' : upcomingEv ? 'next' : 'last';
+    if (!pick) {
+      pick = events.filter(function (ev) { return ev && ev.id && ev.end; })
+        .sort(function (a, b) { return String(b.end || b.start || '').localeCompare(String(a.end || a.start || '')); })[0] || null;
+    }
+    if (pick) {
+      var when = '';
+      if (pick.start) {
+        when = day(pick.start);
+        if (pick.end && String(pick.end).slice(0, 10) !== String(pick.start).slice(0, 10)) when += ' – ' + day(pick.end);
+      }
+      var sub = [when, pick.region, pick.teams ? pick.teams + ' teams' : '', pick.prize].filter(Boolean).join(' · ');
+      var tag = kind === 'live' ? 'Live now' : kind === 'next' ? 'Next up' : 'Latest event';
+      heroNext.hidden = false;
+      heroNext.innerHTML =
+        '<a class="hub-next' + (kind === 'live' ? ' is-live' : '') + '" href="' + esc(eventHref(pick)) + '">' +
+        '<span class="hub-next-tag">' + tag + '</span>' +
+        '<span class="hub-next-main"><b>' + esc(pick.name || 'Event') + '</b>' +
+        '<small>' + esc(sub || 'Open the event page for details') + '</small></span>' +
+        '<span class="hub-next-arrow" aria-hidden="true">→</span>' +
+        '</a>';
+    }
   }
 
   /* ---------- rows ---------- */

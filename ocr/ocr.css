@@ -24,6 +24,18 @@
   vertical-align: middle;
 }
 .ocr-lede { max-width: 760px; margin: 0; color: var(--u-dim, #8b94a4); font-size: 14.5px; line-height: 1.55; }
+.ocr-privacy {
+  max-width: 760px;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid rgba(110, 231, 183, .55);
+  border-radius: 0 10px 10px 0;
+  background: rgba(110, 231, 183, .07);
+  color: var(--u-dim, #aab3c0);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ocr-privacy b { color: #6ee7b7; }
 .ocr-official {
   display: inline-block;
   margin-top: 10px;
@@ -67,6 +79,9 @@
 }
 .ocr-feedbar input:focus { border-color: var(--u-accent, #ffd23f); }
 .ocr-feedbar .rd-btn { flex: none; }
+.ocr-feedbar .rd-btn.ghost { border: 1px solid var(--u-line2, rgba(255,255,255,.16)); background: transparent; color: var(--u-dim, #8b94a4); }
+.ocr-feedbar .rd-btn.ghost:hover { color: var(--u-text, #e8ebf0); background: var(--u-s2, #1a202b); }
+.ocr-feedbar .rd-btn[hidden] { display: none !important; }
 .ocr-feedhint {
   flex: 1 0 100%;
   color: var(--u-mute, #6f7785);

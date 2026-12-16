@@ -189,12 +189,16 @@ main.tm-page {
 }
 .tm-tag { color: var(--u-accent-hi); background: var(--accent-soft); border-color: transparent; }
 .tm-roster :is(a, li, span):hover { color: var(--u-text); border-color: var(--u-line2); }
+.tm-roster .tm-player { color: var(--u-text); font-weight: 600; }
+.tm-roster .tm-player:hover { color: var(--u-accent-hi); }
+.tm-roster .rtp-followbtn { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; line-height: 1.4; }
+.tm-hero-actions .rtp-followlink { font-size: 12.5px; font-weight: 600; color: var(--u-accent); }
 .tm-tag :is(img, svg) { width: 16px; height: 16px; object-fit: contain; flex: none; }
 
 /* ---------- KPI cards ---------- */
 .tm-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin: 14px 0;
 }
@@ -297,15 +301,16 @@ table.tm-h2h {
   font-size: 13px;
 }
 table.tm-results { min-width: 620px; }
-table.tm-seasons { min-width: 420px; }
+table.tm-events { min-width: 660px; }
+table.tm-seasons { min-width: 560px; }
 table.tm-h2h { min-width: 380px; }
 .tm-results :is(thead, tbody),
 .tm-events :is(thead, tbody),
 .tm-seasons :is(thead, tbody),
 .tm-h2h :is(thead, tbody) { display: block; width: 100%; }
 .tm-results tr { display: grid; grid-template-columns: 95px minmax(150px, 1fr) 150px 120px 58px 60px; }
-.tm-events tr { display: grid; grid-template-columns: 62px minmax(0, 1fr) 86px 58px; }
-.tm-seasons tr { display: grid; grid-template-columns: 70px 56px 64px 58px minmax(0, 1fr); }
+.tm-events tr { display: grid; grid-template-columns: 62px minmax(150px, 1fr) 96px 88px 88px 58px 62px; }
+.tm-seasons tr { display: grid; grid-template-columns: 66px 56px 88px 88px 58px 62px minmax(110px, 1fr); }
 .tm-h2h tr { display: grid; grid-template-columns: minmax(110px, 1fr) 62px 66px minmax(130px, 1.4fr); }
 .tm-results th, .tm-events th, .tm-seasons th, .tm-h2h th {
   display: block;
@@ -331,6 +336,28 @@ table.tm-h2h { min-width: 380px; }
   white-space: normal;
 }
 .tm-row td:first-child, .tm-results td.tm-score, .tm-win, .tm-loss, .tm-draw { white-space: nowrap; }
+.tm-seasons td:nth-child(2),
+.tm-seasons td:nth-child(3),
+.tm-seasons td:nth-child(4),
+.tm-seasons td:nth-child(5),
+.tm-seasons td:nth-child(6),
+.tm-events td:nth-child(4),
+.tm-events td:nth-child(5),
+.tm-events td:nth-child(6),
+.tm-events td:nth-child(7) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tm-seasons .tm-tag,
+.tm-events .tm-tag {
+  padding: 2px 7px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tm-seasons .tm-tag.tm-win,
+.tm-events .tm-tag.tm-win,
+.tm-kpi .tm-tag.tm-win { background: rgba(71, 209, 140, .14); }
+.tm-seasons .tm-tag.tm-loss,
+.tm-events .tm-tag.tm-loss,
+.tm-kpi .tm-tag.tm-loss { background: rgba(255, 98, 112, .14); }
 .tm-results tr:first-child td,
 .tm-events tr:first-child td,
 .tm-seasons tr:first-child td,
@@ -534,6 +561,10 @@ table.tm-h2h { min-width: 380px; }
 }
 
 /* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .tm-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 900px) {
   .tm-grid { grid-template-columns: minmax(0, 1fr); }
   .tm-split { grid-template-columns: minmax(0, 1fr); }
@@ -546,8 +577,7 @@ table.tm-h2h { min-width: 380px; }
   .tm-hero { gap: 12px; padding: 16px; }
   .tm-crest { width: 64px; height: 64px; padding: 8px; border-radius: 14px; }
   .tm-name { font-size: 26px; }
-  .tm-kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-  .tm-kpi:last-child { grid-column: 1 / -1; }
+  .tm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tm-kpi { padding: 12px 13px; }
   .tm-kpi b { font-size: 20px; }
   .tm-next { padding: 14px 14px 14px 18px; }

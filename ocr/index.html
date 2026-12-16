@@ -27,13 +27,13 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/database.css?v=5" />
-  <link rel="stylesheet" href="/tournaments.css?v=28" />
+  <link rel="stylesheet" href="/tournaments.css?v=30" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
-  <link rel="stylesheet" href="/ocr/ocr.css?v=1" />
+  <link rel="stylesheet" href="/ocr/ocr.css?v=2" />
 </head>
-<body data-page="tournaments">
+<body data-page="ocr">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="/">
@@ -63,14 +63,16 @@
       <div class="rd-kicker">Beta · stream feed</div>
       <h1 class="page-title ocr-title">Stream OCR <span class="ocr-beta">beta</span></h1>
       <p class="ocr-lede">This page shows a score and game clock read from a live Rocket League stream by an OCR worker. It only reads the feed. The page itself does not watch the stream.</p>
+      <p class="ocr-privacy"><b>Local and private.</b> The page reads the feed in your browser and keeps the reading on this device. Nothing is uploaded, and no audio or video is captured. The default feed runs on your own computer.</p>
       <a class="ocr-official" href="/tournaments">Official score and results →</a>
     </div>
 
     <form class="ocr-feedbar" id="ocrFeedForm" autocomplete="off">
       <label for="ocrFeedUrl">Feed URL</label>
       <input id="ocrFeedUrl" type="text" inputmode="url" spellcheck="false" placeholder="http://localhost:8787/ocr-live.json" aria-describedby="ocrFeedHint" />
-      <button class="rd-btn primary" type="submit">Use feed</button>
-      <span class="ocr-feedhint" id="ocrFeedHint">The worker writes this JSON file. Default: http://localhost:8787/ocr-live.json</span>
+      <button class="rd-btn primary" type="submit" id="ocrUse">Start feed</button>
+      <button class="rd-btn ghost" type="button" id="ocrStop" hidden>Stop</button>
+      <span class="ocr-feedhint" id="ocrFeedHint">Local only: this page reads the feed in your browser from your own computer, or from a URL you enter. Nothing is uploaded. It only polls after you press Start feed. Default: http://localhost:8787/ocr-live.json</span>
     </form>
 
     <div class="ocr-statusline">
@@ -114,20 +116,21 @@
 
     <section class="ocr-empty" id="ocrEmpty" role="status">
       <h2 id="ocrEmptyTitle">No OCR feed yet</h2>
-      <p id="ocrEmptyText">Start the worker on a server, or point the feed URL at a hosted JSON file. This page does not watch the stream itself.</p>
+      <p id="ocrEmptyText">Press Start feed to read the feed URL above. The page does not watch the stream itself; nothing is uploaded.</p>
     </section>
 
     <section class="ocr-help">
       <h2>How this works</h2>
       <p>The worker runs on a computer or server that stays on during the match. It opens the Twitch player, reads the scoreboard areas: the left score, clock, right score, and the team tags under the two badges, and writes the JSON feed about every second or two. The worker is separate from this page.</p>
       <p>The page turns a broadcast tag such as <b>SR</b> or <b>VIT</b> into the full team name, using the tournament team lists. The small word above the name shows the tag the worker read. If no team matches the tag, the page shows the tag alone.</p>
-      <p>OCR is not perfect. Ads, replays, camera cuts, a changed overlay or a low stream quality can hide the scoreboard. The feed carries a time stamp; if it is older than 5 seconds the page marks it stale, and after 15 seconds it dims the values. The official score stays on <a href="/tournaments">the tournaments pages</a>.</p>
+      <p>OCR is not perfect. Ads, replays, camera cuts, a changed overlay or a low stream quality can hide the scoreboard. The feed carries a time stamp; if it is older than 25 seconds the page marks it stale, and after 60 seconds it dims the values. The official score stays on <a href="/tournaments">the tournaments pages</a>.</p>
+      <p>Nothing is uploaded. The page only requests the feed address you enter, and the reading stays in this browser. It polls only after you press Start feed, pauses when the tab is hidden, and stops after a few failed attempts. Press Start feed again to retry.</p>
     </section>
   </main>
 
   <script defer src="/assets/tournaments.js?v=24"></script>
   <script defer src="/ocr/team-tags.js?v=3"></script>
-  <script defer src="/ocr/ocr.js?v=8"></script>
+  <script defer src="/ocr/ocr.js?v=9"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

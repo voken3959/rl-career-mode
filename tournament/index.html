@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/database.css?v=5" />
-  <link rel="stylesheet" href="/tournaments.css?v=28" />
-  <link rel="stylesheet" href="/tournament/event.css?v=1" />
+  <link rel="stylesheet" href="/tournaments.css?v=30" />
+  <link rel="stylesheet" href="/tournament/event.css?v=2" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
@@ -83,7 +83,7 @@
     <div class="tpx-bar">
       <label class="tpx-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="tpxSearch" type="search" placeholder="Search event, team, champion or city" autocomplete="off" aria-label="Search tournaments" />
+        <input id="tpxSearch" type="search" placeholder="Search event, team or city" autocomplete="off" aria-label="Search tournaments" />
       </label>
       <select id="tpxSeason" class="select" aria-label="Season">
         <option value="all">All seasons</option>
@@ -112,7 +112,7 @@
   </main>
 
   <div class="tpx-scrim" id="tpxScrim" hidden></div>
-  <aside class="tpx-drawer" id="tpxDrawer" hidden aria-label="Tournament detail" role="dialog" aria-modal="true"></aside>
+  <aside class="tpx-drawer" id="tpxDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="tpxDTitle"></aside>
   <div class="tpx-mview" id="tpxMatch" hidden role="dialog" aria-modal="true" aria-label="Match details"></div>
 
   <script src="/assets/team-logos.js?v=5"></script>
@@ -121,7 +121,8 @@
   <script src="/assets/rlcs-history.js?v=1"></script>
   <script src="/assets/event-extras.js?v=1"></script>
   <script src="/placement.js?v=5"></script>
-  <script src="/tournament/event-boot.js?v=2"></script>
+  <script src="/follow.js?v=1"></script>
+  <script src="/tournament/event-boot.js?v=3"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

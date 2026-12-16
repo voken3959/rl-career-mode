@@ -386,16 +386,26 @@
     var row = { t: seconds, text: raw, score: score, timer: timer, confidence: conf };
     results.push(row);
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + timeLabel(seconds) + '</td>' +
-      '<td><b>' + (score || '—') + '</b></td>' +
-      '<td>' + (timer || '—') + '</td>' +
+    tr.innerHTML = '<td></td>' +
+      '<td><b>' + esc(score || '—') + '</b></td>' +
+      '<td>' + esc(timer || '—') + '</td>' +
       '<td>' + esc(raw || '—') + '</td>' +
       '<td class="num">' + (conf == null ? '—' : conf + '%') + '</td>';
+    var timeCell = tr.firstChild;
     if (mode === 'video') {
-      tr.title = 'Show this frame';
-      tr.addEventListener('click', function () {
+      /* a real button so the frame jump works with the keyboard too */
+      var seekBtn = document.createElement('button');
+      seekBtn.type = 'button';
+      seekBtn.className = 'sr-seek';
+      seekBtn.title = 'Show this frame';
+      seekBtn.textContent = timeLabel(seconds);
+      seekBtn.setAttribute('aria-label', 'Show frame at ' + timeLabel(seconds));
+      seekBtn.addEventListener('click', function () {
         seekTo(seconds).then(function () { drawVideo(); timeEl.textContent = timeLabel(seconds); });
       });
+      timeCell.appendChild(seekBtn);
+    } else {
+      timeCell.textContent = timeLabel(seconds);
     }
     tableBody.appendChild(tr);
     resultsHost.hidden = false;

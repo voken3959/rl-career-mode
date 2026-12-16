@@ -47,6 +47,58 @@ html body[data-page="hub"] .brand { text-decoration: none; color: inherit; }
 .hub-continue { margin: 14px 0 0; font-size: 13.5px; color: var(--u-dim); }
 .hub-continue b { color: var(--u-text); font-weight: 600; }
 
+/* live / next event card inside the hero */
+.hub-hero-next { margin-top: 20px; max-width: 560px; position: relative; z-index: 1; }
+.hub-hero-next[hidden] { display: none; }
+.hub-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--u-line2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .035);
+  color: inherit;
+  text-decoration: none;
+  transition: background .15s, border-color .15s;
+}
+.hub-next:hover,
+.hub-next:focus-visible { background: var(--u-s2); border-color: var(--u-accent); }
+.hub-next-tag {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--u-line2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--u-accent-hi);
+  white-space: nowrap;
+}
+.hub-next.is-live .hub-next-tag {
+  border-color: rgba(72, 200, 170, .45);
+  background: rgba(72, 200, 170, .12);
+  color: #7fe0c4;
+}
+.hub-next-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hub-next-main b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--u-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-next-main small {
+  font-size: 12px;
+  color: var(--u-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-next-arrow { flex: none; color: var(--u-accent); font-size: 16px; }
+
 .hub-art {
   position: absolute;
   top: 40px;
@@ -196,7 +248,7 @@ html body[data-page="hub"] .brand { text-decoration: none; color: inherit; }
   color: var(--u-accent-hi);
 }
 .hub-tile .ico svg { width: 19px; height: 19px; }
-.hub-tile b { font-size: 15.5px; font-weight: 600; color: var(--u-text); }
+.hub-tile h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--u-text); }
 .hub-tile small { font-size: 13px; line-height: 1.45; color: var(--u-dim); }
 .hub-tile em { margin-top: 10px; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--u-accent); }
 
@@ -231,4 +283,41 @@ html body[data-page="hub"] .brand { text-decoration: none; color: inherit; }
   .hub-grid { grid-template-columns: 1fr; }
   .hub-tile.wide { grid-column: auto; }
   html body[data-page="hub"] .header-stats { display: none; }
+  .hub-next { gap: 9px; padding: 10px 11px; }
+}
+
+/* ---------- about / questions ---------- */
+.hub-about { margin-bottom: 10px; }
+.hub-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.hub-faq details {
+  border: 1px solid var(--u-line);
+  border-radius: 14px;
+  background: var(--u-s1);
+  padding: 0 16px;
+}
+.hub-faq details[open] { border-color: var(--u-line2); background: var(--u-s2); }
+.hub-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 13px 26px 13px 0;
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--u-text);
+}
+.hub-faq summary::-webkit-details-marker { display: none; }
+.hub-faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 2px;
+  top: 11px;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--u-accent);
+}
+.hub-faq details[open] summary::after { content: "–"; }
+.hub-faq summary:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; border-radius: 6px; }
+.hub-faq p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: var(--u-dim); }
+@media (max-width: 760px) {
+  .hub-faq { grid-template-columns: 1fr; }
 }

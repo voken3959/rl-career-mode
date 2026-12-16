@@ -4,8 +4,11 @@
 //   node tools/build-tournaments.mjs             build from cache/network
 //   node tools/build-tournaments.mjs --refresh   ignore the HTTP cache
 //   node tools/build-tournaments.mjs --limit 5   small test run
+//   node tools/build-tournaments.mjs --jobs 4    events fetched at once (default 4)
 //
 // The script never invents a result. A missing score, prize or champion stays null.
+// Each event gets a type slug: worlds, major, international, regional, open, club, other.
+// Upcoming RLCS 2027 events that BLAST does not list come from EXTRA_EVENTS below.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -69,6 +72,32 @@ async function cachedJson(url, { allow404 = false } = {}) {
 
 const day = v => (v ? String(v).slice(0, 10) : '');
 
+// BLAST has a few names with trailing tabs or doubled spaces. Store clean text.
+const clean = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+
+// Event type slug + label for every event. The client reads ev.type.
+const EVENT_TYPES = {
+  worlds: 'Worlds',
+  major: 'Majors',
+  international: 'International',
+  regional: 'Regional',
+  open: 'Opens & qualifiers',
+  club: 'Club Championship',
+  other: 'Other'
+};
+
+function typeOf(name) {
+  const n = clean(name);
+  if (/world championship/i.test(n)) return 'worlds';
+  if (/\bmajor\b/i.test(n)) return 'major';
+  if (/esports world cup/i.test(n)) return 'international';
+  if (/\bclub\b/i.test(n)) return 'club';
+  if (/\bkick-?off tournament\b/i.test(n)) return 'international';
+  if (/\bopen\b|\bqualifier\b|\blcq\b|\btiebreaker\b|\bcup\b/i.test(n)) return 'open';
+  if (/\bregional\b|\binvitational\b/i.test(n)) return 'regional';
+  return 'other';
+}
+
 function statusOf(start, end) {
   if (start && start > TODAY) return 'upcoming';
   if (start && end && start <= TODAY && TODAY <= end) return 'live';
@@ -104,6 +133,54 @@ function regionOf(name) {
   return '';
 }
 
+/* Upcoming RLCS 2027 events that BLAST has not listed yet. Dates come from
+ * Liquipedia's Club Championship 2027 pages (checked 2026-12-16). Never add an
+ * event here without a source; the builder skips one if BLAST lists it too. */
+const EXTRA_EVENTS = [
+  { id: 'rlcs-club-league-open-eu-2027', name: 'RLCS Club League Open EU 2027', region: 'EU', start: '2027-01-15', end: '2027-01-24', page: 'Europe' },
+  { id: 'rlcs-club-league-open-na-2027', name: 'RLCS Club League Open NA 2027', region: 'NA', start: '2027-01-15', end: '2027-01-24', page: 'North_America' },
+  { id: 'rlcs-club-league-open-mena-2027', name: 'RLCS Club League Open MENA 2027', region: 'MENA', start: '2027-01-15', end: '2027-01-23', page: 'Middle_East_and_North_Africa' },
+  { id: 'rlcs-club-league-open-sam-2027', name: 'RLCS Club League Open SAM 2027', region: 'SAM', start: '2027-01-15', end: '2027-01-24', page: 'South_America' },
+  { id: 'rlcs-club-league-open-apac-2027', name: 'RLCS Club League Open APAC 2027', region: 'APAC', start: '2027-01-16', end: '2027-01-24', page: 'Asia-Pacific' },
+  { id: 'rlcs-club-league-open-oce-2027', name: 'RLCS Club League Open OCE 2027', region: 'OCE', start: '2027-01-16', end: '2027-01-24', page: 'Oceania' },
+  { id: 'rlcs-club-league-open-ssa-2027', name: 'RLCS Club League Open SSA 2027', region: 'SSA', start: '2027-01-16', end: '2027-01-24', page: 'Sub-Saharan_Africa' }
+];
+
+function extraEvent(x) {
+  return {
+    id: x.id,
+    name: x.name,
+    season: '2027',
+    start: x.start,
+    end: x.end,
+    region: x.region,
+    type: typeOf(x.name),
+    typeLabel: EVENT_TYPES[typeOf(x.name)],
+    location: 'Online',
+    prize: null,
+    teams: null,
+    status: statusOf(x.start, x.end),
+    champion: null,
+    runnerUp: null,
+    stages: [],
+    teamList: [],
+    standings: [],
+    matches: [],
+    source: 'https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Club_League/' + x.page + '/Open'
+  };
+}
+
+// BLAST may add the same event later, with its own id and name. Skip our copy then.
+function alreadyListed(x, list) {
+  return list.some(e => {
+    if (e.id === x.id) return true;
+    if (clean(e.name).toLowerCase() === clean(x.name).toLowerCase()) return true;
+    if (e.region !== x.region) return false;
+    if (!/club league/i.test(clean(e.name) + ' ' + clean(x.name))) return false;
+    return e.start <= x.end && e.end >= x.start;
+  });
+}
+
 function pairOf(match) {
   const teams = (match.teams || []).slice(0, 2);
   if (teams.length < 2) return null;
@@ -113,8 +190,8 @@ function pairOf(match) {
   const sb = Number.isFinite(b.score) ? Number(b.score) : null;
   if (!a.team || !b.team) return null;
   return {
-    a: { name: a.team.name, id: a.team.id },
-    b: { name: b.team.name, id: b.team.id },
+    a: { name: clean(a.team.name), id: a.team.id },
+    b: { name: clean(b.team.name), id: b.team.id },
     sa,
     sb
   };
@@ -174,19 +251,27 @@ rl.sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0));
 const picked = limit ? rl.slice(0, limit) : rl;
 console.log('RL events: ' + rl.length + (limit ? ' (limited to ' + picked.length + ')' : ''));
 
-const events = [];
-for (let i = 0; i < picked.length; i++) {
-  const t = picked[i];
+// Fetch a few events at a time (each event's three requests also run together).
+// Every request still waits 220 ms; cache hits skip the network.
+const jobsArg = process.argv.indexOf('--jobs');
+const JOBS = jobsArg > 0 ? Math.max(1, Math.min(8, Number(process.argv[jobsArg + 1]) || 4)) : 4;
+
+async function buildOne(t, i) {
   const id = t.id;
   process.stdout.write('[' + (i + 1) + '/' + picked.length + '] ' + id + '\n');
-  const stagesRaw = (await cachedJson(BASE + '/tournaments/' + id + '/stages', { allow404: true })) || [];
-  const teamsRaw = (await cachedJson(BASE + '/tournaments/' + id + '/teams', { allow404: true })) || [];
-  const matchesRaw = (await cachedJson(BASE + '/tournaments/' + id + '/matches', { allow404: true })) || [];
+  const [stagesRes, teamsRes, matchesRes] = await Promise.all([
+    cachedJson(BASE + '/tournaments/' + id + '/stages', { allow404: true }),
+    cachedJson(BASE + '/tournaments/' + id + '/teams', { allow404: true }),
+    cachedJson(BASE + '/tournaments/' + id + '/matches', { allow404: true })
+  ]);
+  const stagesRaw = stagesRes || [];
+  const teamsRaw = teamsRes || [];
+  const matchesRaw = matchesRes || [];
 
   const final = findFinal(matchesRaw);
   const stages = stagesRaw.map(s => ({
-    name: s.name || '',
-    format: s.format || '',
+    name: clean(s.name),
+    format: clean(s.format),
     start: day(s.startDate),
     end: day(s.endDate),
     index: Number.isFinite(s.index) ? s.index : 0
@@ -195,10 +280,12 @@ for (let i = 0; i < picked.length; i++) {
   const teamMap = new Map();
   for (const row of teamsRaw) {
     if (!row || !row.team || !row.team.name) continue;
-    teamMap.set(row.team.id || row.team.name, {
-      name: row.team.name,
-      short: row.team.shortName || '',
-      country: String(row.team.nationality || '').toLowerCase()
+    const tname = clean(row.team.name);
+    if (!tname) continue;
+    teamMap.set(row.team.id || tname, {
+      name: tname,
+      short: clean(row.team.shortName),
+      country: clean(row.team.nationality).toLowerCase()
     });
   }
 
@@ -212,9 +299,9 @@ for (let i = 0; i < picked.length; i++) {
     // BLAST sends 0-0 for a match that has not been played. That is not a score.
     const unplayed = p.sa === 0 && p.sb === 0;
     matches.push({
-      stage: m.stageName || '',
-      name: m.matchName || '',
-      type: m.matchType || '',
+      stage: clean(m.stageName),
+      name: clean(m.matchName),
+      type: clean(m.matchType),
       date: day(m.scheduledAt),
       at: m.scheduledAt || '',
       a: p.a.name,
@@ -230,16 +317,20 @@ for (let i = 0; i < picked.length; i++) {
 
   const start = day(t.startDate);
   const end = day(t.endDate);
+  const eventName = clean(t.name);
+  const eventType = typeOf(eventName);
   const event = {
     id,
-    name: t.name || '',
+    name: eventName,
     season: seasonOf(t),
     start,
     end,
     region: regionOf(t.name),
-    location: t.location || '',
+    type: eventType,
+    typeLabel: EVENT_TYPES[eventType],
+    location: clean(t.location),
     // Some qualifiers put a slot ("Worlds Qualification") in prizePool. That is not money, so keep it null.
-    prize: t.prizePool && /\$\s*\d/.test(t.prizePool) ? t.prizePool : null,
+    prize: t.prizePool && /\$\s*\d/.test(t.prizePool) ? clean(t.prizePool) : null,
     teams: Number.isFinite(t.numberOfTeams) ? t.numberOfTeams : (teamMap.size || null),
     status: statusOf(start, end),
     champion: final.champion,
@@ -250,7 +341,26 @@ for (let i = 0; i < picked.length; i++) {
     matches: matches.map(({ stageIndex, matchIndex, ...rest }) => rest),
     source: 'https://rocketleague.blast.tv/tournaments/' + id
   };
-  events.push(event);
+  return event;
+}
+
+async function mapPool(items, n, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, () => worker()));
+  return out;
+}
+
+const events = await mapPool(picked, JOBS, buildOne);
+
+for (const x of EXTRA_EVENTS) {
+  if (!alreadyListed(x, events)) events.push(extraEvent(x));
 }
 
 events.sort((a, b) => (b.start || '').localeCompare(a.start || '') || a.name.localeCompare(b.name));
@@ -287,7 +397,9 @@ fs.writeFileSync(outJs, js);
 const byStatus = events.reduce((m, e) => (m[e.status] = (m[e.status] || 0) + 1, m), {});
 const matchCount = events.reduce((n, e) => n + e.matches.length, 0);
 console.log('---');
+const byType = events.reduce((m, e) => (m[e.type] = (m[e.type] || 0) + 1, m), {});
 console.log('events: ' + events.length, byStatus);
+console.log('by type:', byType);
 console.log('with champion: ' + events.filter(e => e.champion).length);
 console.log('with standings: ' + events.filter(e => e.standings.length).length);
 console.log('matches: ' + matchCount);

@@ -27,10 +27,11 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/database.css?v=5" />
-  <link rel="stylesheet" href="/tournaments.css?v=28" />
+  <link rel="stylesheet" href="/tournaments.css?v=30" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
+  <link rel="stylesheet" href="/assets/flags.css?v=1" />
 </head>
 <body data-page="tournaments">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -83,16 +84,25 @@
       <div class="tpx-uprail" id="tpxUpRail"></div>
     </section>
 
+    <section class="tpx-sgg" id="tpxStartgg" hidden aria-label="On start.gg">
+      <div class="tpx-uphead">
+        <h2>On start.gg</h2>
+        <span id="tpxSggCount"></span>
+      </div>
+      <div class="sgg-list" id="tpxSggList"></div>
+      <p class="tpx-note">Live scores and open brackets from start.gg. Times are your local time.</p>
+    </section>
+
     <div class="tpx-bar">
       <label class="tpx-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="tpxSearch" type="search" placeholder="Search event, team, champion or city" autocomplete="off" aria-label="Search tournaments" />
+        <input id="tpxSearch" type="search" placeholder="Search event, team or city" autocomplete="off" aria-label="Search tournaments" />
       </label>
       <select id="tpxSeason" class="select" aria-label="Season">
         <option value="all">All seasons</option>
       </select>
       <button class="rd-btn ghost" id="tpxCsv" type="button">Export CSV</button>
-      <button class="tpx-spoiler" id="tpxSpoiler" type="button" aria-pressed="false" title="Hide every series and game score">Hide scores</button>
+      <button class="tpx-spoiler" id="tpxSpoiler" type="button" aria-pressed="true" title="Winners and scores are hidden. Click to show them.">Spoilers hidden</button>
     </div>
 
     <div class="tpx-chips" id="tpxRegions" aria-label="Filter by region"></div>
@@ -104,7 +114,7 @@
         <button type="button" data-view="champions" aria-pressed="false">Champions</button>
       </div>
       <span class="tpx-count" id="tpxCount"></span>
-      <span class="tpx-spoilpill" id="tpxSpoilPill" hidden>Scores hidden</span>
+      <span class="tpx-spoilpill" id="tpxSpoilPill" hidden>Spoilers hidden</span>
       <span class="tpx-updated" id="tpxUpdated">Live scores update every few seconds</span>
       <button type="button" class="tpx-reset" id="tpxReset">Clear filters</button>
     </div>
@@ -112,6 +122,7 @@
     <div class="tpx-card" id="tpxCard">
       <div class="table-wrap">
         <table class="tpx-table" id="tpxTable">
+          <caption class="tpx-sr">Tournaments, newest first. Use the column buttons to sort.</caption>
           <thead id="tpxHead"></thead>
           <tbody id="tpxBody"></tbody>
         </table>
@@ -121,11 +132,11 @@
 
     <div class="tpx-champs" id="tpxChamps" hidden></div>
 
-    <p class="tpx-note" id="tpxNote">Results from late 2021 onward come from the BLAST.tv public event data. The early season finals come from Wikipedia. A blank value means the source does not publish it. Results and scores are never estimated; the live game clock is a rough estimate. Live event scores update every few seconds on this page. The full database is rebuilt every day, so new BLAST events appear when they are announced. <a href="/score-reader/">Try the score reader (beta)</a>.</p>
+    <p class="tpx-note" id="tpxNote">Results from late 2021 onward come from the BLAST.tv public event data. The early season finals come from Wikipedia. A blank value means the source does not publish it. Results and scores are never estimated; the live game clock is a rough estimate. Live event scores update every few seconds on this page. The full database is rebuilt every day, so new BLAST events appear when they are announced. <a href="/score-reader">Try the score reader (beta)</a>.</p>
   </main>
 
   <div class="tpx-scrim" id="tpxScrim" hidden></div>
-  <aside class="tpx-drawer" id="tpxDrawer" hidden aria-label="Tournament detail" role="dialog" aria-modal="true"></aside>
+  <aside class="tpx-drawer" id="tpxDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="tpxDTitle"></aside>
   <div class="tpx-mview" id="tpxMatch" hidden role="dialog" aria-modal="true" aria-label="Match details"></div>
 
   <script src="/assets/team-logos.js?v=5"></script>
@@ -133,9 +144,13 @@
   <script src="/assets/tournaments.js?v=24"></script>
   <script src="/assets/rlcs-history.js?v=1"></script>
   <script src="/assets/event-extras.js?v=1"></script>
+  <script src="/assets/startgg.js?v=1"></script>
+  <script src="/startgg.js?v=1"></script>
   <script src="/placement.js?v=5"></script>
-  <script src="/tournaments.js?v=56"></script>
-  <script src="/ocr-live.js?v=7"></script>
+  <script src="/follow.js?v=1"></script>
+  <script src="/assets/flags.js?v=1"></script>
+  <script src="/tournaments.js?v=58"></script>
+  <script src="/ocr-live.js?v=8"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

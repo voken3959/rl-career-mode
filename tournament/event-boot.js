@@ -40,7 +40,7 @@
 
   function start() {
     var s = document.createElement('script');
-    s.src = '/tournaments.js?v=56';
+    s.src = '/tournaments.js?v=57';
     s.onerror = function () {
       show('The event page did not load. Check your connection, then try again.');
     };

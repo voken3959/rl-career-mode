@@ -18,6 +18,21 @@
     document.head.appendChild(s);
   })();
 
+  /* ---------- language layer: the picker script mounts itself when present ---------- */
+  (function () {
+    if (document.querySelector('script[data-i18n-layer]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = '/i18n.css?v=1';
+    l.setAttribute('data-i18n-layer', '');
+    document.head.appendChild(l);
+    var s = document.createElement('script');
+    s.src = '/i18n.js?v=1';
+    s.defer = true;
+    s.setAttribute('data-i18n-layer', '');
+    document.head.appendChild(s);
+  })();
+
   var BASE = 'https://rl-career-mode.vercel.app';
   var nav = document.getElementById('tabs');
   var page = document.body.getAttribute('data-page') || '';
@@ -97,16 +112,18 @@
       grid.appendChild(node);
     });
 
-    var reader = document.createElement('a');
-    reader.href = '/score-reader';
-    reader.textContent = 'Score reader';
-    if (page === 'score-reader') reader.setAttribute('aria-current', 'page');
-    grid.appendChild(reader);
-    var ocr = document.createElement('a');
-    ocr.href = '/ocr';
-    ocr.textContent = 'OCR beta';
-    if (page === 'ocr') ocr.setAttribute('aria-current', 'page');
-    grid.appendChild(ocr);
+    function addSheetLink(href, label, key) {
+      if (grid.querySelector('a[href="' + href + '"]')) return;
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = label;
+      if (key && page === key) a.setAttribute('aria-current', 'page');
+      grid.appendChild(a);
+    }
+    addSheetLink('/score-reader', 'Score reader', 'score-reader');
+    addSheetLink('/pickems', "Pick'ems", 'pickems');
+    addSheetLink('/match3d.html', '3D match viewer', page === 'matches' ? 'matches' : 'match3d');
+    addSheetLink('/ocr', 'OCR beta', 'ocr');
 
     var lastFocus = null;
 
@@ -201,6 +218,10 @@
       '<a href="/season">Season points</a>' +
       '<a href="/database">Pro database</a>' +
       '<a href="/following">Following</a>' +
+      '<a href="/simulator">Simulator</a>' +
+      '<a href="/pickems">Pick\'ems</a>' +
+      '<a href="/score-reader">Score reader</a>' +
+      '<a href="/match3d.html">3D match viewer</a>' +
       '</div>' +
       '<div><h3>Data</h3>' +
       '<a href="https://liquipedia.net/rocketleague" target="_blank" rel="noopener">Liquipedia</a>' +

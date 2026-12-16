@@ -5,12 +5,14 @@
 //
 // Wikipedia is the only public source this machine can read for the old era:
 // Liquipedia answers HTTP 429 from this IP. The article's winners table gives
-// the world finals for Seasons 1-8 (2016-2019). Season 9 (2020) was cancelled
-// and RLCS X (2020-21) ended with regional majors and no world final, so they
-// have no event row.
+// the world finals for Seasons 1-8 (2016-2019). The Season 9 World Championship
+// (April 2020) was cancelled because of the COVID-19 pandemic, and RLCS X ended
+// with regional championships (15-20 June 2021) instead of a world final. Those
+// eight regional titles are listed below with their public sources (checked
+// 16 Dec 2026); everything else comes from the Wikipedia table.
 //
-// The script never fills a gap by hand: a missing date or prize stays null.
-// Prize pools are written only when the amount appears in the article text.
+// The script never guesses: a missing date or prize stays null. Prize pools
+// are written only when the amount appears in the source text.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,15 +149,59 @@ function parseEvent(row, wikitext) {
     champion,
     runnerUp,
     placements,
-    source: PAGE_URL
+    source: PAGE_URL,
+    type: 'worlds',
+    typeLabel: 'Worlds'
   };
+}
+
+/* The two seasons with no world final. Sources, checked 16 Dec 2026:
+   - Season 9: the World Championship (Dallas, 24-26 April 2020) was cancelled
+     and the four Regional Championships became the season's titles.
+   - RLCS X: no in-person World Championship; the RLCS X Championships ran
+     15-20 June 2021 with one champion per region. */
+const RL_S9 = 'https://www.rocketleague.com/news/congratulations-to-the-season-9-regional-champions-';
+const RL_X = 'https://www.rocketleague.com/news/congratulations-to-the-rlcs-x-champions-';
+const REGIONAL_CHAMPS = [
+  { id: 'rlcs-season-9-regional-eu', name: 'RLCS Season 9 Regional Championship — Europe', season: 'Season 9', start: '2020-03-29', end: '2020-03-29', region: 'EU', champion: 'Dignitas', runnerUp: 'Renault Vitality', source: RL_S9 },
+  { id: 'rlcs-season-9-regional-na', name: 'RLCS Season 9 Regional Championship — North America', season: 'Season 9', start: '2020-03-29', end: '2020-03-29', region: 'NA', champion: 'G2 Esports', runnerUp: 'Spacestation Gaming', source: RL_S9 },
+  { id: 'rlcs-season-9-regional-oce', name: 'RLCS Season 9 Regional Championship — Oceania', season: 'Season 9', start: '2020-04-19', end: '2020-04-19', region: 'OCE', champion: 'Ground Zero Gaming', runnerUp: 'FURY', source: 'https://www.esportsearnings.com/tournaments/41147-rlcs-season-9-oce' },
+  { id: 'rlcs-season-9-regional-sam', name: 'RLCS Season 9 Regional Championship — South America', season: 'Season 9', start: '2020-03-22', end: '2020-03-22', region: 'SAM', champion: 'Ellevens Esports', runnerUp: 'Avidity Esports', source: 'https://www.esportsearnings.com/tournaments/41106-rlcs-season-9-sa' },
+  { id: 'rlcs-x-championship-eu', name: 'RLCS X Championship — Europe', season: 'RLCS X', start: '2021-06-15', end: '2021-06-20', region: 'EU', champion: 'Team Vitality', runnerUp: 'Team BDS', source: RL_X },
+  { id: 'rlcs-x-championship-na', name: 'RLCS X Championship — North America', season: 'RLCS X', start: '2021-06-15', end: '2021-06-20', region: 'NA', champion: 'NRG Esports', runnerUp: 'Spacestation Gaming', source: RL_X },
+  { id: 'rlcs-x-championship-oce', name: 'RLCS X Championship — Oceania', season: 'RLCS X', start: '2021-06-15', end: '2021-06-20', region: 'OCE', champion: 'Ground Zero Gaming', runnerUp: 'Cringe Society', source: RL_X },
+  { id: 'rlcs-x-championship-sam', name: 'RLCS X Championship — South America', season: 'RLCS X', start: '2021-06-15', end: '2021-06-20', region: 'SAM', champion: 'True Neutral', runnerUp: 'FURIA', source: RL_X }
+];
+
+function regionalEvent(d) {
+  const e = {
+    id: d.id,
+    name: d.name,
+    season: d.season,
+    start: d.start,
+    end: d.end,
+    region: d.region,
+    location: 'Online',
+    prize: null,
+    teams: null,
+    status: 'completed',
+    champion: d.champion,
+    runnerUp: d.runnerUp,
+    placements: [{ place: '1', team: d.champion }, { place: '2', team: d.runnerUp }],
+    source: d.source,
+    type: 'regional',
+    typeLabel: 'Regional'
+  };
+  if (!e.id || !e.champion || !e.runnerUp || !e.start) throw new Error('Incomplete regional event: ' + e.id);
+  return e;
 }
 
 const wikitext = await fetchWikitext();
 const table = winnersTable(wikitext);
 const rows = parseRows(table);
 const events = rows.map(r => parseEvent(r, wikitext)).filter(Boolean)
-  .sort((a, b) => a.start.localeCompare(b.start));
+  .concat(REGIONAL_CHAMPS.map(regionalEvent))
+  .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
 
 if (events.length < 6) {
   throw new Error('Only ' + events.length + ' pre-2021 events parsed; expected at least 6');
@@ -173,8 +219,19 @@ const data = {
   generated,
   source: 'Wikipedia',
   sourceUrl: PAGE_URL,
-  coverage: '2016-08 to 2019-12 (RLCS world finals, Seasons 1-8)',
-  coverageNote: 'Wikipedia lists the world finals only. The Season 9 final (2020) was cancelled and RLCS X (2020-21) ended with regional majors and no world final, so those seasons have no event row here. Events from October 2021 onward come from the BLAST.tv dataset.',
+  coverage: '2016-08 to 2021-06 (RLCS world finals Seasons 1-8; Season 9 and RLCS X regional championships)',
+  coverageNote: 'Seasons 1-8 (2016-2019) are the RLCS world finals from Wikipedia. The Season 9 World Championship (Dallas, April 2020) was cancelled because of the COVID-19 pandemic, so the four Regional Championships became the season\'s titles. RLCS X had no in-person World Championship; it ended with the RLCS X Championships (15-20 June 2021), one champion per region. Those eight regional titles come from Rocket League Esports and Esports Earnings and are listed here. Events from October 2021 onward come from the BLAST.tv dataset.',
+  sources: [
+    { label: 'Wikipedia: Rocket League Championship Series', url: PAGE_URL },
+    { label: 'Rocket League Esports: Season 9 Regional Champions', url: RL_S9 },
+    { label: 'Rocket League Esports: RLCS X Champions', url: RL_X },
+    { label: 'Esports Earnings: RLCS Season 9 OCE', url: 'https://www.esportsearnings.com/tournaments/41147-rlcs-season-9-oce' },
+    { label: 'Esports Earnings: RLCS Season 9 SA', url: 'https://www.esportsearnings.com/tournaments/41106-rlcs-season-9-sa' }
+  ],
+  gaps: [
+    { season: 'Season 9', dates: '2020-02 to 2020-04', reason: 'The World Championship (Dallas, 24-26 April 2020) was cancelled because of the COVID-19 pandemic. The four Regional Championships are listed as the season\'s titles.' },
+    { season: 'RLCS X', dates: '2020-08 to 2021-06', reason: 'No world final was played. The season ended with the regional RLCS X Championships (15-20 June 2021), listed here.' }
+  ],
   events
 };
 

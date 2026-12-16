@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1016" />
-  <meta name="description" content="Official RLCS 2026 season points: Major 1, Major 2 and Worlds standings for every region, with the qualifying cut." />
+  <meta name="description" content="Official RLCS season points: standings for every stage and region, with the qualifying cut where the source publishes one." />
   <meta property="og:title" content="Season points — Road To Pro" />
-  <meta property="og:description" content="Official RLCS 2026 season points: Major 1, Major 2 and Worlds standings for every region, with the qualifying cut." />
+  <meta property="og:description" content="Official RLCS season points: standings for every stage and region, with the qualifying cut where the source publishes one." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rl-career-mode.vercel.app/season" />
   <meta property="og:site_name" content="Road To Pro" />
   <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Season points — Road To Pro" />
-  <meta name="twitter:description" content="Official RLCS 2026 season points: Major 1, Major 2 and Worlds standings for every region, with the qualifying cut." />
+  <meta name="twitter:description" content="Official RLCS season points: standings for every stage and region, with the qualifying cut where the source publishes one." />
   <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
   <link rel="canonical" href="https://rl-career-mode.vercel.app/season" />
   <title>Season points — Road To Pro</title>
@@ -27,11 +27,11 @@
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
   <link rel="stylesheet" href="/shell.css?v=1" />
-  <link rel="stylesheet" href="/season.css?v=1" />
+  <link rel="stylesheet" href="/season.css?v=3" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
 </head>
-<body data-page="tournaments">
+<body data-page="season">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="/">
@@ -64,19 +64,19 @@
   <main id="main" class="spt">
     <div class="spt-head">
       <div>
-        <div class="rd-kicker">RLCS 2026 · Official points</div>
+        <div class="rd-kicker" id="sptKicker">RLCS · Official points</div>
         <h1 class="page-title">Season points</h1>
-        <p class="spt-lede">The official RLCS leaderboard for 2026. Pick a stage and a region. The line marks the qualifying cut. Points come from BLAST and are never estimated.</p>
+        <p class="spt-lede" id="sptLede">The official RLCS season leaderboard. Pick a stage and a region. Points come from the public source and are never estimated.</p>
       </div>
-      <a class="spt-srclink" id="sptSource" href="https://rocketleague.blast.tv/leaderboard/2026/major-1/eu" target="_blank" rel="noopener">Open on BLAST.tv ↗</a>
+      <a class="spt-srclink" id="sptSource" href="https://rocketleague.blast.tv/leaderboard" target="_blank" rel="noopener">Open source ↗</a>
     </div>
 
     <section class="spt-controls" aria-label="Choose a leaderboard">
-      <div class="spt-control">
+      <div class="spt-control" id="sptStageRow">
         <span class="spt-label">Stage</span>
         <div class="spt-tabs" id="sptStages" role="group" aria-label="Stage"></div>
       </div>
-      <div class="spt-control">
+      <div class="spt-control" id="sptRegionRow">
         <span class="spt-label">Region</span>
         <div class="spt-tabs" id="sptRegions" role="group" aria-label="Region"></div>
       </div>
@@ -89,7 +89,7 @@
         <table class="spt-table" id="sptTable">
           <caption class="spt-caption" id="sptCaption"></caption>
           <thead>
-            <tr><th class="spt-rank">#</th><th>Team</th><th class="spt-players">Players</th><th class="spt-pts">Points</th></tr>
+            <tr><th class="spt-rank" scope="col">#</th><th scope="col">Team</th><th class="spt-players" scope="col">Players</th><th class="spt-pts" scope="col">Points</th></tr>
           </thead>
           <tbody id="sptBody"></tbody>
         </table>
@@ -97,13 +97,13 @@
       <div class="spt-empty" id="sptEmpty" hidden></div>
     </div>
 
-    <p class="spt-note" id="sptNote">Source: the public BLAST.tv leaderboard. 2026 is the latest season BLAST has published a table for. There is no 2027 leaderboard yet (checked 11 Dec 2026). The qualifying cut is the line BLAST shows on its own page. Every row is a team BLAST lists on its leaderboard. <a href="/tournaments">Browse every RLCS event →</a></p>
+    <p class="spt-note" id="sptNote">Source: the public RLCS leaderboard. Every row is a team the source lists on its leaderboard. Points are never estimated. <a href="/tournaments">Browse every RLCS event →</a></p>
   </main>
 
   <script src="/assets/team-logos.js?v=5"></script>
   <script src="/teams.js?v=18"></script>
   <script src="/assets/rlcs-leaderboard.js?v=1"></script>
-  <script src="/season.js?v=1"></script>
+  <script src="/season.js?v=3"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

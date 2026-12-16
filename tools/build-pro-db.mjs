@@ -24,7 +24,9 @@ const limitArg = process.argv.indexOf('--limit');
 const limit = limitArg > 0 ? Number(process.argv[limitArg + 1]) || 0 : 0;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const TODAY = new Date('2026-12-10T00:00:00Z');
+// The build date is today (UTC), never a fixed day: ages and meta.updated stay current.
+const TODAY = new Date();
+const TODAY_ISO = TODAY.toISOString().slice(0, 10);
 
 fs.mkdirSync(cacheDir, { recursive: true });
 
@@ -433,9 +435,9 @@ const sorted = {};
 Object.keys(out).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })).forEach(k => { sorted[k] = out[k]; });
 const db = {
   meta: {
-    updated: '2026-12-10',
+    updated: TODAY_ISO,
     version: crypto.createHash('sha1').update(JSON.stringify(sorted)).digest('hex').slice(0, 12),
-    rosterAsOf: teamsWindow.ROSTERS_AS_OF || '3 Dec 2026',
+    rosterAsOf: teamsWindow.ROSTERS_AS_OF || null,
     players: Object.keys(sorted).length,
     withStats: Object.values(sorted).filter(p => p.stats).length,
     withHistory: Object.values(sorted).filter(p => p.history && p.history.some(h => !h.estimated)).length,

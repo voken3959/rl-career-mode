@@ -4,6 +4,9 @@
 // Rating model: 55% career OVR (ovrBase) + 45% live MMR curve, capped at +/-6 points from ovrBase.
 // ovrBase never changes, so repeated runs (the daily GitHub Action) stay stable when MMR barely moves.
 // Players with no linked ranked account keep their career OVR and are marked ratingBasis "career".
+// Freshness: every MMR row keeps the date of its own real fetch (cache entry .at).
+// A failed daily fetch keeps the old row with its old date; meta.updated is the newest
+// real fetch date, never the date this script happened to run.
 // Usage: node tools/apply-mmr-ratings.mjs [--dry]
 
 import fs from 'fs';
@@ -14,11 +17,26 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const DRY = process.argv.includes('--dry');
 const TODAY = new Date().toISOString().slice(0, 10);
 
-const cache = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/.cache-mmr.json'), 'utf8'));
+let cache = null;
+try { cache = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/.cache-mmr.json'), 'utf8')); } catch {}
 const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pro-players.json'), 'utf8'));
 // A failed fetch must never delete a row we already published.
 let prevMmr = {};
 try { prevMmr = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pro-mmr.json'), 'utf8')); } catch {}
+// No fetch cache yet (fresh checkout, or the fetch step stopped before writing):
+// reuse the last published rows, with their own dates, so an offline run or --dry
+// never crashes and never stamps old MMR with today's date.
+if (!cache) {
+  cache = {};
+  for (const [name, r] of Object.entries(prevMmr)) {
+    if (r && r.twos != null) cache[name] = {
+      mmr1v1: r.ones == null ? null : r.ones,
+      mmr2v2: r.twos,
+      mmr3v3: r.threes == null ? null : r.threes,
+      at: r.fetchedAt || r.updated || null
+    };
+  }
+}
 
 const RANKS = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Champion', 'Grand Champion'];
 function rankName(tier, division) {
@@ -51,6 +69,12 @@ const skillToOvr = z => Math.max(64, Math.min(97, 84 + 6.5 * z));
 const mmrFile = {};
 const movers = [];
 let withMmr = 0, missing = [];
+const fetchTimes = [];
+
+function fetchedOn(entry) {
+  const ms = entry && entry.at ? Date.parse(entry.at) : NaN;
+  return Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : '';
+}
 
 for (const p of Object.values(db.players)) {
   const m = cache[p.name];
@@ -66,6 +90,11 @@ for (const p of Object.values(db.players)) {
   withMmr++;
   p.ratingBasis = 'mmr+career';
 
+  // Date this MMR really came from, not the day this script runs.
+  const fetchMs = m.at ? Date.parse(m.at) : NaN;
+  if (Number.isFinite(fetchMs)) fetchTimes.push(fetchMs);
+  const stamp = fetchedOn(m) || (prevMmr[p.name] && prevMmr[p.name].updated) || null;
+
   const rounded = x => (x == null ? null : Math.round(x));
   mmrFile[p.name] = {
     mmr: rounded(twos),
@@ -80,7 +109,7 @@ for (const p of Object.values(db.players)) {
     epicId: m.epicId || null,
     accountConfidence: m.idConfidence || 'high',
     source: 'psynet-live',
-    updated: TODAY,
+    updated: stamp,
   };
 
   p.mmr = {
@@ -88,7 +117,7 @@ for (const p of Object.values(db.players)) {
     twos: rounded(m.mmr2v2),
     threes: rounded(m.mmr3v3),
     rank: mmrFile[p.name].rank,
-    updated: TODAY,
+    updated: stamp,
   };
 
   const target = skillToOvr(skillZ(m));
@@ -110,7 +139,18 @@ for (const p of Object.values(db.players)) {
 movers.sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
 
 const meta = db.meta;
-meta.updated = TODAY;
+const newestFetch = fetchTimes.length ? Math.max(...fetchTimes) : NaN;
+const newestIso = Number.isFinite(newestFetch) ? new Date(newestFetch).toISOString().slice(0, 10) : '';
+const olderThanToday = Object.values(mmrFile).filter(r => r.updated && r.updated < TODAY).length;
+const prevUpdated = meta.updated || '';
+meta.rebuiltAt = TODAY;
+// meta.updated is the data date shown on the site: the newest real MMR fetch,
+// or the previous date when this run had no fresh MMR at all.
+if (newestIso) meta.updated = newestIso;
+else if (prevUpdated) meta.updated = prevUpdated;
+meta.mmrFetchedThrough = newestIso || meta.mmrFetchedThrough || prevUpdated || null;
+if (olderThanToday) meta.mmrRowsOlderThanToday = olderThanToday;
+else delete meta.mmrRowsOlderThanToday;
 meta.withMmr = withMmr;
 meta.withoutMmr = missing.length;
 meta.mmrSource = 'Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)';
@@ -129,6 +169,7 @@ if (!DRY) {
 }
 
 console.log(`MMR rows: ${withMmr}/${Object.keys(db.players).length} (missing ${missing.length})`);
+console.log(`MMR fetch dates: newest ${meta.mmrFetchedThrough || 'unknown'}, rows older than ${TODAY}: ${olderThanToday} (run date ${TODAY})`);
 if (missing.length) console.log('missing:', missing.join(', '));
 console.log('highest 2v2:', Object.entries(mmrFile).sort((a, b) => b[1].twos - a[1].twos).slice(0, 5).map(([n, v]) => `${n} ${v.twos}`).join(', '));
 console.log('biggest movers:');

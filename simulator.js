@@ -1,14 +1,23 @@
-/* Bracket simulator. Runs the rest of a BLAST bracket 1,000 times.
-   Data: assets/tournaments.js (event list), assets/pro-players.js (ratings),
-   and the public BLAST bracket API. It never writes real results. */
+/* Bracket simulator. Runs the rest of a bracket 1,000 times.
+   Data: assets/tournaments.js (events and results), assets/pro-players.js
+   (ratings), and the public BLAST bracket API. When the API cannot be
+   reached, the bracket is rebuilt from the bundled event data. It never
+   writes real results. */
 (function () {
   'use strict';
 
   var RUNS = 1000;
   var API = 'https://api.blast.tv/v2/games/rl/tournaments/';
   var TOP = 12;
+  var FETCH_TIMEOUT = 8000;
+  /* Ratings are 0-100 overalls. A 24-point gap gives about a 90% map chance;
+     the clamp stops extreme gaps from making a series certain. */
+  var OVR_SCALE = 24;
+  var MAP_MIN = 0.05;
+  var MAP_MAX = 0.95;
   var state = {
     events: [],
+    allEvents: [],
     event: null,
     stages: [],
     stageIndex: 0,
@@ -20,6 +29,7 @@
     showAll: false,
     loading: false,
     error: '',
+    source: '',
     token: 0,
     cache: {},
     allTeams: []
@@ -43,7 +53,7 @@
     if (words.length > 1) return words.map(function (w) { return w.charAt(0); }).join('').slice(0, 3).toUpperCase();
     return String(name || '?').slice(0, 3).toUpperCase();
   }
-  function teamHref(name) { return '/team/?name=' + encodeURIComponent(name); }
+  function teamHref(name) { return '/team?name=' + encodeURIComponent(name); }
   function teamObj(name) {
     var t = window.TEAM_BY_NAME && window.TEAM_BY_NAME.get(name);
     return t || { name: name, short: shortOf(name), real: true };
@@ -93,11 +103,117 @@
     return found;
   }
 
+  /* Chance that team A wins one map. OVR gap -> logistic curve. */
   function gameProb(a, b) {
     var ra = ratingFor(a), rb = ratingFor(b);
     if (ra == null || rb == null) return 0.5;
-    var p = 1 / (1 + Math.pow(10, (rb - ra) / 16));
-    return Math.max(0.08, Math.min(0.92, p));
+    var p = 1 / (1 + Math.pow(10, (rb - ra) / OVR_SCALE));
+    return Math.max(MAP_MIN, Math.min(MAP_MAX, p));
+  }
+
+  /* ---------- bundled bracket fallback ---------- */
+  /* The bundled event database stores each match as one row (a, b, sa, sb,
+     winner) and has no bracket links. Rebuild the links from the results: the
+     team in slot A or B of a match normally arrives from its nearest earlier
+     match in the same stage (as the winner, or the loser on a lower-bracket
+     drop). Group and Swiss tables are left alone: they are not knockouts. */
+  function isTableStage(label) {
+    return /^group\b|^swiss/i.test(String(label || '').trim());
+  }
+
+  function stageRank(label) {
+    if (isTableStage(label)) return 0;
+    if (/playoff|grand final|single elim|double elim|^bracket$/i.test(String(label || '').trim())) return 2;
+    return 1;
+  }
+
+  function hasBundledMatches(ev) {
+    return !!(ev && Array.isArray(ev.matches) && ev.matches.some(function (m) {
+      return m && m.stage && m.a && m.b;
+    }));
+  }
+
+  function bundledStages(ev) {
+    var rows = hasBundledMatches(ev) ? ev.matches.filter(function (m) {
+      return m && m.stage && m.a && m.b;
+    }) : [];
+    if (!rows.length) return [];
+
+    var byStage = {};
+    var stageOrder = [];
+    rows.forEach(function (m, i) {
+      if (!byStage[m.stage]) { byStage[m.stage] = []; stageOrder.push(m.stage); }
+      byStage[m.stage].push({ m: m, i: i });
+    });
+
+    var stages = [];
+    stageOrder.forEach(function (stageName, si) {
+      var list = byStage[stageName].slice().sort(function (x, y) {
+        var ax = String(x.m.at || x.m.date || '');
+        var ay = String(y.m.at || y.m.date || '');
+        return ax.localeCompare(ay) || x.i - y.i;
+      });
+      var table = isTableStage(stageName);
+      var nodes = list.map(function (row, i) {
+        var m = row.m;
+        var won = (m.winner === 'a' || m.winner === 'b') ? m.winner : '';
+        var done = !!won && m.sa != null && m.sb != null;
+        return {
+          uuid: 'b' + si + ':' + i,
+          name: m.name || ('Match ' + (i + 1)),
+          type: m.type || 'BO5',
+          teamA: { name: m.a },
+          teamB: { name: m.b },
+          teamAScore: m.sa,
+          teamBScore: m.sb,
+          winner: won,
+          isCompleted: done,
+          isLive: !done
+        };
+      });
+
+      if (!table) {
+        var usedW = {}, usedL = {};
+        nodes.forEach(function (node, i) {
+          ['A', 'B'].forEach(function (slot) {
+            var team = slot === 'A' ? node.teamA.name : node.teamB.name;
+            for (var j = i - 1; j >= 0; j--) {
+              var prev = nodes[j];
+              if (!prev.isCompleted) continue;
+              var inA = prev.teamA.name === team;
+              var inB = prev.teamB.name === team;
+              if (!inA && !inB) continue;
+              var prevWon = (prev.winner === 'a' && inA) || (prev.winner === 'b' && inB);
+              var edge = { seriesUUID: node.uuid, bracketPosition: slot === 'A' ? 'POSITION_A' : 'POSITION_B' };
+              if (prevWon && !usedW[j]) {
+                usedW[j] = 1;
+                prev.winnerGoesTo = prev.winnerGoesTo || edge;
+                return;
+              }
+              if (!prevWon && !usedL[j]) {
+                usedL[j] = 1;
+                prev.loserGoesTo = prev.loserGoesTo || edge;
+                return;
+              }
+            }
+          });
+        });
+      }
+
+      /* Group and Swiss tables have no single winner to advance, so they are
+         left out of the simulator's stage list. Only knockout stages are
+         offered; every bundled event has at least one. */
+      if (!table && nodes.length) {
+        stages.push({ label: stageName, matches: nodes, _rank: stageRank(stageName) });
+      }
+    });
+
+    /* Knockout stages sorted so the main playoff bracket comes last (the
+       default selection). Array.sort is stable, so original order is kept
+       inside each rank. */
+    stages.sort(function (a, b) { return a._rank - b._rank; });
+    stages.forEach(function (s) { delete s._rank; });
+    return stages;
   }
 
   /* ---------- bracket graph ---------- */
@@ -222,7 +338,9 @@
       teams[m.uuid] = { A: a, B: b };
 
       if (mode === 'now' && m.isCompleted) {
-        var realWin = num(m.teamAScore) > num(m.teamBScore) ? 'A' : 'B';
+        var realWin = (m.winner === 'a' || m.winner === 'b')
+          ? m.winner.toUpperCase()
+          : (num(m.teamAScore) > num(m.teamBScore) ? 'A' : 'B');
         winners[m.uuid] = realWin;
         scores[m.uuid] = { a: num(m.teamAScore), b: num(m.teamBScore) };
         return;
@@ -432,14 +550,27 @@
   }
 
   /* ---------- loading ---------- */
+  function setSourceNote(message) {
+    var el = $('#simSourceNote');
+    if (!el) return;
+    el.textContent = message || '';
+    el.hidden = !message;
+  }
+
   function showError(message) {
-    state.error = message || 'The BLAST bracket data did not load.';
+    state.error = message || 'The bracket data did not load.';
     state.model = null;
     state.rows = [];
     state.sample = null;
     state.loading = false;
+    state.source = '';
+    setSourceNote('');
     $('#simResults').hidden = true;
     $('#simError').hidden = false;
+    var title = $('#simErrorTitle');
+    if (title) title.textContent = 'Could not load this bracket';
+    var retry = $('#simRetry');
+    if (retry) retry.hidden = false;
     $('#simErrorText').textContent = state.error;
     $('#simStatus').textContent = 'Bracket unavailable.';
     var runBtn = $('#simRun');
@@ -452,8 +583,53 @@
     $('#simFallback').hidden = false;
   }
 
+  /* An event can exist before its bracket is published (e.g. the 2027 Club
+     League Opens). Say that clearly instead of showing a fetch error. */
+  function showUnpublished() {
+    state.error = '';
+    state.model = null;
+    state.rows = [];
+    state.sample = null;
+    state.loading = false;
+    state.source = '';
+    state.stages = [];
+    setSourceNote('');
+    $('#simResults').hidden = true;
+    $('#simError').hidden = false;
+    var title = $('#simErrorTitle');
+    if (title) title.textContent = 'No bracket published yet';
+    var retry = $('#simRetry');
+    if (retry) retry.hidden = true;
+    $('#simErrorText').textContent = 'This event has no published bracket or matches yet. The organizer has not released the seeds or format. You can still simulate one series between any two teams below.';
+    $('#simStatus').textContent = 'No bracket published yet.';
+    var runBtn = $('#simRun');
+    if (runBtn) { runBtn.disabled = true; runBtn.textContent = 'Run 1,000 simulations'; }
+    var stageWrap = $('#simStageWrap');
+    if (stageWrap) stageWrap.hidden = true;
+    var kpi = $('#simKpiMatches');
+    if (kpi) kpi.textContent = '–';
+    setupFallback();
+    $('#simFallback').hidden = false;
+  }
+
+  function loadFromBundled(ev, reason) {
+    var stages = bundledStages(ev);
+    if (!stages.length) return false;
+    state.source = 'bundled';
+    state.loading = false;
+    state.error = '';
+    state.cache[ev.id] = { source: 'bundled', stages: stages };
+    var runBtn = $('#simRun');
+    if (runBtn) { runBtn.disabled = false; runBtn.textContent = 'Run 1,000 simulations'; }
+    setSourceNote('The live BLAST bracket API is not available' + (reason ? ' (' + reason + ')' : '') +
+      '. This bracket is rebuilt from the bundled Road To Pro event data. Real results stay in place; unplayed matches are simulated.');
+    useStages(stages);
+    return true;
+  }
+
   function clearError() {
     state.error = '';
+    setSourceNote('');
     $('#simError').hidden = true;
     $('#simFallback').hidden = true;
   }
@@ -501,8 +677,13 @@
     var token = ++state.token;
     state.loading = true;
     state.error = '';
+    state.source = '';
     state.stages = [];
     state.stageIndex = 0;
+    state.model = null;
+    state.rows = [];
+    state.sample = null;
+    setSourceNote('');
     var stageWrap = $('#simStageWrap');
     if (stageWrap) stageWrap.hidden = true;
     var stageSel = $('#simStage');
@@ -510,25 +691,42 @@
     $('#simError').hidden = true;
     $('#simFallback').hidden = true;
     $('#simResults').hidden = true;
+    var src = $('#simSource');
+    if (src) {
+      var link = (typeof ev.source === 'string' && /^https?:\/\//i.test(ev.source))
+        ? ev.source
+        : 'https://rocketleague.blast.tv/tournaments/' + encodeURIComponent(ev.id);
+      src.href = link;
+      src.textContent = /liquipedia/i.test(link) ? 'Liquipedia ↗' : 'BLAST.tv ↗';
+    }
+
+    /* No matches in the bundled data means the bracket is not published yet.
+       Do not call the API for nothing; say so and offer the series tool. */
+    if (!hasBundledMatches(ev)) {
+      state.loading = false;
+      showUnpublished();
+      return;
+    }
+
     renderStatus();
     var runBtn = $('#simRun');
     if (runBtn) { runBtn.disabled = true; runBtn.textContent = 'Loading…'; }
-    var src = $('#simSource');
-    if (src) {
-      src.href = 'https://rocketleague.blast.tv/tournaments/' + encodeURIComponent(ev.id);
-      src.textContent = 'BLAST.tv ↗';
-    }
 
     if (!force && state.cache[ev.id]) {
       state.loading = false;
       if (runBtn) { runBtn.disabled = false; runBtn.textContent = 'Run 1,000 simulations'; }
-      useStages(state.cache[ev.id]);
+      var hit = state.cache[ev.id];
+      state.source = hit.source;
+      if (hit.source === 'bundled') {
+        setSourceNote('The live BLAST bracket API is not available. This bracket is rebuilt from the bundled Road To Pro event data. Real results stay in place; unplayed matches are simulated.');
+      }
+      useStages(hit.stages);
       return;
     }
 
     var fetcher = window.fetch || fetch;
     var ctrl = window.AbortController ? new window.AbortController() : null;
-    var timer = ctrl ? window.setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    var timer = ctrl ? window.setTimeout(function () { ctrl.abort(); }, FETCH_TIMEOUT) : null;
     var opts = { cache: 'no-store' };
     if (ctrl) opts.signal = ctrl.signal;
     fetcher(API + encodeURIComponent(ev.id) + '/brackets', opts)
@@ -545,7 +743,8 @@
         });
         if (!stages.length) throw new Error('BLAST has no bracket for this event yet.');
         stages.sort(function (a, b) { return num(a.index) - num(b.index); });
-        state.cache[ev.id] = stages;
+        state.cache[ev.id] = { source: 'live', stages: stages };
+        state.source = 'live';
         state.loading = false;
         if (runBtn) { runBtn.disabled = false; runBtn.textContent = 'Run 1,000 simulations'; }
         useStages(stages);
@@ -556,20 +755,22 @@
         var message = err && err.name === 'AbortError'
           ? 'BLAST took too long to answer.'
           : (err && err.message ? err.message : 'The BLAST bracket data did not load.');
-        showError(message);
+        if (loadFromBundled(ev, message)) return;
+        showError(message + ' No bundled bracket is available for this event.');
       });
   }
 
   /* ---------- events ---------- */
   function fillEvents() {
     var source = (window.RL_TOURNAMENTS && window.RL_TOURNAMENTS.events) || [];
-    state.events = source.filter(function (e) {
-      return e && e.id && e.matches && e.matches.length;
+    state.allEvents = source.filter(function (e) {
+      return e && e.id;
     }).sort(function (a, b) {
       return String(b.start || '').localeCompare(String(a.start || '')) || String(a.name).localeCompare(String(b.name));
     });
+    state.events = state.allEvents.filter(hasBundledMatches);
     var groups = {};
-    state.events.forEach(function (e) {
+    state.allEvents.forEach(function (e) {
       var season = e.season || 'Other';
       (groups[season] = groups[season] || []).push(e);
     });
@@ -581,7 +782,9 @@
     }).forEach(function (season) {
       html += '<optgroup label="' + esc(season) + '">';
       groups[season].forEach(function (e) {
-        html += '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>';
+        var ready = hasBundledMatches(e);
+        html += '<option value="' + esc(e.id) + '"' + (ready ? '' : ' disabled') + '>' +
+          esc(e.name) + (ready ? '' : ' — bracket not published yet') + '</option>';
       });
       html += '</optgroup>';
     });
@@ -589,11 +792,12 @@
 
     var params = new URLSearchParams(window.location.search || '');
     var want = params.get('id');
-    var event = state.events.filter(function (e) { return e.id === want; })[0] ||
+    var wanted = want ? state.allEvents.filter(function (e) { return e.id === want; })[0] : null;
+    var event = wanted ||
       state.events.filter(function (e) { return e.status === 'live'; })[0] ||
       state.events.filter(function (e) { return e.status === 'upcoming'; })[0] ||
       state.events[0];
-    if (!event) { showError('No events with a bracket were found.'); return; }
+    if (!event) { showError('No events were found in the tournament database.'); return; }
     sel.value = event.id;
     selectEvent(event, false);
   }
@@ -604,10 +808,11 @@
     state.rows = [];
     state.sample = null;
     state.showAll = false;
+    state.source = '';
     state.mode = event.status === 'completed' ? 'start' : 'now';
     setMode(state.mode, false);
     if (updateUrl && window.history && history.replaceState) {
-      history.replaceState(null, '', '/simulator/?id=' + encodeURIComponent(event.id));
+      history.replaceState(null, '', '/simulator?id=' + encodeURIComponent(event.id));
     }
     loadStages(false);
   }
@@ -656,11 +861,22 @@
       var key = r.a + '–' + r.b;
       scoreCounts[key] = (scoreCounts[key] || 0) + 1;
     }
-    var topScore = Object.keys(scoreCounts).sort(function (x, y) { return scoreCounts[y] - scoreCounts[x]; })[0];
+    var scoreKeys = Object.keys(scoreCounts).sort(function (x, y) { return scoreCounts[y] - scoreCounts[x]; });
     var pa = winsA / RUNS * 100, pb = winsB / RUNS * 100;
-    var noA = ratingFor(teamA) == null, noB = ratingFor(teamB) == null;
-    out.innerHTML = '<b>' + esc(teamA) + '</b> wins ' + fmtPct(pa) + ' of ' + RUNS.toLocaleString('en-US') + ' Bo' + bo + ' series · <b>' + esc(teamB) + '</b> wins ' + fmtPct(pb) + '. Most common score: <b>' + esc(topScore) + '</b> (' + fmtPct(scoreCounts[topScore] / RUNS * 100) + ').' +
-      (noA || noB ? ' <span class="sim-badge">No ratings</span> for ' + esc([noA ? teamA : '', noB ? teamB : ''].filter(Boolean).join(' and ')) + ' — a 50/50 chance is used.' : '');
+    var ra = ratingFor(teamA), rb = ratingFor(teamB);
+    var noA = ra == null, noB = rb == null;
+    var ratings = (!noA && !noB)
+      ? 'Top-3 OVR ratings: <b>' + (Math.round(ra * 10) / 10) + '</b> vs <b>' + (Math.round(rb * 10) / 10) + '</b>.'
+      : '<span class="sim-badge">No ratings</span> for ' + esc([noA ? teamA : '', noB ? teamB : ''].filter(Boolean).join(' and ')) + ' — a 50/50 map chance is used.';
+    out.innerHTML =
+      '<div class="sim-fb-line"><b>' + esc(teamA) + '</b> wins ' + fmtPct(pa) + ' of ' + RUNS.toLocaleString('en-US') + ' Bo' + bo + ' series · <b>' + esc(teamB) + '</b> wins ' + fmtPct(pb) + '.</div>' +
+      '<div class="sim-fb-maps">Chance to win one map: ' + esc(teamA) + ' ' + fmtPct(p * 100) + ' · ' + esc(teamB) + ' ' + fmtPct((1 - p) * 100) + '. ' + ratings + '</div>' +
+      '<div class="sim-fb-scores"><span class="sim-fb-label">Most common series scores</span>' +
+      scoreKeys.slice(0, 3).map(function (k) {
+        return '<span class="sim-scoreline"><b>' + esc(k) + '</b> ' + fmtPct(scoreCounts[k] / RUNS * 100) + '</span>';
+      }).join('') +
+      '</div>' +
+      '<div class="sim-fb-model">Model: map chance = 1 / (1 + 10^((OVR_B − OVR_A) / 24)), clamped to 5–95%. A series is played map by map until one team reaches ' + Math.ceil(bo / 2) + ' maps.</div>';
   }
 
   /* ---------- wiring ---------- */
@@ -668,7 +884,7 @@
     var sel = $('#simEvent');
     if (sel) {
       sel.addEventListener('change', function () {
-        var event = state.events.filter(function (e) { return e.id === sel.value; })[0];
+        var event = state.allEvents.filter(function (e) { return e.id === sel.value; })[0];
         if (event) selectEvent(event, true);
       });
     }
@@ -701,7 +917,9 @@
   // Expose the pure helpers so a test can check the graph without the page.
   window.RTP_SIM = {
     RUNS: RUNS,
+    MAP: { min: MAP_MIN, max: MAP_MAX, scale: OVR_SCALE },
     buildModel: buildModel,
+    bundledStages: bundledStages,
     simulateOnce: simulateOnce,
     simulateMany: simulateMany,
     gameProb: gameProb,

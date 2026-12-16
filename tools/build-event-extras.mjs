@@ -6,12 +6,16 @@
  * The public match API does not include it, so this script reads the page.
  *
  * Usage:
- *   node tools/build-event-extras.mjs                    (all events with a prize)
+ *   node tools/build-event-extras.mjs                    (only new events that have no split yet)
+ *   node tools/build-event-extras.mjs --refresh          (scan every event with a prize again)
  *   node tools/build-event-extras.mjs --limit 20         (first 20, for a test)
  *   node tools/build-event-extras.mjs --ids a,b,c --dry  (print only)
  *   node tools/build-event-extras.mjs --delay 150
  *
- * The script writes after every 10 events, so a stopped run keeps its work.
+ * A normal run keeps every split already saved and only fetches events that are
+ * missing. That makes the scheduled run quick and stops one failed page from
+ * deleting an earlier split. The script writes after every 10 events, so a
+ * stopped run keeps its work.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +37,7 @@ const ids = String(arg('ids', '') || '').split(',').map(s => s.trim()).filter(Bo
 const delayArg = arg('delay', 120);
 const delayMs = Math.max(0, Number(delayArg === true ? 120 : delayArg) || 0);
 const dry = Boolean(arg('dry', false));
+const refresh = Boolean(arg('refresh', false));
 
 function readEvents() {
   const src = fs.readFileSync(dataFile, 'utf8');
@@ -87,7 +92,9 @@ function parseSplit(html) {
 
 function sourceFor(ev) {
   const src = String(ev.source || '');
-  if (/^https:\/\/rocketleague\.blast\.tv\/tournaments\//.test(src)) return src;
+  // BLAST event pages have the prize split; other sources (Liquipedia for the
+  // new 2027 Opens) usually do not, so read them from their own URL if listed.
+  if (/^https?:\/\//i.test(src)) return src;
   return 'https://rocketleague.blast.tv/tournaments/' + encodeURIComponent(ev.id);
 }
 
@@ -107,15 +114,42 @@ function save(events, meta) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+function readExisting() {
+  try {
+    const win = {};
+    new Function('window', fs.readFileSync(outFile, 'utf8'))(win);
+    return (win.EVENT_EXTRAS && win.EVENT_EXTRAS.events) || {};
+  } catch (err) {
+    return {};
+  }
+}
+
 async function main() {
   const all = readEvents().filter(e => e && e.id && e.prize && e.source);
+  const existing = refresh ? {} : readExisting();
   let list = all;
   if (ids.length) list = all.filter(e => ids.includes(e.id));
   else if (limit) list = all.slice(0, limit);
-  console.log('events with a prize: ' + all.length + ', this run: ' + list.length);
+  else if (!refresh) {
+    list = all.filter(e => !existing[e.id] || !Array.isArray(existing[e.id].split) || !existing[e.id].split.length);
+  }
+  console.log('events with a prize: ' + all.length + ', stored: ' + Object.keys(existing).length + ', this run: ' + list.length);
 
-  const out = {};
+  if (!list.length) {
+    console.log('event-extras.js is already up to date (use --refresh to scan every event again).');
+    return;
+  }
+
+  const out = { ...existing };
   let scanned = 0, found = 0, failed = 0;
+  const coverage = (complete) => ({
+    candidates: all.length,
+    withSplit: Object.keys(out).length,
+    scannedThisRun: scanned,
+    newSplitsThisRun: found,
+    failedThisRun: failed,
+    complete: complete
+  });
 
   for (let i = 0; i < list.length; i++) {
     const ev = list[i];
@@ -139,16 +173,24 @@ async function main() {
       console.log('[' + (i + 1) + '/' + list.length + '] ' + ev.id + ' FAILED ' + (err && err.message));
     }
     if (!dry && (i + 1) % 10 === 0) {
-      save(out, { coverage: { candidates: list.length, scanned: scanned, withSplit: found, failed: failed, complete: false } });
+      save(out, { coverage: coverage(false) });
     }
     if (delayMs) await sleep(delayMs);
   }
 
-  save(out, { coverage: { candidates: all.length, scanned: scanned, withSplit: found, failed: failed, complete: list.length === all.length } });
-  console.log('done. scanned ' + scanned + ', splits ' + found + ', failed ' + failed + (dry ? ' (dry run, nothing written)' : ''));
   if (dry) {
+    console.log('done. dry run, nothing written (scanned ' + scanned + ', splits ' + found + ', failed ' + failed + ')');
     console.log(JSON.stringify(out, null, 2).slice(0, 4000));
+    return;
   }
+
+  const changed = JSON.stringify(out) !== JSON.stringify(existing);
+  if (changed || !fs.existsSync(outFile)) {
+    save(out, { coverage: coverage(true) });
+  } else {
+    console.log('no new splits found; event-extras.js kept as it is.');
+  }
+  console.log('done. scanned ' + scanned + ', new splits ' + found + ', failed ' + failed);
 }
 
 main().catch(err => {

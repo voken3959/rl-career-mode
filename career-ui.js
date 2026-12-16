@@ -794,8 +794,11 @@
   }
 
   function flag(code) {
-    if (!code) return '';
-    return '<img class="rd-flag" src="https://flagcdn.com/w20/' + esc(code) + '.png" alt="" loading="lazy" onerror="this.remove()" />';
+    var c = String(code || '').toLowerCase();
+    if (!/^[a-z]{2}$/.test(c)) return '';
+    var cc = c.toUpperCase();
+    if (typeof window.rtpFlagHtml === 'function') return window.rtpFlagHtml(c, 'rd-flag');
+    return '<span class="rtp-flag rd-flag" role="img" aria-label="' + cc + '" title="' + cc + '">' + cc + '</span>';
   }
 
   /* ------------------------------ market ------------------------------ */

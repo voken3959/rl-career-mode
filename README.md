@@ -17,7 +17,13 @@ The home page links the tournament section: events, power rankings, stats, seaso
 
 The pro database lives at `/database`: filter and sort every pro, open a full profile, compare two players, view team squads and export the table as CSV. The old career game pages are still in the repo, but no page links to them.
 
+Each team page at `/team?name=…` shows the roster, honours, record by season and event (series and game W–L, win %, streak), head-to-head and recent results.
+
 No build step, no dependencies, no framework — just HTML, CSS and JavaScript.
+
+## Data and updates
+
+Tournament, match, ranking, leaderboard and pro data comes from public sources (BLAST.tv, Wikipedia, Liquipedia, Rocket Draft, start.gg and the PsyNet MMR relay). A missing value stays empty or "Unknown"; nothing is guessed. Scheduled GitHub Actions workflows refresh the data and commit changes to `main`: tournaments every 3 hours, live MMR daily, team Elo and the season leaderboard daily, the pro database monthly, and start.gg live scores and upcoming open events every 20 minutes. See `tools/README.md` for the exact schedules, commands and sources, including the 2027 Club Points snapshot. After a tournament update, `tools/indexnow.mjs` tells search engines that support IndexNow about the sitemap URLs (`--dry-run` shows the request without sending it).
 
 ## Features
 

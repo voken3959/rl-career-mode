@@ -26,11 +26,12 @@
   <link rel="stylesheet" href="/clean.css?v=8" />
   <link rel="stylesheet" href="/live.css?v=6" />
   <link rel="stylesheet" href="/comfy.css?v=1" />
-  <link rel="stylesheet" href="/database.css?v=5" />
+  <link rel="stylesheet" href="/database.css?v=6" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <link rel="stylesheet" href="/shell.css?v=1" />
   <link rel="stylesheet" href="/follow.css?v=1" />
+  <link rel="stylesheet" href="/assets/flags.css?v=1" />
 </head>
 <body data-page="database">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -124,7 +125,7 @@
   </main>
 
   <div class="dbx-scrim" id="dbxScrim" hidden></div>
-  <aside class="dbx-drawer" id="dbxDrawer" hidden aria-label="Player profile"></aside>
+  <aside class="dbx-drawer" id="dbxDrawer" hidden role="dialog" aria-modal="true" aria-label="Player profile"></aside>
 
   <div class="dbx-modalwrap" id="dbxCmpWrap" hidden>
     <div class="dbx-modal" role="dialog" aria-modal="true" aria-label="Compare players" id="dbxCmp"></div>
@@ -135,7 +136,8 @@
   <script src="/pro-nats.js?v=3"></script>
   <script src="/assets/pro-players.js?v=7"></script>
   <script src="/follow.js?v=1"></script>
-  <script src="/database.js?v=8"></script>
+  <script src="/assets/flags.js?v=1"></script>
+  <script src="/database.js?v=9"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

@@ -1,96 +1,107 @@
 /* Road To Pro — service worker
  * Shell pages, shared CSS, fonts and core scripts are precached so the site
- * opens with no connection. Big data files (tournaments, pro list, .glb) are
- * left to the browser cache on first use, never the install step.
+ * opens with no connection. Big data files (tournaments, pro list, bot files,
+ * .glb) are left to the browser cache or the runtime cache on first use,
+ * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-16-1';
+const VERSION = 'rtp-2026-12-16-4';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
 
+/* Public pages. Each URL is fetched at install and kept as the offline copy. */
 const PAGES = [
   '/',
-  '/achievements',
-  '/career',
-  '/clubs',
-  '/database',
-  '/friends',
-  '/garage',
-  '/leaderboard',
-  '/matches',
-  '/player',
-  '/score-reader',
-  '/ocr',
-  '/settings',
-  '/team',
-  '/tournament',
   '/tournaments',
-  '/training',
-  '/following',
+  '/tournament',
   '/rankings',
+  '/stats',
   '/season',
+  '/database',
+  '/team',
+  '/following',
   '/simulator',
-  '/stats'
+  '/score-reader',
+  '/pickems',
+  '/match3d',
+  '/ocr'
 ];
 
+/* Exact URLs the pages request, including their ?v= version. The HTML asks
+ * for these strings character for character, so the cache keys must match:
+ * an offline request for /x.js?v=9 must find /x.js?v=9, not /x.js.
+ * A few files are used with two versions on different pages (for example
+ * skin.css?v=6 on match3d.html and skin.css?v=19 elsewhere); both keys point
+ * at the same file. Keep this list in step with the pages (tools/README.md). */
 const STYLES = [
-  '/styles.css',
-  '/skin.css',
-  '/career.css',
-  '/ui.css',
-  '/anim.css',
-  '/clean.css',
-  '/live.css',
-  '/comfy.css',
-  '/hub.css',
-  '/database.css',
-  '/shell.css',
-  '/profile.css',
-  '/tournaments.css',
-  '/team/team.css',
-  '/tournament/event.css',
-  '/score-reader/score-reader.css',
-  '/ocr/ocr.css',
-  '/follow.css',
-  '/rankings.css',
-  '/season.css',
-  '/simulator.css',
-  '/stats.css',
-  '/motion.css'
+  '/hub.bundle.css?v=02232b930f',
+  '/styles.css?v=9',
+  '/skin.css?v=19',
+  '/skin.css?v=6',
+  '/career.css?v=18',
+  '/ui.css?v=6',
+  '/anim.css?v=1',
+  '/clean.css?v=8',
+  '/live.css?v=6',
+  '/comfy.css?v=1',
+  '/shell.css?v=1',
+  '/database.css?v=5',
+  '/database.css?v=6',
+  '/tournaments.css?v=30',
+  '/follow.css?v=1',
+  '/follow.css?v=2',
+  '/rankings.css?v=2',
+  '/stats.css?v=2',
+  '/season.css?v=3',
+  '/simulator.css?v=2',
+  '/score-reader/score-reader.css?v=5',
+  '/ocr/ocr.css?v=2',
+  '/pickems/pickems.css?v=1',
+  '/team/team.css?v=8',
+  '/tournament/event.css?v=2',
+  '/match3d.css?v=21',
+  '/motion.css?v=2',
+  '/i18n.css?v=1',
+  '/assets/flags.css?v=1'
 ];
 
 const SCRIPTS = [
-  '/assets/team-logos.js',
-  '/teams.js',
-  '/pro-nats.js',
+  '/hub.js?v=3',
+  '/startgg.js?v=1',
+  '/assets/startgg.js?v=1',
+  '/assets/team-logos.js?v=5',
+  '/teams.js?v=18',
+  '/assets/rlcs-history.js?v=1',
+  '/assets/event-extras.js?v=1',
+  '/placement.js?v=5',
+  '/tournaments.js?v=57',
+  '/tournament/event-boot.js?v=3',
+  '/ocr-live.js?v=8',
+  '/follow.js?v=1',
+  '/follow.js?v=2',
+  '/assets/team-elo.js?v=2',
+  '/rankings.js?v=2',
+  '/assets/rlcs-leaderboard.js?v=1',
+  '/season.js?v=3',
+  '/database.js?v=9',
+  '/pro-nats.js?v=3',
+  '/team/team-data.js?v=4',
+  '/team/team.js?v=10',
+  '/following/following.js?v=2',
+  '/simulator.js?v=2',
+  '/stats.js?v=2',
+  '/match3d.js?v=73',
   '/local-update.js',
-  '/game.js',
-  '/career-core.js',
-  '/career-ui.js',
-  '/play2d.js',
-  '/manager.js',
-  '/database.js',
-  '/tournaments.js',
-  '/placement.js',
-  '/team/team.js',
-  '/team/team-data.js',
-  '/score-reader/score-reader.js',
-  '/ocr/ocr.js',
-  '/ocr/team-tags.js',
-  '/ocr-live.js',
-  '/shell.js',
+  '/shell.js?v=2',
   '/assets/pwa.js',
-  '/follow.js',
-  '/rankings.js',
-  '/season.js',
-  '/simulator.js',
-  '/stats.js',
-  '/following/following.js',
-  '/assets/rlcs-leaderboard.js',
-  '/assets/team-elo.js',
-  '/assets/event-extras.js',
-  '/motion.js'
+  '/score-reader/score-reader.js?v=24',
+  '/pickems/pickems.js?v=1',
+  '/ocr/ocr.js?v=9',
+  '/ocr/team-tags.js?v=3',
+  '/motion.js?v=1',
+  '/i18n.js?v=1',
+  '/assets/flags.js?v=1'
 ];
 
 const FONTS = [
@@ -109,6 +120,15 @@ const IMAGES = [
 ];
 
 const PRECACHE = PAGES.concat(STYLES, SCRIPTS, FONTS, IMAGES);
+
+/* Big data files stay out of the install step. They are cached on first use
+ * by the runtime cache, and the browser cache holds the bot files. */
+const NEVER_CACHE = /\.(glb|bin)$/i;
+const PASSTHROUGH_JSON = /\/(ocr-live\.json|ownbot\.json)$/i;
+/* Data files that the scheduled workflows rewrite in place (the HTML keeps
+ * the same ?v=). They get a quiet background refresh so the next visit has
+ * the new numbers, while an offline visit still gets the saved copy. */
+const DATA_ASSET = /^\/assets\/(tournaments|pro-players|rlcs-history|rlcs-leaderboard|team-elo|event-extras|pro-mmr|team-logos|startgg)\.(js|json)$/i;
 
 const OFFLINE_HTML =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
@@ -133,9 +153,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
     await Promise.all(PRECACHE.map((url) => precacheOne(cache, url)));
-    /* Take over at once: otherwise the previous worker can keep answering a
-       refresh with the older script and style versions. */
-    await self.skipWaiting();
+    /* First install: there is no old worker to replace, so take over at once.
+       An update waits until the user clicks Reload in the pwa.js toast; that
+       sends SKIP_WAITING. */
+    if (!self.registration.active) await self.skipWaiting();
   })());
 });
 
@@ -170,20 +191,44 @@ function cacheable(res) {
   return !!(res && res.ok && res.status === 200 && (res.type === 'basic' || res.type === 'default'));
 }
 
+/* Cache keys for pages: '/tournaments' is stored as '/tournaments'. A visitor
+ * may still land on '/tournaments/' or '/match3d.html' (plain static hosts),
+ * so try the small set of equivalent paths before giving up. */
+function pageKeys(pathname) {
+  const keys = [pathname];
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean !== '/') {
+    keys.push(clean, clean + '/', clean + '/index.html');
+    if (/\.html$/i.test(clean)) keys.push(clean.replace(/\.html$/i, ''));
+    else keys.push(clean + '.html');
+  }
+  return keys.filter((value, index) => value && keys.indexOf(value) === index);
+}
+
+async function matchPage(shell, pathname) {
+  const keys = pageKeys(pathname);
+  for (const key of keys) {
+    const hit = await shell.match(key, { ignoreSearch: true });
+    if (hit) return hit;
+  }
+  return null;
+}
+
 async function handleNavigation(request) {
   const shell = await caches.open(SHELL_CACHE);
+  const url = new URL(request.url);
   try {
     const res = await fetch(request);
     if (cacheable(res)) {
-      const url = new URL(request.url);
-      if (!url.search) shell.put(url.pathname, res.clone()).catch(() => {});
+      /* Store under the clean path so the offline lookup above finds it:
+         '/tournaments/' becomes '/tournaments', '/match3d.html' becomes '/match3d'. */
+      let key = url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
+      shell.put(key, res.clone()).catch(() => {});
     }
     return res;
   } catch (err) {
-    const cached = await shell.match(request, { ignoreSearch: true });
+    const cached = await matchPage(shell, url.pathname);
     if (cached) return cached;
-    const root = await shell.match('/');
-    if (root) return root;
     return new Response(OFFLINE_HTML, {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8' }
@@ -191,31 +236,65 @@ async function handleNavigation(request) {
   }
 }
 
-async function handleAsset(request) {
-  const url = new URL(request.url);
-  /* the 3D model is 12 MB: let the normal HTTP cache deal with it */
-  if (/\.glb$/i.test(url.pathname)) return fetch(request);
-  /* the OCR feed changes about every second: never serve a cached copy */
-  if (/\/ocr-live\.json$/i.test(url.pathname)) return fetch(request);
-
-  const cache = await caches.open(RUNTIME_CACHE);
-  /* Exact match, not ignoreSearch: script and style URLs carry ?v=, so an
-     old cached copy must not answer a request for a newer version. */
-  const cached = await cache.match(request);
-  const network = fetch(request).then((res) => {
+/* JSON under /assets/ (tournaments.json, pro-mmr.json) changes with each data
+ * update and carries no ?v=, so try the network first and fall back to cache. */
+async function handleJson(request, shell, runtime) {
+  try {
+    const res = await fetch(request);
     if (cacheable(res)) {
-      cache.put(request, res.clone()).then(() => trimRuntime(cache)).catch(() => {});
+      runtime.put(request, res.clone()).then(() => trimRuntime(runtime)).catch(() => {});
     }
     return res;
-  }).catch(() => null);
+  } catch (err) {
+    const cached = (await shell.match(request)) || (await runtime.match(request));
+    if (cached) return cached;
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
+}
 
+async function handleAsset(request) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  /* Bot models and policies are large and come from the browser cache. */
+  if (NEVER_CACHE.test(path) || PASSTHROUGH_JSON.test(path)) return fetch(request);
+
+  const shell = await caches.open(SHELL_CACHE);
+  const runtime = await caches.open(RUNTIME_CACHE);
+
+  if (path.startsWith('/assets/') && path.endsWith('.json')) {
+    return handleJson(request, shell, runtime);
+  }
+
+  /* Exact match, not ignoreSearch: a request for ?v=9 must never be answered
+     with ?v=8. Precache entries live in SHELL_CACHE, runtime data in
+     RUNTIME_CACHE; both count as a hit. */
+  const shellHit = await shell.match(request);
+  const runtimeHit = shellHit ? null : await runtime.match(request);
+  const cached = shellHit || runtimeHit;
   if (cached) {
-    network.catch(() => {});
+    /* Refresh in the background when the file is rewritten by a data job, or
+       when it came from the runtime cache without a ?v= version. */
+    const refresh = DATA_ASSET.test(path) || (!shellHit && !url.searchParams.has('v'));
+    if (refresh) {
+      const target = shellHit ? shell : runtime;
+      fetch(request).then((res) => {
+        if (!cacheable(res)) return null;
+        return target.put(request, res.clone()).then(() => (target === runtime ? trimRuntime(runtime) : null));
+      }).catch(() => {});
+    }
     return cached;
   }
-  const res = await network;
-  if (res) return res;
-  return new Response('', { status: 504, statusText: 'Offline' });
+
+  try {
+    const res = await fetch(request);
+    if (cacheable(res)) {
+      runtime.put(request, res.clone()).then(() => trimRuntime(runtime)).catch(() => {});
+    }
+    return res;
+  } catch (err) {
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
 }
 
 self.addEventListener('fetch', (event) => {
@@ -234,12 +313,6 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(handleNavigation(request));
-    return;
-  }
-
-  if (url.pathname.startsWith('/assets/pro-players.js') || url.pathname.startsWith('/assets/tournaments.js')) {
-    /* big data files: cache after they arrive, but never on the install path */
-    event.respondWith(handleAsset(request));
     return;
   }
 

@@ -28,8 +28,8 @@
   white-space: nowrap;
 }
 
-.rank-table { min-width: 780px; }
-.rank-table td:nth-child(2) { min-width: 190px; }
+.rank-table { min-width: 840px; }
+.rank-table td:nth-child(3) { min-width: 190px; }
 .rank-pos { color: var(--u-mute); width: 44px; }
 .rank-pos.top { color: var(--u-accent-hi); font-weight: 700; }
 .rank-elo { color: var(--u-accent-hi); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -45,6 +45,57 @@
   letter-spacing: .04em;
   text-transform: uppercase;
 }
+
+/* 30-day rank movement */
+.rank-movecell { width: 70px; white-space: nowrap; }
+.rank-move {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rank-move.up { color: var(--u-good); }
+.rank-move.down { color: var(--u-bad); }
+.rank-move.flat { color: var(--u-mute); font-weight: 400; }
+.rank-move.new {
+  color: var(--u-accent-hi);
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+
+/* 8-week Elo sparkline under the rating */
+.rank-sparkwrap {
+  display: block;
+  width: 64px;
+  margin: 3px 0 0 auto;
+  line-height: 0;
+}
+.rank-spark { display: block; overflow: visible; }
+.rank-spark polyline {
+  fill: none;
+  stroke: var(--u-accent-hi);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .9;
+}
+.rank-spark.up polyline { stroke: var(--u-good); }
+.rank-spark.down polyline { stroke: var(--u-bad); }
+
+.rank-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .rank-ev { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; color: var(--u-text); }
 .rank-evsub { display: block; margin-top: 1px; color: var(--u-mute); font-size: 11.5px; }
 
@@ -58,7 +109,7 @@
 .rank-how h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--u-text); }
 .rank-howgrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
 }
 .rank-howgrid b {
@@ -71,11 +122,8 @@
 }
 .rank-howgrid p { margin: 0; color: var(--u-dim); font-size: 12.5px; line-height: 1.5; }
 
-@media (max-width: 900px) {
-  .rank-howgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 620px) {
-  .rank-howgrid { grid-template-columns: 1fr; }
   .rank-window { display: none; }
   .rank-disclaimer { font-size: 12.5px; }
+  .rank-howgrid { grid-template-columns: 1fr; }
 }

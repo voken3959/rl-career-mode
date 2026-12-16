@@ -1,0 +1,75 @@
+/* Road To Pro — local country badges (used by /assets/flags.js).
+ * Small two-letter chips that replace remote flag images. The selectors are
+ * specific enough to keep each page's original flag size and spacing.
+ */
+.rtp-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 13px;
+  padding: 0 3px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .08);
+  color: inherit;
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* career / game screens: <span class="rtp-flag flag"> */
+.rtp-flag.flag {
+  width: 18px;
+  height: 12px;
+  min-width: 0;
+  padding: 0;
+  margin-right: 6px;
+  vertical-align: -1px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .15);
+}
+
+/* database table rows: existing rule asks for a 15px-wide, auto-height flag */
+.dbx-table .cellplayer .rtp-flag.flag {
+  width: 15px;
+  height: 11px;
+  padding: 0;
+  border-radius: 2px;
+}
+
+/* tournament team lists */
+.rtp-flag.tpx-flag {
+  width: 16px;
+  height: 11px;
+  min-width: 0;
+  margin-left: 4px;
+  padding: 0;
+  border-radius: 2px;
+  font-size: 7px;
+}
+
+/* stats tables */
+.rtp-flag.stx-flag {
+  width: 18px;
+  height: 13px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 2px;
+}
+
+/* career profile / market */
+.rtp-flag.rd-flag {
+  width: 17px;
+  height: 12px;
+  min-width: 0;
+  padding: 0;
+  font-size: 7px;
+}

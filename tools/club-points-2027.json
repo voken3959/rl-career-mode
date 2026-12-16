@@ -1,0 +1,72 @@
+{
+  "season": "2027",
+  "name": "RLCS 2027 Club Championship",
+  "updated": "2026-12-16",
+  "dataThrough": "2026-12-13",
+  "source": "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Club_Points",
+  "sourceLabel": "Liquipedia: RLCS Club Championship 2027 Club Points",
+  "sources": [
+    {
+      "label": "Liquipedia: RLCS Club Championship 2027 Kick-Off (format, teams, results)",
+      "url": "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off"
+    },
+    {
+      "label": "esports.gg: RLCS 2027 Kick-Off final standings",
+      "url": "https://esports.gg/news/rocket-league/rlcs-2027-kick-off-results"
+    },
+    {
+      "label": "Field Level Media: Kick-Off prize pool and Club points",
+      "url": "https://fieldlevelmedia.com/esports/gentle-mates-make-unblemished-run-to-title-at-rlcs-club-championship-2027-kick-off/"
+    },
+    {
+      "label": "rlesport.gg: Kick-Off prizes and points",
+      "url": "https://www.rlesport.gg/events/rlcs-club-championship---kick-off/prizes"
+    }
+  ],
+  "note": "Club Points after the Kick-Off (London, 9-13 Dec 2026). Only the 24 invited clubs earn Club Points. The Club League (from 15 Jan 2027) and the Club Finale add points later; update this file when they do.",
+  "events": [
+    {
+      "id": "rlcs-club-championship-kick-off-2027",
+      "name": "RLCS Club Championship Kick-Off 2027",
+      "start": "2026-12-09",
+      "end": "2026-12-13",
+      "status": "completed",
+      "counted": true
+    }
+  ],
+  "upcoming": [
+    { "id": "rlcs-club-league-open-eu-2027", "name": "RLCS Club League Open EU 2027", "start": "2027-01-15", "end": "2027-01-24" },
+    { "id": "rlcs-club-league-open-na-2027", "name": "RLCS Club League Open NA 2027", "start": "2027-01-15", "end": "2027-01-24" },
+    { "id": "rlcs-club-league-open-mena-2027", "name": "RLCS Club League Open MENA 2027", "start": "2027-01-15", "end": "2027-01-23" },
+    { "id": "rlcs-club-league-open-sam-2027", "name": "RLCS Club League Open SAM 2027", "start": "2027-01-15", "end": "2027-01-24" },
+    { "id": "rlcs-club-league-open-apac-2027", "name": "RLCS Club League Open APAC 2027", "start": "2027-01-16", "end": "2027-01-24" },
+    { "id": "rlcs-club-league-open-oce-2027", "name": "RLCS Club League Open OCE 2027", "start": "2027-01-16", "end": "2027-01-24" },
+    { "id": "rlcs-club-league-open-ssa-2027", "name": "RLCS Club League Open SSA 2027", "start": "2027-01-16", "end": "2027-01-24" }
+  ],
+  "rows": [
+    { "place": "1st", "team": "Gentle Mates", "kickOff": 80, "clubLeague": 0, "clubFinale": 0, "prize": 39000 },
+    { "place": "2nd", "team": "Twisted Minds", "kickOff": 60, "clubLeague": 0, "clubFinale": 0, "prize": 30000 },
+    { "place": "3rd", "team": "Gen.G Mobil1 Racing", "kickOff": 50, "clubLeague": 0, "clubFinale": 0, "prize": 24000 },
+    { "place": "4th", "team": "Team Vitality", "kickOff": 40, "clubLeague": 0, "clubFinale": 0, "prize": 21000 },
+    { "place": "5th-6th", "team": "Team Falcons", "kickOff": 30, "clubLeague": 0, "clubFinale": 0, "prize": 18000 },
+    { "place": "5th-6th", "team": "FURIA", "kickOff": 30, "clubLeague": 0, "clubFinale": 0, "prize": 18000 },
+    { "place": "7th-8th", "team": "Ninjas in Pyjamas", "kickOff": 20, "clubLeague": 0, "clubFinale": 0, "prize": 15000 },
+    { "place": "7th-8th", "team": "Team Heretics", "kickOff": 20, "clubLeague": 0, "clubFinale": 0, "prize": 15000 },
+    { "place": "9th-12th", "team": "Shopify Rebellion", "kickOff": 15, "clubLeague": 0, "clubFinale": 0, "prize": 10500 },
+    { "place": "9th-12th", "team": "FUT Esports", "kickOff": 15, "clubLeague": 0, "clubFinale": 0, "prize": 10500 },
+    { "place": "9th-12th", "team": "Team Vision", "kickOff": 15, "clubLeague": 0, "clubFinale": 0, "prize": 10500 },
+    { "place": "9th-12th", "team": "NRG", "kickOff": 15, "clubLeague": 0, "clubFinale": 0, "prize": 10500 },
+    { "place": "13th-16th", "team": "M80", "kickOff": 10, "clubLeague": 0, "clubFinale": 0, "prize": 7500 },
+    { "place": "13th-16th", "team": "PCS Stride", "kickOff": 10, "clubLeague": 0, "clubFinale": 0, "prize": 7500 },
+    { "place": "13th-16th", "team": "All Gamers Global", "kickOff": 10, "clubLeague": 0, "clubFinale": 0, "prize": 7500 },
+    { "place": "13th-16th", "team": "Geekay Esports", "kickOff": 10, "clubLeague": 0, "clubFinale": 0, "prize": 7500 },
+    { "place": "17th-24th", "team": "Wolves Esports", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "PWR", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "FaZe Clan", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "Manchester City Esports", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "Karmine Corp", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "Wildcard", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "Spacestation Gaming", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 },
+    { "place": "17th-24th", "team": "Pioneers", "kickOff": 5, "clubLeague": 0, "clubFinale": 0, "prize": 6000 }
+  ]
+}

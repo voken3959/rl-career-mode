@@ -1,7 +1,9 @@
 {
   "name": "Road To Pro",
   "short_name": "Road To Pro",
-  "description": "A browser-based Rocket League career mode, a pro player database and a live RLCS score site.",
+  "description": "Rocket League esports hub: every RLCS event, live scores, power rankings, stats, a pro database, Pick'ems and a 3D match viewer.",
+  "lang": "en",
+  "dir": "ltr",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -10,7 +12,24 @@
   "orientation": "any",
   "background_color": "#0d1016",
   "theme_color": "#0d1016",
-  "categories": ["games", "sports"],
+  "categories": ["sports", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "Tournaments",
+      "url": "/tournaments",
+      "description": "Every RLCS event and result"
+    },
+    {
+      "name": "Power rankings",
+      "url": "/rankings",
+      "description": "Team form ratings"
+    },
+    {
+      "name": "Pick'ems",
+      "url": "/pickems",
+      "description": "Pick event winners"
+    }
+  ],
   "icons": [
     {
       "src": "/assets/icons/icon-192.png",

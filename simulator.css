@@ -1,7 +1,8 @@
 /* Bracket simulator. Warm dark page that reuses the tournament palette. */
 
-html body[data-page="tournaments"] .brand { text-decoration: none; color: inherit; }
-html body[data-page="tournaments"] .tabs a.tab { text-decoration: none; }
+html body[data-page="simulator"] .brand { text-decoration: none; color: inherit; }
+html body[data-page="simulator"] .tabs a.tab { text-decoration: none; }
+html body[data-page="simulator"] .icon-btn { display: grid; place-items: center; }
 
 .sim {
   position: relative;
@@ -107,6 +108,17 @@ html body[data-page="tournaments"] .tabs a.tab { text-decoration: none; }
 }
 .sim-status b { color: var(--u-text); font-weight: 600; }
 .sim-status .sim-warn { color: var(--u-accent); }
+
+.sim-source-note {
+  margin: -4px 0 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(120, 170, 255, .28);
+  border-radius: 12px;
+  background: rgba(120, 170, 255, .07);
+  color: var(--u-dim);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
 
 /* ---------- error ---------- */
 .sim-error {
@@ -272,8 +284,27 @@ html body[data-page="tournaments"] .tabs a.tab { text-decoration: none; }
 }
 .sim-fallback-row .sim-field { flex: 1 1 170px; }
 .sim-fallback-row .sim-field select { width: 100%; }
-.sim-fallback-out { margin: 12px 0 0 !important; font-size: 13px; color: var(--u-text) !important; }
+.sim-fallback-out { margin: 12px 0 0 !important; font-size: 13px; color: var(--u-text) !important; line-height: 1.55; }
 .sim-fallback-out b { color: var(--u-accent-hi); }
+.sim-fb-line { font-size: 13.5px; }
+.sim-fb-maps { margin-top: 4px; color: var(--u-dim); font-size: 12.5px; }
+.sim-fb-maps b { color: var(--u-text); }
+.sim-fb-scores { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sim-fb-label { color: var(--u-mute); font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.sim-scoreline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--u-line2);
+  border-radius: 999px;
+  background: var(--u-bg);
+  color: var(--u-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sim-scoreline b { color: var(--u-text); font-weight: 700; }
+.sim-fb-model { margin-top: 10px; color: var(--u-mute); font-size: 11.5px; line-height: 1.5; }
 
 @media (max-width: 980px) {
   .sim-grid { grid-template-columns: 1fr; }
@@ -281,6 +312,8 @@ html body[data-page="tournaments"] .tabs a.tab { text-decoration: none; }
 }
 
 @media (max-width: 720px) {
+  html body[data-page="simulator"] .header-stats { display: none; }
+  html body[data-page="simulator"] .topbar .icon-btn { margin-left: auto; }
   .sim { padding: 22px 16px 70px; }
   .sim-controls { padding: 12px; }
   .sim-field-event { flex-basis: 100%; }
