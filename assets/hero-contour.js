@@ -1,7 +1,7 @@
-/* Road To Pro — subtle topographic contour shader for the home hero.
-   Original WebGL2 shader. It pauses off-screen, caps pixel density, and draws
-   one still frame for reduced-motion or data-saver visitors. If WebGL2 is not
-   available, the canvas stays hidden and the normal hero background shows. */
+/* Road To Pro — animated topographic contour shader for the home hero.
+   Original WebGL2 shader. It pauses off-screen and when the tab is hidden.
+   If WebGL2 is not available, the canvas stays hidden and the normal hero
+   background shows. */
 (function () {
   'use strict';
 
@@ -59,24 +59,34 @@
     '  }',
     '  return v;',
     '}',
+    'mat2 turn(float a) {',
+    '  float c = cos(a);',
+    '  float s = sin(a);',
+    '  return mat2(c, -s, s, c);',
+    '}',
     'void main() {',
     '  vec2 uv = gl_FragCoord.xy / u_res.xy;',
     '  vec2 p = (gl_FragCoord.xy - 0.5 * u_res.xy) / max(u_res.y, 1.0);',
-    '  float t = u_time * 0.035;',
-    '  vec2 q = p * 2.2 + vec2(t * 0.45, -t * 0.28);',
-    '  float warp = fbm(q * 0.75 + vec2(1.7, -t * 0.2));',
-    '  float h = fbm(q + vec2(warp * 0.55, warp * 0.35));',
-    '  float bands = h * 12.0;',
+    '  float t = u_time * 0.16;',
+    '  vec2 q = turn(sin(t * 0.35) * 0.18) * p * 2.1;',
+    '  q += vec2(t * 0.55, -t * 0.32);',
+    '  float warp = fbm(q * 0.72 + vec2(1.7 + t * 0.15, -t * 0.22));',
+    '  float h = fbm(q + vec2(warp * 0.62, warp * 0.42));',
+    '  float bands = h * 13.0;',
     '  float idx = floor(bands);',
     '  float f = fract(bands);',
     '  float dist = min(f, 1.0 - f);',
-    '  float aa = max(fwidth(bands) * 1.15, 0.0015);',
+    '  float aa = max(fwidth(bands) * 1.2, 0.0015);',
     '  float major = 1.0 - step(0.5, mod(idx, 5.0));',
-    '  float width = mix(0.010, 0.020, major);',
+    '  float width = mix(0.012, 0.024, major);',
     '  float line = 1.0 - smoothstep(0.0, aa + width, dist);',
-    '  vec3 minorCol = vec3(0.64, 0.60, 0.56);',
+    '  float pulse = 0.5 + 0.5 * sin(h * 22.0 - u_time * 1.6);',
+    '  float sweep = exp(-pow((uv.x - fract(u_time * 0.055) * 1.4 + 0.2) * 2.4, 2.0));',
+    '  vec3 minorCol = vec3(0.68, 0.63, 0.58);',
     '  vec3 col = mix(minorCol, u_accent, major);',
-    '  float alpha = line * mix(0.14, 0.38, major);',
+    '  float alpha = line * mix(0.16, 0.46, major);',
+    '  alpha *= 0.72 + 0.28 * pulse;',
+    '  alpha += line * major * sweep * 0.18;',
     '  float edge = smoothstep(0.0, 0.10, uv.y) * (1.0 - smoothstep(0.90, 1.0, uv.y));',
     '  alpha *= edge;',
     '  outColor = vec4(col, alpha);',
@@ -130,12 +140,6 @@
   } catch (e) { /* keep fallback */ }
   if (uAccent) gl.uniform3f(uAccent, accent[0], accent[1], accent[2]);
 
-  var reduce = false;
-  try {
-    reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  } catch (e) { reduce = false; }
-  var saveData = !!(navigator.connection && navigator.connection.saveData);
-  var still = reduce || saveData;
   var visible = true;
   var raf = 0;
   var last = 0;
@@ -148,7 +152,7 @@
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (uRes) gl.uniform2f(uRes, width, height);
-    if (uTime) gl.uniform1f(uTime, still ? 0 : now / 1000);
+    if (uTime) gl.uniform1f(uTime, now / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -162,7 +166,7 @@
     height = h;
     canvas.width = w;
     canvas.height = h;
-    draw(still ? 0 : performance.now());
+    draw(performance.now());
   }
 
   function frame(now) {
@@ -178,7 +182,7 @@
   }
 
   function start() {
-    if (still || raf || !visible || document.hidden) return;
+    if (raf || !visible || document.hidden) return;
     raf = requestAnimationFrame(frame);
   }
   function stop() {
@@ -206,5 +210,5 @@
   });
 
   resize();
-  if (still) draw(0); else start();
+  start();
 })();

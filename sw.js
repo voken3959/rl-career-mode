@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-16-7';
+const VERSION = 'rtp-2026-12-16-8';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -36,7 +36,7 @@ const PAGES = [
  * skin.css?v=6 on match3d.html and skin.css?v=19 elsewhere); both keys point
  * at the same file. Keep this list in step with the pages (tools/README.md). */
 const STYLES = [
-  '/hub.bundle.css?v=1c3547f049',
+  '/hub.bundle.css?v=c360307040',
   '/styles.css?v=9',
   '/skin.css?v=19',
   '/skin.css?v=6',
@@ -70,7 +70,7 @@ const STYLES = [
 
 const SCRIPTS = [
   '/hub.js?v=3',
-  '/assets/hero-contour.js?v=1',
+  '/assets/hero-contour.js?v=2',
   '/startgg.js?v=1',
   '/assets/startgg.js?v=1',
   '/assets/team-logos.js?v=6',
