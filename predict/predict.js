@@ -9,7 +9,6 @@
   var SUPABASE_URL = String(CFG.supabaseUrl || '').replace(/\/+$/, '');
   var SUPABASE_KEY = String(CFG.supabaseAnonKey || '');
   var GOOGLE_PROVIDER = String(CFG.googleProvider || 'google');
-  var EPIC_PROVIDER = String(CFG.epicProvider || 'custom:epic');
   var SESSION_KEY = 'rtp-predict-session-v1';
   var PKCE_KEY = 'rtp-predict-pkce-v1';
   var SEASON = '2027';
@@ -400,28 +399,24 @@
   function renderAuth() {
     var ok = configured();
     var signed = !!(state.session && state.user);
-    var google = $('prGoogle'), epic = $('prEpic'), out = $('prSignOut');
+    var google = $('prGoogle'), out = $('prSignOut');
     if (!ok) {
       setText('prAuthTitle', 'Sign-in is not set up yet');
-      setText('prAuthText', 'Add your Supabase project URL and anon key to assets/predict-config.js to turn on Google and Epic Games sign-in.');
+      setText('prAuthText', 'Add your Supabase project URL and anon key to assets/predict-config.js to turn on Google sign-in.');
       if (google) google.hidden = true;
-      if (epic) epic.hidden = true;
       if (out) out.hidden = true;
     } else if (signed) {
       setText('prAuthTitle', 'Signed in as ' + displayName(state.user));
       setText('prAuthText', 'Your locked picks are saved to your account. Sign in on another device to see them.');
       if (google) google.hidden = true;
-      if (epic) epic.hidden = true;
       if (out) out.hidden = false;
     } else {
       setText('prAuthTitle', 'Sign in to play');
-      setText('prAuthText', 'Sign in with Google or Epic Games to lock your 2027 picks and join the leaderboard.');
+      setText('prAuthText', 'Sign in with Google to lock your 2027 picks and join the leaderboard.');
       if (google) google.hidden = false;
-      if (epic) epic.hidden = false;
       if (out) out.hidden = true;
     }
     if (google) google.disabled = !!state.authBusy;
-    if (epic) epic.disabled = !!state.authBusy;
     setText('prAuthMsg', state.authMsg || '');
   }
 
@@ -659,9 +654,8 @@
   }
 
   function wire() {
-    var google = $('prGoogle'), epic = $('prEpic'), out = $('prSignOut'), refresh = $('prRefresh');
+    var google = $('prGoogle'), out = $('prSignOut'), refresh = $('prRefresh');
     if (google) google.addEventListener('click', function () { startSignIn(GOOGLE_PROVIDER); });
-    if (epic) epic.addEventListener('click', function () { startSignIn(EPIC_PROVIDER); });
     if (out) out.addEventListener('click', signOut);
     if (refresh) refresh.addEventListener('click', function () { setMsg(''); loadLeaderboard(); });
 

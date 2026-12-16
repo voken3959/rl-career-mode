@@ -74,12 +74,11 @@
     <section class="pr-auth" id="prAuth" aria-labelledby="prAuthTitle">
       <div class="pr-auth-main">
         <h2 id="prAuthTitle">Sign in to play</h2>
-        <p id="prAuthText">Sign in with Google or Epic Games to lock your 2027 picks and join the leaderboard.</p>
+        <p id="prAuthText">Sign in with Google to lock your 2027 picks and join the leaderboard.</p>
         <p class="pr-auth-msg" id="prAuthMsg" role="status" aria-live="polite"></p>
       </div>
       <div class="pr-auth-actions">
         <button type="button" class="rd-btn primary" id="prGoogle">Continue with Google</button>
-        <button type="button" class="rd-btn ghost" id="prEpic">Continue with Epic Games</button>
         <button type="button" class="rd-btn ghost" id="prSignOut" hidden>Sign out</button>
       </div>
     </section>
@@ -125,13 +124,13 @@
         <div><b>3 points per correct pick</b><p>Correct champion picks earn 3 points. Wrong picks earn 0. Picks close when the event starts.</p></div>
         <div><b>Season leaderboard</b><p>Every player with a locked pick appears on the leaderboard. Points update when official results are added. The top player at the end of the season wins.</p></div>
       </div>
-      <p class="pk-note">Sign-in uses Google or Epic Games through Supabase. Only your leaderboard name, locked picks and points are stored.</p>
+      <p class="pk-note">Sign-in uses Google through Supabase. Only your leaderboard name, locked picks and points are stored.</p>
     </section>
   </main>
 
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=3"></script>
-  <script src="/assets/predict-config.js?v=1"></script>
-  <script src="/predict/predict.js?v=1"></script>
+  <script src="/assets/predict-config.js?v=2"></script>
+  <script src="/predict/predict.js?v=2"></script>
 </body>
 </html>

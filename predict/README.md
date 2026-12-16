@@ -1,6 +1,6 @@
 # 2027 Season Predictor
 
-The game lives at `/predict`. Players sign in with Google or Epic Games, pick the champion of every 2027 tournament, and lock each pick once. Locked picks cannot be changed. The leaderboard ranks players by points (3 points per correct champion pick), and the top player at the end of the 2027 season wins.
+The game lives at `/predict`. Players sign in with Google, pick the champion of every 2027 tournament, and lock each pick once. Locked picks cannot be changed. The leaderboard ranks players by points (3 points per correct champion pick), and the top player at the end of the 2027 season wins.
 
 ## How the lock works
 
@@ -25,18 +25,8 @@ The game lives at `/predict`. Players sign in with Google or Epic Games, pick th
    - Create a Google Cloud OAuth client (Web application).
    - Add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
    - Paste the Google client ID and client secret into Supabase.
-5. Turn on **Epic Games**:
-   - Create an Epic Games Developer Portal app with Epic Account Services.
-   - Add `https://<project-ref>.supabase.co/auth/v1/callback` as a redirect URI.
-   - In **Authentication → Providers → New Provider**, choose **Auto-discovery (OIDC)**.
-   - Identifier: `custom:epic`
-   - Issuer URL: `https://api.epicgames.dev/epic/oauth/v2`
-   - Scopes: `openid basic_profile`
-   - Client ID and secret: from the Epic app.
-   - Turn on **Email optional** (Epic may not return an email address).
-   - If Supabase returns `invalid_client`, regenerate the Epic client secret until it contains only `A-Z a-z 0-9 - _ . ~`. Supabase URL-encodes the secret in the Basic auth header, and Epic expects the raw value (known Supabase Auth issue #2623).
-6. Open **Project Settings → API** and copy the project URL and `anon` public key into `assets/predict-config.js`. Never put the `service_role` key in that file.
-7. Deploy. The CSP in `vercel.json` already allows `https://*.supabase.co` for API calls.
+5. Open **Project Settings → API** and copy the project URL and `anon` public key into `assets/predict-config.js`. Never put the `service_role` key in that file.
+6. Deploy. The CSP in `vercel.json` already allows `https://*.supabase.co` for API calls.
 
 ## Updating results
 

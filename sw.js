@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-16-9';
+const VERSION = 'rtp-2026-12-16-10';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -102,7 +102,7 @@ const SCRIPTS = [
   '/assets/pwa.js',
   '/score-reader/score-reader.js?v=24',
   '/pickems/pickems.js?v=1',
-  '/predict/predict.js?v=1',
+  '/predict/predict.js?v=2',
   '/ocr/ocr.js?v=9',
   '/ocr/team-tags.js?v=3',
   '/motion.js?v=1',

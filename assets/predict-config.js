@@ -5,6 +5,5 @@
 window.RTP_PREDICT_CONFIG = {
   supabaseUrl: '',
   supabaseAnonKey: '',
-  googleProvider: 'google',
-  epicProvider: 'custom:epic'
+  googleProvider: 'google'
 };
