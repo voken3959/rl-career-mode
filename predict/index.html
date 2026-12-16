@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1016" />
+  <meta name="description" content="Road To Pro 2027 Season Predictor: pick the champion of every 2027 RLCS tournament. Picks lock forever, and the top player at the end of the season wins the leaderboard." />
+  <meta property="og:title" content="2027 Season Predictor — Road To Pro" />
+  <meta property="og:description" content="Pick every 2027 tournament champion. Lock your picks once. Climb the season leaderboard." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rl-career-mode.vercel.app/predict" />
+  <meta property="og:site_name" content="Road To Pro" />
+  <meta property="og:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2027 Season Predictor — Road To Pro" />
+  <meta name="twitter:description" content="Pick every 2027 tournament champion. Lock your picks once. Climb the season leaderboard." />
+  <meta name="twitter:image" content="https://rl-career-mode.vercel.app/assets/og.png" />
+  <link rel="canonical" href="https://rl-career-mode.vercel.app/predict" />
+  <title>2027 Season Predictor — Road To Pro</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/skin.css?v=19" />
+  <link rel="stylesheet" href="/career.css?v=18" />
+  <link rel="stylesheet" href="/ui.css?v=6" />
+  <link rel="stylesheet" href="/anim.css?v=1" />
+  <link rel="stylesheet" href="/clean.css?v=8" />
+  <link rel="stylesheet" href="/live.css?v=6" />
+  <link rel="stylesheet" href="/comfy.css?v=1" />
+  <link rel="stylesheet" href="/pickems/pickems.css?v=1" />
+  <link rel="stylesheet" href="/predict/predict.css?v=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="/shell.css?v=1" />
+</head>
+<body data-page="predict">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/road-to-pro.png" srcset="/assets/road-to-pro-640.webp 640w, /assets/road-to-pro.png 2172w" sizes="200px" alt="Road To Pro" width="2172" height="724" decoding="async" />
+      <span class="brand-tag">2027 Predictor</span>
+    </a>
+    <div class="header-stats" id="headerStats">
+      <div class="hstat"><div class="hstat-label">Picks</div><div class="hstat-value" id="prKpiPicks">–</div></div>
+      <div class="hstat"><div class="hstat-label">Points</div><div class="hstat-value" id="prKpiPoints">–</div></div>
+      <div class="hstat"><div class="hstat-label">Rank</div><div class="hstat-value" id="prKpiRank">–</div></div>
+    </div>
+    <a class="icon-btn" href="/pickems" title="Pick'ems" aria-label="Pick'ems">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+        <path d="M4 6h16M4 12h16M4 18h10" /><path d="M17.5 16.5l2 2 3.5-4" />
+      </svg>
+    </a>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Main navigation">
+    <a class="tab" href="/">Home</a>
+    <a class="tab" href="/tournaments">Tournaments</a>
+    <a class="tab" href="/rankings">Rankings</a>
+    <a class="tab" href="/stats">Stats</a>
+    <a class="tab" href="/season">Season</a>
+    <a class="tab" href="/database">Database</a>
+    <a class="tab" href="/simulator">Simulator</a>
+    <a class="tab" href="/following">Following</a>
+  </nav>
+
+  <main id="main" class="pkx prx">
+    <div class="pkx-head">
+      <div>
+        <div class="rd-kicker">RLCS 2027 · season predictor</div>
+        <h1 class="page-title">2027 Season Predictor</h1>
+        <p class="pkx-lede">Pick the champion of every 2027 tournament. Lock each pick once — it cannot be changed. The leaderboard ranks everyone by correct picks, and the top player at the end of the 2027 season wins. Want single-event picks without an account? <a href="/pickems">Open Pick'ems</a>.</p>
+      </div>
+    </div>
+
+    <section class="pr-auth" id="prAuth" aria-labelledby="prAuthTitle">
+      <div class="pr-auth-main">
+        <h2 id="prAuthTitle">Sign in to play</h2>
+        <p id="prAuthText">Sign in with Google or Epic Games to lock your 2027 picks and join the leaderboard.</p>
+        <p class="pr-auth-msg" id="prAuthMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="pr-auth-actions">
+        <button type="button" class="rd-btn primary" id="prGoogle">Continue with Google</button>
+        <button type="button" class="rd-btn ghost" id="prEpic">Continue with Epic Games</button>
+        <button type="button" class="rd-btn ghost" id="prSignOut" hidden>Sign out</button>
+      </div>
+    </section>
+
+    <section class="pk-panel" aria-labelledby="prCardTitle">
+      <div class="pk-panel-main">
+        <h2 id="prCardTitle">Your 2027 card</h2>
+        <p class="pk-scoreline" id="prScoreline">Loading 2027 events…</p>
+        <p class="pk-hint">3 points for each correct champion pick. Picks are final once locked. Results update the leaderboard as events finish.</p>
+      </div>
+      <div class="pk-panel-actions">
+        <button type="button" class="rd-btn ghost" id="prRefresh">Refresh leaderboard</button>
+      </div>
+    </section>
+    <p class="pk-msg" id="prMsg" role="status" aria-live="polite"></p>
+
+    <section class="pr-lb-section" aria-labelledby="prLbTitle">
+      <div class="pr-section-head">
+        <div>
+          <h2 id="prLbTitle">2027 Season Leaderboard</h2>
+          <p class="pk-note">Ranked by points, then settled picks. The top player at the end of the 2027 season wins.</p>
+        </div>
+      </div>
+      <div class="pr-winner" id="prWinner" hidden></div>
+      <div id="prLb"><p class="pr-empty">Loading leaderboard…</p></div>
+    </section>
+
+    <section class="pr-events-section" aria-labelledby="prEventsTitle">
+      <div class="pr-section-head">
+        <div>
+          <h2 id="prEventsTitle">2027 Tournaments</h2>
+          <p class="pk-note" id="prCount">Loading 2027 events…</p>
+        </div>
+      </div>
+      <div id="prEvents"><p class="pk-status">Loading 2027 events…</p></div>
+    </section>
+
+    <section class="pk-how" aria-labelledby="prHowTitle">
+      <h2 id="prHowTitle">How the 2027 Season Predictor works</h2>
+      <div class="pk-howgrid">
+        <div><b>Pick every champion</b><p>Each 2027 tournament has one champion pick. Events with a published team list use that list. Events without one use the 2027 pro team pool.</p></div>
+        <div><b>Locked forever</b><p>When you lock a pick, it is saved to your account. The database rejects any change or delete, so nobody can edit a pick later.</p></div>
+        <div><b>3 points per correct pick</b><p>Correct champion picks earn 3 points. Wrong picks earn 0. Picks close when the event starts.</p></div>
+        <div><b>Season leaderboard</b><p>Every player with a locked pick appears on the leaderboard. Points update when official results are added. The top player at the end of the season wins.</p></div>
+      </div>
+      <p class="pk-note">Sign-in uses Google or Epic Games through Supabase. Only your leaderboard name, locked picks and points are stored.</p>
+    </section>
+  </main>
+
+  <script defer src="/assets/pwa.js"></script>
+  <script defer src="/shell.js?v=2"></script>
+  <script src="/assets/predict-config.js?v=1"></script>
+  <script src="/predict/predict.js?v=1"></script>
+</body>
+</html>

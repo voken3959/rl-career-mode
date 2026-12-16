@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-16-4';
+const VERSION = 'rtp-2026-12-16-7';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -24,6 +24,7 @@ const PAGES = [
   '/simulator',
   '/score-reader',
   '/pickems',
+  '/predict',
   '/match3d',
   '/ocr'
 ];
@@ -35,7 +36,7 @@ const PAGES = [
  * skin.css?v=6 on match3d.html and skin.css?v=19 elsewhere); both keys point
  * at the same file. Keep this list in step with the pages (tools/README.md). */
 const STYLES = [
-  '/hub.bundle.css?v=02232b930f',
+  '/hub.bundle.css?v=1c3547f049',
   '/styles.css?v=9',
   '/skin.css?v=19',
   '/skin.css?v=6',
@@ -58,20 +59,22 @@ const STYLES = [
   '/score-reader/score-reader.css?v=5',
   '/ocr/ocr.css?v=2',
   '/pickems/pickems.css?v=1',
+  '/predict/predict.css?v=1',
   '/team/team.css?v=8',
   '/tournament/event.css?v=2',
   '/match3d.css?v=21',
   '/motion.css?v=2',
   '/i18n.css?v=1',
-  '/assets/flags.css?v=1'
+  '/assets/flags.css?v=2'
 ];
 
 const SCRIPTS = [
   '/hub.js?v=3',
+  '/assets/hero-contour.js?v=1',
   '/startgg.js?v=1',
   '/assets/startgg.js?v=1',
-  '/assets/team-logos.js?v=5',
-  '/teams.js?v=18',
+  '/assets/team-logos.js?v=6',
+  '/teams.js?v=19',
   '/assets/rlcs-history.js?v=1',
   '/assets/event-extras.js?v=1',
   '/placement.js?v=5',
@@ -97,11 +100,12 @@ const SCRIPTS = [
   '/assets/pwa.js',
   '/score-reader/score-reader.js?v=24',
   '/pickems/pickems.js?v=1',
+  '/predict/predict.js?v=1',
   '/ocr/ocr.js?v=9',
   '/ocr/team-tags.js?v=3',
   '/motion.js?v=1',
   '/i18n.js?v=1',
-  '/assets/flags.js?v=1'
+  '/assets/flags.js?v=2'
 ];
 
 const FONTS = [

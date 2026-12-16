@@ -27,7 +27,7 @@ node tools/fetch-pro-data.mjs logos    # team logos only
 node tools/fetch-pro-data.mjs mmr      # player MMR only
 ```
 
-- **Logos** are saved to `assets/logos/<team-slug>.webp`, which the clubs page already looks for first. They come from rocketdraft.app (the org badge on each team page). The run also rewrites `assets/team-logos.js`, the list that `teams.js` reads to show the badge on every screen.
+- **Logos** are saved to `assets/logos/<team-slug>.webp`, which the clubs page already looks for first. Current team logos come from rocketdraft.app (the org badge on each team page); historic logos come from Liquipedia. The run also rewrites `assets/team-logos.js`, the list that `teams.js` reads to show the badge on every screen, and keeps the `TEAM_LOGO_KEYS` name map used for historic teams.
 
      Latest run: 49 of 72 real teams. The rest are org-less rosters with no published badge on rocketdraft, Liquipedia, BLAST.tv, start.gg, Polymarket or the org's socials, so they keep the Rocket League fallback mark. A file you add by hand is kept and wins.
 - **Countries** (`node tools/fetch-pro-data.mjs countries`) are read from each player's rocketdraft page and saved to `assets/pro-countries.json`. Flags then show next to pro names in the Manager, club rosters and the leaderboard.

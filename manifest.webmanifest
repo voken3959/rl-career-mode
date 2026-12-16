@@ -28,6 +28,11 @@
       "name": "Pick'ems",
       "url": "/pickems",
       "description": "Pick event winners"
+    },
+    {
+      "name": "2027 Predictor",
+      "url": "/predict",
+      "description": "Lock 2027 picks and climb the season leaderboard"
     }
   ],
   "icons": [

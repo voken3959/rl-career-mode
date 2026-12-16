@@ -323,11 +323,22 @@
   // Real organisations show their own badge from assets/logos/<slug>.<ext> when the file exists (listed in
   // assets/team-logos.js). Everything else gets an original crest built from the team's name so it never changes: a shield,
   // circle, hexagon, roundel or diamond, split by a stripe, chevron, hoops or a cross, with the team tag on it.
+  function teamSlug(name) {
+    return String(name || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
   function logoSrc(team) {
     const list = window.TEAM_LOGOS;
-    if (!team || !team.real || !team.slug || !list) return '';
-    const ext = list[team.slug];
-    return ext ? '/assets/logos/' + team.slug + '.' + ext : '';
+    if (!team || !team.real || !list) return '';
+    let slug = team.slug && list[team.slug] ? team.slug : '';
+    if (!slug) {
+      const keys = window.TEAM_LOGO_KEYS || {};
+      const name = String(team.name || '').trim().toLowerCase();
+      slug = keys[name] || teamSlug(team.name);
+    }
+    const ext = slug && list[slug];
+    return ext ? '/assets/logos/' + slug + '.' + ext : '';
   }
 
   function crestSvg(team, size) {

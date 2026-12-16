@@ -18,7 +18,7 @@
   <link rel="canonical" href="https://rl-career-mode.vercel.app/" />
   <title>Rocket League tournaments — Road To Pro</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/hub.bundle.css?v=02232b930f" />
+  <link rel="stylesheet" href="/hub.bundle.css?v=1c3547f049" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
   <script type="application/ld+json">
@@ -78,6 +78,7 @@
 
   <main id="main" class="hub">
     <section class="hub-hero">
+      <canvas class="hub-hero-canvas" id="heroContour" aria-hidden="true"></canvas>
       <div class="rd-kicker">RLCS · 2016 → today</div>
       <h1>Every Rocket League tournament.</h1>
       <p class="hub-lede">Season finals, regionals, majors and world championships. Open any event for its teams, bracket and every series score.</p>
@@ -179,6 +180,14 @@
             <em>Try the reader →</em>
           </div>
         </a>
+        <a class="hub-tile wide" href="/predict">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span>
+          <div class="txt">
+            <h3>2027 Predictor</h3>
+            <small>Pick every 2027 champion. Lock picks once and climb the season leaderboard.</small>
+            <em>Play the predictor →</em>
+          </div>
+        </a>
         <a class="hub-tile wide" href="/pickems">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17.5 16.5l2 2 3.5-4"/></svg></span>
           <div class="txt">
@@ -221,12 +230,13 @@
     </section>
   </main>
 
-  <script defer src="/assets/team-logos.js?v=5"></script>
-  <script defer src="/teams.js?v=18"></script>
+  <script defer src="/assets/team-logos.js?v=6"></script>
+  <script defer src="/teams.js?v=19"></script>
   <script defer src="/assets/tournaments.js?v=24"></script>
   <script defer src="/assets/startgg.js?v=1"></script>
   <script defer src="/startgg.js?v=1"></script>
   <script defer src="/hub.js?v=3"></script>
+  <script defer src="/assets/hero-contour.js?v=1"></script>
   <script defer src="/assets/pwa.js"></script>
   <script defer src="/shell.js?v=2"></script>
 </body>

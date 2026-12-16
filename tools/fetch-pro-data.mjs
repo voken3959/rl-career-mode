@@ -73,10 +73,19 @@ async function logos() {
     const slug = m[1], ext = m[2].toLowerCase();
     if (!have[slug] || (ext !== 'webp' && have[slug] === 'webp')) have[slug] = ext;
   }
-  fs.writeFileSync(path.join(root, 'assets', 'team-logos.js'),
+  const logosFile = path.join(root, 'assets', 'team-logos.js');
+  let keysLine = '';
+  try {
+    const old = fs.readFileSync(logosFile, 'utf8');
+    const m = old.match(/\nwindow\.TEAM_LOGO_KEYS = .*?;\n?/s);
+    if (m) keysLine = m[0].trim() + '\n';
+  } catch {}
+  fs.writeFileSync(logosFile,
     '/* Real club logos that exist in assets/logos/. teams.js reads this so every screen shows the real badge.\n' +
-    '   Regenerate with: node tools/fetch-pro-data.mjs logos  (or edit by hand when you drop in your own file). */\n' +
-    'window.TEAM_LOGOS = ' + JSON.stringify(have, null, 1) + ';\n');
+    '   Historic team logos come from Liquipedia (https://liquipedia.net/rocketleague) and are stored locally as webp files.\n' +
+    '   Regenerate the list with: node tools/fetch-pro-data.mjs logos  (or edit by hand when you drop in your own file).\n' +
+    '   TEAM_LOGO_KEYS maps archived team names and aliases (lower case) to their file slug. */\n' +
+    'window.TEAM_LOGOS = ' + JSON.stringify(have, null, 1) + ';\n' + keysLine);
   console.log('\nLogos saved: ' + ok + ' of ' + teams.length + ' (' + Object.keys(have).length + ' in assets/team-logos.js)');
   if (miss.length) console.log('No logo for:\n  ' + miss.join('\n  '));
 }
