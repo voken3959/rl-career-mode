@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-16-11';
+const VERSION = 'rtp-2026-12-16-12';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -264,6 +264,9 @@ async function handleAsset(request) {
 
   /* Bot models and policies are large and come from the browser cache. */
   if (NEVER_CACHE.test(path) || PASSTHROUGH_JSON.test(path)) return fetch(request);
+
+  /* Predictor config changes after setup. Never serve an old cached copy. */
+  if (path === '/assets/predict-config.js') return fetch(request);
 
   const shell = await caches.open(SHELL_CACHE);
   const runtime = await caches.open(RUNTIME_CACHE);
