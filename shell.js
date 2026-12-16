@@ -222,6 +222,7 @@
       '<a href="/pickems">Pick\'ems</a>' +
       '<a href="/score-reader">Score reader</a>' +
       '<a href="/match3d.html">3D match viewer</a>' +
+      '<a href="/terms">Terms of Service</a>' +
       '</div>' +
       '<div><h3>Data</h3>' +
       '<a href="https://liquipedia.net/rocketleague" target="_blank" rel="noopener">Liquipedia</a>' +

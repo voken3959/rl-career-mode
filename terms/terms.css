@@ -1,0 +1,69 @@
+/* Terms of Service page. Uses the same warm dark tokens as the rest of the site. */
+
+.tos {
+  width: min(900px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 72px;
+}
+
+.tos-head { margin-bottom: 18px; }
+.tos-head .page-title { margin: 4px 0 10px; }
+.tos-lede {
+  max-width: 700px;
+  margin: 0;
+  color: var(--u-dim, #a9b1bd);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.tos-updated {
+  margin: 10px 0 0;
+  color: var(--u-dim, #a9b1bd);
+  font-size: 12.5px;
+}
+
+.tos-card {
+  padding: 24px 26px;
+  border: 1px solid var(--u-line, rgba(255, 255, 255, .055));
+  border-radius: 16px;
+  background: var(--u-s1, #1b1e25);
+}
+.tos-card section + section {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--u-line, rgba(255, 255, 255, .055));
+}
+.tos-card h2 {
+  margin: 0 0 8px;
+  color: var(--u-text, #eceef1);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tos-card p {
+  margin: 0 0 9px;
+  color: var(--u-dim, #a9b1bd);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.tos-card p:last-child { margin-bottom: 0; }
+.tos-card ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  color: var(--u-dim, #a9b1bd);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.tos-card li + li { margin-top: 4px; }
+.tos-card a {
+  color: var(--u-accent, #f3b271);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tos-card a:hover,
+.tos-card a:focus-visible { color: var(--u-accent-hi, #ffcb98); }
+
+@media (max-width: 620px) {
+  .tos { padding: 22px 0 56px; }
+  .tos-card { padding: 18px 16px; border-radius: 14px; }
+}

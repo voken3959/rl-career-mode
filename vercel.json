@@ -1,6 +1,9 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/tos", "destination": "/terms", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
