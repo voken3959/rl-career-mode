@@ -9,7 +9,7 @@
     if (document.querySelector('link[data-motion]')) return;
     var l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/motion.css?v=4';
+    l.href = '/motion.css?v=5';
     l.setAttribute('data-motion', '');
     document.head.appendChild(l);
     var s = document.createElement('script');

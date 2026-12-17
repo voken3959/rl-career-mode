@@ -31,6 +31,7 @@
   /* 2: the highlight is one element that slides; it never jumps.
      It uses the same warm accent as the rest of the site. */
   .m-has-ind { position: relative; }
+  #tabs.m-has-ind { position: sticky; }
   .m-ind {
     position: absolute; left: 0; top: 0; z-index: 0; width: 0; height: 0; opacity: 0;
     box-sizing: border-box; border-radius: 12px; background: rgba(236, 238, 240, .09);

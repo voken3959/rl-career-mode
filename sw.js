@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-17-02';
+const VERSION = 'rtp-2026-12-17-03';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -65,7 +65,7 @@ const STYLES = [
   '/team/team.css?v=8',
   '/tournament/event.css?v=2',
   '/match3d.css?v=21',
-  '/motion.css?v=4',
+  '/motion.css?v=5',
   '/i18n.css?v=1',
   '/assets/flags.css?v=2'
 ];
@@ -98,7 +98,7 @@ const SCRIPTS = [
   '/stats.js?v=2',
   '/match3d.js?v=73',
   '/local-update.js',
-  '/shell.js?v=5',
+  '/shell.js?v=6',
   '/assets/pwa.js',
   '/score-reader/score-reader.js?v=24',
   '/pickems/pickems.js?v=1',
