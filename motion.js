@@ -645,7 +645,27 @@
   /* ---------- 9: forward and back between pages, where the browser can ---------- */
 
   (function viewTransitions() {
-    if (reduce || !('onpagereveal' in window)) return;
+    if (reduce) return;
+    var supported = 'onpagereveal' in window && window.CSS && CSS.supports && CSS.supports('view-transition-name: root');
+    if (!supported) {
+      root.classList.add('m-fallback');
+      doc.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-no-flow')) return;
+        var raw = a.getAttribute('href') || '';
+        if (/^(mailto:|tel:|javascript:|#)/i.test(raw)) return;
+        var url;
+        try { url = new URL(a.href, location.href); } catch (err) { return; }
+        if (url.origin !== location.origin) return;
+        if (url.pathname === location.pathname && url.search === location.search) return;
+        e.preventDefault();
+        root.classList.add('m-leaving');
+        setTimeout(function () { location.href = url.href; }, 160);
+      });
+      window.addEventListener('pageshow', function () { root.classList.remove('m-leaving'); });
+      return;
+    }
     window.addEventListener('pagereveal', function (ev) {
       if (!ev.viewTransition) return;
       var idx = 0, prev = NaN;

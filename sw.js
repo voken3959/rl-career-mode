@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-17-01';
+const VERSION = 'rtp-2026-12-17-02';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -37,7 +37,7 @@ const PAGES = [
  * skin.css?v=6 on match3d.html and skin.css?v=19 elsewhere); both keys point
  * at the same file. Keep this list in step with the pages (tools/README.md). */
 const STYLES = [
-  '/hub.bundle.css?v=c360307040',
+  '/hub.bundle.css?v=347b3ee8a2',
   '/styles.css?v=9',
   '/skin.css?v=19',
   '/skin.css?v=6',
@@ -47,7 +47,7 @@ const STYLES = [
   '/clean.css?v=8',
   '/live.css?v=6',
   '/comfy.css?v=1',
-  '/shell.css?v=1',
+  '/shell.css?v=2',
   '/database.css?v=5',
   '/database.css?v=6',
   '/tournaments.css?v=30',
@@ -65,7 +65,7 @@ const STYLES = [
   '/team/team.css?v=8',
   '/tournament/event.css?v=2',
   '/match3d.css?v=21',
-  '/motion.css?v=3',
+  '/motion.css?v=4',
   '/i18n.css?v=1',
   '/assets/flags.css?v=2'
 ];
@@ -98,14 +98,14 @@ const SCRIPTS = [
   '/stats.js?v=2',
   '/match3d.js?v=73',
   '/local-update.js',
-  '/shell.js?v=4',
+  '/shell.js?v=5',
   '/assets/pwa.js',
   '/score-reader/score-reader.js?v=24',
   '/pickems/pickems.js?v=1',
   '/predict/predict.js?v=4',
   '/ocr/ocr.js?v=9',
   '/ocr/team-tags.js?v=3',
-  '/motion.js?v=2',
+  '/motion.js?v=3',
   '/i18n.js?v=1',
   '/assets/flags.js?v=2'
 ];
@@ -220,26 +220,29 @@ async function matchPage(shell, pathname) {
   return null;
 }
 
+/* Pages are precached at install and refreshed in the background. A link
+ * change opens at once from the cache while the network copy updates. */
 async function handleNavigation(request) {
   const shell = await caches.open(SHELL_CACHE);
   const url = new URL(request.url);
-  try {
-    const res = await fetch(request);
+  const key = url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
+  const cached = await matchPage(shell, url.pathname);
+  const network = fetch(request).then(async (res) => {
     if (cacheable(res)) {
-      /* Store under the clean path so the offline lookup above finds it:
-         '/tournaments/' becomes '/tournaments', '/match3d.html' becomes '/match3d'. */
-      let key = url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
-      shell.put(key, res.clone()).catch(() => {});
+      try { await shell.put(key, res.clone()); } catch (err) { /* cache is full or blocked */ }
     }
     return res;
-  } catch (err) {
-    const cached = await matchPage(shell, url.pathname);
-    if (cached) return cached;
-    return new Response(OFFLINE_HTML, {
-      status: 200,
-      headers: { 'Content-Type': 'text/html; charset=utf-8' }
-    });
+  }).catch(() => null);
+  if (cached) {
+    network.catch(() => {});
+    return cached;
   }
+  const res = await network;
+  if (res) return res;
+  return new Response(OFFLINE_HTML, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8' }
+  });
 }
 
 /* JSON under /assets/ (tournaments.json, pro-mmr.json) changes with each data

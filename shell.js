@@ -9,13 +9,41 @@
     if (document.querySelector('link[data-motion]')) return;
     var l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/motion.css?v=3';
+    l.href = '/motion.css?v=4';
     l.setAttribute('data-motion', '');
     document.head.appendChild(l);
     var s = document.createElement('script');
-    s.src = '/motion.js?v=2';
+    s.src = '/motion.js?v=3';
     s.setAttribute('data-motion', '');
     document.head.appendChild(s);
+  })();
+
+  /* ---------- preload the other pages so links open at once ---------- */
+  (function preloadPages() {
+    var PAGES = [
+      '/', '/tournaments', '/rankings', '/stats', '/season', '/database',
+      '/simulator', '/following', '/predict', '/pickems', '/score-reader',
+      '/match3d', '/ocr', '/team', '/tournament', '/terms'
+    ];
+    function run() {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) return;
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+      var here = location.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
+      PAGES.forEach(function (path) {
+        var key = path.replace(/\/+$/, '') || '/';
+        if (key === here) return;
+        if (document.querySelector('link[data-m-preload][href="' + path + '"]')) return;
+        var link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = path;
+        link.as = 'document';
+        link.setAttribute('data-m-preload', '');
+        document.head.appendChild(link);
+      });
+    }
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1800 });
+    else setTimeout(run, 900);
   })();
 
   /* ---------- language layer: the picker script mounts itself when present ---------- */

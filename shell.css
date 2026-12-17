@@ -1,4 +1,8 @@
 /* Road To Pro — shared shell: mobile menu and site footer. */
+
+/* Smooth page changes: the browser morphs shared parts between pages. */
+@view-transition { navigation: auto; }
+
 .tab-more { display: none; }
 
 .skip-target {

@@ -4271,6 +4271,10 @@ html body[data-page="hub"] .brand { text-decoration: none; color: inherit; }
 
 /* ===== shell.css ===== */
 /* Road To Pro — shared shell: mobile menu and site footer. */
+
+/* Smooth page changes: the browser morphs shared parts between pages. */
+@view-transition { navigation: auto; }
+
 .tab-more { display: none; }
 
 .skip-target {
@@ -4458,4 +4462,4 @@ body.career-mode .site-foot { display: none; }
   .site-foot-inner > div:first-child { grid-column: 1 / -1; }
 }
 
-/* bundle: c360307040 */
+/* bundle: 347b3ee8a2 */
