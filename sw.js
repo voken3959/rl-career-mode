@@ -5,7 +5,7 @@
  * never the install step.
  * Bump VERSION when the shell list or cache rules change.
  */
-const VERSION = 'rtp-2026-12-17-03';
+const VERSION = 'rtp-2026-12-17-04';
 const SHELL_CACHE = 'rtp-shell-' + VERSION;
 const RUNTIME_CACHE = 'rtp-runtime-' + VERSION;
 const RUNTIME_LIMIT = 220;
@@ -65,14 +65,14 @@ const STYLES = [
   '/team/team.css?v=8',
   '/tournament/event.css?v=2',
   '/match3d.css?v=21',
-  '/motion.css?v=5',
+  '/motion.css?v=6',
   '/i18n.css?v=1',
   '/assets/flags.css?v=2'
 ];
 
 const SCRIPTS = [
   '/hub.js?v=3',
-  '/assets/hero-contour.js?v=2',
+  '/assets/hero-contour.js?v=3',
   '/startgg.js?v=1',
   '/assets/startgg.js?v=1',
   '/assets/team-logos.js?v=6',
@@ -98,14 +98,14 @@ const SCRIPTS = [
   '/stats.js?v=2',
   '/match3d.js?v=73',
   '/local-update.js',
-  '/shell.js?v=6',
+  '/shell.js?v=7',
   '/assets/pwa.js',
   '/score-reader/score-reader.js?v=24',
   '/pickems/pickems.js?v=1',
   '/predict/predict.js?v=4',
   '/ocr/ocr.js?v=9',
   '/ocr/team-tags.js?v=3',
-  '/motion.js?v=3',
+  '/motion.js?v=4',
   '/i18n.js?v=1',
   '/assets/flags.js?v=2'
 ];

@@ -142,7 +142,6 @@
 
   var visible = true;
   var raf = 0;
-  var last = 0;
   var width = 0;
   var height = 0;
 
@@ -172,11 +171,6 @@
   function frame(now) {
     raf = 0;
     if (!visible || document.hidden) return;
-    if (now - last < 40) {
-      raf = requestAnimationFrame(frame);
-      return;
-    }
-    last = now;
     draw(now);
     raf = requestAnimationFrame(frame);
   }

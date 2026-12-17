@@ -57,21 +57,38 @@
   function setupMagnetic() {
     if (!fine) return;
     var MAG = '.rd-btn, .icon-btn, .tpx-views button, .tpx-chips button, .shell-sheet-close, .tpx-reset, .tpx-spoiler, .m-drag, .m-toast-btn';
-    var cur = null;
-    function rest(el) { if (!el) return; css(el, '--m-mx', '0px'); css(el, '--m-my', '0px'); }
+    var cur = null, rect = null, queued = false, px = 0, py = 0;
+    function rest(el) {
+      if (!el) return;
+      css(el, '--m-mx', '0px'); css(el, '--m-my', '0px');
+      el.style.willChange = '';
+    }
+    function move() {
+      queued = false;
+      if (!cur || !rect) return;
+      var mx = ((px - (rect.left + rect.width / 2)) / (rect.width / 2)) * 4.5;
+      var my = ((py - (rect.top + rect.height / 2)) / (rect.height / 2)) * 3.5;
+      if (!isFinite(mx) || !isFinite(my)) return;
+      css(cur, '--m-mx', mx.toFixed(2) + 'px');
+      css(cur, '--m-my', my.toFixed(2) + 'px');
+    }
     doc.addEventListener('pointermove', function (e) {
       var t = e.target && e.target.closest ? e.target.closest(MAG) : null;
-      if (t !== cur) { rest(cur); cur = t; }
-      if (!t) return;
-      t.classList.add('m-pressable');
-      var r = t.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) return;
-      var mx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4.5;
-      var my = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3.5;
-      css(t, '--m-mx', mx.toFixed(2) + 'px');
-      css(t, '--m-my', my.toFixed(2) + 'px');
+      if (t !== cur) {
+        rest(cur);
+        cur = t; rect = null;
+        if (cur) {
+          cur.classList.add('m-pressable');
+          rect = cur.getBoundingClientRect();
+          if (rect.width < 2 || rect.height < 2) { cur = null; rect = null; return; }
+          cur.style.willChange = 'transform';
+        }
+      }
+      if (!cur) return;
+      px = e.clientX; py = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(move); }
     }, { passive: true });
-    root.addEventListener('pointerleave', function () { rest(cur); cur = null; });
+    root.addEventListener('pointerleave', function () { rest(cur); cur = null; rect = null; });
   }
 
   /* ---------- 3: numbers count up to a new value ---------- */
@@ -100,13 +117,14 @@
       st.info = info;
       /* 11: a new target mid-tween starts from the value on screen now. */
       if (st.raf) cancelAnimationFrame(st.raf);
-      var t0 = performance.now(), dur = 760;
+      var t0 = performance.now(), dur = 620;
       function step(now) {
         var p = Math.min(1, (now - t0) / dur);
         var e = 1 - Math.pow(1 - p, 3);
         st.cur = p < 1 ? from + (to - from) * e : to;
-        el.textContent = fmt(st.cur, info);
-        el.__mRaw = el.textContent;
+        var text = fmt(st.cur, info);
+        if (el.textContent !== text) el.textContent = text;
+        el.__mRaw = text;
         if (p < 1) st.raf = requestAnimationFrame(step);
       }
       st.raf = requestAnimationFrame(step);
