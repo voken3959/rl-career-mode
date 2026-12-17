@@ -1,6 +1,6 @@
 /* Road To Pro — motion layer. Loaded by shell.js on every page.
    1 press spring, 2 sliding tab highlight, 3 count-up, 4 grow from the row,
-   5 magnetic buttons, 6 mouse spotlight, 7 icon morph, 8 label on demand,
+   5 magnetic buttons, 7 icon morph, 8 label on demand,
    9 forward/back slide, 10 sorting and drag reorder, 11 interruptible,
    12 animated undo.
    Colours use the site tokens (warm accent from comfy.css).
@@ -61,16 +61,6 @@
     border-radius: 0; background: transparent; border: 0;
     border-bottom: 2px solid var(--m-accent);
   }
-
-  /* 6: the spotlight is one fixed layer; the light sits under the pointer */
-  #mSpot {
-    position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0;
-    transition: opacity .35s var(--m-ease);
-    background: radial-gradient(240px circle at var(--m-x, 50vw) var(--m-y, 50vh),
-      rgba(243, 178, 113, .10), rgba(243, 178, 113, .045) 42%, transparent 72%);
-    mix-blend-mode: screen;
-  }
-  #mSpot.on { opacity: 1; }
 
   /* 7: two bars: a chevron (down) that becomes an X */
   #tabs .tab-more.m-morph::after { display: none !important; }
@@ -150,6 +140,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #mSpot, .m-ind { display: none !important; }
+  .m-ind { display: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

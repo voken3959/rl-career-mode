@@ -9,11 +9,11 @@
     if (document.querySelector('link[data-motion]')) return;
     var l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/motion.css?v=2';
+    l.href = '/motion.css?v=3';
     l.setAttribute('data-motion', '');
     document.head.appendChild(l);
     var s = document.createElement('script');
-    s.src = '/motion.js?v=1';
+    s.src = '/motion.js?v=2';
     s.setAttribute('data-motion', '');
     document.head.appendChild(s);
   })();

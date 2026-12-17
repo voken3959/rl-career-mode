@@ -4,7 +4,6 @@
    3  Numbers: a changed number counts up to its new value.
    4  Cards: the event panel grows from the row that was tapped.
    5  Magnetic: a button leans a little toward the mouse.
-   6  Spotlight: a soft light follows the mouse.
    7  Icon morph: the More chevron turns into an X.
    8  Expanding button: the star button shows its label on hover or focus.
    9  Slide: forward comes from the right, back returns from the left.
@@ -73,29 +72,6 @@
       css(t, '--m-my', my.toFixed(2) + 'px');
     }, { passive: true });
     root.addEventListener('pointerleave', function () { rest(cur); cur = null; });
-  }
-
-  /* ---------- 6: mouse spotlight ---------- */
-
-  function setupSpotlight() {
-    if (!fine) return;
-    var spot = doc.createElement('div');
-    spot.id = 'mSpot';
-    spot.setAttribute('aria-hidden', 'true');
-    doc.body.appendChild(spot);
-    var x = 0, y = 0, on = false, queued = false;
-    function paint() {
-      queued = false;
-      css(spot, '--m-x', x + 'px');
-      css(spot, '--m-y', y + 'px');
-      if (!on) { on = true; spot.classList.add('on'); }
-    }
-    doc.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      x = e.clientX; y = e.clientY;
-      if (!queued) { queued = true; requestAnimationFrame(paint); }
-    }, { passive: true });
-    root.addEventListener('pointerleave', function () { on = false; spot.classList.remove('on'); });
   }
 
   /* ---------- 3: numbers count up to a new value ---------- */
@@ -691,7 +667,6 @@
     if (!reduce) {
       markPressables();
       setupPress();
-      setupSpotlight();
       setupMagnetic();
     }
   }
