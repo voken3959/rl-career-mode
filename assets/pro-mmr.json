@@ -1,33 +1,33 @@
 {
  "2Piece": {
-  "mmr": 1884,
+  "mmr": 1883,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "2Piece.exe",
   "platform": "steam",
   "ones": 1063,
-  "twos": 1884,
-  "threes": 1248,
+  "twos": 1883,
+  "threes": 1119,
   "steamId": "76561198802792967",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Abdullah": {
-  "mmr": 1882,
+  "mmr": 1907,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Sanie.",
   "platform": "steam",
   "ones": 1385,
-  "twos": 1882,
+  "twos": 1907,
   "threes": 1424,
   "steamId": "76561199037779944",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "accro": {
   "mmr": 1660,
@@ -42,22 +42,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Ahduhm": {
-  "mmr": 1811,
-  "rank": "Grand Champion III",
+  "mmr": 1834,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Ahduhm-",
   "platform": "steam",
   "ones": 1349,
-  "twos": 1811,
+  "twos": 1834,
   "threes": 1660,
   "steamId": "76561198371632507",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "ajg": {
   "mmr": 1660,
@@ -72,7 +72,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Alxx": {
   "mmr": 1879,
@@ -87,7 +87,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Andy": {
   "mmr": 1660,
@@ -102,7 +102,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Aqua": {
   "mmr": 1674,
@@ -117,7 +117,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "archie": {
   "mmr": 1836,
@@ -132,7 +132,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "aris": {
   "mmr": 1648,
@@ -147,7 +147,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Atomic": {
   "mmr": 1660,
@@ -162,52 +162,52 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "AtomiK": {
-  "mmr": 1829,
-  "rank": "Grand Champion III",
+  "mmr": 1881,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "AtomiK_RL",
   "platform": "steam",
   "ones": 1232,
-  "twos": 1829,
+  "twos": 1881,
   "threes": 1555,
   "steamId": "76561198879295437",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Atow.": {
-  "mmr": 1660,
-  "rank": "Grand Champion III",
+  "mmr": 1722,
+  "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Atow.",
   "platform": "steam",
   "ones": 1566,
-  "twos": 1660,
+  "twos": 1722,
   "threes": 1294,
   "steamId": "76561198289610054",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "AztraL": {
-  "mmr": 1853,
+  "mmr": 1856,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "AztraL_",
   "platform": "steam",
-  "ones": 1245,
-  "twos": 1853,
+  "ones": 1229,
+  "twos": 1856,
   "threes": 1331,
   "steamId": "76561198305338233",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Aztromick": {
   "mmr": 1686,
@@ -222,37 +222,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "B2seL": {
-  "mmr": 1823,
-  "rank": "Grand Champion III",
+  "mmr": 1840,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "iB2seL",
   "platform": "steam",
   "ones": 1294,
-  "twos": 1823,
+  "twos": 1840,
   "threes": 1427,
   "steamId": "76561198299456913",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "ballerrees": {
-  "mmr": 1709,
+  "mmr": 1743,
   "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "ballerrees",
   "platform": "steam",
   "ones": 1063,
-  "twos": 1709,
+  "twos": 1743,
   "threes": 1410,
   "steamId": "76561198136195715",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "bananahead": {
   "mmr": 1660,
@@ -267,127 +267,127 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Bang": {
-  "mmr": 1800,
-  "rank": "Grand Champion III",
+  "mmr": 1852,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Bang",
   "platform": "steam",
-  "ones": 1301,
-  "twos": 1800,
+  "ones": 1287,
+  "twos": 1852,
   "threes": 1432,
   "steamId": "76561199059906767",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "BeastMode": {
-  "mmr": 1796,
+  "mmr": 1811,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "BeastModeLK",
   "platform": "steam",
   "ones": 1397,
-  "twos": 1796,
+  "twos": 1811,
   "threes": 1585,
   "steamId": "76561198284393407",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "beasty": {
-  "mmr": 1727,
-  "rank": "Grand Champion I",
+  "mmr": 1762,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "beasty",
   "platform": "steam",
   "ones": 1254,
-  "twos": 1727,
-  "threes": 1636,
+  "twos": 1762,
+  "threes": 1891,
   "steamId": "76561198989799319",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Bemmz": {
-  "mmr": 1725,
-  "rank": "Grand Champion I",
+  "mmr": 1746,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Bemmz_",
   "platform": "steam",
   "ones": 1371,
-  "twos": 1725,
+  "twos": 1746,
   "threes": 1660,
   "steamId": "76561198354196137",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "bibbaba": {
-  "mmr": 1885,
+  "mmr": 1968,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "bibbaba",
   "platform": "epic",
   "ones": 1340,
-  "twos": 1885,
-  "threes": 1519,
+  "twos": 1968,
+  "threes": 1529,
   "steamId": null,
   "epicId": "b033c5d40d6d4dc58938ffce5c25a656",
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "brunozyy": {
-  "mmr": 1792,
+  "mmr": 1811,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "brunozen",
   "platform": "steam",
-  "ones": 1242,
-  "twos": 1792,
+  "ones": 1255,
+  "twos": 1811,
   "threes": 1494,
   "steamId": "76561198770753581",
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Burn": {
-  "mmr": 1718,
+  "mmr": 1715,
   "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Burn",
   "platform": "steam",
   "ones": 1154,
-  "twos": 1718,
+  "twos": 1715,
   "threes": 1405,
   "steamId": "76561199005711356",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "caard": {
-  "mmr": 1735,
+  "mmr": 1732,
   "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "caard",
   "platform": "steam",
   "ones": 1358,
-  "twos": 1735,
+  "twos": 1732,
   "threes": 1660,
   "steamId": "76561198178438773",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "caleb.": {
   "mmr": 1917,
@@ -402,37 +402,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Catalysm": {
-  "mmr": 1660,
-  "rank": "Grand Champion III",
+  "mmr": 1635,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "CatalysmRL",
   "platform": "steam",
   "ones": 1063,
-  "twos": 1660,
+  "twos": 1635,
   "threes": 1503,
   "steamId": "76561198130156848",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "CHEESE.": {
-  "mmr": 1990,
+  "mmr": 1965,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "ItssCheese",
   "platform": "steam",
-  "ones": 1439,
-  "twos": 1990,
+  "ones": 1468,
+  "twos": 1965,
   "threes": 1660,
   "steamId": "76561199076031564",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Chippy": {
   "mmr": 1766,
@@ -440,59 +440,59 @@
   "playlist": "Ranked Doubles 2v2",
   "handle": "ChippyRL",
   "platform": "steam",
-  "ones": 1297,
+  "ones": 1277,
   "twos": 1766,
   "threes": 1671,
   "steamId": "76561198338068468",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Chronic": {
-  "mmr": 1660,
-  "rank": "Grand Champion III",
+  "mmr": 1754,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Chrxnic.",
   "platform": "steam",
   "ones": 1317,
-  "twos": 1660,
+  "twos": 1754,
   "threes": 1369,
   "steamId": "76561198799226283",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "courtz": {
-  "mmr": 1724,
-  "rank": "Grand Champion I",
+  "mmr": 1768,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "courtz",
   "platform": "steam",
   "ones": 1178,
-  "twos": 1724,
+  "twos": 1768,
   "threes": 1585,
   "steamId": "76561199061694672",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "creamz": {
-  "mmr": 1660,
+  "mmr": 1811,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "creamzrll",
   "platform": "steam",
   "ones": 1327,
-  "twos": 1660,
+  "twos": 1811,
   "threes": 1660,
   "steamId": "76561198966123974",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Crispy": {
   "mmr": 1804,
@@ -507,67 +507,67 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "crn": {
-  "mmr": 1660,
+  "mmr": 1814,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "crN .",
   "platform": "steam",
   "ones": 1316,
-  "twos": 1660,
+  "twos": 1814,
   "threes": 1356,
   "steamId": "76561198424940809",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "crr": {
-  "mmr": 1901,
+  "mmr": 1898,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "t.tvrl_crr",
   "platform": "steam",
   "ones": 1375,
-  "twos": 1901,
+  "twos": 1898,
   "threes": 1519,
   "steamId": "76561198845948731",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Daniel": {
-  "mmr": 1867,
+  "mmr": 1856,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Daniel",
   "platform": "steam",
   "ones": 1251,
-  "twos": 1867,
+  "twos": 1856,
   "threes": 1494,
   "steamId": "76561198799189161",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "davinsano": {
-  "mmr": 1811,
-  "rank": "Grand Champion III",
+  "mmr": 1776,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "davi OSS.",
   "platform": "steam",
   "ones": 1063,
-  "twos": 1811,
+  "twos": 1776,
   "threes": 1660,
   "steamId": "76561198416277883",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Davitrox": {
   "mmr": 1847,
@@ -582,22 +582,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Deliivery": {
-  "mmr": 1730,
+  "mmr": 1739,
   "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "mav111.",
   "platform": "steam",
   "ones": 1162,
-  "twos": 1730,
+  "twos": 1739,
   "threes": 1660,
   "steamId": "76561199048215155",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "diaz": {
   "mmr": 1808,
@@ -612,7 +612,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "dorito": {
   "mmr": 1876,
@@ -627,37 +627,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "dralii": {
-  "mmr": 1890,
+  "mmr": 1923,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Player 4",
   "platform": "steam",
   "ones": 1589,
-  "twos": 1890,
+  "twos": 1923,
   "threes": 1402,
   "steamId": "76561199031413358",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "DrKnown": {
-  "mmr": 1890,
-  "rank": "Supersonic Legend",
+  "mmr": 1875,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "DrKnown",
   "platform": "steam",
   "ones": 1473,
-  "twos": 1890,
-  "threes": 1660,
+  "twos": 1875,
+  "threes": 1708,
   "steamId": "76561198283318718",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "droppz": {
   "mmr": 1660,
@@ -672,7 +672,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "drufinho": {
   "mmr": 1885,
@@ -687,22 +687,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "dvo": {
-  "mmr": 1930,
+  "mmr": 1957,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "dvo",
   "platform": "steam",
   "ones": 1363,
-  "twos": 1930,
+  "twos": 1957,
   "threes": 1660,
   "steamId": "76561199025799910",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "ejby": {
   "mmr": 1660,
@@ -717,7 +717,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Energizer": {
   "mmr": 1773,
@@ -732,67 +732,67 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Eris": {
-  "mmr": 1789,
-  "rank": "Grand Champion III",
+  "mmr": 1875,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "xEliteNut",
   "platform": "steam",
   "ones": 1202,
-  "twos": 1789,
+  "twos": 1875,
   "threes": 1634,
   "steamId": "76561198384930671",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Evoh": {
-  "mmr": 2010,
+  "mmr": 2081,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Evohbruhxd",
   "platform": "steam",
-  "ones": 1564,
-  "twos": 2010,
-  "threes": 1643,
+  "ones": 1578,
+  "twos": 2081,
+  "threes": 1627,
   "steamId": "76561198846224116",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "ExoTiiK": {
-  "mmr": 1830,
-  "rank": "Grand Champion III",
+  "mmr": 1846,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "ExoTiiK",
   "platform": "steam",
   "ones": 1404,
-  "twos": 1830,
+  "twos": 1846,
   "threes": 1248,
   "steamId": "76561198258466111",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Fairy Peak!": {
-  "mmr": 1798,
-  "rank": "Grand Champion III",
+  "mmr": 1913,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "FairyPeak",
   "platform": "steam",
-  "ones": 1306,
-  "twos": 1798,
+  "ones": 1294,
+  "twos": 1913,
   "threes": 1322,
   "steamId": "76561198213713880",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Fever": {
   "mmr": 1763,
@@ -807,7 +807,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Fibérr": {
   "mmr": 1841,
@@ -822,22 +822,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Firstkiller": {
-  "mmr": 1804,
-  "rank": "Grand Champion III",
+  "mmr": 1907,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "FirstkillerRL",
   "platform": "steam",
   "ones": 1385,
-  "twos": 1804,
+  "twos": 1907,
   "threes": 1630,
   "steamId": "76561198327846028",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Fiv3Up": {
   "mmr": 1660,
@@ -852,7 +852,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "flexx": {
   "mmr": 1779,
@@ -867,7 +867,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Flitz": {
   "mmr": 1762,
@@ -882,97 +882,97 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "frosty": {
-  "mmr": 1745,
-  "rank": "Grand Champion II",
+  "mmr": 1789,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "frosty †",
   "platform": "steam",
   "ones": 1349,
-  "twos": 1745,
-  "threes": 1624,
+  "twos": 1789,
+  "threes": 1602,
   "steamId": "76561198351218981",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "furlashh": {
-  "mmr": 1682,
-  "rank": "Grand Champion IV",
+  "mmr": 1657,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "f",
   "platform": "steam",
   "ones": 1181,
-  "twos": 1682,
+  "twos": 1657,
   "threes": 1607,
   "steamId": "76561198967211017",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Gawfs": {
-  "mmr": 1763,
+  "mmr": 1762,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Gawfs",
   "platform": "steam",
   "ones": 1252,
-  "twos": 1763,
+  "twos": 1762,
   "threes": 1581,
   "steamId": "76561198340599539",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "gear": {
-  "mmr": 1727,
-  "rank": "Grand Champion I",
+  "mmr": 1777,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "gearuu",
   "platform": "steam",
   "ones": 1194,
-  "twos": 1727,
+  "twos": 1777,
   "threes": 1510,
   "steamId": "76561198093436803",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Ghaazi": {
-  "mmr": 1862,
-  "rank": "Grand Champion IV",
+  "mmr": 1870,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Ghaazi511",
   "platform": "steam",
   "ones": 1466,
-  "twos": 1862,
+  "twos": 1870,
   "threes": 1660,
   "steamId": "76561198300085588",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "GiuK": {
-  "mmr": 1901,
+  "mmr": 1980,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "GiuK",
   "platform": "steam",
   "ones": 1555,
-  "twos": 1901,
+  "twos": 1980,
   "threes": 1660,
   "steamId": "76561198811209484",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Glowz": {
   "mmr": 1744,
@@ -987,22 +987,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Growlii": {
-  "mmr": 1876,
+  "mmr": 1924,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Growlii1",
   "platform": "steam",
   "ones": 1309,
-  "twos": 1876,
+  "twos": 1924,
   "threes": 1695,
   "steamId": "76561199011628762",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "gunz": {
   "mmr": 1660,
@@ -1017,97 +1017,97 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "gus": {
-  "mmr": 1915,
+  "mmr": 2016,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "GussyBro",
   "platform": "steam",
   "ones": 1369,
-  "twos": 1915,
+  "twos": 2016,
   "threes": 1683,
   "steamId": "76561199019121536",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Gyro.": {
-  "mmr": 1732,
+  "mmr": 1723,
   "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Gyro_RL",
   "platform": "steam",
   "ones": 1137,
-  "twos": 1732,
+  "twos": 1723,
   "threes": 1444,
   "steamId": "76561198153124313",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "hazo": {
-  "mmr": 1900,
+  "mmr": 1906,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "hazoh.",
   "platform": "steam",
   "ones": 1314,
-  "twos": 1900,
+  "twos": 1906,
   "threes": 1642,
   "steamId": "76561198893930063",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Hmod": {
-  "mmr": 1813,
+  "mmr": 1792,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Hmod",
   "platform": "steam",
   "ones": 1142,
-  "twos": 1813,
+  "twos": 1792,
   "threes": 1341,
   "steamId": "76561198311595696",
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "hntr": {
-  "mmr": 1747,
-  "rank": "Grand Champion II",
+  "mmr": 1865,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "RedDragonfly8895",
   "platform": "steam",
   "ones": 1103,
-  "twos": 1747,
+  "twos": 1865,
   "threes": 1402,
   "steamId": "76561198354634618",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Hyderr": {
-  "mmr": 1861,
-  "rank": "Grand Champion IV",
+  "mmr": 1887,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Hyderr1.0",
   "platform": "steam",
   "ones": 1371,
-  "twos": 1861,
+  "twos": 1887,
   "threes": 1660,
   "steamId": "76561198301226130",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Iguinn": {
   "mmr": 1581,
@@ -1122,7 +1122,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Impoh": {
   "mmr": 1660,
@@ -1137,97 +1137,97 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "iSL6Nii": {
-  "mmr": 1786,
-  "rank": "Grand Champion II",
+  "mmr": 1845,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "iSL6Nii",
   "platform": "steam",
   "ones": 1258,
-  "twos": 1786,
+  "twos": 1845,
   "threes": 1536,
   "steamId": "76561199084055054",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "isRakan": {
-  "mmr": 1791,
-  "rank": "Grand Champion III",
+  "mmr": 1745,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "isRakan",
   "platform": "steam",
   "ones": 1162,
-  "twos": 1791,
+  "twos": 1745,
   "threes": 1660,
   "steamId": "76561199086363050",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Joreuz": {
-  "mmr": 1896,
+  "mmr": 1939,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Joreuz",
   "platform": "steam",
   "ones": 1537,
-  "twos": 1896,
+  "twos": 1939,
   "threes": 1360,
   "steamId": "76561198974429177",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Joyo": {
-  "mmr": 1886,
+  "mmr": 1933,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Joyokami",
   "platform": "steam",
-  "ones": 1268,
-  "twos": 1886,
+  "ones": 1328,
+  "twos": 1933,
   "threes": 1396,
   "steamId": "76561198807532049",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "JSM": {
-  "mmr": 1781,
-  "rank": "Grand Champion II",
+  "mmr": 1883,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "JSM._",
   "platform": "steam",
-  "ones": 1246,
-  "twos": 1781,
+  "ones": 1214,
+  "twos": 1883,
   "threes": 1660,
   "steamId": "76561198968860717",
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "juice": {
-  "mmr": 1896,
+  "mmr": 1909,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "juice",
   "platform": "steam",
   "ones": 1395,
-  "twos": 1896,
+  "twos": 1909,
   "threes": 1430,
   "steamId": "76561198236906114",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "juicy": {
   "mmr": 1886,
@@ -1242,7 +1242,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "justin.": {
   "mmr": 1834,
@@ -1257,67 +1257,67 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "justuszzz": {
-  "mmr": 1813,
-  "rank": "Grand Champion III",
+  "mmr": 1889,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Justuszzz",
   "platform": "steam",
   "ones": 1317,
-  "twos": 1813,
-  "threes": 1680,
+  "twos": 1889,
+  "threes": 1662,
   "steamId": "76561198336985896",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "JWeyts": {
-  "mmr": 1742,
-  "rank": "Grand Champion I",
+  "mmr": 1821,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "T.tvJWeyts",
   "platform": "steam",
   "ones": 1205,
-  "twos": 1742,
+  "twos": 1821,
   "threes": 1646,
   "steamId": "76561198196915295",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "kadely": {
-  "mmr": 1764,
+  "mmr": 1770,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "kadely",
   "platform": "steam",
   "ones": 1236,
-  "twos": 1764,
+  "twos": 1770,
   "threes": 1329,
   "steamId": "76561199128658046",
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Kaydop": {
-  "mmr": 1761,
+  "mmr": 1786,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Kaydop",
   "platform": "steam",
   "ones": 1254,
-  "twos": 1761,
+  "twos": 1786,
   "threes": 1426,
   "steamId": "76561198067659334",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Kevin": {
   "mmr": 1703,
@@ -1332,22 +1332,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Kevinacho": {
-  "mmr": 1797,
-  "rank": "Grand Champion III",
+  "mmr": 1842,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "kevinacho",
   "platform": "steam",
-  "ones": 1284,
-  "twos": 1797,
+  "ones": 1301,
+  "twos": 1842,
   "threes": 1369,
   "steamId": "76561199576880536",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Kiileerrz": {
   "mmr": 1837,
@@ -1362,37 +1362,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "klaus": {
-  "mmr": 1690,
-  "rank": "Grand Champion IV",
+  "mmr": 1720,
+  "rank": "Grand Champion I",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Klausrl1.",
   "platform": "steam",
   "ones": 1335,
-  "twos": 1690,
+  "twos": 1720,
   "threes": 1552,
   "steamId": "76561198850106380",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "KnS": {
-  "mmr": 1842,
-  "rank": "Grand Champion IV",
+  "mmr": 1819,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "KnS ッ",
   "platform": "steam",
   "ones": 1279,
-  "twos": 1842,
+  "twos": 1819,
   "threes": 1535,
   "steamId": "76561198161695114",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "kv1": {
   "mmr": 1660,
@@ -1407,22 +1407,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "LeoDkn": {
-  "mmr": 1715,
-  "rank": "Grand Champion I",
+  "mmr": 1706,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "LeoDkn1",
   "platform": "steam",
   "ones": 1257,
-  "twos": 1715,
+  "twos": 1706,
   "threes": 1647,
   "steamId": "76561198817593917",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "life": {
   "mmr": 1860,
@@ -1437,7 +1437,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Lj.": {
   "mmr": 1888,
@@ -1452,7 +1452,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Lostt": {
   "mmr": 1660,
@@ -1467,67 +1467,67 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "M0nkey M00n": {
-  "mmr": 1870,
+  "mmr": 1867,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "M0nkey_M00n_",
   "platform": "steam",
   "ones": 1420,
-  "twos": 1870,
+  "twos": 1867,
   "threes": 1248,
   "steamId": "76561198823985212",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "M6R": {
-  "mmr": 1617,
+  "mmr": 1635,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": ".",
   "platform": "steam",
   "ones": 1048,
-  "twos": 1617,
+  "twos": 1635,
   "threes": 1620,
   "steamId": "76561199071167332",
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "M7md": {
-  "mmr": 1856,
+  "mmr": 1855,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "M7md",
   "platform": "steam",
   "ones": 1341,
-  "twos": 1856,
+  "twos": 1855,
   "threes": 1334,
   "steamId": "76561198314299114",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Maathzudo": {
-  "mmr": 1774,
+  "mmr": 1764,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
-  "handle": "Mattμ.",
+  "handle": "Matt",
   "platform": "steam",
   "ones": 1165,
-  "twos": 1774,
+  "twos": 1764,
   "threes": 1183,
   "steamId": "76561199622189343",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "MaJicBear": {
   "mmr": 1891,
@@ -1542,37 +1542,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Mat.": {
-  "mmr": 1884,
+  "mmr": 1912,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Mat.",
   "platform": "steam",
   "ones": 1433,
-  "twos": 1884,
+  "twos": 1912,
   "threes": 1660,
   "steamId": "76561198151775989",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "matter": {
-  "mmr": 1936,
+  "mmr": 1956,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Michael Hawkins Jr.",
   "platform": "steam",
   "ones": 1388,
-  "twos": 1936,
+  "twos": 1956,
   "threes": 1386,
   "steamId": "76561198276743386",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Mawkzy": {
   "mmr": 1376,
@@ -1587,127 +1587,127 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Mech": {
-  "mmr": 1849,
+  "mmr": 1832,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "JollyBuzzard6854",
   "platform": "steam",
   "ones": 1440,
-  "twos": 1849,
+  "twos": 1832,
   "threes": 1312,
   "steamId": "76561199038935432",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "mikan": {
-  "mmr": 1660,
-  "rank": "Grand Champion III",
+  "mmr": 1712,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "mikan",
   "platform": "steam",
   "ones": 1218,
-  "twos": 1660,
+  "twos": 1712,
   "threes": 1248,
   "steamId": "76561198284439121",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Mikeboy": {
-  "mmr": 1826,
+  "mmr": 1813,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Mikeboy",
   "platform": "steam",
   "ones": 1264,
-  "twos": 1826,
+  "twos": 1813,
   "threes": 1175,
   "steamId": "76561198369498607",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Mimillo Sama": {
-  "mmr": 1650,
-  "rank": "Grand Champion III",
+  "mmr": 1687,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Mimillo Sama",
   "platform": "steam",
   "ones": 1346,
-  "twos": 1650,
+  "twos": 1687,
   "threes": 1664,
   "steamId": "76561198988821854",
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "misery": {
-  "mmr": 1899,
+  "mmr": 1957,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "miserygoatt",
   "platform": "steam",
   "ones": 1308,
-  "twos": 1899,
+  "twos": 1957,
   "threes": 1508,
   "steamId": "76561198344082226",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "mizu": {
-  "mmr": 1728,
-  "rank": "Grand Champion I",
+  "mmr": 1764,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "NRG Mizu",
   "platform": "steam",
   "ones": 1215,
-  "twos": 1728,
+  "twos": 1764,
   "threes": 1465,
   "steamId": "76561198083385049",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "monk": {
-  "mmr": 1870,
+  "mmr": 1901,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "monk",
   "platform": "steam",
-  "ones": 1494,
-  "twos": 1870,
+  "ones": 1481,
+  "twos": 1901,
   "threes": 1600,
   "steamId": "76561198159027518",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "motion": {
-  "mmr": 1797,
-  "rank": "Grand Champion III",
+  "mmr": 1849,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Little MOTION",
   "platform": "steam",
   "ones": 1285,
-  "twos": 1797,
+  "twos": 1849,
   "threes": 1713,
   "steamId": "76561198451787066",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Motta": {
   "mmr": 1660,
@@ -1722,22 +1722,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Mozzarella": {
-  "mmr": 1864,
+  "mmr": 1935,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "mozza",
   "platform": "steam",
   "ones": 1385,
-  "twos": 1864,
+  "twos": 1935,
   "threes": 1415,
   "steamId": "76561197999475675",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "mtzr": {
   "mmr": 1377,
@@ -1752,7 +1752,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Nadr": {
   "mmr": 1755,
@@ -1762,12 +1762,12 @@
   "platform": "steam",
   "ones": 1355,
   "twos": 1755,
-  "threes": 1660,
+  "threes": 1685,
   "steamId": "76561198276440201",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "nass": {
   "mmr": 1894,
@@ -1782,142 +1782,142 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Nico": {
-  "mmr": 1731,
-  "rank": "Grand Champion I",
+  "mmr": 1866,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "NicoRL-_-",
   "platform": "steam",
   "ones": 1379,
-  "twos": 1731,
+  "twos": 1866,
   "threes": 1541,
   "steamId": "76561198818204178",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "nmj": {
-  "mmr": 1875,
+  "mmr": 1906,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Snowyka997",
   "platform": "steam",
   "ones": 1433,
-  "twos": 1875,
+  "twos": 1906,
   "threes": 1475,
   "steamId": "76561198379079858",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "noahsaki": {
-  "mmr": 1817,
-  "rank": "Grand Champion III",
+  "mmr": 1871,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Noahsaki_",
   "platform": "steam",
-  "ones": 1374,
-  "twos": 1817,
-  "threes": 1733,
+  "ones": 1341,
+  "twos": 1871,
+  "threes": 1761,
   "steamId": "76561198799994330",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Nolta": {
-  "mmr": 1818,
+  "mmr": 1827,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Noltaa_",
   "platform": "epic",
   "ones": 1270,
-  "twos": 1818,
+  "twos": 1827,
   "threes": 1520,
   "steamId": null,
   "epicId": "5bc2edefaf784df1bc0d696698e03b7d",
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Nuqqet": {
-  "mmr": 1870,
-  "rank": "Supersonic Legend",
+  "mmr": 1856,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "FaZe Nuqqet",
   "platform": "steam",
   "ones": 1470,
-  "twos": 1870,
+  "twos": 1856,
   "threes": 1584,
   "steamId": "76561198389834118",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Nush": {
-  "mmr": 1913,
+  "mmr": 1918,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Nush511",
   "platform": "steam",
   "ones": 1465,
-  "twos": 1913,
+  "twos": 1918,
   "threes": 1510,
   "steamId": "76561199170815325",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Nwpo": {
-  "mmr": 1793,
-  "rank": "Grand Champion III",
+  "mmr": 1836,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "oNwpo.",
   "platform": "steam",
   "ones": 1606,
-  "twos": 1793,
+  "twos": 1836,
   "threes": 1640,
   "steamId": "76561199019981824",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "o0vvl": {
-  "mmr": 1696,
+  "mmr": 1710,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "o0vvl",
   "platform": "steam",
   "ones": 1193,
-  "twos": 1696,
+  "twos": 1710,
   "threes": 1660,
   "steamId": "76561198344477903",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "oaly.": {
-  "mmr": 1869,
+  "mmr": 1960,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "oalymeister",
   "platform": "steam",
   "ones": 1211,
-  "twos": 1869,
+  "twos": 1960,
   "threes": 1426,
   "steamId": "76561198397306747",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "oath": {
   "mmr": 1660,
@@ -1932,28 +1932,28 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "ops": {
-  "mmr": 1770,
-  "rank": "Grand Champion II",
+  "mmr": 1817,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "v.ops1",
   "platform": "steam",
   "ones": 1337,
-  "twos": 1770,
-  "threes": 1500,
+  "twos": 1817,
+  "threes": 1516,
   "steamId": "76561198129528178",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "osaft": {
   "mmr": 1881,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
-  "handle": "BIG osaft",
+  "handle": "osaft",
   "platform": "steam",
   "ones": 1562,
   "twos": 1881,
@@ -1962,7 +1962,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Oski": {
   "mmr": 1776,
@@ -1977,43 +1977,43 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "pan": {
-  "mmr": 1835,
+  "mmr": 1865,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "panRL-",
   "platform": "steam",
-  "ones": 1306,
-  "twos": 1835,
+  "ones": 1323,
+  "twos": 1865,
   "threes": 1660,
   "steamId": "76561198328967827",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "pengoli": {
-  "mmr": 1661,
+  "mmr": 1639,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": ",",
   "platform": "steam",
-  "ones": 1124,
-  "twos": 1661,
+  "ones": 1109,
+  "twos": 1639,
   "threes": 1476,
   "steamId": "76561199051068170",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "pIGEON": {
   "mmr": 1892,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
-  "handle": "pµIGEON.",
+  "handle": "pigeon",
   "platform": "steam",
   "ones": 1205,
   "twos": 1892,
@@ -2022,22 +2022,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Pisky": {
-  "mmr": 1824,
+  "mmr": 1831,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Don PISKY",
   "platform": "steam",
   "ones": 1320,
-  "twos": 1824,
+  "twos": 1831,
   "threes": 1543,
   "steamId": "76561198317149325",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "PJ": {
   "mmr": 1791,
@@ -2052,37 +2052,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "plexi": {
-  "mmr": 1924,
+  "mmr": 1967,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "plexi",
   "platform": "steam",
-  "ones": 1335,
-  "twos": 1924,
+  "ones": 1319,
+  "twos": 1967,
   "threes": 1490,
   "steamId": "76561199005007831",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "PNDH": {
-  "mmr": 1911,
+  "mmr": 1921,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "PNDH ッ",
   "platform": "steam",
-  "ones": 1365,
-  "twos": 1911,
-  "threes": 1798,
+  "ones": 1381,
+  "twos": 1921,
+  "threes": 1804,
   "steamId": "76561199057497564",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "popo^-^": {
   "mmr": 1542,
@@ -2097,7 +2097,7 @@
   "epicId": null,
   "accountConfidence": "medium",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "prozy": {
   "mmr": 2002,
@@ -2112,22 +2112,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "prysm!": {
-  "mmr": 1848,
-  "rank": "Grand Champion IV",
+  "mmr": 1881,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "prysm!",
   "platform": "steam",
   "ones": 1302,
-  "twos": 1848,
+  "twos": 1881,
   "threes": 1718,
   "steamId": "76561198351804717",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "pukis": {
   "mmr": 1781,
@@ -2142,7 +2142,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "pzy": {
   "mmr": 1804,
@@ -2157,142 +2157,142 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Radosin": {
-  "mmr": 1918,
+  "mmr": 1927,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "radosin75",
   "platform": "steam",
   "ones": 1323,
-  "twos": 1918,
+  "twos": 1927,
   "threes": 1564,
   "steamId": "76561199009010912",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "reeho!": {
-  "mmr": 1790,
+  "mmr": 1820,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "reehoRL",
   "platform": "steam",
   "ones": 1355,
-  "twos": 1790,
+  "twos": 1820,
   "threes": 1673,
   "steamId": "76561199116985798",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "rehzzy": {
-  "mmr": 1854,
-  "rank": "Grand Champion IV",
+  "mmr": 1899,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "rehzzy",
   "platform": "steam",
   "ones": 1263,
-  "twos": 1854,
+  "twos": 1899,
   "threes": 1290,
   "steamId": "76561198409080497",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Reisplasma": {
-  "mmr": 1797,
+  "mmr": 1794,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "reis",
   "platform": "steam",
   "ones": 1277,
-  "twos": 1797,
+  "twos": 1794,
   "threes": 1645,
   "steamId": "76561198872728352",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "reshiram": {
-  "mmr": 1808,
+  "mmr": 1826,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
-  "handle": "Reshiram",
+  "handle": "lovely reshi",
   "platform": "steam",
   "ones": 1204,
-  "twos": 1808,
+  "twos": 1826,
   "threes": 1620,
   "steamId": "76561199067024714",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Resonal": {
-  "mmr": 1833,
+  "mmr": 1840,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Resonal",
   "platform": "steam",
   "ones": 1268,
-  "twos": 1833,
+  "twos": 1840,
   "threes": 1660,
   "steamId": "76561198893912563",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "reveal": {
-  "mmr": 1841,
-  "rank": "Grand Champion IV",
+  "mmr": 1946,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "xmas reveal",
   "platform": "steam",
   "ones": 1363,
-  "twos": 1841,
+  "twos": 1946,
   "threes": 1660,
   "steamId": "76561199045907333",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Reysbull": {
-  "mmr": 1891,
+  "mmr": 1890,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "ReysbullRL",
   "platform": "steam",
   "ones": 1405,
-  "twos": 1891,
+  "twos": 1890,
   "threes": 1472,
   "steamId": "76561198873085926",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "reyyn": {
-  "mmr": 1821,
-  "rank": "Grand Champion III",
+  "mmr": 1881,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "reyyynn.",
   "platform": "steam",
   "ones": 1501,
-  "twos": 1821,
-  "threes": 1660,
+  "twos": 1881,
+  "threes": 1506,
   "steamId": "76561198140346624",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Rezears": {
   "mmr": 1922,
@@ -2307,37 +2307,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "rise.": {
-  "mmr": 1828,
-  "rank": "Grand Champion III",
+  "mmr": 1918,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "instinct_rises",
   "platform": "steam",
   "ones": 1283,
-  "twos": 1828,
+  "twos": 1918,
   "threes": 1453,
   "steamId": "76561198873686308",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Rmn": {
-  "mmr": 1815,
+  "mmr": 1818,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Rmn'",
   "platform": "steam",
   "ones": 1339,
-  "twos": 1815,
+  "twos": 1818,
   "threes": 1581,
   "steamId": "76561198872980900",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Royales": {
   "mmr": 1698,
@@ -2352,22 +2352,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "rust ez95": {
-  "mmr": 1840,
-  "rank": "Grand Champion IV",
+  "mmr": 1913,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "good4me",
   "platform": "steam",
   "ones": 1284,
-  "twos": 1840,
+  "twos": 1913,
   "threes": 1364,
   "steamId": "76561199049980354",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Rw9": {
   "mmr": 1902,
@@ -2382,7 +2382,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Rxii": {
   "mmr": 1861,
@@ -2397,7 +2397,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "rysfox.": {
   "mmr": 1848,
@@ -2412,37 +2412,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Sadness": {
-  "mmr": 1821,
+  "mmr": 1819,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "sad",
   "platform": "steam",
   "ones": 1225,
-  "twos": 1821,
+  "twos": 1819,
   "threes": 1381,
   "steamId": "76561198301234310",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "scythe": {
-  "mmr": 1912,
+  "mmr": 1905,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "scythe",
   "platform": "steam",
-  "ones": 1329,
-  "twos": 1912,
+  "ones": 1298,
+  "twos": 1905,
   "threes": 1660,
   "steamId": "76561199065671537",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Seikoo": {
   "mmr": 1660,
@@ -2457,82 +2457,82 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "shadi": {
-  "mmr": 1867,
+  "mmr": 1965,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "shadirl",
   "platform": "steam",
   "ones": 1638,
-  "twos": 1867,
+  "twos": 1965,
   "threes": 1660,
   "steamId": "76561198085638483",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Shadow": {
-  "mmr": 1793,
-  "rank": "Grand Champion III",
+  "mmr": 1904,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "shadow",
   "platform": "steam",
   "ones": 1171,
-  "twos": 1793,
+  "twos": 1904,
   "threes": 1445,
   "steamId": "76561198354638816",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "shila": {
-  "mmr": 1804,
-  "rank": "Grand Champion III",
+  "mmr": 1857,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "shila",
   "platform": "steam",
   "ones": 1297,
-  "twos": 1804,
-  "threes": 1697,
+  "twos": 1857,
+  "threes": 1739,
   "steamId": "76561198835011719",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "snipjz": {
-  "mmr": 1836,
-  "rank": "Grand Champion IV",
+  "mmr": 1810,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "snipjz",
   "platform": "steam",
   "ones": 1101,
-  "twos": 1836,
+  "twos": 1810,
   "threes": 1605,
   "steamId": "76561199008411504",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "solar": {
-  "mmr": 1912,
+  "mmr": 1930,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "sqlarrl",
   "platform": "steam",
   "ones": 1367,
-  "twos": 1912,
+  "twos": 1930,
   "threes": 1493,
   "steamId": "76561199040948526",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "sosa": {
   "mmr": 1882,
@@ -2547,7 +2547,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Speed": {
   "mmr": 1660,
@@ -2562,52 +2562,52 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Sphinx": {
-  "mmr": 1822,
-  "rank": "Grand Champion III",
+  "mmr": 1836,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Sphinxxx_RL",
   "platform": "steam",
   "ones": 1210,
-  "twos": 1822,
+  "twos": 1836,
   "threes": 1248,
   "steamId": "76561198953926134",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "SQQP": {
-  "mmr": 1833,
-  "rank": "Grand Champion IV",
+  "mmr": 1893,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "SQQP00",
   "platform": "steam",
   "ones": 1186,
-  "twos": 1833,
+  "twos": 1893,
   "threes": 1542,
   "steamId": "76561199071682720",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Stizzy": {
-  "mmr": 1867,
+  "mmr": 1912,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Stizzyyrl",
   "platform": "steam",
   "ones": 1500,
-  "twos": 1867,
+  "twos": 1912,
   "threes": 1601,
   "steamId": "76561199047701758",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "sucoo": {
   "mmr": 1809,
@@ -2622,7 +2622,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Suspect": {
   "mmr": 1750,
@@ -2637,7 +2637,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Sweaty": {
   "mmr": 1660,
@@ -2652,7 +2652,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "swiftt": {
   "mmr": 1660,
@@ -2667,37 +2667,37 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "T7LM": {
-  "mmr": 1744,
-  "rank": "Grand Champion II",
+  "mmr": 1822,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "T7LM",
   "platform": "steam",
   "ones": 1305,
-  "twos": 1744,
+  "twos": 1822,
   "threes": 1449,
   "steamId": "76561199033743889",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Tawk": {
-  "mmr": 1905,
+  "mmr": 1973,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Tawk",
   "platform": "steam",
   "ones": 1281,
-  "twos": 1905,
-  "threes": 1734,
+  "twos": 1973,
+  "threes": 1673,
   "steamId": "76561198381787004",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "TehQoz": {
   "mmr": 1860,
@@ -2712,7 +2712,7 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "TempoH": {
   "mmr": 1800,
@@ -2727,67 +2727,67 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "tms": {
-  "mmr": 1801,
-  "rank": "Grand Champion III",
+  "mmr": 1903,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "tms",
   "platform": "steam",
   "ones": 1421,
-  "twos": 1801,
+  "twos": 1903,
   "threes": 1524,
   "steamId": "76561198954456220",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Tomio": {
-  "mmr": 1820,
-  "rank": "Grand Champion III",
+  "mmr": 1761,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Adam's Apple",
   "platform": "steam",
   "ones": 1219,
-  "twos": 1820,
+  "twos": 1761,
   "threes": 1319,
   "steamId": "76561198118336578",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Tox": {
-  "mmr": 1900,
+  "mmr": 1889,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Toxtraptonized",
   "platform": "steam",
   "ones": 1231,
-  "twos": 1900,
+  "twos": 1889,
   "threes": 1660,
   "steamId": "76561198324387859",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Toxiic": {
-  "mmr": 1826,
+  "mmr": 1814,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "oo ToxiicGuy oo",
   "platform": "steam",
-  "ones": 1473,
-  "twos": 1826,
+  "ones": 1453,
+  "twos": 1814,
   "threes": 1219,
   "steamId": "76561198856190919",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "trk511": {
   "mmr": 1904,
@@ -2802,22 +2802,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Trook": {
-  "mmr": 1868,
-  "rank": "Grand Champion IV",
+  "mmr": 1969,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "TROOKثث",
   "platform": "steam",
   "ones": 1377,
-  "twos": 1868,
+  "twos": 1969,
   "threes": 1660,
   "steamId": "76561198993489087",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Twiz": {
   "mmr": 1843,
@@ -2832,22 +2832,22 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "UmBroken": {
-  "mmr": 1802,
+  "mmr": 1810,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "UmBroken",
   "platform": "steam",
-  "ones": 1258,
-  "twos": 1802,
-  "threes": 1554,
+  "ones": 1262,
+  "twos": 1810,
+  "threes": 1540,
   "steamId": "76561198358969295",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Vatira": {
   "mmr": 1660,
@@ -2862,142 +2862,142 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "vFbi": {
-  "mmr": 1826,
-  "rank": "Grand Champion IV",
+  "mmr": 1815,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "vFbi",
   "platform": "steam",
   "ones": 1387,
-  "twos": 1826,
+  "twos": 1815,
   "threes": 1588,
   "steamId": "76561198918506900",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "ViitiN": {
-  "mmr": 1883,
+  "mmr": 1908,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "ViitiN",
   "platform": "steam",
   "ones": 1279,
-  "twos": 1883,
+  "twos": 1908,
   "threes": 1641,
   "steamId": "76561199548185495",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Viktor": {
-  "mmr": 1849,
+  "mmr": 1836,
   "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Viktor",
   "platform": "steam",
   "ones": 1342,
-  "twos": 1849,
+  "twos": 1836,
   "threes": 1588,
   "steamId": "76561198974599860",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "vorce": {
-  "mmr": 1816,
-  "rank": "Grand Champion III",
+  "mmr": 1971,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "vorce.",
   "platform": "steam",
   "ones": 1397,
-  "twos": 1816,
+  "twos": 1971,
   "threes": 1658,
   "steamId": "76561198881013611",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Wahvey": {
-  "mmr": 2008,
+  "mmr": 2007,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "WahveyRL",
   "platform": "steam",
-  "ones": 1519,
-  "twos": 2008,
-  "threes": 1471,
+  "ones": 1529,
+  "twos": 2007,
+  "threes": 1440,
   "steamId": "76561199056379402",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Willie": {
-  "mmr": 1898,
-  "rank": "Supersonic Legend",
+  "mmr": 1860,
+  "rank": "Grand Champion IV",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Willie",
   "platform": "steam",
   "ones": 1347,
-  "twos": 1898,
+  "twos": 1860,
   "threes": 1660,
   "steamId": "76561197994764930",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "wistyy": {
-  "mmr": 1767,
+  "mmr": 1757,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Wisty91",
   "platform": "steam",
   "ones": 1261,
-  "twos": 1767,
+  "twos": 1757,
   "threes": 1356,
   "steamId": "76561198937066432",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Wozyen": {
-  "mmr": 1815,
-  "rank": "Grand Champion III",
+  "mmr": 1763,
+  "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "wozyen",
   "platform": "steam",
   "ones": 1328,
-  "twos": 1815,
+  "twos": 1763,
   "threes": 1367,
   "steamId": "76561197969711014",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "xpurt": {
-  "mmr": 1827,
+  "mmr": 1825,
   "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
-  "handle": "xpurt1",
+  "handle": "xx",
   "platform": "steam",
-  "ones": 1335,
-  "twos": 1827,
+  "ones": 1357,
+  "twos": 1825,
   "threes": 1686,
   "steamId": "76561198974218543",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "yanxnz": {
   "mmr": 1915,
@@ -3012,81 +3012,81 @@
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "yujin": {
-  "mmr": 1741,
-  "rank": "Grand Champion I",
+  "mmr": 1791,
+  "rank": "Grand Champion III",
   "playlist": "Ranked Doubles 2v2",
   "handle": "yujin",
   "platform": "steam",
   "ones": 1249,
-  "twos": 1741,
+  "twos": 1791,
   "threes": 1638,
   "steamId": "76561198257520039",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Zach": {
-  "mmr": 1909,
+  "mmr": 1951,
   "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "zach34_",
   "platform": "steam",
-  "ones": 1558,
-  "twos": 1909,
+  "ones": 1549,
+  "twos": 1951,
   "threes": 1248,
   "steamId": "76561199048494276",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "Zamberg": {
-  "mmr": 1764,
+  "mmr": 1748,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "Zamberg",
   "platform": "steam",
   "ones": 1328,
-  "twos": 1764,
+  "twos": 1748,
   "threes": 1641,
   "steamId": "76561198257645332",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "zeeph": {
-  "mmr": 1767,
+  "mmr": 1772,
   "rank": "Grand Champion II",
   "playlist": "Ranked Doubles 2v2",
   "handle": "zeeph",
   "platform": "steam",
   "ones": 1303,
-  "twos": 1767,
+  "twos": 1772,
   "threes": 1660,
   "steamId": "76561199073586594",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "zen": {
-  "mmr": 1833,
-  "rank": "Grand Champion IV",
+  "mmr": 2008,
+  "rank": "Supersonic Legend",
   "playlist": "Ranked Doubles 2v2",
   "handle": "zenrll",
   "platform": "steam",
   "ones": 1569,
-  "twos": 1833,
+  "twos": 2008,
   "threes": 1539,
   "steamId": "76561198144145654",
   "epicId": null,
   "accountConfidence": "high",
   "source": "psynet-live",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  }
 }
