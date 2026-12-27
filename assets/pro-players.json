@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated": "2026-12-26",
-    "version": "9ecd02dc3dc3",
+    "updated": "2026-12-27",
+    "version": "38b984eedd74",
     "rosterAsOf": "10 Dec 2026",
     "players": 218,
     "withStats": 167,
@@ -15,8 +15,8 @@
     "withMmr": 206,
     "withoutMmr": 12,
     "mmrSource": "Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)",
-    "rebuiltAt": "2026-12-26",
-    "mmrFetchedThrough": "2026-12-26"
+    "rebuiltAt": "2026-12-27",
+    "mmrFetchedThrough": "2026-12-27"
   },
   "players": {
     "2Piece": {
@@ -109,10 +109,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1063,
-        "twos": 1996,
+        "twos": 2034,
         "threes": 1119,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
       "mmrOvr": 81
@@ -202,13 +202,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1419,
-        "twos": 2010,
-        "threes": 1576,
+        "twos": 1989,
+        "threes": 1630,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
-      "mmrOvr": 88
+      "mmrOvr": 87
     },
     "accro": {
       "name": "accro",
@@ -293,7 +293,7 @@
         "twos": 1636,
         "threes": 1478,
         "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 75
@@ -371,10 +371,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1349,
-        "twos": 1904,
+        "twos": 1939,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 85
@@ -493,7 +493,7 @@
         "twos": 1660,
         "threes": 1684,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 77
@@ -531,13 +531,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1480,
-        "twos": 2048,
+        "twos": 2040,
         "threes": 1711,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 91
+      "mmrOvr": 90
     },
     "Andy": {
       "name": "Andy",
@@ -622,7 +622,7 @@
         "twos": 1660,
         "threes": 1490,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 75
@@ -708,7 +708,7 @@
         "twos": 1704,
         "threes": 1664,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
       "mmrOvr": 75
@@ -724,7 +724,7 @@
       "tags": [
         "Veteran"
       ],
-      "ovr": 85,
+      "ovr": 84,
       "pot": 92,
       "peak": 92,
       "attrs": {
@@ -780,7 +780,7 @@
         {
           "season": "RLCS 2027",
           "team": "All Gamers Global",
-          "overall": 85
+          "overall": 84
         },
         {
           "season": "RLCS 2026",
@@ -821,7 +821,7 @@
         "twos": 1863,
         "threes": 1422,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
       "mmrOvr": 79
@@ -905,7 +905,7 @@
         "twos": 1729,
         "threes": 1660,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 78
@@ -1025,10 +1025,10 @@
         "twos": 2055,
         "threes": 1553,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 93,
-      "mmrOvr": 86
+      "mmrOvr": 85
     },
     "AtomiK": {
       "name": "AtomiK",
@@ -1042,7 +1042,7 @@
         "Veteran",
         "Clutch"
       ],
-      "ovr": 86,
+      "ovr": 85,
       "pot": 87,
       "peak": 86,
       "attrs": {
@@ -1098,7 +1098,7 @@
         {
           "season": "RLCS 2027",
           "team": "Team Heretics",
-          "overall": 86
+          "overall": 85
         },
         {
           "season": "RLCS 2026",
@@ -1131,13 +1131,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1232,
-        "twos": 2064,
-        "threes": 1529,
+        "twos": 2041,
+        "threes": 1538,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
-      "mmrOvr": 87
+      "mmrOvr": 86
     },
     "Atow.": {
       "name": "Atow.",
@@ -1152,7 +1152,7 @@
         "Clutch",
         "Playmaker"
       ],
-      "ovr": 92,
+      "ovr": 93,
       "pot": 95,
       "peak": 95,
       "attrs": {
@@ -1208,7 +1208,7 @@
         {
           "season": "RLCS 2027",
           "team": "Gentle Mates",
-          "overall": 92
+          "overall": 93
         },
         {
           "season": "RLCS 2026",
@@ -1240,14 +1240,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1581,
-        "twos": 2031,
+        "ones": 1550,
+        "twos": 2128,
         "threes": 1294,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 95,
-      "mmrOvr": 89
+      "mmrOvr": 91
     },
     "AztraL": {
       "name": "AztraL",
@@ -1349,13 +1349,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1211,
-        "twos": 2003,
+        "twos": 1955,
         "threes": 1331,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
-      "mmrOvr": 84
+      "mmrOvr": 82
     },
     "Aztromick": {
       "name": "Aztromick",
@@ -1369,7 +1369,7 @@
         "Veteran",
         "Demo specialist"
       ],
-      "ovr": 81,
+      "ovr": 82,
       "pot": 84,
       "peak": 84,
       "attrs": {
@@ -1425,7 +1425,7 @@
         {
           "season": "RLCS 2027",
           "team": "MIBR",
-          "overall": 81
+          "overall": 82
         },
         {
           "season": "RLCS 2026",
@@ -1463,13 +1463,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1334,
-        "twos": 1686,
+        "twos": 1774,
         "threes": 1327,
-        "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "rank": "Grand Champion II",
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
-      "mmrOvr": 77
+      "mmrOvr": 79
     },
     "B2seL": {
       "name": "B2seL",
@@ -1552,7 +1552,7 @@
         "twos": 1907,
         "threes": 1427,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 83
@@ -1642,10 +1642,10 @@
         "twos": 1849,
         "threes": 1410,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 77,
-      "mmrOvr": 79
+      "mmrOvr": 78
     },
     "bananahead": {
       "name": "bananahead",
@@ -1749,13 +1749,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1257,
-        "twos": 1683,
+        "twos": 1712,
         "threes": 1319,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
-      "mmrOvr": 76
+      "mmrOvr": 77
     },
     "Bang": {
       "name": "Bang",
@@ -1793,7 +1793,7 @@
         "twos": 1818,
         "threes": 1432,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 80
@@ -1904,13 +1904,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1397,
-        "twos": 1904,
+        "twos": 1892,
         "threes": 1574,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 92,
-      "mmrOvr": 85
+      "mmrOvr": 84
     },
     "beasty": {
       "name": "beasty",
@@ -1988,7 +1988,7 @@
         "twos": 1824,
         "threes": 1891,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 83
@@ -2005,7 +2005,7 @@
         "Veteran",
         "Last man"
       ],
-      "ovr": 84,
+      "ovr": 85,
       "pot": 86,
       "peak": 84,
       "attrs": {
@@ -2061,7 +2061,7 @@
         {
           "season": "RLCS 2027",
           "team": "FaZe Clan",
-          "overall": 84
+          "overall": 85
         },
         {
           "season": "RLCS 2026",
@@ -2094,13 +2094,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1371,
-        "twos": 1877,
+        "twos": 1916,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
-      "mmrOvr": 84
+      "mmrOvr": 85
     },
     "bibbaba": {
       "name": "bibbaba",
@@ -2111,7 +2111,7 @@
       "age": 16,
       "role": "All-Round",
       "tags": [],
-      "ovr": 85,
+      "ovr": 86,
       "pot": 86,
       "peak": 82,
       "attrs": {
@@ -2167,7 +2167,7 @@
         {
           "season": "RLCS 2027",
           "team": "Karmine Corp",
-          "overall": 85
+          "overall": 86
         },
         {
           "season": "RLCS 2026",
@@ -2180,13 +2180,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1458,
-        "twos": 2027,
+        "twos": 2087,
         "threes": 1529,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 89
+      "mmrOvr": 90
     },
     "Brainiac": {
       "name": "Brainiac",
@@ -2255,13 +2255,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1229,
-        "twos": 1826,
+        "twos": 1858,
         "threes": 1494,
-        "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "rank": "Grand Champion IV",
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
-      "mmrOvr": 80
+      "mmrOvr": 81
     },
     "Burn": {
       "name": "Burn",
@@ -2348,7 +2348,7 @@
         "twos": 1661,
         "threes": 1405,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 76,
       "mmrOvr": 75
@@ -2469,7 +2469,7 @@
         "twos": 1741,
         "threes": 1660,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 81
@@ -2559,10 +2559,10 @@
         "twos": 1917,
         "threes": 1545,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 84
+      "mmrOvr": 83
     },
     "Catalysm": {
       "name": "Catalysm",
@@ -2669,7 +2669,7 @@
         "twos": 1635,
         "threes": 1503,
         "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 73
@@ -2683,7 +2683,7 @@
       "age": 21,
       "role": "All-Round",
       "tags": [],
-      "ovr": 89,
+      "ovr": 90,
       "pot": 91,
       "peak": 88,
       "attrs": {
@@ -2739,7 +2739,7 @@
         {
           "season": "RLCS 2027",
           "team": "FUT Esports",
-          "overall": 89
+          "overall": 90
         },
         {
           "season": "RLCS 2026",
@@ -2767,13 +2767,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1448,
-        "twos": 2089,
-        "threes": 1710,
+        "twos": 2142,
+        "threes": 1792,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
-      "mmrOvr": 91
+      "mmrOvr": 93
     },
     "Chippy": {
       "name": "Chippy",
@@ -2811,7 +2811,7 @@
         "twos": 1875,
         "threes": 1719,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 83
@@ -2911,13 +2911,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1317,
-        "twos": 1917,
+        "twos": 1943,
         "threes": 1369,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 87,
-      "mmrOvr": 83
+      "mmrOvr": 84
     },
     "Cofam": {
       "name": "Cofam",
@@ -2989,7 +2989,7 @@
         "twos": 1757,
         "threes": 1585,
         "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 79
@@ -3005,7 +3005,7 @@
       "tags": [
         "Last man"
       ],
-      "ovr": 83,
+      "ovr": 84,
       "pot": 84,
       "peak": 82,
       "attrs": {
@@ -3061,7 +3061,7 @@
         {
           "season": "RLCS 2027",
           "team": "Team Silenced",
-          "overall": 83
+          "overall": 84
         }
       ],
       "blastId": "501527d5-289c-4a62-a42b-ff3ad5c93615",
@@ -3069,13 +3069,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1327,
-        "twos": 1900,
+        "twos": 1964,
         "threes": 1641,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 84
+      "mmrOvr": 86
     },
     "Crispy": {
       "name": "Crispy",
@@ -3150,10 +3150,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1243,
-        "twos": 1909,
+        "twos": 1904,
         "threes": 1544,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 83
@@ -3170,7 +3170,7 @@
         "Last man",
         "Demo specialist"
       ],
-      "ovr": 85,
+      "ovr": 84,
       "pot": 87,
       "peak": 86,
       "attrs": {
@@ -3226,7 +3226,7 @@
         {
           "season": "RLCS 2027",
           "team": "FaZe Clan",
-          "overall": 85
+          "overall": 84
         },
         {
           "season": "RLCS 2026",
@@ -3247,10 +3247,10 @@
         "twos": 1905,
         "threes": 1356,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
-      "mmrOvr": 83
+      "mmrOvr": 82
     },
     "crr": {
       "name": "crr",
@@ -3263,7 +3263,7 @@
       "tags": [
         "Veteran"
       ],
-      "ovr": 86,
+      "ovr": 87,
       "pot": 89,
       "peak": 88,
       "attrs": {
@@ -3319,7 +3319,7 @@
         {
           "season": "RLCS 2027",
           "team": "Ninjas in Pyjamas",
-          "overall": 86
+          "overall": 87
         },
         {
           "season": "RLCS 2026",
@@ -3352,13 +3352,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1375,
-        "twos": 1937,
-        "threes": 1564,
+        "twos": 1964,
+        "threes": 1572,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 87,
-      "mmrOvr": 85
+      "mmrOvr": 86
     },
     "Daniel": {
       "name": "Daniel",
@@ -3372,7 +3372,7 @@
         "Clutch",
         "Veteran"
       ],
-      "ovr": 90,
+      "ovr": 91,
       "pot": 95,
       "peak": 95,
       "attrs": {
@@ -3428,7 +3428,7 @@
         {
           "season": "RLCS 2027",
           "team": "Shopify Rebellion",
-          "overall": 90
+          "overall": 91
         },
         {
           "season": "RLCS 2026",
@@ -3461,13 +3461,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1251,
-        "twos": 2035,
-        "threes": 1494,
+        "twos": 2089,
+        "threes": 1552,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 93,
-      "mmrOvr": 86
+      "mmrOvr": 88
     },
     "dappdapp": {
       "name": "dappdapp",
@@ -3559,7 +3559,7 @@
         "twos": 1829,
         "threes": 1701,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 80
@@ -3660,7 +3660,7 @@
         "twos": 1877,
         "threes": 1468,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 81
@@ -3741,7 +3741,7 @@
         "twos": 1820,
         "threes": 1660,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 80
@@ -3836,10 +3836,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1482,
-        "twos": 2154,
+        "twos": 2173,
         "threes": 1494,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 92,
       "mmrOvr": 92
@@ -3971,13 +3971,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1105,
-        "twos": 1983,
+        "twos": 2003,
         "threes": 1386,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 82
+      "mmrOvr": 83
     },
     "dralii": {
       "name": "dralii",
@@ -4073,10 +4073,10 @@
         "twos": 1980,
         "threes": 1630,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 94,
-      "mmrOvr": 90
+      "mmrOvr": 89
     },
     "DrKnown": {
       "name": "DrKnown",
@@ -4121,10 +4121,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1473,
-        "twos": 1957,
-        "threes": 1708,
+        "twos": 1949,
+        "threes": 1726,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 88
@@ -4237,7 +4237,7 @@
         "twos": 1672,
         "threes": 1595,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 77
@@ -4352,7 +4352,7 @@
         "twos": 1925,
         "threes": 1643,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
       "mmrOvr": 84
@@ -4430,13 +4430,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1393,
-        "twos": 2026,
+        "twos": 1985,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
-      "mmrOvr": 89
+      "mmrOvr": 87
     },
     "ejby": {
       "name": "ejby",
@@ -4519,7 +4519,7 @@
         "twos": 1704,
         "threes": 1100,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 75
@@ -4567,7 +4567,7 @@
       "age": 22,
       "role": "All-Round",
       "tags": [],
-      "ovr": 80,
+      "ovr": 79,
       "pot": 80,
       "peak": 78,
       "attrs": {
@@ -4583,7 +4583,7 @@
         {
           "season": "RLCS 2027",
           "team": "joseadores",
-          "overall": 80
+          "overall": 79
         }
       ],
       "blastId": "15732987-8a84-492a-9d38-c687001aa44e",
@@ -4591,10 +4591,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1063,
-        "twos": 1891,
+        "twos": 1889,
         "threes": 1714,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 81
@@ -4608,7 +4608,7 @@
       "age": 23,
       "role": "All-Round",
       "tags": [],
-      "ovr": 81,
+      "ovr": 82,
       "pot": 82,
       "peak": 79,
       "attrs": {
@@ -4664,21 +4664,21 @@
         {
           "season": "RLCS 2027",
           "team": "Gulp",
-          "overall": 81
+          "overall": 82
         }
       ],
       "blastId": "73ecdd22-14a5-4622-a193-c9f8c789f630",
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1255,
-        "twos": 1929,
+        "ones": 1267,
+        "twos": 1952,
         "threes": 1646,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 84
+      "mmrOvr": 85
     },
     "Evoh": {
       "name": "Evoh",
@@ -4765,13 +4765,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1668,
-        "twos": 2163,
+        "twos": 2136,
         "threes": 1628,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
-      "mmrOvr": 95
+      "mmrOvr": 94
     },
     "ExoTiiK": {
       "name": "ExoTiiK",
@@ -4883,7 +4883,7 @@
         "twos": 1941,
         "threes": 1248,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 91,
       "mmrOvr": 84
@@ -5006,7 +5006,7 @@
         "twos": 1962,
         "threes": 1322,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 84
@@ -5160,7 +5160,7 @@
         "twos": 1935,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 81
@@ -5267,10 +5267,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1038,
-        "twos": 1879,
+        "twos": 1907,
         "threes": 1496,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 80
@@ -5385,7 +5385,7 @@
         "twos": 2061,
         "threes": 1630,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 94,
       "mmrOvr": 89
@@ -5471,7 +5471,7 @@
         "twos": 1804,
         "threes": 1551,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 81
@@ -5512,10 +5512,10 @@
         "twos": 1919,
         "threes": 1632,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 85
+      "mmrOvr": 84
     },
     "Flitz": {
       "name": "Flitz",
@@ -5590,10 +5590,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1204,
-        "twos": 1740,
+        "twos": 1730,
         "threes": 1569,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 78
@@ -5676,7 +5676,7 @@
         "twos": 2025,
         "threes": 1698,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 88
@@ -5771,7 +5771,7 @@
         "twos": 1806,
         "threes": 1607,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 80
@@ -5852,7 +5852,7 @@
         "twos": 1869,
         "threes": 1581,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 82
@@ -5890,14 +5890,14 @@
       "match": "none",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1194,
-        "twos": 1910,
+        "ones": 1190,
+        "twos": 1911,
         "threes": 1566,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 87,
-      "mmrOvr": 83
+      "mmrOvr": 82
     },
     "Ghaazi": {
       "name": "Ghaazi",
@@ -5984,13 +5984,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1466,
-        "twos": 2047,
+        "twos": 2071,
         "threes": 1722,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
-      "mmrOvr": 90
+      "mmrOvr": 91
     },
     "GiuK": {
       "name": "GiuK",
@@ -6073,10 +6073,10 @@
         "twos": 2101,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 93
+      "mmrOvr": 92
     },
     "Glowz": {
       "name": "Glowz",
@@ -6114,7 +6114,7 @@
         "twos": 1865,
         "threes": 1660,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 83
@@ -6202,7 +6202,7 @@
         "twos": 2058,
         "threes": 1813,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 89
@@ -6296,7 +6296,7 @@
         "twos": 1660,
         "threes": 1245,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 76
@@ -6396,7 +6396,7 @@
         "twos": 2016,
         "threes": 1683,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 88
@@ -6497,7 +6497,7 @@
         "twos": 1689,
         "threes": 1444,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 75
@@ -6574,11 +6574,11 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1327,
-        "twos": 2054,
+        "ones": 1343,
+        "twos": 2057,
         "threes": 1642,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 88
@@ -6592,7 +6592,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 79,
+      "ovr": 80,
       "pot": 81,
       "peak": 79,
       "attrs": {
@@ -6608,18 +6608,18 @@
         {
           "season": "RLCS 2027",
           "team": "Room Mate London",
-          "overall": 79
+          "overall": 80
         }
       ],
       "blastId": null,
       "match": "none",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1176,
-        "twos": 1861,
+        "ones": 1163,
+        "twos": 1901,
         "threes": 1341,
-        "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "rank": "Supersonic Legend",
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 80
@@ -6723,10 +6723,10 @@
         "twos": 1915,
         "threes": 1402,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
-      "mmrOvr": 81
+      "mmrOvr": 80
     },
     "Hyderr": {
       "name": "Hyderr",
@@ -6804,7 +6804,7 @@
         "twos": 1993,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 87
@@ -6845,7 +6845,7 @@
         "twos": 1581,
         "threes": 1533,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 74
@@ -6926,7 +6926,7 @@
         "twos": 1660,
         "threes": 1702,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 77
@@ -6963,11 +6963,11 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1327,
+        "ones": 1343,
         "twos": 1995,
         "threes": 1512,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 86
@@ -7006,9 +7006,9 @@
       "mmr": {
         "ones": 1162,
         "twos": 1968,
-        "threes": 1660,
+        "threes": 1736,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 84
@@ -7156,7 +7156,7 @@
         "twos": 2058,
         "threes": 1360,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
       "mmrOvr": 89
@@ -7264,7 +7264,7 @@
         "twos": 1997,
         "threes": 1396,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 87,
       "mmrOvr": 86
@@ -7302,10 +7302,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1266,
-        "twos": 1886,
-        "threes": 1728,
+        "twos": 1879,
+        "threes": 1796,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 84
@@ -7382,14 +7382,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1411,
-        "twos": 2004,
+        "ones": 1396,
+        "twos": 2084,
         "threes": 1430,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
-      "mmrOvr": 87
+      "mmrOvr": 88
     },
     "juicy": {
       "name": "juicy",
@@ -7489,10 +7489,10 @@
         "twos": 2048,
         "threes": 1653,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
-      "mmrOvr": 91
+      "mmrOvr": 90
     },
     "justin.": {
       "name": "justin.",
@@ -7582,13 +7582,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1330,
-        "twos": 2035,
-        "threes": 1912,
+        "twos": 2037,
+        "threes": 1922,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
-      "mmrOvr": 90
+      "mmrOvr": 89
     },
     "justuszzz": {
       "name": "justuszzz",
@@ -7663,10 +7663,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1348,
-        "twos": 1939,
+        "twos": 1946,
         "threes": 1749,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 86
@@ -7744,13 +7744,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1194,
-        "twos": 1827,
+        "twos": 1825,
         "threes": 1612,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
-      "mmrOvr": 81
+      "mmrOvr": 80
     },
     "kadely": {
       "name": "kadely",
@@ -7785,10 +7785,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1236,
-        "twos": 1793,
+        "twos": 1796,
         "threes": 1329,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 79
@@ -7921,10 +7921,10 @@
         "twos": 1880,
         "threes": 1426,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 82
+      "mmrOvr": 81
     },
     "Kevin": {
       "name": "Kevin",
@@ -8020,7 +8020,7 @@
         "twos": 1736,
         "threes": 1379,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 76
@@ -8034,7 +8034,7 @@
       "age": 17,
       "role": "All-Round",
       "tags": [],
-      "ovr": 82,
+      "ovr": 81,
       "pot": 83,
       "peak": 82,
       "attrs": {
@@ -8090,7 +8090,7 @@
         {
           "season": "RLCS 2027",
           "team": "True Neutral",
-          "overall": 82
+          "overall": 81
         },
         {
           "season": "RLCS 2026",
@@ -8106,7 +8106,7 @@
         "twos": 1841,
         "threes": 1369,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 81
@@ -8213,10 +8213,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1333,
-        "twos": 2061,
+        "twos": 2053,
         "threes": 1431,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 94,
       "mmrOvr": 87
@@ -8264,7 +8264,7 @@
       "age": 21,
       "role": "All-Round",
       "tags": [],
-      "ovr": 82,
+      "ovr": 81,
       "pot": 83,
       "peak": 83,
       "attrs": {
@@ -8320,7 +8320,7 @@
         {
           "season": "RLCS 2027",
           "team": "BS+COMPETITION",
-          "overall": 82
+          "overall": 81
         },
         {
           "season": "RLCS 2026",
@@ -8351,7 +8351,7 @@
         "twos": 1740,
         "threes": 1552,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 80
@@ -8448,14 +8448,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1338,
-        "twos": 1820,
+        "ones": 1344,
+        "twos": 1821,
         "threes": 1673,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
-      "mmrOvr": 83
+      "mmrOvr": 82
     },
     "kv1": {
       "name": "kv1",
@@ -8562,7 +8562,7 @@
         "twos": 1853,
         "threes": 1404,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
       "mmrOvr": 83
@@ -8665,7 +8665,7 @@
         "twos": 1684,
         "threes": 1686,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 78
@@ -8751,7 +8751,7 @@
         "twos": 2025,
         "threes": 1819,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 90
@@ -8849,10 +8849,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1368,
-        "twos": 2113,
+        "twos": 2125,
         "threes": 1573,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
       "mmrOvr": 90
@@ -8967,7 +8967,7 @@
         "twos": 1878,
         "threes": 1607,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
       "mmrOvr": 84
@@ -9082,7 +9082,7 @@
         "twos": 2098,
         "threes": 1248,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 92,
       "mmrOvr": 88
@@ -9096,7 +9096,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 79,
+      "ovr": 78,
       "pot": 81,
       "peak": 81,
       "attrs": {
@@ -9112,7 +9112,7 @@
         {
           "season": "RLCS 2027",
           "team": "b3den nsme",
-          "overall": 79
+          "overall": 78
         }
       ],
       "blastId": null,
@@ -9120,13 +9120,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1048,
-        "twos": 1728,
-        "threes": 1565,
-        "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "twos": 1665,
+        "threes": 1541,
+        "rank": "Grand Champion III",
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
-      "mmrOvr": 76
+      "mmrOvr": 74
     },
     "M7md": {
       "name": "M7md",
@@ -9139,7 +9139,7 @@
       "tags": [
         "Demo specialist"
       ],
-      "ovr": 84,
+      "ovr": 85,
       "pot": 85,
       "peak": 83,
       "attrs": {
@@ -9195,7 +9195,7 @@
         {
           "season": "RLCS 2027",
           "team": "5Head",
-          "overall": 84
+          "overall": 85
         },
         {
           "season": "RLCS 2026",
@@ -9213,10 +9213,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1341,
-        "twos": 2036,
+        "twos": 2051,
         "threes": 1334,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 86
@@ -9254,13 +9254,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1165,
-        "twos": 1832,
+        "twos": 1874,
         "threes": 1183,
-        "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "rank": "Grand Champion IV",
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 78
+      "mmrOvr": 79
     },
     "MaJicBear": {
       "name": "MaJicBear",
@@ -9366,7 +9366,7 @@
         "twos": 2052,
         "threes": 1711,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 89
@@ -9444,13 +9444,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1433,
-        "twos": 2003,
+        "twos": 2022,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 88
+      "mmrOvr": 89
     },
     "matter": {
       "name": "matter",
@@ -9525,10 +9525,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1486,
-        "twos": 2107,
+        "twos": 2098,
         "threes": 1386,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 90
@@ -9574,7 +9574,7 @@
         "twos": 1376,
         "threes": 813,
         "rank": "Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 65
@@ -9588,7 +9588,7 @@
       "age": 15,
       "role": "All-Round",
       "tags": [],
-      "ovr": 83,
+      "ovr": 82,
       "pot": 84,
       "peak": 80,
       "attrs": {
@@ -9644,7 +9644,7 @@
         {
           "season": "RLCS 2027",
           "team": "PASSION FC",
-          "overall": 83
+          "overall": 82
         },
         {
           "season": "RLCS 2026",
@@ -9657,13 +9657,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1440,
-        "twos": 2004,
+        "twos": 1963,
         "threes": 1312,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 87
+      "mmrOvr": 85
     },
     "mikan": {
       "name": "mikan",
@@ -9750,7 +9750,7 @@
         "twos": 1797,
         "threes": 1248,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 76,
       "mmrOvr": 78
@@ -9841,7 +9841,7 @@
         "twos": 1983,
         "threes": 1175,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 84
@@ -9855,7 +9855,7 @@
       "age": 22,
       "role": "All-Round",
       "tags": [],
-      "ovr": 81,
+      "ovr": 82,
       "pot": 82,
       "peak": 79,
       "attrs": {
@@ -9871,7 +9871,7 @@
         {
           "season": "RLCS 2027",
           "team": "Rotation Station",
-          "overall": 81
+          "overall": 82
         }
       ],
       "blastId": "3063299b-5ebe-4d63-9046-cfce65c9099f",
@@ -9879,13 +9879,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1372,
-        "twos": 1847,
+        "twos": 1947,
         "threes": 1706,
-        "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "rank": "Supersonic Legend",
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 84
+      "mmrOvr": 86
     },
     "misery": {
       "name": "misery",
@@ -9964,14 +9964,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1336,
-        "twos": 2012,
+        "ones": 1337,
+        "twos": 1985,
         "threes": 1508,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 87
+      "mmrOvr": 86
     },
     "mizu": {
       "name": "mizu",
@@ -10010,10 +10010,10 @@
         "twos": 1787,
         "threes": 1393,
         "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
-      "mmrOvr": 79
+      "mmrOvr": 78
     },
     "monk": {
       "name": "monk",
@@ -10024,7 +10024,7 @@
       "age": 16,
       "role": "All-Round",
       "tags": [],
-      "ovr": 86,
+      "ovr": 85,
       "pot": 86,
       "peak": 82,
       "attrs": {
@@ -10080,7 +10080,7 @@
         {
           "season": "RLCS 2027",
           "team": "Playhouse",
-          "overall": 86
+          "overall": 85
         }
       ],
       "blastId": "5f7d055e-4958-4a03-a70b-8f2746e5c62b",
@@ -10091,7 +10091,7 @@
         "twos": 2064,
         "threes": 1600,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 90
@@ -10169,13 +10169,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1299,
-        "twos": 1979,
+        "twos": 1982,
         "threes": 1733,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 87
+      "mmrOvr": 86
     },
     "Motta": {
       "name": "Motta",
@@ -10273,7 +10273,7 @@
         "twos": 1439,
         "threes": 1113,
         "rank": "Grand Champion I",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
       "mmrOvr": 66
@@ -10350,11 +10350,11 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1440,
-        "twos": 2042,
+        "ones": 1414,
+        "twos": 2076,
         "threes": 1415,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 88
@@ -10440,7 +10440,7 @@
         "twos": 1377,
         "threes": 1366,
         "rank": "Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 67
@@ -10523,7 +10523,7 @@
         "twos": 1914,
         "threes": 1685,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 85
@@ -10652,14 +10652,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1667,
-        "twos": 2227,
+        "ones": 1670,
+        "twos": 2220,
         "threes": 1657,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 93,
-      "mmrOvr": 97
+      "mmrOvr": 96
     },
     "Nico": {
       "name": "Nico",
@@ -10742,10 +10742,10 @@
         "twos": 2102,
         "threes": 1541,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 90
+      "mmrOvr": 89
     },
     "nmj": {
       "name": "nmj",
@@ -10780,13 +10780,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1433,
-        "twos": 1761,
-        "threes": 1475,
-        "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "twos": 1703,
+        "threes": 1492,
+        "rank": "Grand Champion IV",
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
-      "mmrOvr": 81
+      "mmrOvr": 79
     },
     "noahsaki": {
       "name": "noahsaki",
@@ -10864,7 +10864,7 @@
         "twos": 1967,
         "threes": 1814,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 87
@@ -10878,7 +10878,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 82,
+      "ovr": 81,
       "pot": 82,
       "peak": 78,
       "attrs": {
@@ -10894,7 +10894,7 @@
         {
           "season": "RLCS 2027",
           "team": "Oxalys Bunch",
-          "overall": 82
+          "overall": 81
         }
       ],
       "blastId": null,
@@ -10905,7 +10905,7 @@
         "twos": 1973,
         "threes": 1688,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 86
@@ -10942,14 +10942,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1523,
-        "twos": 1947,
+        "ones": 1473,
+        "twos": 2022,
         "threes": 1584,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 88
+      "mmrOvr": 89
     },
     "Nush": {
       "name": "Nush",
@@ -10963,7 +10963,7 @@
         "Demo specialist",
         "Clutch"
       ],
-      "ovr": 89,
+      "ovr": 88,
       "pot": 89,
       "peak": 86,
       "attrs": {
@@ -11019,7 +11019,7 @@
         {
           "season": "RLCS 2027",
           "team": "Team Vision",
-          "overall": 89
+          "overall": 88
         },
         {
           "season": "RLCS 2025",
@@ -11032,13 +11032,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1465,
-        "twos": 2138,
+        "twos": 2075,
         "threes": 1535,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
-      "mmrOvr": 92
+      "mmrOvr": 90
     },
     "Nwpo": {
       "name": "Nwpo",
@@ -11132,10 +11132,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1606,
-        "twos": 2002,
-        "threes": 1640,
+        "twos": 2007,
+        "threes": 1619,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 92,
       "mmrOvr": 90
@@ -11252,7 +11252,7 @@
         "twos": 1866,
         "threes": 1660,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 82
@@ -11355,10 +11355,10 @@
         "twos": 2044,
         "threes": 1426,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
-      "mmrOvr": 86
+      "mmrOvr": 85
     },
     "oath": {
       "name": "oath",
@@ -11369,7 +11369,7 @@
       "age": 21,
       "role": "All-Round",
       "tags": [],
-      "ovr": 79,
+      "ovr": 80,
       "pot": 82,
       "peak": 82,
       "attrs": {
@@ -11425,7 +11425,7 @@
         {
           "season": "RLCS 2027",
           "team": "Legion of Boom",
-          "overall": 79
+          "overall": 80
         }
       ],
       "blastId": "0cf2e5d7-07ed-4164-a926-e8e518339412",
@@ -11433,13 +11433,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1183,
-        "twos": 1660,
+        "twos": 1708,
         "threes": 1570,
-        "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "rank": "Grand Champion I",
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 76
+      "mmrOvr": 77
     },
     "ops": {
       "name": "ops",
@@ -11526,7 +11526,7 @@
         "twos": 2027,
         "threes": 1529,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 87
@@ -11540,7 +11540,7 @@
       "age": 17,
       "role": "All-Round",
       "tags": [],
-      "ovr": 87,
+      "ovr": 86,
       "pot": 87,
       "peak": 83,
       "attrs": {
@@ -11596,7 +11596,7 @@
         {
           "season": "RLCS 2027",
           "team": "BIG",
-          "overall": 87
+          "overall": 86
         }
       ],
       "blastId": "f8a8f45b-23c2-4e61-b679-fdb1ee3b831e",
@@ -11607,7 +11607,7 @@
         "twos": 2064,
         "threes": 1544,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 91
@@ -11714,13 +11714,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1403,
-        "twos": 2167,
+        "twos": 2214,
         "threes": 1237,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 90,
-      "mmrOvr": 90
+      "mmrOvr": 91
     },
     "pan": {
       "name": "pan",
@@ -11832,10 +11832,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1349,
-        "twos": 1963,
+        "twos": 1957,
         "threes": 1645,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 86
@@ -11849,7 +11849,7 @@
       "age": 18,
       "role": "All-Round",
       "tags": [],
-      "ovr": 76,
+      "ovr": 77,
       "pot": 78,
       "peak": 78,
       "attrs": {
@@ -11905,7 +11905,7 @@
         {
           "season": "RLCS 2027",
           "team": "Ballerrinas",
-          "overall": 76
+          "overall": 77
         },
         {
           "season": "RLCS 2026",
@@ -11918,10 +11918,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1106,
-        "twos": 1662,
+        "twos": 1674,
         "threes": 1476,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 75
@@ -11935,7 +11935,7 @@
       "age": 18,
       "role": "All-Round",
       "tags": [],
-      "ovr": 81,
+      "ovr": 82,
       "pot": 83,
       "peak": 79,
       "attrs": {
@@ -11991,7 +11991,7 @@
         {
           "season": "RLCS 2027",
           "team": "Team Silenced",
-          "overall": 81
+          "overall": 82
         }
       ],
       "blastId": "59f1265d-340a-478f-a898-611f10898066",
@@ -11999,13 +11999,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1205,
-        "twos": 1909,
+        "twos": 1981,
         "threes": 1670,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 83
+      "mmrOvr": 85
     },
     "Pisky": {
       "name": "Pisky",
@@ -12016,7 +12016,7 @@
       "age": 21,
       "role": "All-Round",
       "tags": [],
-      "ovr": 81,
+      "ovr": 82,
       "pot": 82,
       "peak": 79,
       "attrs": {
@@ -12072,7 +12072,7 @@
         {
           "season": "RLCS 2027",
           "team": "TheCollector",
-          "overall": 81
+          "overall": 82
         }
       ],
       "blastId": "a6f4ee9d-ad7b-407d-b0b6-77bd5da79246",
@@ -12080,13 +12080,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1320,
-        "twos": 1894,
+        "twos": 1964,
         "threes": 1543,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 84
+      "mmrOvr": 85
     },
     "PJ": {
       "name": "PJ",
@@ -12197,7 +12197,7 @@
         "twos": 1826,
         "threes": 1464,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 77
@@ -12274,11 +12274,11 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1407,
-        "twos": 2069,
-        "threes": 1531,
+        "ones": 1451,
+        "twos": 2054,
+        "threes": 1561,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 89
@@ -12292,7 +12292,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 86,
+      "ovr": 85,
       "pot": 86,
       "peak": 82,
       "attrs": {
@@ -12348,7 +12348,7 @@
         {
           "season": "RLCS 2027",
           "team": "Next2Nu Esports",
-          "overall": 86
+          "overall": 85
         }
       ],
       "blastId": "a86a236d-089f-469d-8ec7-6abbdaa742ef",
@@ -12356,13 +12356,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1381,
-        "twos": 2026,
+        "twos": 2000,
         "threes": 1882,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 90
+      "mmrOvr": 89
     },
     "popo^-^": {
       "name": "popo^-^",
@@ -12400,10 +12400,10 @@
         "twos": 1542,
         "threes": 1407,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 76,
-      "mmrOvr": 68
+      "mmrOvr": 69
     },
     "prozy": {
       "name": "prozy",
@@ -12478,10 +12478,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1335,
-        "twos": 2081,
+        "twos": 2080,
         "threes": 1632,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 89
@@ -12559,13 +12559,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1332,
-        "twos": 1969,
+        "twos": 1944,
         "threes": 1718,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 87
+      "mmrOvr": 86
     },
     "pukis": {
       "name": "pukis",
@@ -12576,7 +12576,7 @@
       "age": 16,
       "role": "All-Round",
       "tags": [],
-      "ovr": 81,
+      "ovr": 80,
       "pot": 81,
       "peak": 79,
       "attrs": {
@@ -12632,7 +12632,7 @@
         {
           "season": "RLCS 2027",
           "team": "WLT Gaming",
-          "overall": 81
+          "overall": 80
         }
       ],
       "blastId": "107e4848-cec7-4fc1-bc39-ea1d29f69607",
@@ -12643,7 +12643,7 @@
         "twos": 1916,
         "threes": 1462,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 82
@@ -12724,7 +12724,7 @@
         "twos": 1889,
         "threes": 1647,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 84
@@ -12740,7 +12740,7 @@
       "tags": [
         "Last man"
       ],
-      "ovr": 86,
+      "ovr": 87,
       "pot": 95,
       "peak": 95,
       "attrs": {
@@ -12796,7 +12796,7 @@
         {
           "season": "RLCS 2027",
           "team": "Radosin Corp",
-          "overall": 86
+          "overall": 87
         },
         {
           "season": "RLCS 2026",
@@ -12824,13 +12824,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1323,
-        "twos": 2004,
+        "twos": 2095,
         "threes": 1564,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
-      "mmrOvr": 87
+      "mmrOvr": 89
     },
     "rebmob": {
       "name": "rebmob",
@@ -12875,7 +12875,7 @@
       "age": 19,
       "role": "All-Round",
       "tags": [],
-      "ovr": 82,
+      "ovr": 83,
       "pot": 83,
       "peak": 79,
       "attrs": {
@@ -12931,7 +12931,7 @@
         {
           "season": "RLCS 2027",
           "team": "WLT Gaming",
-          "overall": 82
+          "overall": 83
         }
       ],
       "blastId": "fff4a3a8-d5c0-4654-9d63-ff0bbaabc8c2",
@@ -12939,13 +12939,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1355,
-        "twos": 1903,
+        "twos": 1981,
         "threes": 1685,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 85
+      "mmrOvr": 87
     },
     "rehzzy": {
       "name": "rehzzy",
@@ -13035,7 +13035,7 @@
         "twos": 1994,
         "threes": 1290,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 84
@@ -13073,13 +13073,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1277,
-        "twos": 1868,
+        "twos": 1857,
         "threes": 1645,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 83
+      "mmrOvr": 82
     },
     "reshiram": {
       "name": "reshiram",
@@ -13117,7 +13117,7 @@
         "twos": 1879,
         "threes": 1620,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 82
@@ -13131,7 +13131,7 @@
       "age": 20,
       "role": "All-Round",
       "tags": [],
-      "ovr": 82,
+      "ovr": 81,
       "pot": 83,
       "peak": 80,
       "attrs": {
@@ -13187,7 +13187,7 @@
         {
           "season": "RLCS 2027",
           "team": "Team Silenced",
-          "overall": 82
+          "overall": 81
         }
       ],
       "blastId": "6e5d638e-41bb-45b3-8434-f07976b6b33e",
@@ -13198,10 +13198,10 @@
         "twos": 1892,
         "threes": 1647,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 84
+      "mmrOvr": 83
     },
     "reveal": {
       "name": "reveal",
@@ -13215,7 +13215,7 @@
         "Demo specialist",
         "Last man"
       ],
-      "ovr": 91,
+      "ovr": 92,
       "pot": 92,
       "peak": 92,
       "attrs": {
@@ -13271,7 +13271,7 @@
         {
           "season": "RLCS 2027",
           "team": "Spacestation Gaming",
-          "overall": 91
+          "overall": 92
         },
         {
           "season": "RLCS 2026",
@@ -13289,13 +13289,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1363,
-        "twos": 2091,
+        "twos": 2198,
         "threes": 1676,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 92,
-      "mmrOvr": 90
+      "mmrOvr": 92
     },
     "Reysbull": {
       "name": "Reysbull",
@@ -13412,14 +13412,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1405,
-        "twos": 2025,
+        "ones": 1394,
+        "twos": 2035,
         "threes": 1472,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 87,
-      "mmrOvr": 88
+      "mmrOvr": 87
     },
     "reyyn": {
       "name": "reyyn",
@@ -13454,13 +13454,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1501,
-        "twos": 2107,
+        "twos": 2075,
         "threes": 1506,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 91
+      "mmrOvr": 90
     },
     "Rezears": {
       "name": "Rezears",
@@ -13471,7 +13471,7 @@
       "age": 23,
       "role": "All-Round",
       "tags": [],
-      "ovr": 87,
+      "ovr": 88,
       "pot": 88,
       "peak": 85,
       "attrs": {
@@ -13527,7 +13527,7 @@
         {
           "season": "RLCS 2027",
           "team": "Ikkaku",
-          "overall": 87
+          "overall": 88
         },
         {
           "season": "RLCS 2026",
@@ -13554,14 +13554,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1452,
-        "twos": 2031,
+        "ones": 1501,
+        "twos": 2055,
         "threes": 1751,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
-      "mmrOvr": 90
+      "mmrOvr": 91
     },
     "rise.": {
       "name": "rise.",
@@ -13663,13 +13663,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1283,
-        "twos": 1918,
+        "twos": 1954,
         "threes": 1453,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
-      "mmrOvr": 83
+      "mmrOvr": 84
     },
     "Rmn": {
       "name": "Rmn",
@@ -13759,10 +13759,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1356,
-        "twos": 1884,
+        "twos": 1903,
         "threes": 1581,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 84
@@ -13871,7 +13871,7 @@
         "twos": 1698,
         "threes": 1569,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
       "mmrOvr": 80
@@ -13949,10 +13949,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1271,
-        "twos": 2108,
+        "twos": 2133,
         "threes": 1364,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 88
@@ -14059,13 +14059,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1641,
-        "twos": 2075,
+        "twos": 2076,
         "threes": 1495,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 94,
-      "mmrOvr": 92
+      "mmrOvr": 91
     },
     "Rxii": {
       "name": "Rxii",
@@ -14078,7 +14078,7 @@
       "tags": [
         "Last man"
       ],
-      "ovr": 86,
+      "ovr": 85,
       "pot": 86,
       "peak": 83,
       "attrs": {
@@ -14134,7 +14134,7 @@
         {
           "season": "RLCS 2027",
           "team": "GRR",
-          "overall": 86
+          "overall": 85
         }
       ],
       "blastId": "376eac65-d5b8-4d62-9984-c702aa96dd90",
@@ -14142,13 +14142,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1308,
-        "twos": 2065,
-        "threes": 1681,
+        "twos": 2053,
+        "threes": 1690,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
-      "mmrOvr": 89
+      "mmrOvr": 88
     },
     "rysfox.": {
       "name": "rysfox.",
@@ -14226,10 +14226,10 @@
         "twos": 1881,
         "threes": 1327,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 81
+      "mmrOvr": 80
     },
     "Sadness": {
       "name": "Sadness",
@@ -14337,10 +14337,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1225,
-        "twos": 1819,
+        "twos": 1825,
         "threes": 1381,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
       "mmrOvr": 79
@@ -14354,7 +14354,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 84,
+      "ovr": 85,
       "pot": 86,
       "peak": 82,
       "attrs": {
@@ -14370,7 +14370,7 @@
         {
           "season": "RLCS 2027",
           "team": "WASSUP",
-          "overall": 84
+          "overall": 85
         }
       ],
       "blastId": null,
@@ -14378,13 +14378,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1283,
-        "twos": 1969,
+        "twos": 2059,
         "threes": 1669,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 86
+      "mmrOvr": 88
     },
     "Seikoo": {
       "name": "Seikoo",
@@ -14489,10 +14489,10 @@
         "twos": 1984,
         "threes": 1346,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 90,
-      "mmrOvr": 86
+      "mmrOvr": 85
     },
     "shadi": {
       "name": "shadi",
@@ -14503,7 +14503,7 @@
       "age": 19,
       "role": "All-Round",
       "tags": [],
-      "ovr": 83,
+      "ovr": 84,
       "pot": 84,
       "peak": 78,
       "attrs": {
@@ -14519,21 +14519,21 @@
         {
           "season": "RLCS 2027",
           "team": "1v1",
-          "overall": 83
+          "overall": 84
         }
       ],
       "blastId": "69eb4fe6-bfc7-4031-ad3c-18cde9b011a6",
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1612,
-        "twos": 1972,
+        "ones": 1621,
+        "twos": 2027,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
-      "mmrOvr": 90
+      "mmrOvr": 91
     },
     "Shadow": {
       "name": "Shadow",
@@ -14568,10 +14568,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1183,
-        "twos": 1771,
+        "twos": 1778,
         "threes": 1458,
         "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 78
@@ -14649,13 +14649,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1333,
-        "twos": 2013,
+        "twos": 2015,
         "threes": 1865,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 89
+      "mmrOvr": 88
     },
     "sml.": {
       "name": "sml.",
@@ -14789,7 +14789,7 @@
         "twos": 1878,
         "threes": 1646,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 81
@@ -14867,13 +14867,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1386,
-        "twos": 2146,
+        "twos": 2137,
         "threes": 1506,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 91
+      "mmrOvr": 90
     },
     "sosa": {
       "name": "sosa",
@@ -14886,7 +14886,7 @@
       "tags": [
         "Open net threat"
       ],
-      "ovr": 83,
+      "ovr": 85,
       "pot": 86,
       "peak": 86,
       "attrs": {
@@ -14942,7 +14942,7 @@
         {
           "season": "RLCS 2027",
           "team": "arancini",
-          "overall": 83
+          "overall": 85
         },
         {
           "season": "RLCS 2026",
@@ -14970,13 +14970,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1252,
-        "twos": 1909,
+        "twos": 2054,
         "threes": 1642,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
-      "mmrOvr": 84
+      "mmrOvr": 87
     },
     "Speed": {
       "name": "Speed",
@@ -15074,7 +15074,7 @@
         "twos": 1794,
         "threes": 1470,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
       "mmrOvr": 79
@@ -15174,7 +15174,7 @@
         "twos": 1927,
         "threes": 1248,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 81
@@ -15262,7 +15262,7 @@
         "twos": 1894,
         "threes": 1542,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 82
@@ -15276,7 +15276,7 @@
       "age": 19,
       "role": "All-Round",
       "tags": [],
-      "ovr": 91,
+      "ovr": 90,
       "pot": 91,
       "peak": 89,
       "attrs": {
@@ -15332,7 +15332,7 @@
         {
           "season": "RLCS 2027",
           "team": "Ninjas in Pyjamas",
-          "overall": 91
+          "overall": 90
         },
         {
           "season": "RLCS 2026",
@@ -15351,12 +15351,12 @@
       "mmr": {
         "ones": 1500,
         "twos": 2140,
-        "threes": 1606,
+        "threes": 1611,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
-      "mmrOvr": 93
+      "mmrOvr": 92
     },
     "sucoo": {
       "name": "sucoo",
@@ -15441,7 +15441,7 @@
         "twos": 1898,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 85,
       "mmrOvr": 85
@@ -15535,7 +15535,7 @@
         "twos": 1814,
         "threes": 1420,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 80
@@ -15635,7 +15635,7 @@
         "twos": 1660,
         "threes": 1505,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 77,
       "mmrOvr": 78
@@ -15731,7 +15731,7 @@
         "twos": 1932,
         "threes": 1598,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
       "mmrOvr": 86
@@ -15747,7 +15747,7 @@
       "tags": [
         "Clutch"
       ],
-      "ovr": 81,
+      "ovr": 82,
       "pot": 84,
       "peak": 84,
       "attrs": {
@@ -15803,7 +15803,7 @@
         {
           "season": "RLCS 2027",
           "team": "Team X",
-          "overall": 81
+          "overall": 82
         },
         {
           "season": "RLCS 2025",
@@ -15821,10 +15821,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1305,
-        "twos": 1855,
+        "twos": 1879,
         "threes": 1449,
-        "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "rank": "Supersonic Legend",
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 82
@@ -15909,13 +15909,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1281,
-        "twos": 1959,
+        "twos": 1966,
         "threes": 1666,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
-      "mmrOvr": 86
+      "mmrOvr": 85
     },
     "TehQoz": {
       "name": "TehQoz",
@@ -16004,13 +16004,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1342,
-        "twos": 2007,
+        "twos": 2063,
         "threes": 1677,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
-      "mmrOvr": 88
+      "mmrOvr": 89
     },
     "TempoH": {
       "name": "TempoH",
@@ -16088,7 +16088,7 @@
         "twos": 1983,
         "threes": 1600,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 87
@@ -16102,7 +16102,7 @@
       "age": 19,
       "role": "All-Round",
       "tags": [],
-      "ovr": 85,
+      "ovr": 84,
       "pot": 85,
       "peak": 81,
       "attrs": {
@@ -16158,7 +16158,7 @@
         {
           "season": "RLCS 2027",
           "team": "arancini",
-          "overall": 85
+          "overall": 84
         }
       ],
       "blastId": "bf621fff-e19d-4427-b39b-0805c1261237",
@@ -16169,7 +16169,7 @@
         "twos": 2045,
         "threes": 1568,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 89
@@ -16183,7 +16183,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 78,
+      "ovr": 79,
       "pot": 80,
       "peak": 78,
       "attrs": {
@@ -16199,7 +16199,7 @@
         {
           "season": "RLCS 2027",
           "team": "Oxalys Bunch",
-          "overall": 78
+          "overall": 79
         }
       ],
       "blastId": null,
@@ -16207,10 +16207,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1259,
-        "twos": 1795,
-        "threes": 1292,
+        "twos": 1823,
+        "threes": 1278,
         "rank": "Grand Champion III",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 79
@@ -16316,10 +16316,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1231,
-        "twos": 2040,
-        "threes": 1684,
+        "twos": 2048,
+        "threes": 1685,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
       "mmrOvr": 87
@@ -16400,10 +16400,10 @@
         "twos": 2030,
         "threes": 1219,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 83,
-      "mmrOvr": 87
+      "mmrOvr": 86
     },
     "trk511": {
       "name": "trk511",
@@ -16507,13 +16507,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1475,
-        "twos": 2009,
+        "twos": 1990,
         "threes": 1627,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 91,
-      "mmrOvr": 89
+      "mmrOvr": 88
     },
     "Trook": {
       "name": "Trook",
@@ -16595,10 +16595,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1377,
-        "twos": 2032,
+        "twos": 2060,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 86,
       "mmrOvr": 89
@@ -16692,7 +16692,7 @@
         "twos": 1863,
         "threes": 1660,
         "rank": "Grand Champion IV",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 81,
       "mmrOvr": 82
@@ -16789,14 +16789,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1275,
-        "twos": 1869,
+        "ones": 1266,
+        "twos": 1832,
         "threes": 1540,
-        "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "rank": "Grand Champion IV",
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
-      "mmrOvr": 82
+      "mmrOvr": 81
     },
     "Vatira": {
       "name": "Vatira",
@@ -16810,7 +16810,7 @@
         "Clutch",
         "Veteran"
       ],
-      "ovr": 91,
+      "ovr": 92,
       "pot": 95,
       "peak": 95,
       "attrs": {
@@ -16866,7 +16866,7 @@
         {
           "season": "RLCS 2027",
           "team": "Gentle Mates",
-          "overall": 91
+          "overall": 92
         },
         {
           "season": "RLCS 2026",
@@ -16898,14 +16898,14 @@
       "match": "exact",
       "ratingBasis": "mmr+career",
       "mmr": {
-        "ones": 1620,
-        "twos": 2001,
+        "ones": 1605,
+        "twos": 2085,
         "threes": 1295,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 94,
-      "mmrOvr": 88
+      "mmrOvr": 90
     },
     "vFbi": {
       "name": "vFbi",
@@ -16943,7 +16943,7 @@
         "twos": 1902,
         "threes": 1588,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
       "mmrOvr": 85
@@ -17021,10 +17021,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1279,
-        "twos": 1896,
+        "twos": 1907,
         "threes": 1641,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 84
@@ -17038,7 +17038,7 @@
       "age": 22,
       "role": "All-Round",
       "tags": [],
-      "ovr": 83,
+      "ovr": 82,
       "pot": 84,
       "peak": 80,
       "attrs": {
@@ -17054,7 +17054,7 @@
         {
           "season": "RLCS 2027",
           "team": "OGC FC",
-          "overall": 83
+          "overall": 82
         }
       ],
       "blastId": "fa4ef0b3-c04f-4987-b388-c00d79176bf1",
@@ -17065,10 +17065,10 @@
         "twos": 1962,
         "threes": 1588,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 86
+      "mmrOvr": 85
     },
     "vorce": {
       "name": "vorce",
@@ -17079,7 +17079,7 @@
       "age": null,
       "role": "All-Round",
       "tags": [],
-      "ovr": 82,
+      "ovr": 83,
       "pot": 85,
       "peak": 80,
       "attrs": {
@@ -17095,7 +17095,7 @@
         {
           "season": "RLCS 2027",
           "team": "Hey, its me, its joshyv.",
-          "overall": 82
+          "overall": 83
         }
       ],
       "blastId": null,
@@ -17103,13 +17103,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1378,
-        "twos": 1900,
+        "twos": 1977,
         "threes": 1658,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 85
+      "mmrOvr": 87
     },
     "Wahvey": {
       "name": "Wahvey",
@@ -17122,7 +17122,7 @@
       "tags": [
         "Demo specialist"
       ],
-      "ovr": 90,
+      "ovr": 91,
       "pot": 91,
       "peak": 88,
       "attrs": {
@@ -17178,7 +17178,7 @@
         {
           "season": "RLCS 2027",
           "team": "NRG",
-          "overall": 90
+          "overall": 91
         },
         {
           "season": "RLCS 2026",
@@ -17196,13 +17196,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1538,
-        "twos": 2163,
+        "twos": 2221,
         "threes": 1440,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 88,
-      "mmrOvr": 93
+      "mmrOvr": 94
     },
     "Willie": {
       "name": "Willie",
@@ -17280,10 +17280,10 @@
         "twos": 2051,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 78,
-      "mmrOvr": 89
+      "mmrOvr": 88
     },
     "wistyy": {
       "name": "wistyy",
@@ -17385,7 +17385,7 @@
         "twos": 1755,
         "threes": 1356,
         "rank": "Grand Champion II",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 87,
       "mmrOvr": 78
@@ -17463,10 +17463,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1328,
-        "twos": 2014,
-        "threes": 1337,
+        "twos": 2067,
+        "threes": 1264,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
       "mmrOvr": 86
@@ -17549,7 +17549,7 @@
         "twos": 1894,
         "threes": 1674,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 82,
       "mmrOvr": 84
@@ -17664,7 +17664,7 @@
         "twos": 2008,
         "threes": 1585,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 89,
       "mmrOvr": 88
@@ -17749,13 +17749,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1249,
-        "twos": 2064,
+        "twos": 2105,
         "threes": 1664,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 84,
-      "mmrOvr": 88
+      "mmrOvr": 89
     },
     "Zach": {
       "name": "Zach",
@@ -17842,13 +17842,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1576,
-        "twos": 2120,
+        "twos": 2177,
         "threes": 1248,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 93,
-      "mmrOvr": 91
+      "mmrOvr": 92
     },
     "Zamberg": {
       "name": "Zamberg",
@@ -17883,13 +17883,13 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1328,
-        "twos": 1902,
+        "twos": 1942,
         "threes": 1641,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 80,
-      "mmrOvr": 84
+      "mmrOvr": 85
     },
     "zeeph": {
       "name": "zeeph",
@@ -17924,10 +17924,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1301,
-        "twos": 1936,
+        "twos": 1959,
         "threes": 1660,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 79,
       "mmrOvr": 85
@@ -18029,10 +18029,10 @@
       "ratingBasis": "mmr+career",
       "mmr": {
         "ones": 1569,
-        "twos": 2184,
+        "twos": 2196,
         "threes": 1539,
         "rank": "Supersonic Legend",
-        "updated": "2026-12-26"
+        "updated": "2026-12-27"
       },
       "ovrBase": 96,
       "mmrOvr": 94
