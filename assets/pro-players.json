@@ -15,8 +15,9 @@
     "withMmr": 206,
     "withoutMmr": 12,
     "mmrSource": "Rocket League PsyNet live skill data (via mmr.kmdw.dev relay)",
-    "rebuiltAt": "2026-12-31",
-    "mmrFetchedThrough": "2026-12-31"
+    "rebuiltAt": "2027-01-01",
+    "mmrFetchedThrough": "2026-12-31",
+    "mmrRowsOlderThanToday": 206
   },
   "players": {
     "2Piece": {
